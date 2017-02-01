@@ -28,7 +28,8 @@ Section cofe.
   Inductive uPred_dist' (n : nat) (P Q : uPred M) : Prop :=
     { uPred_in_dist : ∀ n' x, n' ≤ n → ✓{n'} x → P n' x ↔ Q n' x }.
   Instance uPred_dist : Dist (uPred M) := uPred_dist'.
-  Definition uPred_ofe_mixin : OfeMixin (uPred M).
+
+  Lemma uPred_ofe_laws : ofe_laws (uPred M).
   Proof.
     split.
     - intros P Q; split.
@@ -41,6 +42,7 @@ Section cofe.
         by trans (Q i x);[apply HP|apply HQ].
     - intros n P Q HPQ; split=> i x ??; apply HPQ; auto.
   Qed.
+  Definition uPred_ofe_mixin := OfeMixin uPred_ofe_laws.
   Canonical Structure uPredC : ofeT := OfeT (uPred M) uPred_ofe_mixin.
 
   Program Definition uPred_compl : Compl uPredC := λ c,
@@ -73,9 +75,27 @@ Qed.
 
 (** functor *)
 Program Definition uPred_map {M1 M2 : ucmraT} (f : M2 -n> M1)
-  `{!CMRAMonotone f} (P : uPred M1) :
+    `{!CMRAMonotone f} (P : uPred M1) :
   uPred M2 := {| uPred_holds n x := P n (f x) |}.
-Next Obligation. naive_solver eauto using uPred_mono, cmra_monotoneN. Qed.
+Next Obligation. (* naive_solver eauto using uPred_mono, cmra_monotoneN. *)
+intros; simpl in *.
+eapply uPred_mono. eauto.
+eapply cmra_monotoneN.
+(** FOOBAR -- This yields:
+Error:
+In environment
+M1, M2 : ucmraT
+f : M2 -n> M1
+CMRAMonotone0 : CMRAMonotone f
+P : uPred M1
+n : nat
+x1, x2 : M2
+H : P n (f x1)
+H0 : x1 ≼{n} x2
+Unable to unify "∃ z : ?B, ?M3650 ?M3654 ≡{?M3652}≡ ?M3650 ?M3653 ⋅ z" with
+ "∃ z : M1, f x2 ≡{n}≡ f x1 ⋅ z".
+*)
+Qed.
 Next Obligation. naive_solver eauto using uPred_closed, cmra_monotone_validN. Qed.
 
 Instance uPred_map_ne {M1 M2 : ucmraT} (f : M2 -n> M1)

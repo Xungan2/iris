@@ -52,7 +52,7 @@ Record tower := {
 }.
 Instance tower_equiv : Equiv tower := λ X Y, ∀ k, X k ≡ Y k.
 Instance tower_dist : Dist tower := λ n X Y, ∀ k, X k ≡{n}≡ Y k.
-Definition tower_ofe_mixin : OfeMixin tower.
+Lemma tower_ofe_laws : ofe_laws tower.
 Proof.
   split.
   - intros X Y; split; [by intros HXY n k; apply equiv_dist|].
@@ -64,6 +64,7 @@ Proof.
   - intros k X Y HXY n; apply dist_S.
     by rewrite -(g_tower X) (HXY (S n)) g_tower.
 Qed.
+Definition tower_ofe_mixin := OfeMixin tower_ofe_laws.
 Definition T : ofeT := OfeT tower tower_ofe_mixin.
 
 Program Definition tower_chain (c : chain T) (k : nat) : chain (A k) :=

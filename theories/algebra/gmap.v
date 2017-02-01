@@ -1,7 +1,9 @@
 From iris.algebra Require Export cmra.
 From iris.prelude Require Export gmap.
+(*
 From iris.algebra Require Import updates local_updates.
 From iris.base_logic Require Import base_logic.
+*)
 Set Default Proof Using "Type".
 
 Section cofe.
@@ -10,12 +12,33 @@ Implicit Types m : gmap K A.
 
 Instance gmap_dist : Dist (gmap K A) := λ n m1 m2,
   ∀ i, m1 !! i ≡{n}≡ m2 !! i.
-Definition gmap_ofe_mixin : OfeMixin (gmap K A).
+Definition gmap_ofe_mixin : ofe_laws (gmap K A).
 Proof.
   split.
   - intros m1 m2; split.
     + by intros Hm n k; apply equiv_dist.
-    + intros Hm k; apply equiv_dist; intros n; apply Hm.
+    + intros Hm k.
+Check @equiv_dist.
+apply equiv_dist.
+(** FOOBAR -- This gives:
+Error:
+In environment
+K : Type
+EqDecision0 : EqDecision K
+H : Countable K
+A : ofeT
+m1, m2 : gmap K A
+Hm : ∀ n : nat, m1 ≡{n}≡ m2
+k : K
+Unable to unify
+ "(?M4301 ≡ ?M4302 → ∀ n : nat, ?M4301 ≡{n}≡ ?M4302)
+  ∧ ((∀ n : nat, ?M4301 ≡{n}≡ ?M4302) → ?M4301 ≡ ?M4302)" with
+ "option_Forall2 equiv (m1 !! k) (m2 !! k)".
+
+*)
+ (A:=optionC A).
+apply H0.
+apply equiv_dist. intros n; apply Hm.
   - intros n; split.
     + by intros m k.
     + by intros m1 m2 ? k.
