@@ -520,9 +520,15 @@ Global Instance make_or_true_r P : MakeOr P True True.
 Proof. by rewrite /MakeOr right_absorb. Qed.
 Global Instance make_or_default P Q : MakeOr P Q (P ∨ Q) | 100.
 Proof. done. Qed.
-Global Instance frame_or R P1 P2 Q1 Q2 Q :
-  Frame R P1 Q1 → Frame R P2 Q2 → MakeOr Q1 Q2 Q → Frame R (P1 ∨ P2) Q.
-Proof. rewrite /Frame /MakeOr => <- <- <-. by rewrite -sep_or_l. Qed.
+
+Global Instance frame_or_l R P1 P2 Q1 Q2 Q :
+  Frame R P1 Q1 → MaybeFrame R P2 Q2 → MakeOr Q1 Q2 Q → Frame R (P1 ∨ P2) Q.
+Proof. rewrite /Frame /MaybeFrame /MakeOr => <- <- <-. by rewrite -sep_or_l. Qed.
+Lemma frame_or_r R P1 P2 Q2 Q :
+  Frame R P2 Q2 → MakeOr P1 Q2 Q → Frame R (P1 ∨ P2) Q.
+Proof.
+  rewrite /Frame /MaybeFrame /MakeOr => <- <-. by rewrite sep_or_l sep_elim_r.
+Qed.
 
 Global Instance frame_wand R P1 P2 Q2 :
   Frame R P2 Q2 → Frame R (P1 -∗ P2) (P1 -∗ Q2).
@@ -716,5 +722,7 @@ Proof.
   by rewrite -{2}HP -(except_0_idemp P) -except_0_bupd -(except_0_intro P).
 Qed.
 End classes.
+
+Hint Resolve frame_or_r : strong_frame.
 
 Hint Mode ProgIntoLaterN + - ! - : typeclass_instances.

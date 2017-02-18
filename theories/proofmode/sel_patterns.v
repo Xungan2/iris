@@ -6,7 +6,7 @@ Inductive sel_pat :=
   | SelPure
   | SelPersistent
   | SelSpatial
-  | SelName : string → sel_pat.
+  | SelName : bool → string → sel_pat.
 
 Fixpoint sel_pat_pure (ps : list sel_pat) : bool :=
   match ps with
@@ -19,7 +19,8 @@ Module sel_pat.
 Fixpoint parse_go (ts : list token) (k : list sel_pat) : option (list sel_pat) :=
   match ts with
   | [] => Some (reverse k)
-  | TName s :: ts => parse_go ts (SelName s :: k)
+  | THat :: TName s :: ts => parse_go ts (SelName true s :: k)
+  | TName s :: ts => parse_go ts (SelName false s :: k)
   | TPure :: ts => parse_go ts (SelPure :: k)
   | TAlways :: ts => parse_go ts (SelPersistent :: k)
   | TSep :: ts => parse_go ts (SelSpatial :: k)
@@ -31,7 +32,8 @@ Definition parse (s : string) : option (list sel_pat) :=
 Ltac parse s :=
   lazymatch type of s with
   | list sel_pat => s
-  | list string => eval vm_compute in (SelName <$> s)
+  | list string => eval vm_compute in (SelName false <$> s)
+  | list (bool * string) => eval vm_compute in (curry SelName <$> s)
   | string =>
      lazymatch eval vm_compute in (parse s) with
      | Some ?pats => pats | _ => fail "invalid sel_pat" s

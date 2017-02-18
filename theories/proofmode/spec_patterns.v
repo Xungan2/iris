@@ -5,7 +5,7 @@ Set Default Proof Using "Type".
 Record spec_goal := SpecGoal {
   spec_goal_modal : bool;
   spec_goal_negate : bool;
-  spec_goal_frame : list string;
+  spec_goal_frame : list (bool * string);
   spec_goal_hyps : list string
 }.
 
@@ -46,9 +46,12 @@ with parse_goal (ts : list token) (g : spec_goal)
   | TName s :: ts =>
      parse_goal ts (SpecGoal (spec_goal_modal g) (spec_goal_negate g)
        (spec_goal_frame g) (s :: spec_goal_hyps g)) k
+  | THat :: TFrame :: TName s :: ts =>
+     parse_goal ts (SpecGoal (spec_goal_modal g) (spec_goal_negate g)
+       ((true,s) :: spec_goal_frame g) (spec_goal_hyps g)) k
   | TFrame :: TName s :: ts =>
      parse_goal ts (SpecGoal (spec_goal_modal g) (spec_goal_negate g)
-       (s :: spec_goal_frame g) (spec_goal_hyps g)) k
+       ((false,s) :: spec_goal_frame g) (spec_goal_hyps g)) k
   | TBracketR :: ts =>
      parse_go ts (SGoal (SpecGoal (spec_goal_modal g) (spec_goal_negate g)
        (reverse (spec_goal_frame g)) (reverse (spec_goal_hyps g))) :: k)

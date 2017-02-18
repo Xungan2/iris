@@ -80,7 +80,7 @@ Ltac iElaborateSelPat pat tac :=
        let Hs' := eval env_cbv in (env_dom (env_spatial Δ)) in
        let Δ' := eval env_cbv in (envs_clear_spatial Δ) in
        go pat Δ' ((ESelName false <$> Hs') ++ Hs)
-    | SelName ?H :: ?pat =>
+    | SelName _ ?H :: ?pat =>
        lazymatch eval env_cbv in (envs_lookup_delete H Δ) with
        | Some (?p,_,?Δ') => go pat Δ' (ESelName p H :: Hs)
        | None => fail "iElaborateSelPat:" H "not found"
@@ -180,11 +180,14 @@ Local Ltac iFramePure t :=
     [apply _ || fail "iFrame: cannot frame" φ
     |iFrameFinish].
 
-Local Ltac iFrameHyp H :=
+Local Ltac iFrameHyp strong H :=
   eapply tac_frame with _ H _ _ _;
     [env_cbv; reflexivity || fail "iFrame:" H "not found"
     |let R := match goal with |- Frame ?R _ _ => R end in
-     apply _ || fail "iFrame: cannot frame" R
+     lazymatch strong with
+     | false => apply _
+     | true => typeclasses eauto with typeclass_instances strong_frame
+     end || fail "iFrame: cannot frame" R
     |iFrameFinish].
 
 Local Ltac iFrameAnyPure :=
@@ -192,7 +195,7 @@ Local Ltac iFrameAnyPure :=
 
 Local Ltac iFrameAnyPersistent :=
   let rec go Hs :=
-    match Hs with [] => idtac | ?H :: ?Hs => repeat iFrameHyp H; go Hs end in
+    match Hs with [] => idtac | ?H :: ?Hs => repeat iFrameHyp false H; go Hs end in
   match goal with
   | |- of_envs ?Δ ⊢ _ =>
      let Hs := eval cbv in (env_dom (env_persistent Δ)) in go Hs
@@ -200,7 +203,7 @@ Local Ltac iFrameAnyPersistent :=
 
 Local Ltac iFrameAnySpatial :=
   let rec go Hs :=
-    match Hs with [] => idtac | ?H :: ?Hs => try iFrameHyp H; go Hs end in
+    match Hs with [] => idtac | ?H :: ?Hs => try iFrameHyp true H; go Hs end in
   match goal with
   | |- of_envs ?Δ ⊢ _ =>
      let Hs := eval cbv in (env_dom (env_spatial Δ)) in go Hs
@@ -236,7 +239,7 @@ Tactic Notation "iFrame" constr(Hs) :=
     | SelPure :: ?Hs => iFrameAnyPure; go Hs
     | SelPersistent :: ?Hs => iFrameAnyPersistent; go Hs
     | SelSpatial :: ?Hs => iFrameAnySpatial; go Hs
-    | SelName ?H :: ?Hs => iFrameHyp H; go Hs
+    | SelName ?b ?H :: ?Hs => iFrameHyp b H; go Hs
     end
   in let Hs := sel_pat.parse Hs in go Hs.
 Tactic Notation "iFrame" "(" constr(t1) ")" constr(Hs) :=
@@ -322,7 +325,7 @@ Local Tactic Notation "iSpecializePat" constr(H) constr(pat) :=
          |(*goal*)
          |go H1 pats]
     | SGoal (SpecGoal ?m ?lr ?Hs_frame ?Hs) :: ?pats =>
-       let Hs' := eval cbv in (if lr then Hs else Hs_frame ++ Hs) in
+       let Hs' := eval cbv in (if lr then Hs else (snd <$> Hs_frame) ++ Hs) in
        eapply tac_specialize_assert with _ _ _ H1 _ lr Hs' _ _ _ _;
          [env_cbv; reflexivity || fail "iSpecialize:" H1 "not found"
          |solve_to_wand H1
@@ -674,7 +677,7 @@ Local Tactic Notation "iDestructHyp" constr(H) "as" constr(pat) :=
     lazymatch pat with
     | IAnom => idtac
     | IDrop => iClear Hz
-    | IFrame => iFrame Hz
+    | IFrame ?b => iFrameHyp b Hz
     | IName ?y => iRename Hz into y
     | IList [[]] => iExFalso; iExact Hz
     | IList [[?pat1; IDrop]] => iAndDestructChoice Hz as true Hz; go Hz pat1
@@ -696,7 +699,7 @@ Local Tactic Notation "iDestructHyp" constr(H) "as" constr(pat) :=
       end
     | ISimpl :: ?pats => simpl; find_pat found pats
     | IClear ?H :: ?pats => iClear H; find_pat found pats
-    | IClearFrame ?H :: ?pats => iFrame H; find_pat found pats
+    | IClearFrame ?b ?H :: ?pats => iFrameHyp b H; find_pat found pats
     | ?pat :: ?pats =>
        lazymatch found with
        | false => go H pat; find_pat true pats
@@ -823,7 +826,7 @@ Tactic Notation "iIntros" constr(pat) :=
     (* Clearing and simplifying introduction patterns *)
     | ISimpl :: ?pats => simpl; go pats
     | IClear ?H :: ?pats => iClear H; go pats
-    | IClearFrame ?H :: ?pats => iFrame H; go pats
+    | IClearFrame ?b ?H :: ?pats => iFrameHyp b H; go pats
     (* Introduction + destruct *)
     | IAlwaysElim ?pat :: ?pats =>
        let H := iFresh in iIntro #H; iDestructHyp H as pat; go pats
@@ -1253,7 +1256,7 @@ Tactic Notation "iAssertCore" open_constr(Q)
        |apply _ || fail "iAssert:" Q "not persistent"
        |tac H]
   | [SGoal (SpecGoal ?m ?lr ?Hs_frame ?Hs)] =>
-     let Hs' := eval cbv in (if lr then Hs else Hs_frame ++ Hs) in
+     let Hs' := eval cbv in (if lr then Hs else (snd <$> Hs_frame) ++ Hs) in
      match eval cbv in (p && negb m) with
      | false =>
        eapply tac_assert with _ _ _ lr Hs' H Q _;

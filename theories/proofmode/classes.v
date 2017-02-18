@@ -72,6 +72,16 @@ Class Frame {M} (R P Q : uPred M) := frame : R ∗ Q ⊢ P.
 Arguments frame {_} _ _ _ {_}.
 Hint Mode Frame + ! ! - : typeclass_instances.
 
+Class MaybeFrame {M} (R P Q : uPred M) := maybe_frame : R ∗ Q ⊢ P.
+Arguments maybe_frame {_} _ _ _ {_}.
+Hint Mode MaybeFrame + ! ! - : typeclass_instances.
+
+Instance maybe_frame_frame {M} (R P Q : uPred M) : Frame R P Q → MaybeFrame R P Q.
+Proof. done. Qed.
+Lemma maybe_frame_default {M} (R P : uPred M) : MaybeFrame R P P.
+Proof. apply sep_elim_r. Qed.
+Hint Resolve maybe_frame_default : strong_frame.
+
 Class FromOr {M} (P Q1 Q2 : uPred M) := from_or : Q1 ∨ Q2 ⊢ P.
 Arguments from_or {_} _ _ _ {_}.
 Hint Mode FromOr + ! - - : typeclass_instances.

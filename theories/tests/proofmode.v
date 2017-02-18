@@ -146,3 +146,11 @@ Proof. eauto with iFrame. Qed.
 Lemma demo_17 (M : ucmraT) (P Q R : uPred M) `{!PersistentP R} :
   P -∗ Q -∗ R -∗ R ∗ Q ∗ P ∗ R ∨ False.
 Proof. iIntros "HP HQ #HR". iCombine "HR HQ HP HR" as "H". auto. Qed.
+
+Lemma demo_18 (M : ucmraT) (P Q R : uPred M) :
+  P -∗ Q -∗ R -∗ (P ∗ Q ∨ R ∗ False).
+Proof.
+  iIntros "^$ HQ HR {^$HR}".
+  iAssert (Q ∨ False)%I with "[^$HQ]" as "[HQ|[]]".
+  iFrame "^HQ".
+Qed.

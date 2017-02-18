@@ -6,7 +6,7 @@ Inductive intro_pat :=
   | IName : string → intro_pat
   | IAnom : intro_pat
   | IDrop : intro_pat
-  | IFrame : intro_pat
+  | IFrame : bool → intro_pat
   | IList : list (list intro_pat) → intro_pat
   | IPureElim : intro_pat
   | IAlwaysElim : intro_pat → intro_pat
@@ -18,7 +18,7 @@ Inductive intro_pat :=
   | IForall : intro_pat
   | IAll : intro_pat
   | IClear : string → intro_pat
-  | IClearFrame : string → intro_pat.
+  | IClearFrame : bool → string → intro_pat.
 
 Module intro_pat.
 Inductive stack_item :=
@@ -73,7 +73,8 @@ Fixpoint parse_go (ts : list token) (k : stack) : option stack :=
   | TName "_" :: ts => parse_go ts (SPat IDrop :: k)
   | TName s :: ts => parse_go ts (SPat (IName s) :: k)
   | TAnom :: ts => parse_go ts (SPat IAnom :: k)
-  | TFrame :: ts => parse_go ts (SPat IFrame :: k)
+  | THat :: TFrame :: ts => parse_go ts (SPat (IFrame true) :: k)
+  | TFrame :: ts => parse_go ts (SPat (IFrame false) :: k)
   | TBracketL :: ts => parse_go ts (SList :: k)
   | TBar :: ts => parse_go ts (SBar :: k)
   | TBracketR :: ts => close_list k [] [] ≫= parse_go ts
@@ -94,7 +95,8 @@ Fixpoint parse_go (ts : list token) (k : stack) : option stack :=
   end
 with parse_clear (ts : list token) (k : stack) : option stack :=
   match ts with
-  | TFrame :: TName s :: ts => parse_clear ts (SPat (IClearFrame s) :: k)
+  | THat :: TFrame :: TName s :: ts => parse_clear ts (SPat (IClearFrame true s) :: k)
+  | TFrame :: TName s :: ts => parse_clear ts (SPat (IClearFrame false s) :: k)
   | TName s :: ts => parse_clear ts (SPat (IClear s) :: k)
   | TBraceR :: ts => parse_go ts k
   | _ => None
