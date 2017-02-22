@@ -1,4 +1,4 @@
-From stdpp Require Export strings.
+From fast_string Require Export fast_string_lib.
 From iris.proofmode Require Import tokens.
 Set Default Proof Using "Type".
 

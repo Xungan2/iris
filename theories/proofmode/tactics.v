@@ -3,12 +3,11 @@ From iris.proofmode Require Import intro_patterns spec_patterns sel_patterns.
 From iris.base_logic Require Export base_logic.
 From iris.proofmode Require Export classes notation.
 From iris.proofmode Require Import class_instances.
-From stdpp Require Import stringmap hlist.
-From iris.proofmode Require Import strings.
+From stdpp Require Import hlist.
 Set Default Proof Using "Type".
 
 Declare Reduction env_cbv := cbv [
-  beq ascii_beq string_beq
+  char_beq char_list_beq string_beq
   env_lookup env_lookup_delete env_delete env_app env_replace env_dom
   env_persistent env_spatial env_spatial_is_nil envs_dom
   envs_lookup envs_lookup_delete envs_delete envs_snoc envs_app

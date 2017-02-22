@@ -1,6 +1,6 @@
 From iris.program_logic Require Export ectx_language ectxi_language.
 From iris.algebra Require Export ofe.
-From stdpp Require Export strings.
+From fast_string Require Export fast_string_lib.
 From stdpp Require Import gmap.
 Set Default Proof Using "Type".
 

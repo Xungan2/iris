@@ -1,4 +1,4 @@
-From stdpp Require Export strings.
+From fast_string Require Export fast_string_lib.
 From iris.proofmode Require Import tokens.
 Set Default Proof Using "Type".
 
@@ -70,7 +70,7 @@ Fixpoint close_conj_list (k : stack)
 Fixpoint parse_go (ts : list token) (k : stack) : option stack :=
   match ts with
   | [] => Some k
-  | TName "_" :: ts => parse_go ts (SPat IDrop :: k)
+  | TName (String ["_"%char]) :: ts => parse_go ts (SPat IDrop :: k)
   | TName s :: ts => parse_go ts (SPat (IName s) :: k)
   | TAnom :: ts => parse_go ts (SPat IAnom :: k)
   | TFrame :: ts => parse_go ts (SPat IFrame :: k)

@@ -1,5 +1,5 @@
 From iris.proofmode Require Import coq_tactics environments.
-From stdpp Require Export strings.
+From fast_string Require Export fast_string_lib.
 Set Default Proof Using "Type".
 
 Delimit Scope proof_scope with env.

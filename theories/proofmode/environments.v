@@ -1,7 +1,5 @@
-From stdpp Require Export strings.
-From iris.proofmode Require Import strings.
+From fast_string Require Export fast_string_lib.
 From iris.algebra Require Export base.
-From stdpp Require Import stringmap.
 Set Default Proof Using "Type".
 
 Inductive env (A : Type) : Type :=
