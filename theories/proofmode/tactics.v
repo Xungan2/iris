@@ -177,7 +177,8 @@ Local Ltac iFrameFinish :=
 Local Ltac iFramePure t :=
   let φ := type of t in
   eapply (tac_frame_pure _ _ _ _ t);
-    [apply _ || fail "iFrame: cannot frame" φ
+    [typeclasses eauto with typeclass_instances strong_frame
+     || fail "iFrame: cannot frame" φ
     |iFrameFinish].
 
 Local Ltac iFrameHyp strong H :=
