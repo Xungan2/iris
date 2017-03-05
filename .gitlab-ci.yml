@@ -23,6 +23,7 @@ iris-coq8.6:
   - master
   - ci
   - timing
+  - strong_frame
   artifacts:
     paths:
     - build-time.txt
