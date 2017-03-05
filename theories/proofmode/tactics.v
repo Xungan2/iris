@@ -182,14 +182,19 @@ Local Ltac iFramePure t :=
     |iFrameFinish].
 
 Local Ltac iFrameHyp strong H :=
-  eapply tac_frame with _ H _ _ _;
-    [env_cbv; reflexivity || fail "iFrame:" H "not found"
+  (* Create an evar so we can remember whether the hypothesis is persistent. If
+  it is, we won't drop the hypothesis anyway, so we can use strong framing
+  safely. *)
+  let q := fresh in evar (q : bool);
+  eapply tac_frame with _ H q _ _;
+    [env_cbv; apply: reflexivity (* reflexivity fails because of the evar *)
+      || fail "iFrame:" H "not found"
     |let R := match goal with |- Frame ?R _ _ => R end in
-     lazymatch strong with
+     lazymatch eval compute in (q || strong) with
      | false => apply _
      | true => typeclasses eauto with typeclass_instances strong_frame
      end || fail "iFrame: cannot frame" R
-    |iFrameFinish].
+    |unfold q; clear q; iFrameFinish].
 
 Local Ltac iFrameAnyPure :=
   repeat match goal with H : _ |- _ => iFramePure H end.

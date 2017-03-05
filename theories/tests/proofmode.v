@@ -147,10 +147,10 @@ Lemma demo_17 (M : ucmraT) (P Q R : uPred M) `{!PersistentP R} :
   P -∗ Q -∗ R -∗ R ∗ Q ∗ P ∗ R ∨ False.
 Proof. iIntros "HP HQ #HR". iCombine "HR HQ HP HR" as "H". auto. Qed.
 
-Lemma demo_18 (M : ucmraT) (P Q R : uPred M) :
-  P -∗ Q -∗ R -∗ (P ∗ Q ∨ R ∗ False).
+Lemma demo_18 (M : ucmraT) (P Q Q2 R : uPred M) `{!PersistentP Q2}:
+  P -∗ Q -∗ Q2 -∗ R -∗ (P ∗ Q ∗ Q2 ∨ R ∗ False).
 Proof.
-  iIntros "^$ HQ HR {^$HR}".
-  iAssert (Q ∨ False)%I with "[^$HQ]" as "[HQ|[]]".
-  iFrame "^HQ".
+  iIntros "^$ HQ1 #HQ2 HR {^$HR}".
+  iAssert (Q ∨ False)%I with "[^$HQ1]" as "[HQ1|[]]".
+  iFrame "^HQ1 HQ2".
 Qed.
