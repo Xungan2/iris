@@ -26,8 +26,10 @@ Section core.
   Lemma coreP_intro P : P -∗ coreP P.
   Proof. iIntros "HP". by iIntros (Q HQ ->). Qed.
 
+(*
   Global Instance coreP_persistent P : PersistentP (coreP P).
   Proof. rewrite /coreP. apply _. Qed.
+*)
 
   Global Instance coreP_mono : Proper ((⊢) ==> (⊢)) (@coreP M).
   Proof.
@@ -41,6 +43,7 @@ Section core.
   Lemma coreP_elim P : PersistentP P → coreP P -∗ P.
   Proof. rewrite /coreP. iIntros (?) "HCP". unshelve iApply ("HCP" $! P); auto. Qed.
 
+(*
   Lemma coreP_wand P Q :
     (coreP P ⊢ Q) ↔ (P ⊢ □ Q).
   Proof.
@@ -50,4 +53,5 @@ Section core.
     - iIntros (HPQ) "HcP". iDestruct (coreP_mono _ _ HPQ with "HcP") as "HcQ".
       iDestruct (coreP_elim with "HcQ") as "#HQ". done.
   Qed.
+*)
 End core.
