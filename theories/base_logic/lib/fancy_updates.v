@@ -140,6 +140,45 @@ Proof.
   apply (big_opS_forall (λ P Q, P ={E}=∗ Q)); auto using fupd_intro.
   intros P1 P2 HP Q1 Q2 HQ. by rewrite HP HQ -fupd_sep.
 Qed.
+
+Lemma fupd_plain' {E1 E2 E2'} P Q `{!PlainP P} :
+  E1 ⊆ E2 →
+  (Q ={E1, E2'}=∗ P) → (|={E1, E2}=> Q) ⊢ |={E1}=> ((|={E1, E2}=> Q) ∗ P).
+Proof.
+  iIntros (HE HQP) "HQ".
+  iPoseProof (HQP) as "HQP".
+  apply subseteq_disjoint_union_L in HE; destruct HE as [E3 [? HE]]; subst.
+  rewrite fupd_eq /fupd_def.
+  iIntros "H". iMod ("HQ" with "H") as "H".
+  iMod "H" as "(Hws & HE2 & HQ)".
+  rewrite ownE_op; trivial; iDestruct "HE2" as "[HE1 HE3]".
+  iAssert (◇ P)%I with "[HQ Hws HE1]" as "#HP".
+  { iApply bupd_plain; eauto.
+    by iMod ("HQP" with "HQ [$]") as "[_ [_ HP]]". }
+  iModIntro. iMod "HP".
+  iModIntro; iFrame; auto.
+Qed.
+
+Lemma fupd_plain {E1 E2} P Q `{!PlainP P} :
+  E1 ⊆ E2 → (Q ⊢ P) → (|={E1, E2}=> Q) ⊢ |={E1}=> ((|={E1, E2}=> Q) ∗ P).
+Proof.
+  iIntros (HE HQP) "HQ".
+  iApply (fupd_plain' with "HQ"); auto.
+  by iIntros "?"; iApply fupd_intro; iApply HQP.
+Qed.
+
+Lemma later_fupd_plain {E} P `{Hpl: !PlainP P} :
+  (▷ |={E}=> P) ⊢ |={E}=> ▷ ◇ P.
+Proof.
+  iIntros "HP". rewrite fupd_eq /fupd_def.
+  iIntros "[Hs He]".
+  iAssert (▷ ◇ P)%I with "[-]" as "#HP'".
+  { iNext. iApply bupd_plain; eauto.
+    iMod ("HP" with "[$]") as "HP".
+    iModIntro. iMod "HP" as "(_&_&HP)". by iModIntro. }
+  by iFrame.
+Qed.
+
 End fupd.
 
 (** Proofmode class instances *)
