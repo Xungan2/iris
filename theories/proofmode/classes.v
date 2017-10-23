@@ -32,6 +32,11 @@ Class IntoPersistentP {M} (p : bool) (P Q : uPred M) :=
 Arguments into_persistentP {_} _ _ _ {_}.
 Hint Mode IntoPersistentP + + ! - : typeclass_instances.
 
+Class FromPersistentP {M} (p : bool) (P Q : uPred M) :=
+  from_persistentP : (if p then ☃ Q else □ Q) ⊢ P.
+Arguments from_persistentP {_} _ _ _ {_}.
+Hint Mode FromPersistentP + - ! - : typeclass_instances.
+
 (* The class [IntoLaterN] has only two instances:
 
 - The default instance [IntoLaterN n P P], i.e. [▷^n P -∗ P]

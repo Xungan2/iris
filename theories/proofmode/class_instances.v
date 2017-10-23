@@ -156,6 +156,12 @@ Global Instance into_persistentP_persistent P :
   PersistentP P → IntoPersistentP false P P | 100.
 Proof. done. Qed.
 
+(* FromPersistentP *)
+Global Instance from_persistentP_always P : FromPersistentP false (□ P) P.
+Proof. by rewrite /FromPersistentP. Qed.
+Global Instance from_persistentP_plainly P : FromPersistentP true (☃ P) P.
+Proof. by rewrite /FromPersistentP. Qed.
+
 (* IntoLater *)
 Global Instance into_laterN_later n P Q :
   IntoLaterN n P Q → IntoLaterN' (S n) (▷ P) Q.
