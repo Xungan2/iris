@@ -1004,14 +1004,15 @@ Qed.
 (* Plain *)
 Global Instance pure_plain φ : PlainP (⌜φ⌝ : uPred M)%I.
 Proof. by rewrite /PlainP plainly_pure. Qed.
-Global Instance pure_impl_plain φ Q : PlainP Q → PlainP (⌜φ⌝ → Q)%I.
+Global Instance impl_plain P Q : PlainP P → PlainP Q → PlainP (P → Q).
 Proof.
-  rewrite /PlainP pure_impl_forall plainly_forall. auto using forall_mono.
+  rewrite /PlainP=> HP HQ.
+  by rewrite {2}HP -plainly_impl_plainly -HQ plainly_elim.
 Qed.
-Global Instance pure_wand_plain φ Q : PlainP Q → PlainP (⌜φ⌝ -∗ Q)%I.
+Global Instance wand_plain P Q : PlainP P → PlainP Q → PlainP (P -∗ Q)%I.
 Proof.
-  rewrite /PlainP -always_impl_wand pure_impl_forall plainly_forall.
-  auto using forall_mono.
+  rewrite /PlainP=> HP HQ.
+  by rewrite {2}HP -{1}(plainly_elim P) !wand_impl_plainly -plainly_impl_plainly -HQ.
 Qed.
 Global Instance plainly_plain P : PlainP (☃ P).
 Proof. by intros; apply plainly_intro'. Qed.
@@ -1051,16 +1052,17 @@ Proof. destruct mx; apply _. Qed.
 (* Persistence *)
 Global Instance pure_persistent φ : PersistentP (⌜φ⌝ : uPred M)%I.
 Proof. by rewrite /PersistentP always_pure. Qed.
-Global Instance pure_impl_persistent φ Q :
-  PersistentP Q → PersistentP (⌜φ⌝ → Q)%I.
+Global Instance impl_persistent P Q :
+  PlainP P → PersistentP Q → PersistentP (P → Q).
 Proof.
-  rewrite /PersistentP pure_impl_forall always_forall. auto using forall_mono.
+  rewrite /PlainP /PersistentP=> HP HQ.
+  rewrite {2}HP -always_impl_plainly. by rewrite -HQ plainly_elim.
 Qed.
-Global Instance pure_wand_persistent φ Q :
-  PersistentP Q → PersistentP (⌜φ⌝ -∗ Q)%I.
+Global Instance wand_persistent P Q :
+  PlainP P → PersistentP Q → PersistentP (P -∗ Q)%I.
 Proof.
-  rewrite /PersistentP -always_impl_wand pure_impl_forall always_forall.
-  auto using forall_mono.
+  rewrite /PlainP /PersistentP=> HP HQ.
+  by rewrite {2}HP -{1}(plainly_elim P) !wand_impl_plainly -always_impl_plainly -HQ.
 Qed.
 Global Instance plainly_persistent P : PersistentP (☃ P).
 Proof. by rewrite /PersistentP always_plainly. Qed.
