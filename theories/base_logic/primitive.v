@@ -97,8 +97,9 @@ Definition uPred_wand {M} := unseal uPred_wand_aux M.
 Definition uPred_wand_eq :
   @uPred_wand = @uPred_wand_def := seal_eq uPred_wand_aux.
 
-Program Definition uPred_always_def {M} (c : bool) (P : uPred M) : uPred M :=
-  {| uPred_holds n x := P n (if c then core x else ε) |}.
+Inductive strength := Weak | Strong.
+Program Definition uPred_always_def {M} (c : strength) (P : uPred M) : uPred M :=
+  {| uPred_holds n x := P n (if c is Weak return _ then core x else ε) |}.
 Next Obligation.
   intros M []; naive_solver eauto using uPred_mono, @cmra_core_monoN.
 Qed.
@@ -181,10 +182,8 @@ Notation "∃ x .. y , P" :=
   (at level 200, x binder, y binder, right associativity) : uPred_scope.
 Notation "□{ c } P" := (uPred_always c P)
   (at level 20, c at next level, right associativity, format "□{ c }  P") : uPred_scope.
-
-Notation "□ P" := (□{true} P)%I
+Notation "□ P" := (□{Weak} P)%I
   (at level 20, right associativity) : uPred_scope.
-
 Notation "▷ P" := (uPred_later P)
   (at level 20, right associativity) : uPred_scope.
 Infix "≡" := uPred_internal_eq : uPred_scope.
@@ -436,7 +435,7 @@ Proof.
   intros HP; unseal; split=> n x ? /=.
   apply HP; destruct c; auto using ucmra_unit_validN, cmra_core_validN.
 Qed.
-Lemma always_mask_mono P : □{false} P ⊢ □ P.
+Lemma always_mask_mono P : □{Strong} P ⊢ □ P.
 Proof. unseal; split; simpl; eauto using uPred_mono, @ucmra_unit_leastN. Qed.
 Lemma always_elim' P : □ P ⊢ P.
 Proof.
@@ -451,19 +450,19 @@ Proof. by unseal. Qed.
 Lemma always_exist_1 {A} c (Ψ : A → uPred M) : (□{c} ∃ a, Ψ a) ⊢ (∃ a, □{c} Ψ a).
 Proof. by unseal. Qed.
 
-Lemma prop_ext P Q : □{false} ((P → Q) ∧ (Q → P)) ⊢ P ≡ Q.
+Lemma prop_ext P Q : □{Strong} ((P → Q) ∧ (Q → P)) ⊢ P ≡ Q.
 Proof.
   unseal; split=> n x ? /= HPQ; split=> n' x' ? HP;
     split; eapply HPQ; eauto using @ucmra_unit_least.
 Qed.
 
-Lemma always_and_sep_l_1' P Q : □{true} P ∧ Q ⊢ □{true} P ∗ Q.
+Lemma always_and_sep_l_1' P Q : □ P ∧ Q ⊢ □ P ∗ Q.
 Proof.
   unseal; split=> n x ? [??]; exists (core x), x; simpl in *.
   by rewrite cmra_core_l cmra_core_idemp.
 Qed.
 
-Lemma always_impl_always c P Q : (□{false} P → □{c} Q) ⊢ □{c} (□{false} P → Q).
+Lemma always_impl_always c P Q : (□{Strong} P → □{c} Q) ⊢ □{c} (□{Strong} P → Q).
 Proof.
   unseal; split=> /= n x ? HPQ n' x' ????. destruct c.
   - eapply uPred_mono with (core x), cmra_included_includedN; auto.
@@ -541,7 +540,7 @@ Lemma cmra_valid_intro {A : cmraT} (a : A) : ✓ a → uPred_valid (M:=M) (✓ a
 Proof. unseal=> ?; split=> n x ? _ /=; by apply cmra_valid_validN. Qed.
 Lemma cmra_valid_elim {A : cmraT} (a : A) : ¬ ✓{0} a → ✓ a ⊢ False.
 Proof. unseal=> Ha; split=> n x ??; apply Ha, cmra_validN_le with n; auto. Qed.
-Lemma always_cmra_valid_1' {A : cmraT} (a : A) : ✓ a ⊢ □{false} ✓ a.
+Lemma always_cmra_valid_1' {A : cmraT} (a : A) : ✓ a ⊢ □{Strong} ✓ a.
 Proof. by unseal. Qed.
 Lemma cmra_valid_weaken {A : cmraT} (a b : A) : ✓ (a ⋅ b) ⊢ ✓ a.
 Proof. unseal; split=> n x _; apply cmra_validN_op_l. Qed.
@@ -578,7 +577,7 @@ Proof.
   exists (y ⋅ x3); split; first by rewrite -assoc.
   exists y; eauto using cmra_includedN_l.
 Qed.
-Lemma bupd_always P : (|==> □{false} P) ⊢ P.
+Lemma bupd_always P : (|==> □{Strong} P) ⊢ P.
 Proof.
   unseal; split => n x Hnx /= Hng.
   destruct (Hng n ε) as [? [_ Hng']]; try rewrite right_id; auto.

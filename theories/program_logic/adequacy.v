@@ -106,7 +106,7 @@ Proof.
   iModIntro; iNext; iMod "H" as ">?". by iApply IH.
 Qed.
 
-Lemma bupd_iter_laterN_mono n P Q `{!PersistentP false Q} :
+Lemma bupd_iter_laterN_mono n P Q `{!PersistentP Strong Q} :
   (P ⊢ Q) → Nat.iter n (λ P, |==> ▷ P)%I P ⊢ ▷^n Q.
 Proof.
   intros HPQ. induction n as [|n IH]=> //=. by rewrite IH bupd_persistent.

@@ -5,7 +5,7 @@ Import uPred.
 
 (** The "core" of an assertion is its maximal persistent part. *)
 Definition coreP {M : ucmraT} (P : uPred M) : uPred M :=
-  (∀ Q, □{false} (Q → □ Q) → □{false} (P → Q) → Q)%I.
+  (∀ Q, □{Strong} (Q → □ Q) → □{Strong} (P → Q) → Q)%I.
 Instance: Params (@coreP) 1.
 Typeclasses Opaque coreP.
 
@@ -16,7 +16,7 @@ Section core.
   Lemma coreP_intro P : P -∗ coreP P.
   Proof. iIntros "HP". iIntros (Q) "_ HPQ". by iApply "HPQ". Qed.
 
-  Global Instance coreP_persistent P : PersistentP true (coreP P).
+  Global Instance coreP_persistent P : PersistentP Weak (coreP P).
   Proof.
     rewrite /coreP /PersistentP. iIntros "HC".
     iApply always_forall. iIntros (Q). (* FIXME: iIntros should apply always_forall automatically. *)
@@ -36,7 +36,7 @@ Section core.
     iApply ("H" $! Q with "[]"); first done. by rewrite HP.
   Qed.
 
-  Lemma coreP_elim P : PersistentP true P → coreP P -∗ P.
+  Lemma coreP_elim P : PersistentP Weak P → coreP P -∗ P.
   Proof. rewrite /coreP. iIntros (?) "HCP". iApply ("HCP" $! P); auto. Qed.
 
   Lemma coreP_wand P Q : (coreP P ⊢ Q) ↔ (P ⊢ □ Q).

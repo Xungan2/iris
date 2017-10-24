@@ -16,13 +16,13 @@ Notation "▷? p P" := (uPred_laterN (Nat.b2n p) P)
   (at level 20, p at level 9, P at level 20,
    format "▷? p  P") : uPred_scope.
 
-Definition uPred_always_if {M} (c p : bool) (P : uPred M) : uPred M :=
+Definition uPred_always_if {M} (c : strength) (p : bool) (P : uPred M) : uPred M :=
   (if p then □{c} P else P)%I.
 Instance: Params (@uPred_always_if) 2.
 Arguments uPred_always_if _ _ !_ _/.
 Notation "□{ c }? p P" := (uPred_always_if c p P)
   (at level 20, c at next level, p at level 9, P at level 20, format "□{ c }? p  P").
-Notation "□? p P" := (uPred_always_if true p P)
+Notation "□? p P" := (uPred_always_if Weak p P)
   (at level 20, p at level 9, P at level 20, format "□? p  P").
 
 Definition uPred_except_0 {M} (P : uPred M) : uPred M := ▷ False ∨ P.
@@ -36,7 +36,7 @@ Arguments timelessP {_} _ {_}.
 Hint Mode TimelessP + ! : typeclass_instances.
 Instance: Params (@TimelessP) 1.
 
-Class PersistentP {M} (c : bool) (P : uPred M) := persistentP : P ⊢ □{c} P.
+Class PersistentP {M} (c : strength) (P : uPred M) := persistentP : P ⊢ □{c} P.
 Arguments persistentP {_} _ _ {_}.
 Hint Mode PersistentP + + ! : typeclass_instances.
 Instance: Params (@PersistentP) 2.
@@ -743,7 +743,7 @@ Lemma except_0_sep P Q : ◇ (P ∗ Q) ⊣⊢ ◇ P ∗ ◇ Q.
 Proof.
   rewrite /uPred_except_0. apply (anti_symm _).
   - apply or_elim; last by auto.
-    by rewrite -!or_intro_l -(always_pure true) -always_later -always_sep_dup'.
+    by rewrite -!or_intro_l -(always_pure Weak) -always_later -always_sep_dup'.
   - rewrite sep_or_r sep_elim_l sep_or_l; auto.
 Qed.
 Lemma except_0_forall {A} (Φ : A → uPred M) : ◇ (∀ a, Φ a) ⊢ ∀ a, ◇ Φ a.
@@ -840,7 +840,7 @@ Proof.
   apply or_mono, wand_intro_l; first done.
   rewrite -{2}(löb Q); apply impl_intro_l.
   rewrite HQ /uPred_except_0 !and_or_r. apply or_elim; last auto.
-  rewrite -(always_pure true) -always_later always_and_sep_l'.
+  rewrite -(always_pure Weak) -always_later always_and_sep_l'.
   by rewrite assoc (comm _ _ P) -assoc -always_and_sep_l' impl_elim_r wand_elim_r.
 Qed.
 Global Instance forall_timeless {A} (Ψ : A → uPred M) :
@@ -885,7 +885,7 @@ Global Instance limit_preserving_PersistentP
   NonExpansive Φ → LimitPreserving (λ x, PersistentP c (Φ x)).
 Proof. intros. apply limit_preserving_entails; solve_proper. Qed.
 
-Lemma persistent_mask_weaken P : PersistentP false P → PersistentP true P.
+Lemma persistent_strength_weaken P : PersistentP Strong P → PersistentP Weak P.
 Proof. rewrite /PersistentP=> HP. by rewrite {1}HP always_mask_mono. Qed.
 
 Lemma always_always c P `{!PersistentP c P} : □{c} P ⊣⊢ P.
@@ -894,43 +894,43 @@ Lemma always_if_always c p P `{!PersistentP c P} : □{c}?p P ⊣⊢ P.
 Proof. destruct p; simpl; auto using always_always. Qed.
 Lemma always_intro c P Q `{!PersistentP c P} : (P ⊢ Q) → P ⊢ □{c} Q.
 Proof. rewrite -(always_always c P); apply always_intro'. Qed.
-Lemma always_and_sep_l P Q `{!PersistentP true P} : P ∧ Q ⊣⊢ P ∗ Q.
-Proof. by rewrite -(always_always true P) always_and_sep_l'. Qed.
-Lemma always_and_sep_r P Q `{!PersistentP true Q} : P ∧ Q ⊣⊢ P ∗ Q.
-Proof. by rewrite -(always_always true Q) always_and_sep_r'. Qed.
-Lemma always_sep_dup P `{!PersistentP true P} : P ⊣⊢ P ∗ P.
-Proof. by rewrite -(always_always true P) -always_sep_dup'. Qed.
-Lemma always_entails_l P Q `{!PersistentP true Q} : (P ⊢ Q) → P ⊢ Q ∗ P.
-Proof. by rewrite -(always_always true Q); apply always_entails_l'. Qed.
-Lemma always_entails_r P Q `{!PersistentP true Q} : (P ⊢ Q) → P ⊢ P ∗ Q.
-Proof. by rewrite -(always_always true Q); apply always_entails_r'. Qed.
-Lemma always_impl_wand P `{!PersistentP true P} Q : (P → Q) ⊣⊢ (P -∗ Q).
+Lemma always_and_sep_l P Q `{!PersistentP Weak P} : P ∧ Q ⊣⊢ P ∗ Q.
+Proof. by rewrite -(always_always Weak P) always_and_sep_l'. Qed.
+Lemma always_and_sep_r P Q `{!PersistentP Weak Q} : P ∧ Q ⊣⊢ P ∗ Q.
+Proof. by rewrite -(always_always Weak Q) always_and_sep_r'. Qed.
+Lemma always_sep_dup P `{!PersistentP Weak P} : P ⊣⊢ P ∗ P.
+Proof. by rewrite -(always_always Weak P) -always_sep_dup'. Qed.
+Lemma always_entails_l P Q `{!PersistentP Weak Q} : (P ⊢ Q) → P ⊢ Q ∗ P.
+Proof. by rewrite -(always_always Weak Q); apply always_entails_l'. Qed.
+Lemma always_entails_r P Q `{!PersistentP Weak Q} : (P ⊢ Q) → P ⊢ P ∗ Q.
+Proof. by rewrite -(always_always Weak Q); apply always_entails_r'. Qed.
+Lemma always_impl_wand P `{!PersistentP Weak P} Q : (P → Q) ⊣⊢ (P -∗ Q).
 Proof.
   apply (anti_symm _); auto using impl_wand.
   apply impl_intro_l. by rewrite always_and_sep_l wand_elim_r.
 Qed.
 
-Lemma bupd_persistent P `{!PersistentP false P} : (|==> P) ⊢ P.
-Proof. by rewrite -{1}(always_always false P) bupd_always. Qed.
+Lemma bupd_persistent P `{!PersistentP Strong P} : (|==> P) ⊢ P.
+Proof. by rewrite -{1}(always_always Strong P) bupd_always. Qed.
 
 (* Persistence *)
 Global Instance pure_persistent c φ : PersistentP c (⌜φ⌝ : uPred M)%I.
 Proof. by rewrite /PersistentP always_pure. Qed.
 Global Instance impl_persistent c P Q :
-  PersistentP false P → PersistentP c Q → PersistentP c (P → Q).
+  PersistentP Strong P → PersistentP c Q → PersistentP c (P → Q).
 Proof.
   rewrite /PersistentP=> HP HQ.
   rewrite {2}HP -always_impl_always. by rewrite -HQ always_elim.
 Qed.
 Global Instance wand_persistent c P Q :
-  PersistentP false P → PersistentP c Q → PersistentP c (P -∗ Q)%I.
+  PersistentP Strong P → PersistentP c Q → PersistentP c (P -∗ Q)%I.
 Proof.
   rewrite /PersistentP=> HP HQ.
-  by rewrite {2}HP -{1}(always_elim false P) !wand_impl_always -always_impl_always -HQ.
+  by rewrite {2}HP -{1}(always_elim Strong P) !wand_impl_always -always_impl_always -HQ.
 Qed.
 Global Instance always_persistent c P : PersistentP c (□{c} P).
 Proof. by apply always_intro'. Qed.
-Global Instance always_persistent' c P : PersistentP true (□{c} P).
+Global Instance always_persistent' c P : PersistentP Weak (□{c} P).
 Proof. by rewrite /PersistentP always_idemp'. Qed.
 Global Instance and_persistent c P Q :
   PersistentP c P → PersistentP c Q → PersistentP c (P ∧ Q).
@@ -959,7 +959,7 @@ Global Instance except_0_persistent c P : PersistentP c P → PersistentP c (◇
 Proof. by intros; rewrite /PersistentP -except_0_always; apply except_0_mono. Qed.
 Global Instance laterN_persistent c n P : PersistentP c P → PersistentP c (▷^n P).
 Proof. induction n; apply _. Qed.
-Global Instance ownM_persistent : Persistent a → PersistentP true (@uPred_ownM M a).
+Global Instance ownM_persistent : Persistent a → PersistentP Weak (@uPred_ownM M a).
 Proof. intros. by rewrite /PersistentP always_ownM. Qed.
 Global Instance from_option_persistent {A} c P (Ψ : A → uPred M) (mx : option A) :
   (∀ x, PersistentP c (Ψ x)) → PersistentP c P → PersistentP c (from_option Ψ P mx).
@@ -1033,4 +1033,4 @@ the instance at any node in the proof search tree.
 To avoid that, we declare it using a [Hint Immediate], so that it will only be
 used at the leaves of the proof search tree, i.e. when the premise of the hint
 can be derived from just the current context. *)
-Hint Immediate uPred.persistent_mask_weaken : typeclass_instances.
+Hint Immediate uPred.persistent_strength_weaken : typeclass_instances.

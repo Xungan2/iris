@@ -141,7 +141,7 @@ Proof.
   intros P1 P2 HP Q1 Q2 HQ. by rewrite HP HQ -fupd_sep.
 Qed.
 
-Lemma fupd_persistent' {E1 E2 E2'} P Q `{!PersistentP false P} :
+Lemma fupd_persistent' {E1 E2 E2'} P Q `{!PersistentP Strong P} :
   E1 ⊆ E2 →
   (Q ={E1, E2'}=∗ P) → (|={E1, E2}=> Q) ⊢ |={E1}=> ((|={E1, E2}=> Q) ∗ P).
 Proof.
@@ -159,7 +159,7 @@ Proof.
   iModIntro; iFrame; auto.
 Qed.
 
-Lemma fupd_plain {E1 E2} P Q `{!PersistentP false P} :
+Lemma fupd_plain {E1 E2} P Q `{!PersistentP Strong P} :
   E1 ⊆ E2 → (Q ⊢ P) → (|={E1, E2}=> Q) ⊢ |={E1}=> ((|={E1, E2}=> Q) ∗ P).
 Proof.
   iIntros (HE HQP) "HQ".
@@ -167,7 +167,7 @@ Proof.
   by iIntros "?"; iApply fupd_intro; iApply HQP.
 Qed.
 
-Lemma later_fupd_plain {E} P `{Hpl: !PersistentP false P} :
+Lemma later_fupd_plain {E} P `{Hpl: !PersistentP Strong P} :
   (▷ |={E}=> P) ⊢ |={E}=> ▷ ◇ P.
 Proof.
   iIntros "HP". rewrite fupd_eq /fupd_def.

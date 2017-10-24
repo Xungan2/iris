@@ -24,7 +24,7 @@ Section saved_prop.
   Implicit Types γ : gname.
 
   Global Instance saved_prop_persistent γ x :
-    PersistentP true (saved_prop_own γ x).
+    PersistentP Weak (saved_prop_own γ x).
   Proof. rewrite /saved_prop_own; apply _. Qed.
 
   Lemma saved_prop_alloc_strong x (G : gset gname) :
