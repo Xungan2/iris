@@ -32,11 +32,6 @@ Class IntoPersistentP {M} (p : bool) (P Q : uPred M) :=
 Arguments into_persistentP {_} _ _ _ {_}.
 Hint Mode IntoPersistentP + + ! - : typeclass_instances.
 
-Class FromPersistentP {M} (p : bool) (P Q : uPred M) :=
-  from_persistentP : (if p then ☃ Q else □ Q) ⊢ P.
-Arguments from_persistentP {_} _ _ _ {_}.
-Hint Mode FromPersistentP + - ! - : typeclass_instances.
-
 (* The class [IntoLaterN] has only two instances:
 
 - The default instance [IntoLaterN n P P], i.e. [▷^n P -∗ P]
@@ -100,7 +95,8 @@ Lemma mk_from_and_and {M} p (P Q1 Q2 : uPred M) :
   (Q1 ∧ Q2 ⊢ P) → FromAnd p P Q1 Q2.
 Proof. rewrite /FromAnd=><-. destruct p; auto using sep_and. Qed.
 Lemma mk_from_and_persistent {M} (P Q1 Q2 : uPred M) :
-  Or (PersistentP Q1) (PersistentP Q2) → (Q1 ∗ Q2 ⊢ P) → FromAnd true P Q1 Q2.
+  Or (PersistentP true Q1) (PersistentP true Q2) →
+  (Q1 ∗ Q2 ⊢ P) → FromAnd true P Q1 Q2.
 Proof.
   intros [?|?] ?; rewrite /FromAnd.
   - by rewrite always_and_sep_l.

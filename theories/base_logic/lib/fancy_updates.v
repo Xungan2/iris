@@ -141,7 +141,7 @@ Proof.
   intros P1 P2 HP Q1 Q2 HQ. by rewrite HP HQ -fupd_sep.
 Qed.
 
-Lemma fupd_plain' {E1 E2 E2'} P Q `{!PlainP P} :
+Lemma fupd_persistent' {E1 E2 E2'} P Q `{!PersistentP false P} :
   E1 ⊆ E2 →
   (Q ={E1, E2'}=∗ P) → (|={E1, E2}=> Q) ⊢ |={E1}=> ((|={E1, E2}=> Q) ∗ P).
 Proof.
@@ -153,27 +153,27 @@ Proof.
   iMod "H" as "(Hws & HE2 & HQ)".
   rewrite ownE_op; trivial; iDestruct "HE2" as "[HE1 HE3]".
   iAssert (◇ P)%I with "[HQ Hws HE1]" as "#HP".
-  { iApply bupd_plain; eauto.
+  { iApply bupd_persistent; eauto.
     by iMod ("HQP" with "HQ [$]") as "[_ [_ HP]]". }
   iModIntro. iMod "HP".
   iModIntro; iFrame; auto.
 Qed.
 
-Lemma fupd_plain {E1 E2} P Q `{!PlainP P} :
+Lemma fupd_plain {E1 E2} P Q `{!PersistentP false P} :
   E1 ⊆ E2 → (Q ⊢ P) → (|={E1, E2}=> Q) ⊢ |={E1}=> ((|={E1, E2}=> Q) ∗ P).
 Proof.
   iIntros (HE HQP) "HQ".
-  iApply (fupd_plain' with "HQ"); auto.
+  iApply (fupd_persistent' with "HQ"); auto.
   by iIntros "?"; iApply fupd_intro; iApply HQP.
 Qed.
 
-Lemma later_fupd_plain {E} P `{Hpl: !PlainP P} :
+Lemma later_fupd_plain {E} P `{Hpl: !PersistentP false P} :
   (▷ |={E}=> P) ⊢ |={E}=> ▷ ◇ P.
 Proof.
   iIntros "HP". rewrite fupd_eq /fupd_def.
   iIntros "[Hs He]".
   iAssert (▷ ◇ P)%I with "[-]" as "#HP'".
-  { iNext. iApply bupd_plain; eauto.
+  { iNext. iApply bupd_persistent; eauto.
     iMod ("HP" with "[$]") as "HP".
     iModIntro. iMod "HP" as "(_&_&HP)". by iModIntro. }
   by iFrame.

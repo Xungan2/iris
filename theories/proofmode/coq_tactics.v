@@ -189,8 +189,8 @@ Proof.
   destruct (envs_lookup_delete_list js rp _) as [[[q2 Ps'] ?]|] eqn:?; simplify_eq/=.
   rewrite always_if_sep -assoc. destruct q1; simpl.
   - destruct rp.
-    + rewrite envs_lookup_sound //; simpl. by rewrite IH // (always_elim_if q2).
-    + rewrite envs_lookup_persistent_sound //. by rewrite IH // (always_elim_if q2).
+    + rewrite envs_lookup_sound //; simpl. by rewrite IH // (always_elim_if _ q2).
+    + rewrite envs_lookup_persistent_sound //. by rewrite IH // (always_elim_if _ q2).
   - rewrite envs_lookup_sound // IH //; simpl. by rewrite always_if_elim.
 Qed.
 
@@ -302,7 +302,7 @@ Proof.
 Qed.
 
 Lemma env_spatial_is_nil_persistent Δ :
-  env_spatial_is_nil Δ = true → PersistentP Δ.
+  env_spatial_is_nil Δ = true → PersistentP true Δ.
 Proof. intros; destruct Δ as [? []]; simplify_eq/=; apply _. Qed.
 Hint Immediate env_spatial_is_nil_persistent : typeclass_instances.
 
@@ -467,8 +467,8 @@ Lemma tac_löb Δ Δ' i Q :
   envs_app true (Esnoc Enil i (▷ Q)%I) Δ = Some Δ' →
   (Δ' ⊢ Q) → Δ ⊢ Q.
 Proof.
-  intros ?? HQ. rewrite -(always_elim Q) -(löb (□ Q)) -always_later.
-  apply impl_intro_l, (always_intro _ _).
+  intros ?? HQ. rewrite -(always_elim true Q) -(löb (□ Q)) -always_later.
+  apply impl_intro_l, (always_intro _ _ _).
   rewrite envs_app_sound //; simpl.
   by rewrite right_id always_and_sep_l' wand_elim_r HQ.
 Qed.
@@ -476,56 +476,53 @@ Qed.
 (** * Always *)
 Class IntoPlainEnv (Γ1 Γ2 : env (uPred M)) := {
   into_plain_env_subenv : env_subenv Γ2 Γ1;
-  into_plain_env_plain : PlainP ([∗] Γ2);
+  into_plain_env_plain : PersistentP false ([∗] Γ2);
 }.
 Class IntoPersistentEnvs (p : bool) (Δ1 Δ2 : envs M) := {
   into_persistent_envs_persistent :
-    if p then IntoPlainEnv (env_persistent Δ1) (env_persistent Δ2)
-    else env_persistent Δ1 = env_persistent Δ2;
+    if p then env_persistent Δ1 = env_persistent Δ2
+    else IntoPlainEnv (env_persistent Δ1) (env_persistent Δ2);
   into_persistent_envs_spatial : env_spatial Δ2 = Enil
 }.
 
 Global Instance into_plain_env_nil : IntoPlainEnv Enil Enil.
 Proof. constructor. constructor. simpl; apply _. Qed.
 Global Instance into_plain_env_snoc_plain Γ1 Γ2 i P :
-  PlainP P → IntoPlainEnv Γ1 Γ2 →
+  PersistentP false P → IntoPlainEnv Γ1 Γ2 →
   IntoPlainEnv (Esnoc Γ1 i P) (Esnoc Γ2 i P) | 1.
 Proof. intros ? [??]; constructor. by constructor. simpl; apply _. Qed.
 Global Instance into_plain_env_snoc_skip Γ1 Γ2 i P :
   IntoPlainEnv Γ1 Γ2 → IntoPlainEnv (Esnoc Γ1 i P) Γ2 | 2.
 Proof. intros [??]; constructor. by constructor. done. Qed.
 
-Global Instance into_persistent_envs_false Γp Γs :
-  IntoPersistentEnvs false (Envs Γp Γs) (Envs Γp Enil).
+Global Instance into_persistent_envs_true Γp Γs :
+  IntoPersistentEnvs true (Envs Γp Γs) (Envs Γp Enil).
 Proof. by split. Qed.
-Global Instance into_persistent_envs_true Γp1 Γp2 Γs1 :
+Global Instance into_persistent_envs_false Γp1 Γp2 Γs1 :
   IntoPlainEnv Γp1 Γp2 →
-  IntoPersistentEnvs true (Envs Γp1 Γs1) (Envs Γp2 Enil).
+  IntoPersistentEnvs false (Envs Γp1 Γs1) (Envs Γp2 Enil).
 Proof. by split. Qed.
 
-Lemma into_persistent_envs_sound (p : bool) Δ1 Δ2 :
-  IntoPersistentEnvs p Δ1 Δ2 → Δ1 ⊢ (if p then ☃ Δ2 else □ Δ2).
+Lemma into_persistent_envs_sound c Δ1 Δ2 :
+  IntoPersistentEnvs c Δ1 Δ2 → Δ1 ⊢ □{c} Δ2.
 Proof.
   rewrite /of_envs. destruct Δ1 as [Γp1 Γs1], Δ2 as [Γp2 Γs2]=> -[/= Hp ->].
-  apply pure_elim_sep_l=> Hwf. rewrite sep_elim_l. destruct p; simplify_eq/=.
-  - destruct Hp. rewrite right_id plainly_sep plainly_pure.
-    apply sep_intro_True_l; [apply pure_intro|].
-    + destruct Hwf; constructor; eauto using Enil_wf, env_subenv_wf.
-    + rewrite always_elim plainly_always plainly_plainly.
-      by apply big_sepL_submseteq, sublist_submseteq, env_to_list_subenv_proper.
-  - rewrite right_id always_sep always_pure.
-    apply sep_intro_True_l; [apply pure_intro|by rewrite always_always].
+  apply pure_elim_sep_l=> Hwf /=.
+  rewrite sep_elim_l right_id always_sep always_pure. destruct c; simplify_eq/=.
+  - apply sep_intro_True_l; [apply pure_intro|].
     destruct Hwf; constructor; simpl; eauto using Enil_wf.
+    by rewrite always_idemp.
+  - destruct Hp. apply sep_intro_True_l; [apply pure_intro|].
+    + destruct Hwf; constructor; eauto using Enil_wf, env_subenv_wf.
+    + rewrite always_idemp'' -(always_idemp' false) (always_always false).
+      apply always_mono.
+      by apply big_sepL_submseteq, sublist_submseteq, env_to_list_subenv_proper.
 Qed.
 
-Lemma tac_always_intro Δ Δ' p Q Q' :
-  FromPersistentP p Q' Q →
-  IntoPersistentEnvs p Δ Δ' →
-  (Δ' ⊢ Q) → Δ ⊢ Q'.
-Proof.
-  intros ?? HQ. rewrite into_persistent_envs_sound -(from_persistentP _ Q').
-  destruct p; auto using always_mono, plainly_mono.
-Qed.
+Lemma tac_always_intro Δ Δ' c Q :
+  IntoPersistentEnvs c Δ Δ' →
+  (Δ' ⊢ Q) → Δ ⊢ □{c} Q.
+Proof. intros ? <-. by rewrite into_persistent_envs_sound. Qed.
 
 Lemma tac_persistent Δ Δ' i p P P' Q :
   envs_lookup i Δ = Some (p, P) →
@@ -539,12 +536,12 @@ Qed.
 
 (** * Implication and wand *)
 Lemma tac_impl_intro Δ Δ' i P Q :
-  (if env_spatial_is_nil Δ then TCTrue else PersistentP P) →
+  (if env_spatial_is_nil Δ then TCTrue else PersistentP true P) →
   envs_app false (Esnoc Enil i P) Δ = Some Δ' →
   (Δ' ⊢ Q) → Δ ⊢ P → Q.
 Proof.
   intros ?? <-. destruct (env_spatial_is_nil Δ) eqn:?.
-  - rewrite (persistentP Δ) envs_app_sound //; simpl.
+  - rewrite (persistentP true Δ) envs_app_sound //; simpl.
     by rewrite right_id always_wand_impl always_elim.
   - apply impl_intro_l. rewrite envs_app_sound //; simpl.
     by rewrite always_and_sep_l right_id wand_elim_r.
@@ -660,22 +657,22 @@ Qed.
 
 Lemma tac_specialize_assert_persistent Δ Δ' Δ'' j q P1 P2 R Q :
   envs_lookup_delete j Δ = Some (q, R, Δ') →
-  IntoWand false R P1 P2 → PersistentP P1 →
+  IntoWand false R P1 P2 → PersistentP true P1 →
   envs_simple_replace j q (Esnoc Enil j P2) Δ = Some Δ'' →
   (Δ' ⊢ P1) → (Δ'' ⊢ Q) → Δ ⊢ Q.
 Proof.
   intros [? ->]%envs_lookup_delete_Some ??? HP1 <-.
   rewrite envs_lookup_sound //.
   rewrite -(idemp uPred_and (envs_delete _ _ _)).
-  rewrite {1}HP1 (persistentP P1) always_and_sep_l assoc.
+  rewrite {1}HP1 (persistentP _ P1) always_and_sep_l assoc.
   rewrite envs_simple_replace_sound' //; simpl.
-  rewrite right_id (into_wand _ R) (always_elim_if q) -always_if_sep wand_elim_l.
+  rewrite right_id (into_wand _ R) (always_elim_if _ q) -always_if_sep wand_elim_l.
   by rewrite wand_elim_r.
 Qed.
 
 Lemma tac_specialize_persistent_helper Δ Δ' j q P R Q :
   envs_lookup j Δ = Some (q,P) →
-  (Δ ⊢ R) → PersistentP R →
+  (Δ ⊢ R) → PersistentP true R →
   envs_replace j q true (Esnoc Enil j R) Δ = Some Δ' →
   (Δ' ⊢ Q) → Δ ⊢ Q.
 Proof.
@@ -711,7 +708,7 @@ Lemma tac_revert_ih Δ P Q {φ : Prop} (Hφ : φ) :
   (of_envs Δ ⊢ Q).
 Proof.
   rewrite /IntoIH. intros HP ? HPQ.
-  by rewrite -(idemp uPred_and Δ) {1}(persistentP Δ) {1}HP // HPQ impl_elim_r.
+  by rewrite -(idemp uPred_and Δ) {1}(persistentP true Δ) {1}HP // HPQ impl_elim_r.
 Qed.
 
 Lemma tac_assert Δ Δ1 Δ2 Δ2' lr js j P P' Q :
@@ -728,7 +725,7 @@ Qed.
 Lemma tac_assert_persistent Δ Δ1 Δ2 Δ' lr js j P Q :
   envs_split lr js Δ = Some (Δ1,Δ2) →
   envs_app false (Esnoc Enil j P) Δ = Some Δ' →
-  PersistentP P →
+  PersistentP true P →
   (Δ1 ⊢ P) → (Δ' ⊢ Q) → Δ ⊢ Q.
 Proof.
   intros ??? HP <-. rewrite -(idemp uPred_and Δ) {1}envs_split_sound //.

@@ -5,7 +5,7 @@ Import uPred.
 
 (** The "core" of an assertion is its maximal persistent part. *)
 Definition coreP {M : ucmraT} (P : uPred M) : uPred M :=
-  (∀ Q, ☃ (Q → □ Q) → ☃ (P → Q) → Q)%I.
+  (∀ Q, □{false} (Q → □ Q) → □{false} (P → Q) → Q)%I.
 Instance: Params (@coreP) 1.
 Typeclasses Opaque coreP.
 
@@ -16,12 +16,12 @@ Section core.
   Lemma coreP_intro P : P -∗ coreP P.
   Proof. iIntros "HP". iIntros (Q) "_ HPQ". by iApply "HPQ". Qed.
 
-  Global Instance coreP_persistent P : PersistentP (coreP P).
+  Global Instance coreP_persistent P : PersistentP true (coreP P).
   Proof.
     rewrite /coreP /PersistentP. iIntros "HC".
     iApply always_forall. iIntros (Q). (* FIXME: iIntros should apply always_forall automatically. *)
-    iApply always_impl_plainly. iIntros "#HQ".
-    iApply always_impl_plainly. iIntros "#HPQ".
+    iApply always_impl_always. iIntros "#HQ".
+    iApply always_impl_always. iIntros "#HPQ".
     iApply "HQ". iApply "HC"; done.
   Qed.
 
@@ -36,7 +36,7 @@ Section core.
     iApply ("H" $! Q with "[]"); first done. by rewrite HP.
   Qed.
 
-  Lemma coreP_elim P : PersistentP P → coreP P -∗ P.
+  Lemma coreP_elim P : PersistentP true P → coreP P -∗ P.
   Proof. rewrite /coreP. iIntros (?) "HCP". iApply ("HCP" $! P); auto. Qed.
 
   Lemma coreP_wand P Q : (coreP P ⊢ Q) ↔ (P ⊢ □ Q).
@@ -45,6 +45,6 @@ Section core.
     - iIntros (HP) "HP". iDestruct (coreP_intro with "HP") as "#HcP".
       iAlways. by iApply HP.
     - iIntros (HPQ) "HcP". iDestruct (coreP_mono _ _ HPQ with "HcP") as "HcQ".
-      iDestruct (coreP_elim with "HcQ") as "#HQ". done.
+      iApply (coreP_elim with "HcQ").
   Qed.
 End core.

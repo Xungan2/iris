@@ -16,11 +16,13 @@ Notation "▷? p P" := (uPred_laterN (Nat.b2n p) P)
   (at level 20, p at level 9, P at level 20,
    format "▷? p  P") : uPred_scope.
 
-Definition uPred_always_if {M} (p : bool) (P : uPred M) : uPred M :=
-  (if p then □ P else P)%I.
+Definition uPred_always_if {M} (c p : bool) (P : uPred M) : uPred M :=
+  (if p then □{c} P else P)%I.
 Instance: Params (@uPred_always_if) 2.
-Arguments uPred_always_if _ !_ _/.
-Notation "□? p P" := (uPred_always_if p P)
+Arguments uPred_always_if _ _ !_ _/.
+Notation "□{ c }? p P" := (uPred_always_if c p P)
+  (at level 20, c at next level, p at level 9, P at level 20, format "□{ c }? p  P").
+Notation "□? p P" := (uPred_always_if true p P)
   (at level 20, p at level 9, P at level 20, format "□? p  P").
 
 Definition uPred_except_0 {M} (P : uPred M) : uPred M := ▷ False ∨ P.
@@ -34,15 +36,10 @@ Arguments timelessP {_} _ {_}.
 Hint Mode TimelessP + ! : typeclass_instances.
 Instance: Params (@TimelessP) 1.
 
-Class PersistentP {M} (P : uPred M) := persistentP : P ⊢ □ P.
-Arguments persistentP {_} _ {_}.
-Hint Mode PersistentP + ! : typeclass_instances.
-Instance: Params (@PersistentP) 1.
-
-Class PlainP {M} (P : uPred M) := plainP : P ⊢ ☃ P.
-Arguments plainP {_} _ {_}.
-Hint Mode PlainP + ! : typeclass_instances.
-Instance: Params (@PlainP) 1.
+Class PersistentP {M} (c : bool) (P : uPred M) := persistentP : P ⊢ □{c} P.
+Arguments persistentP {_} _ _ {_}.
+Hint Mode PersistentP + + ! : typeclass_instances.
+Instance: Params (@PersistentP) 2.
 
 Module uPred.
 Section derived.
@@ -476,178 +473,105 @@ Proof. by apply forall_intro=> a; rewrite forall_elim. Qed.
 Lemma sep_forall_r {A} (Φ : A → uPred M) Q : (∀ a, Φ a) ∗ Q ⊢ ∀ a, Φ a ∗ Q.
 Proof. by apply forall_intro=> a; rewrite forall_elim. Qed.
 
-(* Plain modality *)
-Global Instance plainly_mono' : Proper ((⊢) ==> (⊢)) (@uPred_plainly M).
-Proof. intros P Q; apply plainly_mono. Qed.
-Global Instance naugth_flip_mono' :
-  Proper (flip (⊢) ==> flip (⊢)) (@uPred_plainly M).
-Proof. intros P Q; apply plainly_mono. Qed.
+(* The always modality *)
+Global Instance always_mono' c : Proper ((⊢) ==> (⊢)) (@uPred_always M c).
+Proof. intros P Q; apply always_mono. Qed.
+Global Instance always_flip_mono' c :
+  Proper (flip (⊢) ==> flip (⊢)) (@uPred_always M c).
+Proof. intros P Q; apply always_mono. Qed.
 
-Lemma plainly_elim P : ☃ P ⊢ P.
-Proof. by rewrite plainly_elim' always_elim. Qed.
-Hint Resolve plainly_mono plainly_elim.
-Lemma plainly_intro' P Q : (☃ P ⊢ Q) → ☃ P ⊢ ☃ Q.
-Proof. intros <-. apply plainly_idemp. Qed.
-Lemma plainly_idemp P : ☃ ☃ P ⊣⊢ ☃ P.
-Proof. apply (anti_symm _); auto using plainly_idemp. Qed.
+Lemma always_elim c P : □{c} P ⊢ P.
+Proof. destruct c; by rewrite ?always_mask_mono always_elim'. Qed.
+Hint Resolve always_elim always_mono.
+Lemma always_intro' c P Q : (□{c} P ⊢ Q) → □{c} P ⊢ □{c} Q.
+Proof. intros <-. apply always_idemp_2. Qed.
+Lemma always_idemp c P : □{c} □{c} P ⊣⊢ □{c} P.
+Proof. apply (anti_symm _); auto using always_idemp_2. Qed.
 
-Lemma always_plainly P : □ ☃ P ⊣⊢ ☃ P.
+Lemma always_idemp' c P : □ □{c} P ⊣⊢ □{c} P.
 Proof.
   apply (anti_symm _); auto using always_elim.
-  by rewrite -plainly_elim' plainly_idemp.
+  destruct c; [|rewrite -always_mask_mono]; by rewrite always_idemp.
 Qed.
-Lemma plainly_always P : ☃ □ P ⊣⊢ ☃ P.
+Lemma always_idemp'' c P : □{c} □ P ⊣⊢ □{c} P.
 Proof.
-  apply (anti_symm _); auto using plainly_mono, always_elim.
-  by rewrite -plainly_elim' plainly_idemp.
+  apply (anti_symm _); auto using always_elim.
+  destruct c; [|rewrite -always_mask_mono]; by rewrite always_idemp.
 Qed.
 
-Lemma plainly_pure φ : ☃ ⌜φ⌝ ⊣⊢ ⌜φ⌝.
+Lemma always_pure c φ : □{c} ⌜φ⌝ ⊣⊢ ⌜φ⌝.
 Proof.
   apply (anti_symm _); auto.
   apply pure_elim'=> Hφ.
-  trans (∀ x : False, ☃ True : uPred M)%I; [by apply forall_intro|].
-  rewrite plainly_forall_2. auto using plainly_mono, pure_intro.
+  trans (∀ x : False, □{c} True : uPred M)%I; [by apply forall_intro|].
+  rewrite always_forall_2. auto using always_mono, pure_intro.
 Qed.
-Lemma plainly_forall {A} (Ψ : A → uPred M) : (☃ ∀ a, Ψ a) ⊣⊢ (∀ a, ☃ Ψ a).
-Proof.
-  apply (anti_symm _); auto using plainly_forall_2.
-  apply forall_intro=> x. by rewrite (forall_elim x).
-Qed.
-Lemma plainly_exist {A} (Ψ : A → uPred M) : (☃ ∃ a, Ψ a) ⊣⊢ (∃ a, ☃ Ψ a).
-Proof.
-  apply (anti_symm _); auto using plainly_exist_1.
-  apply exist_elim=> x. by rewrite (exist_intro x).
-Qed.
-Lemma plainly_and P Q : ☃ (P ∧ Q) ⊣⊢ ☃ P ∧ ☃ Q.
-Proof. rewrite !and_alt plainly_forall. by apply forall_proper=> -[]. Qed.
-Lemma plainly_or P Q : ☃ (P ∨ Q) ⊣⊢ ☃ P ∨ ☃ Q.
-Proof. rewrite !or_alt plainly_exist. by apply exist_proper=> -[]. Qed.
-Lemma plainly_impl P Q : ☃ (P → Q) ⊢ ☃ P → ☃ Q.
-Proof.
-  apply impl_intro_l; rewrite -plainly_and.
-  apply plainly_mono, impl_elim with P; auto.
-Qed.
-Lemma plainly_internal_eq {A:ofeT} (a b : A) : ☃ (a ≡ b) ⊣⊢ a ≡ b.
-Proof.
-  apply (anti_symm (⊢)); auto using always_elim.
-  apply (internal_eq_rewrite a b (λ b, ☃ (a ≡ b))%I); auto.
-  { intros n; solve_proper. }
-  rewrite -(internal_eq_refl a) plainly_pure; auto.
-Qed.
-
-Lemma plainly_and_sep_l_1 P Q : ☃ P ∧ Q ⊢ ☃ P ∗ Q.
-Proof. by rewrite -always_plainly always_and_sep_l_1. Qed.
-Lemma plainly_and_sep_l' P Q : ☃ P ∧ Q ⊣⊢ ☃ P ∗ Q.
-Proof. apply (anti_symm (⊢)); auto using plainly_and_sep_l_1. Qed.
-Lemma plainly_and_sep_r' P Q : P ∧ ☃ Q ⊣⊢ P ∗ ☃ Q.
-Proof. by rewrite !(comm _ P) plainly_and_sep_l'. Qed.
-Lemma plainly_sep_dup' P : ☃ P ⊣⊢ ☃ P ∗ ☃ P.
-Proof. by rewrite -plainly_and_sep_l' idemp. Qed.
-
-Lemma plainly_and_sep P Q : ☃ (P ∧ Q) ⊣⊢ ☃ (P ∗ Q).
-Proof.
-  apply (anti_symm (⊢)); auto.
-  rewrite -{1}plainly_idemp plainly_and plainly_and_sep_l'; auto.
-Qed.
-Lemma plainly_sep P Q : ☃ (P ∗ Q) ⊣⊢ ☃ P ∗ ☃ Q.
-Proof. by rewrite -plainly_and_sep -plainly_and_sep_l' plainly_and. Qed.
-
-Lemma plainly_wand P Q : ☃ (P -∗ Q) ⊢ ☃ P -∗ ☃ Q.
-Proof. by apply wand_intro_r; rewrite -plainly_sep wand_elim_l. Qed.
-Lemma plainly_wand_impl P Q : ☃ (P -∗ Q) ⊣⊢ ☃ (P → Q).
-Proof.
-  apply (anti_symm (⊢)); [|by rewrite -impl_wand].
-  apply plainly_intro', impl_intro_r.
-  by rewrite plainly_and_sep_l' plainly_elim wand_elim_l.
-Qed.
-Lemma wand_impl_plainly P Q : (☃ P -∗ Q) ⊣⊢ (☃ P → Q).
-Proof.
-  apply (anti_symm (⊢)); [|by rewrite -impl_wand].
-  apply impl_intro_l. by rewrite plainly_and_sep_l' wand_elim_r.
-Qed.
-Lemma plainly_entails_l' P Q : (P ⊢ ☃ Q) → P ⊢ ☃ Q ∗ P.
-Proof. intros; rewrite -plainly_and_sep_l'; auto. Qed.
-Lemma plainly_entails_r' P Q : (P ⊢ ☃ Q) → P ⊢ P ∗ ☃ Q.
-Proof. intros; rewrite -plainly_and_sep_r'; auto. Qed.
-
-Lemma plainly_laterN n P : ☃ ▷^n P ⊣⊢ ▷^n ☃ P.
-Proof. induction n as [|n IH]; simpl; auto. by rewrite plainly_later IH. Qed.
-
-(* Always derived *)
-Hint Resolve always_mono always_elim.
-Global Instance always_mono' : Proper ((⊢) ==> (⊢)) (@uPred_always M).
-Proof. intros P Q; apply always_mono. Qed.
-Global Instance always_flip_mono' :
-  Proper (flip (⊢) ==> flip (⊢)) (@uPred_always M).
-Proof. intros P Q; apply always_mono. Qed.
-
-Lemma always_intro' P Q : (□ P ⊢ Q) → □ P ⊢ □ Q.
-Proof. intros <-. apply always_idemp_2. Qed.
-Lemma always_idemp P : □ □ P ⊣⊢ □ P.
-Proof. apply (anti_symm _); auto using always_idemp_2. Qed.
-
-Lemma always_pure φ : □ ⌜φ⌝ ⊣⊢ ⌜φ⌝.
-Proof. by rewrite -plainly_pure always_plainly. Qed.
-Lemma always_forall {A} (Ψ : A → uPred M) : (□ ∀ a, Ψ a) ⊣⊢ (∀ a, □ Ψ a).
+Lemma always_forall {A} c (Ψ : A → uPred M) : (□{c} ∀ a, Ψ a) ⊣⊢ (∀ a, □{c} Ψ a).
 Proof.
   apply (anti_symm _); auto using always_forall_2.
   apply forall_intro=> x. by rewrite (forall_elim x).
 Qed.
-Lemma always_exist {A} (Ψ : A → uPred M) : (□ ∃ a, Ψ a) ⊣⊢ (∃ a, □ Ψ a).
+Lemma always_exist {A} c (Ψ : A → uPred M) : (□{c} ∃ a, Ψ a) ⊣⊢ (∃ a, □{c} Ψ a).
 Proof.
   apply (anti_symm _); auto using always_exist_1.
   apply exist_elim=> x. by rewrite (exist_intro x).
 Qed.
-Lemma always_and P Q : □ (P ∧ Q) ⊣⊢ □ P ∧ □ Q.
+Lemma always_and c P Q : □{c} (P ∧ Q) ⊣⊢ □{c} P ∧ □{c} Q.
 Proof. rewrite !and_alt always_forall. by apply forall_proper=> -[]. Qed.
-Lemma always_or P Q : □ (P ∨ Q) ⊣⊢ □ P ∨ □ Q.
+Lemma always_or c P Q : □{c} (P ∨ Q) ⊣⊢ □{c} P ∨ □{c} Q.
 Proof. rewrite !or_alt always_exist. by apply exist_proper=> -[]. Qed.
-Lemma always_impl P Q : □ (P → Q) ⊢ □ P → □ Q.
+Lemma always_impl c P Q : □{c} (P → Q) ⊢ □{c} P → □{c} Q.
 Proof.
   apply impl_intro_l; rewrite -always_and.
   apply always_mono, impl_elim with P; auto.
 Qed.
-Lemma always_internal_eq {A:ofeT} (a b : A) : □ (a ≡ b) ⊣⊢ a ≡ b.
-Proof. by rewrite -plainly_internal_eq always_plainly. Qed.
-
-Lemma always_and_sep_l' P Q : □ P ∧ Q ⊣⊢ □ P ∗ Q.
-Proof. apply (anti_symm (⊢)); auto using always_and_sep_l_1. Qed.
-Lemma always_and_sep_r' P Q : P ∧ □ Q ⊣⊢ P ∗ □ Q.
+Lemma always_internal_eq {A : ofeT} c (a b : A) : □{c} (a ≡ b) ⊣⊢ a ≡ b.
+Proof.
+  apply (anti_symm (⊢)); auto using always_elim.
+  apply (internal_eq_rewrite a b (λ b, □{c} (a ≡ b))%I); auto.
+  { intros n; solve_proper. }
+  rewrite -(internal_eq_refl a) always_pure; auto.
+Qed.
+Lemma always_and_sep_l' c P Q : □{c} P ∧ Q ⊣⊢ □{c} P ∗ Q.
+Proof.
+  apply (anti_symm (⊢)); auto.
+  by rewrite -always_idemp' always_and_sep_l_1'.
+Qed.
+Lemma always_and_sep_r' c P Q : P ∧ □{c} Q ⊣⊢ P ∗ □{c} Q.
 Proof. by rewrite !(comm _ P) always_and_sep_l'. Qed.
-Lemma always_sep_dup' P : □ P ⊣⊢ □ P ∗ □ P.
+Lemma always_sep_dup' c P : □{c} P ⊣⊢ □{c} P ∗ □{c} P.
 Proof. by rewrite -always_and_sep_l' idemp. Qed.
 
-Lemma always_and_sep P Q : □ (P ∧ Q) ⊣⊢ □ (P ∗ Q).
+Lemma always_and_sep c P Q : □{c} (P ∧ Q) ⊣⊢ □{c} (P ∗ Q).
 Proof.
   apply (anti_symm (⊢)); auto.
   rewrite -{1}always_idemp always_and always_and_sep_l'; auto.
 Qed.
-Lemma always_sep P Q : □ (P ∗ Q) ⊣⊢ □ P ∗ □ Q.
+Lemma always_sep c P Q : □{c} (P ∗ Q) ⊣⊢ □{c} P ∗ □{c} Q.
 Proof. by rewrite -always_and_sep -always_and_sep_l' always_and. Qed.
 
-Lemma always_wand P Q : □ (P -∗ Q) ⊢ □ P -∗ □ Q.
+Lemma always_wand c P Q : □{c} (P -∗ Q) ⊢ □{c} P -∗ □{c} Q.
 Proof. by apply wand_intro_r; rewrite -always_sep wand_elim_l. Qed.
-Lemma always_wand_impl P Q : □ (P -∗ Q) ⊣⊢ □ (P → Q).
+Lemma always_wand_impl c P Q : □{c} (P -∗ Q) ⊣⊢ □{c} (P → Q).
 Proof.
   apply (anti_symm (⊢)); [|by rewrite -impl_wand].
   apply always_intro', impl_intro_r.
   by rewrite always_and_sep_l' always_elim wand_elim_l.
 Qed.
-Lemma wand_impl_always P Q : ((□ P) -∗ Q) ⊣⊢ ((□ P) → Q).
+Lemma wand_impl_always c P Q : (□{c} P -∗ Q) ⊣⊢ (□{c} P → Q).
 Proof.
   apply (anti_symm (⊢)); [|by rewrite -impl_wand].
   apply impl_intro_l. by rewrite always_and_sep_l' wand_elim_r.
 Qed.
-Lemma always_entails_l' P Q : (P ⊢ □ Q) → P ⊢ □ Q ∗ P.
+Lemma always_entails_l' c P Q : (P ⊢ □{c} Q) → P ⊢ □{c} Q ∗ P.
 Proof. intros; rewrite -always_and_sep_l'; auto. Qed.
-Lemma always_entails_r' P Q : (P ⊢ □ Q) → P ⊢ P ∗ □ Q.
+Lemma always_entails_r' c P Q : (P ⊢ □{c} Q) → P ⊢ P ∗ □{c} Q.
 Proof. intros; rewrite -always_and_sep_r'; auto. Qed.
 
-Lemma always_laterN n P : □ ▷^n P ⊣⊢ ▷^n □ P.
+Lemma always_laterN c n P : □{c} ▷^n P ⊣⊢ ▷^n □{c} P.
 Proof. induction n as [|n IH]; simpl; auto. by rewrite always_later IH. Qed.
 
-Lemma wand_alt P Q : (P -∗ Q) ⊣⊢ ∃ R, R ∗ □ (P ∗ R → Q).
+Lemma wand_alt c P Q : (P -∗ Q) ⊣⊢ ∃ R, R ∗ □{c} (P ∗ R → Q).
 Proof.
   apply (anti_symm (⊢)).
   - rewrite -(right_id True%I uPred_sep (P -∗ Q)%I) -(exist_intro (P -∗ Q)%I).
@@ -656,7 +580,7 @@ Proof.
   - apply exist_elim=> R. apply wand_intro_l. rewrite assoc -always_and_sep_r'.
     by rewrite always_elim impl_elim_r.
 Qed.
-Lemma impl_alt P Q : (P → Q) ⊣⊢ ∃ R, R ∧ □ (P ∧ R -∗ Q).
+Lemma impl_alt c P Q : (P → Q) ⊣⊢ ∃ R, R ∧ □{c} (P ∧ R -∗ Q).
 Proof.
   apply (anti_symm (⊢)).
   - rewrite -(right_id True%I uPred_and (P → Q)%I) -(exist_intro (P → Q)%I).
@@ -764,31 +688,31 @@ Lemma laterN_iff n P Q : ▷^n (P ↔ Q) ⊢ ▷^n P ↔ ▷^n Q.
 Proof. by rewrite /uPred_iff laterN_and !laterN_impl. Qed.
 
 (* Conditional always *)
-Global Instance always_if_ne p : NonExpansive (@uPred_always_if M p).
+Global Instance always_if_ne c p : NonExpansive (@uPred_always_if M c p).
 Proof. solve_proper. Qed.
-Global Instance always_if_proper p : Proper ((⊣⊢) ==> (⊣⊢)) (@uPred_always_if M p).
+Global Instance always_if_proper c p : Proper ((⊣⊢) ==> (⊣⊢)) (@uPred_always_if M c p).
 Proof. solve_proper. Qed.
-Global Instance always_if_mono p : Proper ((⊢) ==> (⊢)) (@uPred_always_if M p).
+Global Instance always_if_mono c p : Proper ((⊢) ==> (⊢)) (@uPred_always_if M c p).
 Proof. solve_proper. Qed.
 
-Lemma always_if_elim p P : □?p P ⊢ P.
+Lemma always_if_elim c p P : □{c}?p P ⊢ P.
 Proof. destruct p; simpl; auto using always_elim. Qed.
-Lemma always_elim_if p P : □ P ⊢ □?p P.
+Lemma always_elim_if c p P : □{c} P ⊢ □{c}?p P.
 Proof. destruct p; simpl; auto using always_elim. Qed.
 
-Lemma always_if_pure p φ : □?p ⌜φ⌝ ⊣⊢ ⌜φ⌝.
+Lemma always_if_pure c p φ : □{c}?p ⌜φ⌝ ⊣⊢ ⌜φ⌝.
 Proof. destruct p; simpl; auto using always_pure. Qed.
-Lemma always_if_and p P Q : □?p (P ∧ Q) ⊣⊢ □?p P ∧ □?p Q.
+Lemma always_if_and c p P Q : □{c}?p (P ∧ Q) ⊣⊢ □{c}?p P ∧ □{c}?p Q.
 Proof. destruct p; simpl; auto using always_and. Qed.
-Lemma always_if_or p P Q : □?p (P ∨ Q) ⊣⊢ □?p P ∨ □?p Q.
+Lemma always_if_or c p P Q : □{c}?p (P ∨ Q) ⊣⊢ □{c}?p P ∨ □{c}?p Q.
 Proof. destruct p; simpl; auto using always_or. Qed.
-Lemma always_if_exist {A} p (Ψ : A → uPred M) : (□?p ∃ a, Ψ a) ⊣⊢ ∃ a, □?p Ψ a.
+Lemma always_if_exist {A} c p (Ψ : A → uPred M) : (□{c}?p ∃ a, Ψ a) ⊣⊢ ∃ a, □{c}?p Ψ a.
 Proof. destruct p; simpl; auto using always_exist. Qed.
-Lemma always_if_sep p P Q : □?p (P ∗ Q) ⊣⊢ □?p P ∗ □?p Q.
+Lemma always_if_sep c p P Q : □{c}?p (P ∗ Q) ⊣⊢ □{c}?p P ∗ □{c}?p Q.
 Proof. destruct p; simpl; auto using always_sep. Qed.
-Lemma always_if_later p P : □?p ▷ P ⊣⊢ ▷ □?p P.
+Lemma always_if_later c p P : □{c}?p ▷ P ⊣⊢ ▷ □{c}?p P.
 Proof. destruct p; simpl; auto using always_later. Qed.
-Lemma always_if_laterN p n P : □?p ▷^n P ⊣⊢ ▷^n □?p P.
+Lemma always_if_laterN c p n P : □{c}?p ▷^n P ⊣⊢ ▷^n □{c}?p P.
 Proof. destruct p; simpl; auto using always_laterN. Qed.
 
 (* True now *)
@@ -819,7 +743,7 @@ Lemma except_0_sep P Q : ◇ (P ∗ Q) ⊣⊢ ◇ P ∗ ◇ Q.
 Proof.
   rewrite /uPred_except_0. apply (anti_symm _).
   - apply or_elim; last by auto.
-    by rewrite -!or_intro_l -always_pure -always_later -always_sep_dup'.
+    by rewrite -!or_intro_l -(always_pure true) -always_later -always_sep_dup'.
   - rewrite sep_or_r sep_elim_l sep_or_l; auto.
 Qed.
 Lemma except_0_forall {A} (Φ : A → uPred M) : ◇ (∀ a, Φ a) ⊢ ∀ a, ◇ Φ a.
@@ -835,11 +759,9 @@ Proof.
 Qed.
 Lemma except_0_later P : ◇ ▷ P ⊢ ▷ P.
 Proof. by rewrite /uPred_except_0 -later_or False_or. Qed.
-Lemma except_0_always P : ◇ □ P ⊣⊢ □ ◇ P.
+Lemma except_0_always c P : ◇ □{c} P ⊣⊢ □{c} ◇ P.
 Proof. by rewrite /uPred_except_0 always_or always_later always_pure. Qed.
-Lemma except_0_plainly P : ◇ ☃ P ⊣⊢ ☃ ◇ P.
-Proof. by rewrite /uPred_except_0 plainly_or plainly_later plainly_pure. Qed.
-Lemma except_0_always_if p P : ◇ □?p P ⊣⊢ □?p ◇ P.
+Lemma except_0_always_if c p P : ◇ □{c}?p P ⊣⊢ □{c}?p ◇ P.
 Proof. destruct p; simpl; auto using except_0_always. Qed.
 Lemma except_0_frame_l P Q : P ∗ ◇ Q ⊢ ◇ (P ∗ Q).
 Proof. by rewrite {1}(except_0_intro P) except_0_sep. Qed.
@@ -858,10 +780,11 @@ Global Instance ownM_mono : Proper (flip (≼) ==> (⊢)) (@uPred_ownM M).
 Proof. intros a b [b' ->]. rewrite ownM_op. eauto. Qed.
 Lemma ownM_unit' : uPred_ownM ε ⊣⊢ True.
 Proof. apply (anti_symm _); first by auto. apply ownM_unit. Qed.
-Lemma plainly_cmra_valid {A : cmraT} (a : A) : ☃ ✓ a ⊣⊢ ✓ a.
-Proof. apply (anti_symm _); auto using plainly_elim, plainly_cmra_valid_1. Qed.
-Lemma always_cmra_valid {A : cmraT} (a : A) : □ ✓ a ⊣⊢ ✓ a.
-Proof. by rewrite -plainly_cmra_valid always_plainly. Qed.
+Lemma always_cmra_valid {A : cmraT} c (a : A) : □{c} ✓ a ⊣⊢ ✓ a.
+Proof.
+  apply (anti_symm _); auto using always_elim.
+  rewrite {1}always_cmra_valid_1'. destruct c; auto using always_mask_mono.
+Qed.
 
 (** * Derived rules *)
 Global Instance bupd_mono' : Proper ((⊢) ==> (⊢)) (@uPred_bupd M).
@@ -917,7 +840,7 @@ Proof.
   apply or_mono, wand_intro_l; first done.
   rewrite -{2}(löb Q); apply impl_intro_l.
   rewrite HQ /uPred_except_0 !and_or_r. apply or_elim; last auto.
-  rewrite -(always_pure) -always_later always_and_sep_l'.
+  rewrite -(always_pure true) -always_later always_and_sep_l'.
   by rewrite assoc (comm _ _ P) -assoc -always_and_sep_l' impl_elim_r wand_elim_r.
 Qed.
 Global Instance forall_timeless {A} (Ψ : A → uPred M) :
@@ -954,151 +877,92 @@ Global Instance from_option_timeless {A} P (Ψ : A → uPred M) (mx : option A) 
   (∀ x, TimelessP (Ψ x)) → TimelessP P → TimelessP (from_option Ψ P mx).
 Proof. destruct mx; apply _. Qed.
 
-(* Derived lemmas for plainness *)
-Global Instance PlainP_proper : Proper ((≡) ==> iff) (@PlainP M).
-Proof. solve_proper. Qed.
-Global Instance limit_preserving_PlainP {A:ofeT} `{Cofe A} (Φ : A → uPred M) :
-  NonExpansive Φ → LimitPreserving (λ x, PlainP (Φ x)).
-Proof. intros. apply limit_preserving_entails; solve_proper. Qed.
-
-Lemma plain_persistent P : PlainP P → PersistentP P.
-Proof. rewrite /PlainP /PersistentP => HP. by rewrite {1}HP plainly_elim'. Qed.
-
-Lemma plainly_plainly P `{!PlainP P} : ☃ P ⊣⊢ P.
-Proof. apply (anti_symm (⊢)); eauto. Qed.
-Lemma plainly_intro P Q `{!PlainP P} : (P ⊢ Q) → P ⊢ ☃ Q.
-Proof. rewrite -(plainly_plainly P); apply plainly_intro'. Qed.
-
-Lemma bupd_plain P `{!PlainP P} : (|==> P) ⊢ P.
-Proof. by rewrite -{1}(plainly_plainly P) bupd_plainly. Qed.
-
 (* Derived lemmas for persistence *)
-Global Instance PersistentP_proper : Proper ((≡) ==> iff) (@PersistentP M).
+Global Instance PersistentP_proper c : Proper ((≡) ==> iff) (@PersistentP M c).
 Proof. solve_proper. Qed.
-Global Instance limit_preserving_PersistentP {A:ofeT} `{Cofe A} (Φ : A → uPred M) :
-  NonExpansive Φ → LimitPreserving (λ x, PersistentP (Φ x)).
+Global Instance limit_preserving_PersistentP
+    {A:ofeT} `{Cofe A} c (Φ : A → uPred M) :
+  NonExpansive Φ → LimitPreserving (λ x, PersistentP c (Φ x)).
 Proof. intros. apply limit_preserving_entails; solve_proper. Qed.
 
-Lemma always_always P `{!PersistentP P} : □ P ⊣⊢ P.
+Lemma persistent_mask_weaken P : PersistentP false P → PersistentP true P.
+Proof. rewrite /PersistentP=> HP. by rewrite {1}HP always_mask_mono. Qed.
+
+Lemma always_always c P `{!PersistentP c P} : □{c} P ⊣⊢ P.
 Proof. apply (anti_symm (⊢)); auto using always_elim. Qed.
-Lemma always_if_always p P `{!PersistentP P} : □?p P ⊣⊢ P.
+Lemma always_if_always c p P `{!PersistentP c P} : □{c}?p P ⊣⊢ P.
 Proof. destruct p; simpl; auto using always_always. Qed.
-Lemma always_intro P Q `{!PersistentP P} : (P ⊢ Q) → P ⊢ □ Q.
-Proof. rewrite -(always_always P); apply always_intro'. Qed.
-Lemma always_and_sep_l P Q `{!PersistentP P} : P ∧ Q ⊣⊢ P ∗ Q.
-Proof. by rewrite -(always_always P) always_and_sep_l'. Qed.
-Lemma always_and_sep_r P Q `{!PersistentP Q} : P ∧ Q ⊣⊢ P ∗ Q.
-Proof. by rewrite -(always_always Q) always_and_sep_r'. Qed.
-Lemma always_sep_dup P `{!PersistentP P} : P ⊣⊢ P ∗ P.
-Proof. by rewrite -(always_always P) -always_sep_dup'. Qed.
-Lemma always_entails_l P Q `{!PersistentP Q} : (P ⊢ Q) → P ⊢ Q ∗ P.
-Proof. by rewrite -(always_always Q); apply always_entails_l'. Qed.
-Lemma always_entails_r P Q `{!PersistentP Q} : (P ⊢ Q) → P ⊢ P ∗ Q.
-Proof. by rewrite -(always_always Q); apply always_entails_r'. Qed.
-Lemma always_impl_wand P `{!PersistentP P} Q : (P → Q) ⊣⊢ (P -∗ Q).
+Lemma always_intro c P Q `{!PersistentP c P} : (P ⊢ Q) → P ⊢ □{c} Q.
+Proof. rewrite -(always_always c P); apply always_intro'. Qed.
+Lemma always_and_sep_l P Q `{!PersistentP true P} : P ∧ Q ⊣⊢ P ∗ Q.
+Proof. by rewrite -(always_always true P) always_and_sep_l'. Qed.
+Lemma always_and_sep_r P Q `{!PersistentP true Q} : P ∧ Q ⊣⊢ P ∗ Q.
+Proof. by rewrite -(always_always true Q) always_and_sep_r'. Qed.
+Lemma always_sep_dup P `{!PersistentP true P} : P ⊣⊢ P ∗ P.
+Proof. by rewrite -(always_always true P) -always_sep_dup'. Qed.
+Lemma always_entails_l P Q `{!PersistentP true Q} : (P ⊢ Q) → P ⊢ Q ∗ P.
+Proof. by rewrite -(always_always true Q); apply always_entails_l'. Qed.
+Lemma always_entails_r P Q `{!PersistentP true Q} : (P ⊢ Q) → P ⊢ P ∗ Q.
+Proof. by rewrite -(always_always true Q); apply always_entails_r'. Qed.
+Lemma always_impl_wand P `{!PersistentP true P} Q : (P → Q) ⊣⊢ (P -∗ Q).
 Proof.
   apply (anti_symm _); auto using impl_wand.
   apply impl_intro_l. by rewrite always_and_sep_l wand_elim_r.
 Qed.
 
-(* Plain *)
-Global Instance pure_plain φ : PlainP (⌜φ⌝ : uPred M)%I.
-Proof. by rewrite /PlainP plainly_pure. Qed.
-Global Instance impl_plain P Q : PlainP P → PlainP Q → PlainP (P → Q).
-Proof.
-  rewrite /PlainP=> HP HQ.
-  by rewrite {2}HP -plainly_impl_plainly -HQ plainly_elim.
-Qed.
-Global Instance wand_plain P Q : PlainP P → PlainP Q → PlainP (P -∗ Q)%I.
-Proof.
-  rewrite /PlainP=> HP HQ.
-  by rewrite {2}HP -{1}(plainly_elim P) !wand_impl_plainly -plainly_impl_plainly -HQ.
-Qed.
-Global Instance plainly_plain P : PlainP (☃ P).
-Proof. by intros; apply plainly_intro'. Qed.
-Global Instance always_plain P : PlainP P → PlainP (□ P).
-Proof. rewrite /PlainP=> HP. by rewrite {1}HP always_plainly plainly_always. Qed.
-Global Instance and_plain P Q :
-  PlainP P → PlainP Q → PlainP (P ∧ Q).
-Proof. by intros; rewrite /PlainP plainly_and; apply and_mono. Qed.
-Global Instance or_plain P Q :
-  PlainP P → PlainP Q → PlainP (P ∨ Q).
-Proof. by intros; rewrite /PlainP plainly_or; apply or_mono. Qed.
-Global Instance sep_plain P Q :
-  PlainP P → PlainP Q → PlainP (P ∗ Q).
-Proof. by intros; rewrite /PlainP plainly_sep; apply sep_mono. Qed.
-Global Instance forall_plain {A} (Ψ : A → uPred M) :
-  (∀ x, PlainP (Ψ x)) → PlainP (∀ x, Ψ x).
-Proof. by intros; rewrite /PlainP plainly_forall; apply forall_mono. Qed.
-Global Instance exist_palin {A} (Ψ : A → uPred M) :
-  (∀ x, PlainP (Ψ x)) → PlainP (∃ x, Ψ x).
-Proof. by intros; rewrite /PlainP plainly_exist; apply exist_mono. Qed.
-Global Instance internal_eq_plain {A : ofeT} (a b : A) :
-  PlainP (a ≡ b : uPred M)%I.
-Proof. by intros; rewrite /PlainP plainly_internal_eq. Qed.
-Global Instance cmra_valid_plain {A : cmraT} (a : A) :
-  PlainP (✓ a : uPred M)%I.
-Proof. by intros; rewrite /PlainP; apply plainly_cmra_valid_1. Qed.
-Global Instance later_plain P : PlainP P → PlainP (▷ P).
-Proof. by intros; rewrite /PlainP plainly_later; apply later_mono. Qed.
-Global Instance except_0_plain P : PlainP P → PlainP (◇ P).
-Proof. by intros; rewrite /PlainP -except_0_plainly; apply except_0_mono. Qed.
-Global Instance laterN_plain n P : PlainP P → PlainP (▷^n P).
-Proof. induction n; apply _. Qed.
-Global Instance from_option_palin {A} P (Ψ : A → uPred M) (mx : option A) :
-  (∀ x, PlainP (Ψ x)) → PlainP P → PlainP (from_option Ψ P mx).
-Proof. destruct mx; apply _. Qed.
+Lemma bupd_persistent P `{!PersistentP false P} : (|==> P) ⊢ P.
+Proof. by rewrite -{1}(always_always false P) bupd_always. Qed.
 
 (* Persistence *)
-Global Instance pure_persistent φ : PersistentP (⌜φ⌝ : uPred M)%I.
+Global Instance pure_persistent c φ : PersistentP c (⌜φ⌝ : uPred M)%I.
 Proof. by rewrite /PersistentP always_pure. Qed.
-Global Instance impl_persistent P Q :
-  PlainP P → PersistentP Q → PersistentP (P → Q).
+Global Instance impl_persistent c P Q :
+  PersistentP false P → PersistentP c Q → PersistentP c (P → Q).
 Proof.
-  rewrite /PlainP /PersistentP=> HP HQ.
-  rewrite {2}HP -always_impl_plainly. by rewrite -HQ plainly_elim.
+  rewrite /PersistentP=> HP HQ.
+  rewrite {2}HP -always_impl_always. by rewrite -HQ always_elim.
 Qed.
-Global Instance wand_persistent P Q :
-  PlainP P → PersistentP Q → PersistentP (P -∗ Q)%I.
+Global Instance wand_persistent c P Q :
+  PersistentP false P → PersistentP c Q → PersistentP c (P -∗ Q)%I.
 Proof.
-  rewrite /PlainP /PersistentP=> HP HQ.
-  by rewrite {2}HP -{1}(plainly_elim P) !wand_impl_plainly -always_impl_plainly -HQ.
+  rewrite /PersistentP=> HP HQ.
+  by rewrite {2}HP -{1}(always_elim false P) !wand_impl_always -always_impl_always -HQ.
 Qed.
-Global Instance plainly_persistent P : PersistentP (☃ P).
-Proof. by rewrite /PersistentP always_plainly. Qed.
-Global Instance always_persistent P : PersistentP (□ P).
-Proof. by intros; apply always_intro'. Qed.
-Global Instance and_persistent P Q :
-  PersistentP P → PersistentP Q → PersistentP (P ∧ Q).
+Global Instance always_persistent c P : PersistentP c (□{c} P).
+Proof. by apply always_intro'. Qed.
+Global Instance always_persistent' c P : PersistentP true (□{c} P).
+Proof. by rewrite /PersistentP always_idemp'. Qed.
+Global Instance and_persistent c P Q :
+  PersistentP c P → PersistentP c Q → PersistentP c (P ∧ Q).
 Proof. by intros; rewrite /PersistentP always_and; apply and_mono. Qed.
-Global Instance or_persistent P Q :
-  PersistentP P → PersistentP Q → PersistentP (P ∨ Q).
+Global Instance or_persistent c P Q :
+  PersistentP c P → PersistentP c Q → PersistentP c (P ∨ Q).
 Proof. by intros; rewrite /PersistentP always_or; apply or_mono. Qed.
-Global Instance sep_persistent P Q :
-  PersistentP P → PersistentP Q → PersistentP (P ∗ Q).
+Global Instance sep_persistent c P Q :
+  PersistentP c P → PersistentP c Q → PersistentP c (P ∗ Q).
 Proof. by intros; rewrite /PersistentP always_sep; apply sep_mono. Qed.
-Global Instance forall_persistent {A} (Ψ : A → uPred M) :
-  (∀ x, PersistentP (Ψ x)) → PersistentP (∀ x, Ψ x).
+Global Instance forall_persistent {A} c (Ψ : A → uPred M) :
+  (∀ x, PersistentP c (Ψ x)) → PersistentP c (∀ x, Ψ x).
 Proof. by intros; rewrite /PersistentP always_forall; apply forall_mono. Qed.
-Global Instance exist_persistent {A} (Ψ : A → uPred M) :
-  (∀ x, PersistentP (Ψ x)) → PersistentP (∃ x, Ψ x).
+Global Instance exist_persistent {A} c (Ψ : A → uPred M) :
+  (∀ x, PersistentP c (Ψ x)) → PersistentP c (∃ x, Ψ x).
 Proof. by intros; rewrite /PersistentP always_exist; apply exist_mono. Qed.
-Global Instance internal_eq_persistent {A : ofeT} (a b : A) :
-  PersistentP (a ≡ b : uPred M)%I.
+Global Instance internal_eq_persistent {A : ofeT} c (a b : A) :
+  PersistentP c (a ≡ b : uPred M)%I.
 Proof. by intros; rewrite /PersistentP always_internal_eq. Qed.
-Global Instance cmra_valid_persistent {A : cmraT} (a : A) :
-  PersistentP (✓ a : uPred M)%I.
+Global Instance cmra_valid_persistent {A : cmraT} c (a : A) :
+  PersistentP c (✓ a : uPred M)%I.
 Proof. by intros; rewrite /PersistentP always_cmra_valid. Qed.
-Global Instance later_persistent P : PersistentP P → PersistentP (▷ P).
+Global Instance later_persistent c P : PersistentP c P → PersistentP c (▷ P).
 Proof. by intros; rewrite /PersistentP always_later; apply later_mono. Qed.
-Global Instance except_0_persistent P : PersistentP P → PersistentP (◇ P).
+Global Instance except_0_persistent c P : PersistentP c P → PersistentP c (◇ P).
 Proof. by intros; rewrite /PersistentP -except_0_always; apply except_0_mono. Qed.
-Global Instance laterN_persistent n P : PersistentP P → PersistentP (▷^n P).
+Global Instance laterN_persistent c n P : PersistentP c P → PersistentP c (▷^n P).
 Proof. induction n; apply _. Qed.
-Global Instance ownM_persistent : Persistent a → PersistentP (@uPred_ownM M a).
+Global Instance ownM_persistent : Persistent a → PersistentP true (@uPred_ownM M a).
 Proof. intros. by rewrite /PersistentP always_ownM. Qed.
-Global Instance from_option_persistent {A} P (Ψ : A → uPred M) (mx : option A) :
-  (∀ x, PersistentP (Ψ x)) → PersistentP P → PersistentP (from_option Ψ P mx).
+Global Instance from_option_persistent {A} c P (Ψ : A → uPred M) (mx : option A) :
+  (∀ x, PersistentP c (Ψ x)) → PersistentP c P → PersistentP c (from_option Ψ P mx).
 Proof. destruct mx; apply _. Qed.
 
 (* For big ops *)
@@ -1109,14 +973,11 @@ Global Instance uPred_or_monoid : Monoid (@uPred_or M) :=
 Global Instance uPred_sep_monoid : Monoid (@uPred_sep M) :=
   {| monoid_unit := True%I |}.
 
-Global Instance uPred_always_and_homomorphism :
-  MonoidHomomorphism uPred_and uPred_and (≡) (@uPred_always M).
+Global Instance uPred_always_and_homomorphism c :
+  MonoidHomomorphism uPred_and uPred_and (≡) (@uPred_always M c).
 Proof. split; [split; try apply _|]. apply always_and. apply always_pure. Qed.
-Global Instance uPred_plainly_and_homomorphism :
-  MonoidHomomorphism uPred_and uPred_and (≡) (@uPred_plainly M).
-Proof. split; [split; try apply _|]. apply plainly_and. apply plainly_pure. Qed.
-Global Instance uPred_always_if_and_homomorphism b :
-  MonoidHomomorphism uPred_and uPred_and (≡) (@uPred_always_if M b).
+Global Instance uPred_always_if_and_homomorphism c b :
+  MonoidHomomorphism uPred_and uPred_and (≡) (@uPred_always_if M c b).
 Proof. split; [split; try apply _|]. apply always_if_and. apply always_if_pure. Qed.
 Global Instance uPred_later_monoid_and_homomorphism :
   MonoidHomomorphism uPred_and uPred_and (≡) (@uPred_later M).
@@ -1128,14 +989,11 @@ Global Instance uPred_except_0_and_homomorphism :
   MonoidHomomorphism uPred_and uPred_and (≡) (@uPred_except_0 M).
 Proof. split; [split; try apply _|]. apply except_0_and. apply except_0_True. Qed.
 
-Global Instance uPred_always_or_homomorphism :
-  MonoidHomomorphism uPred_or uPred_or (≡) (@uPred_always M).
+Global Instance uPred_always_or_homomorphism c :
+  MonoidHomomorphism uPred_or uPred_or (≡) (@uPred_always M c).
 Proof. split; [split; try apply _|]. apply always_or. apply always_pure. Qed.
-Global Instance uPred_plainly_or_homomorphism :
-  MonoidHomomorphism uPred_or uPred_or (≡) (@uPred_plainly M).
-Proof. split; [split; try apply _|]. apply plainly_or. apply plainly_pure. Qed.
-Global Instance uPred_always_if_or_homomorphism b :
-  MonoidHomomorphism uPred_or uPred_or (≡) (@uPred_always_if M b).
+Global Instance uPred_always_if_or_homomorphism c b :
+  MonoidHomomorphism uPred_or uPred_or (≡) (@uPred_always_if M c b).
 Proof. split; [split; try apply _|]. apply always_if_or. apply always_if_pure. Qed.
 Global Instance uPred_later_monoid_or_homomorphism :
   WeakMonoidHomomorphism uPred_or uPred_or (≡) (@uPred_later M).
@@ -1147,14 +1005,11 @@ Global Instance uPred_except_0_or_homomorphism :
   WeakMonoidHomomorphism uPred_or uPred_or (≡) (@uPred_except_0 M).
 Proof. split; try apply _. apply except_0_or. Qed.
 
-Global Instance uPred_always_sep_homomorphism :
-  MonoidHomomorphism uPred_sep uPred_sep (≡) (@uPred_always M).
+Global Instance uPred_always_sep_homomorphism c :
+  MonoidHomomorphism uPred_sep uPred_sep (≡) (@uPred_always M c).
 Proof. split; [split; try apply _|]. apply always_sep. apply always_pure. Qed.
-Global Instance uPred_plainly_sep_homomorphism :
-  MonoidHomomorphism uPred_sep uPred_sep (≡) (@uPred_plainly M).
-Proof. split; [split; try apply _|]. apply plainly_sep. apply plainly_pure. Qed.
-Global Instance uPred_always_if_sep_homomorphism b :
-  MonoidHomomorphism uPred_sep uPred_sep (≡) (@uPred_always_if M b).
+Global Instance uPred_always_if_sep_homomorphism c b :
+  MonoidHomomorphism uPred_sep uPred_sep (≡) (@uPred_always_if M c b).
 Proof. split; [split; try apply _|]. apply always_if_sep. apply always_if_pure. Qed.
 Global Instance uPred_later_monoid_sep_homomorphism :
   MonoidHomomorphism uPred_sep uPred_sep (≡) (@uPred_later M).
@@ -1171,11 +1026,11 @@ Proof. split; [split; try apply _|]. apply ownM_op. apply ownM_unit'. Qed.
 End derived.
 End uPred.
 
-(* When declared as an actual instance, [plain_persistent] will give cause
+(* When declared as an actual instance, [persistent_mask_weaken] will give cause
 failing proof searches to take exponential time, as Coq will try to apply it
 the instance at any node in the proof search tree.
 
 To avoid that, we declare it using a [Hint Immediate], so that it will only be
 used at the leaves of the proof search tree, i.e. when the premise of the hint
 can be derived from just the current context. *)
-Hint Immediate uPred.plain_persistent : typeclass_instances.
+Hint Immediate uPred.persistent_mask_weaken : typeclass_instances.

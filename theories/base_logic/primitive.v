@@ -97,20 +97,15 @@ Definition uPred_wand {M} := unseal uPred_wand_aux M.
 Definition uPred_wand_eq :
   @uPred_wand = @uPred_wand_def := seal_eq uPred_wand_aux.
 
-Program Definition uPred_plainly_def {M} (P : uPred M) : uPred M :=
-  {| uPred_holds n x := P n ε |}.
-Solve Obligations with naive_solver eauto using uPred_closed, ucmra_unit_validN.
-Definition uPred_plainly_aux : seal (@uPred_plainly_def). by eexists. Qed.
-Definition uPred_plainly {M} := unseal uPred_plainly_aux M.
-Definition uPred_plainly_eq :
-  @uPred_plainly = @uPred_plainly_def := seal_eq uPred_plainly_aux.
-
-Program Definition uPred_always_def {M} (P : uPred M) : uPred M :=
-  {| uPred_holds n x := P n (core x) |}.
+Program Definition uPred_always_def {M} (c : bool) (P : uPred M) : uPred M :=
+  {| uPred_holds n x := P n (if c then core x else ε) |}.
 Next Obligation.
-  intros M; naive_solver eauto using uPred_mono, @cmra_core_monoN.
+  intros M []; naive_solver eauto using uPred_mono, @cmra_core_monoN.
 Qed.
-Next Obligation. naive_solver eauto using uPred_closed, @cmra_core_validN. Qed.
+Next Obligation.
+  intros M []; naive_solver eauto using uPred_closed,
+    @cmra_core_validN, ucmra_unit_validN.
+Qed.
 Definition uPred_always_aux : seal (@uPred_always_def). by eexists. Qed.
 Definition uPred_always {M} := unseal uPred_always_aux M.
 Definition uPred_always_eq :
@@ -184,10 +179,12 @@ Notation "∀ x .. y , P" :=
 Notation "∃ x .. y , P" :=
   (uPred_exist (λ x, .. (uPred_exist (λ y, P)) ..)%I)
   (at level 200, x binder, y binder, right associativity) : uPred_scope.
-Notation "☃ P" := (uPred_plainly P)
+Notation "□{ c } P" := (uPred_always c P)
+  (at level 20, c at next level, right associativity, format "□{ c }  P") : uPred_scope.
+
+Notation "□ P" := (□{true} P)%I
   (at level 20, right associativity) : uPred_scope.
-Notation "□ P" := (uPred_always P)
-  (at level 20, right associativity) : uPred_scope.
+
 Notation "▷ P" := (uPred_later P)
   (at level 20, right associativity) : uPred_scope.
 Infix "≡" := uPred_internal_eq : uPred_scope.
@@ -209,7 +206,7 @@ Module uPred.
 Definition unseal_eqs :=
   (uPred_pure_eq, uPred_and_eq, uPred_or_eq, uPred_impl_eq, uPred_forall_eq,
   uPred_exist_eq, uPred_internal_eq_eq, uPred_sep_eq, uPred_wand_eq,
-  uPred_plainly_eq, uPred_always_eq, uPred_later_eq, uPred_ownM_eq,
+  uPred_always_eq, uPred_later_eq, uPred_ownM_eq,
   uPred_cmra_valid_eq, uPred_bupd_eq).
 Ltac unseal := rewrite !unseal_eqs /=.
 
@@ -306,20 +303,14 @@ Proof.
 Qed.
 Global Instance later_proper' :
   Proper ((⊣⊢) ==> (⊣⊢)) (@uPred_later M) := ne_proper _.
-Global Instance plainly_ne : NonExpansive (@uPred_plainly M).
+Global Instance always_ne c : NonExpansive (@uPred_always M c).
 Proof.
   intros n P1 P2 HP.
-  unseal; split=> n' x; split; apply HP; eauto using @ucmra_unit_validN.
+  unseal; split=> n' x; split; apply HP; destruct c;
+    eauto using @cmra_core_validN, @ucmra_unit_validN.
 Qed.
-Global Instance plainly_proper :
-  Proper ((⊣⊢) ==> (⊣⊢)) (@uPred_plainly M) := ne_proper _.
-Global Instance always_ne : NonExpansive (@uPred_always M).
-Proof.
-  intros n P1 P2 HP.
-  unseal; split=> n' x; split; apply HP; eauto using @cmra_core_validN.
-Qed.
-Global Instance always_proper :
-  Proper ((⊣⊢) ==> (⊣⊢)) (@uPred_always M) := ne_proper _.
+Global Instance always_proper c :
+  Proper ((⊣⊢) ==> (⊣⊢)) (@uPred_always M c) := ne_proper _.
 Global Instance ownM_ne : NonExpansive (@uPred_ownM M).
 Proof.
   intros n a b Ha.
@@ -439,59 +430,46 @@ Proof.
   eapply HPQR; eauto using cmra_validN_op_l.
 Qed.
 
-(* The plain modality *)
-Lemma plainly_mono P Q : (P ⊢ Q) → ☃ P ⊢ ☃ Q.
-Proof. intros HP; unseal; split=> n x ? /=. apply HP, ucmra_unit_validN. Qed.
-Lemma plainly_elim' P : ☃ P ⊢ □ P.
+(* The always modality *)
+Lemma always_mono c P Q : (P ⊢ Q) → □{c} P ⊢ □{c} Q.
+Proof.
+  intros HP; unseal; split=> n x ? /=.
+  apply HP; destruct c; auto using ucmra_unit_validN, cmra_core_validN.
+Qed.
+Lemma always_mask_mono P : □{false} P ⊢ □ P.
 Proof. unseal; split; simpl; eauto using uPred_mono, @ucmra_unit_leastN. Qed.
-Lemma plainly_idemp P : ☃ P ⊢ ☃ ☃ P.
-Proof. unseal; split=> n x ?? //. Qed.
+Lemma always_elim' P : □ P ⊢ P.
+Proof.
+  unseal; split=> n x ? /=.
+  eauto using uPred_mono, @cmra_included_core, cmra_included_includedN.
+Qed.
+Lemma always_idemp_2 c P : □{c} P ⊢ □{c} □{c} P.
+Proof. unseal; split=> n x ?? //=. destruct c; by rewrite ?cmra_core_idemp. Qed.
 
-Lemma plainly_forall_2 {A} (Ψ : A → uPred M) : (∀ a, ☃ Ψ a) ⊢ (☃ ∀ a, Ψ a).
+Lemma always_forall_2 {A} c (Ψ : A → uPred M) : (∀ a, □{c} Ψ a) ⊢ (□{c} ∀ a, Ψ a).
 Proof. by unseal. Qed.
-Lemma plainly_exist_1 {A} (Ψ : A → uPred M) : (☃ ∃ a, Ψ a) ⊢ (∃ a, ☃ Ψ a).
+Lemma always_exist_1 {A} c (Ψ : A → uPred M) : (□{c} ∃ a, Ψ a) ⊢ (∃ a, □{c} Ψ a).
 Proof. by unseal. Qed.
 
-Lemma prop_ext P Q : ☃ ((P → Q) ∧ (Q → P)) ⊢ P ≡ Q.
+Lemma prop_ext P Q : □{false} ((P → Q) ∧ (Q → P)) ⊢ P ≡ Q.
 Proof.
   unseal; split=> n x ? /= HPQ; split=> n' x' ? HP;
     split; eapply HPQ; eauto using @ucmra_unit_least.
 Qed.
 
-(* Always *)
-Lemma always_mono P Q : (P ⊢ Q) → □ P ⊢ □ Q.
-Proof. intros HP; unseal; split=> n x ? /=. by apply HP, cmra_core_validN. Qed.
-Lemma always_elim P : □ P ⊢ P.
-Proof.
-  unseal; split=> n x ? /=.
-  eauto using uPred_mono, @cmra_included_core, cmra_included_includedN.
-Qed.
-Lemma always_idemp_2 P : □ P ⊢ □ □ P.
-Proof. unseal; split=> n x ?? /=. by rewrite cmra_core_idemp. Qed.
-
-Lemma always_forall_2 {A} (Ψ : A → uPred M) : (∀ a, □ Ψ a) ⊢ (□ ∀ a, Ψ a).
-Proof. by unseal. Qed.
-Lemma always_exist_1 {A} (Ψ : A → uPred M) : (□ ∃ a, Ψ a) ⊢ (∃ a, □ Ψ a).
-Proof. by unseal. Qed.
-
-Lemma always_and_sep_l_1 P Q : □ P ∧ Q ⊢ □ P ∗ Q.
+Lemma always_and_sep_l_1' P Q : □{true} P ∧ Q ⊢ □{true} P ∗ Q.
 Proof.
   unseal; split=> n x ? [??]; exists (core x), x; simpl in *.
   by rewrite cmra_core_l cmra_core_idemp.
 Qed.
 
-Lemma always_impl_plainly P Q : (☃ P → □ Q) ⊢ □ (☃ P → Q).
+Lemma always_impl_always c P Q : (□{false} P → □{c} Q) ⊢ □{c} (□{false} P → Q).
 Proof.
-  unseal; split=> /= n x ? HPQ n' x' ????.
-  eapply uPred_mono with (core x), cmra_included_includedN; auto.
-  apply (HPQ n' x); eauto using cmra_validN_le.
-Qed.
-
-Lemma plainly_impl_plainly P Q : (☃ P → ☃ Q) ⊢ ☃ (☃ P → Q).
-Proof.
-  unseal; split=> /= n x ? HPQ n' x' ????.
-  eapply uPred_mono with ε, cmra_included_includedN; auto.
-  apply (HPQ n' x); eauto using cmra_validN_le.
+  unseal; split=> /= n x ? HPQ n' x' ????. destruct c.
+  - eapply uPred_mono with (core x), cmra_included_includedN; auto.
+    apply (HPQ n' x); eauto using cmra_validN_le.
+  - eapply uPred_mono with ε, cmra_included_includedN; auto.
+    apply (HPQ n' x); eauto using cmra_validN_le.
 Qed.
 
 (* Later *)
@@ -526,9 +504,7 @@ Proof.
   intros [|n'] x' ????; [|done].
   eauto using uPred_closed, uPred_mono, cmra_included_includedN.
 Qed.
-Lemma always_later P : □ ▷ P ⊣⊢ ▷ □ P.
-Proof. by unseal. Qed.
-Lemma plainly_later P : ☃ ▷ P ⊣⊢ ▷ ☃ P.
+Lemma always_later c P : □{c} ▷ P ⊣⊢ ▷ □{c} P.
 Proof. by unseal. Qed.
 
 (* Own *)
@@ -565,7 +541,7 @@ Lemma cmra_valid_intro {A : cmraT} (a : A) : ✓ a → uPred_valid (M:=M) (✓ a
 Proof. unseal=> ?; split=> n x ? _ /=; by apply cmra_valid_validN. Qed.
 Lemma cmra_valid_elim {A : cmraT} (a : A) : ¬ ✓{0} a → ✓ a ⊢ False.
 Proof. unseal=> Ha; split=> n x ??; apply Ha, cmra_validN_le with n; auto. Qed.
-Lemma plainly_cmra_valid_1 {A : cmraT} (a : A) : ✓ a ⊢ ☃ ✓ a.
+Lemma always_cmra_valid_1' {A : cmraT} (a : A) : ✓ a ⊢ □{false} ✓ a.
 Proof. by unseal. Qed.
 Lemma cmra_valid_weaken {A : cmraT} (a b : A) : ✓ (a ⋅ b) ⊢ ✓ a.
 Proof. unseal; split=> n x _; apply cmra_validN_op_l. Qed.
@@ -602,7 +578,7 @@ Proof.
   exists (y ⋅ x3); split; first by rewrite -assoc.
   exists y; eauto using cmra_includedN_l.
 Qed.
-Lemma bupd_plainly P : (|==> ☃ P) ⊢ P.
+Lemma bupd_always P : (|==> □{false} P) ⊢ P.
 Proof.
   unseal; split => n x Hnx /= Hng.
   destruct (Hng n ε) as [? [_ Hng']]; try rewrite right_id; auto.

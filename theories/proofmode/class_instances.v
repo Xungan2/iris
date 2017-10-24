@@ -19,11 +19,8 @@ Global Instance from_assumption_always_r P Q :
   FromAssumption true P Q → FromAssumption true P (□ Q).
 Proof. rewrite /FromAssumption=><-. by rewrite always_always. Qed.
 
-Global Instance from_assumption_plainly_l p P Q :
-  FromAssumption p P Q → FromAssumption p (☃ P) Q.
-Proof. rewrite /FromAssumption=><-. by rewrite plainly_elim. Qed.
-Global Instance from_assumption_always_l p P Q :
-  FromAssumption p P Q → FromAssumption p (□ P) Q.
+Global Instance from_assumption_always_l p c P Q :
+  FromAssumption p P Q → FromAssumption p (□{c} P) Q.
 Proof. rewrite /FromAssumption=><-. by rewrite always_elim. Qed.
 Global Instance from_assumption_later p P Q :
   FromAssumption p P Q → FromAssumption p P (▷ Q)%I.
@@ -51,9 +48,7 @@ Global Instance into_pure_cmra_valid `{CMRADiscrete A} (a : A) :
   @IntoPure M (✓ a) (✓ a).
 Proof. by rewrite /IntoPure discrete_valid. Qed.
 
-Global Instance into_pure_plainly P φ : IntoPure P φ → IntoPure (☃ P) φ.
-Proof. rewrite /IntoPure=> ->. by rewrite plainly_pure. Qed.
-Global Instance into_pure_always P φ : IntoPure P φ → IntoPure (□ P) φ.
+Global Instance into_pure_always c P φ : IntoPure P φ → IntoPure (□{c} P) φ.
 Proof. rewrite /IntoPure=> ->. by rewrite always_pure. Qed.
 
 Global Instance into_pure_pure_and (φ1 φ2 : Prop) P1 P2 :
@@ -102,9 +97,7 @@ Proof.
   rewrite -cmra_valid_intro //. auto with I.
 Qed.
 
-Global Instance from_pure_plainly P φ : FromPure P φ → FromPure (☃ P) φ.
-Proof. rewrite /FromPure=> <-. by rewrite plainly_pure. Qed.
-Global Instance from_pure_always P φ : FromPure P φ → FromPure (□ P) φ.
+Global Instance from_pure_always c P φ : FromPure P φ → FromPure (□{c} P) φ.
 Proof. rewrite /FromPure=> <-. by rewrite always_pure. Qed.
 Global Instance from_pure_later P φ : FromPure P φ → FromPure (▷ P) φ.
 Proof. rewrite /FromPure=> ->. apply later_intro. Qed.
@@ -153,14 +146,8 @@ Proof. rewrite /IntoPersistentP /==> ->. by rewrite always_if_always. Qed.
 Global Instance into_persistentP_always P : IntoPersistentP true P P | 1.
 Proof. done. Qed.
 Global Instance into_persistentP_persistent P :
-  PersistentP P → IntoPersistentP false P P | 100.
+  PersistentP true P → IntoPersistentP false P P | 100.
 Proof. done. Qed.
-
-(* FromPersistentP *)
-Global Instance from_persistentP_always P : FromPersistentP false (□ P) P.
-Proof. by rewrite /FromPersistentP. Qed.
-Global Instance from_persistentP_plainly P : FromPersistentP true (☃ P) P.
-Proof. by rewrite /FromPersistentP. Qed.
 
 (* IntoLater *)
 Global Instance into_laterN_later n P Q :
@@ -271,11 +258,8 @@ Global Instance from_later_sep n P1 P2 Q1 Q2 :
   FromLaterN n P1 Q1 → FromLaterN n P2 Q2 → FromLaterN n (P1 ∗ P2) (Q1 ∗ Q2).
 Proof. intros ??; red. by rewrite laterN_sep; apply sep_mono. Qed.
 
-Global Instance from_later_plainly n P Q :
-  FromLaterN n P Q → FromLaterN n (☃ P) (☃ Q).
-Proof. by rewrite /FromLaterN -plainly_laterN=> ->. Qed.
-Global Instance from_later_always n P Q :
-  FromLaterN n P Q → FromLaterN n (□ P) (□ Q).
+Global Instance from_later_always n c P Q :
+  FromLaterN n P Q → FromLaterN n (□{c} P) (□{c} Q).
 Proof. by rewrite /FromLaterN -always_laterN=> ->. Qed.
 
 Global Instance from_later_forall {A} n (Φ Ψ : A → uPred M) :
@@ -326,11 +310,8 @@ Proof. rewrite /WandWeaken /IntoWand=> <-. apply and_elim_r', impl_wand. Qed.
 Global Instance into_wand_forall {A} p (Φ : A → uPred M) P Q x :
   IntoWand p (Φ x) P Q → IntoWand p (∀ x, Φ x) P Q.
 Proof. rewrite /IntoWand=> <-. apply forall_elim. Qed.
-Global Instance into_wand_plainly p R P Q :
-  IntoWand p R P Q → IntoWand p (☃ R) P Q.
-Proof. rewrite /IntoWand=> ->. by rewrite plainly_elim. Qed.
-Global Instance into_wand_always p R P Q :
-  IntoWand p R P Q → IntoWand p (□ R) P Q.
+Global Instance into_wand_always p c R P Q :
+  IntoWand p R P Q → IntoWand p (□{c} R) P Q.
 Proof. rewrite /IntoWand=> ->. apply always_elim. Qed.
 
 Global Instance into_wand_later p R P Q :
@@ -358,22 +339,16 @@ Proof. by apply mk_from_and_and. Qed.
 Global Instance from_and_sep P1 P2 : FromAnd false (P1 ∗ P2) P1 P2 | 100.
 Proof. done. Qed.
 Global Instance from_and_sep_persistent_l P1 P2 :
-  PersistentP P1 → FromAnd true (P1 ∗ P2) P1 P2 | 9.
+  PersistentP true P1 → FromAnd true (P1 ∗ P2) P1 P2 | 9.
 Proof. intros. by rewrite /FromAnd always_and_sep_l. Qed.
 Global Instance from_and_sep_persistent_r P1 P2 :
-  PersistentP P2 → FromAnd true (P1 ∗ P2) P1 P2 | 10.
+  PersistentP true P2 → FromAnd true (P1 ∗ P2) P1 P2 | 10.
 Proof. intros. by rewrite /FromAnd always_and_sep_r. Qed.
 
 Global Instance from_and_pure p φ ψ : @FromAnd M p ⌜φ ∧ ψ⌝ ⌜φ⌝ ⌜ψ⌝.
 Proof. apply mk_from_and_and. by rewrite pure_and. Qed.
-Global Instance from_and_plainly p P Q1 Q2 :
-  FromAnd false P Q1 Q2 → FromAnd p (☃ P) (☃ Q1) (☃ Q2).
-Proof.
-  intros. apply mk_from_and_and.
-  by rewrite plainly_and_sep_l' -plainly_sep -(from_and _ P).
-Qed.
-Global Instance from_and_always p P Q1 Q2 :
-  FromAnd false P Q1 Q2 → FromAnd p (□ P) (□ Q1) (□ Q2).
+Global Instance from_and_always p c P Q1 Q2 :
+  FromAnd false P Q1 Q2 → FromAnd p (□{c} P) (□{c} Q1) (□{c} Q2).
 Proof.
   intros. apply mk_from_and_and.
   by rewrite always_and_sep_l' -always_sep -(from_and _ P).
@@ -410,7 +385,7 @@ Global Instance from_and_big_sepL_cons {A} (Φ : nat → A → uPred M) x l :
   FromAnd false ([∗ list] k ↦ y ∈ x :: l, Φ k y) (Φ 0 x) ([∗ list] k ↦ y ∈ l, Φ (S k) y).
 Proof. by rewrite /FromAnd big_sepL_cons. Qed.
 Global Instance from_and_big_sepL_cons_persistent {A} (Φ : nat → A → uPred M) x l :
-  PersistentP (Φ 0 x) →
+  PersistentP true (Φ 0 x) →
   FromAnd true ([∗ list] k ↦ y ∈ x :: l, Φ k y) (Φ 0 x) ([∗ list] k ↦ y ∈ l, Φ (S k) y).
 Proof. intros. by rewrite /FromAnd big_opL_cons always_and_sep_l. Qed.
 
@@ -419,7 +394,7 @@ Global Instance from_and_big_sepL_app {A} (Φ : nat → A → uPred M) l1 l2 :
     ([∗ list] k ↦ y ∈ l1, Φ k y) ([∗ list] k ↦ y ∈ l2, Φ (length l1 + k) y).
 Proof. by rewrite /FromAnd big_opL_app. Qed.
 Global Instance from_sep_big_sepL_app_persistent {A} (Φ : nat → A → uPred M) l1 l2 :
-  (∀ k y, PersistentP (Φ k y)) →
+  (∀ k y, PersistentP true (Φ k y)) →
   FromAnd true ([∗ list] k ↦ y ∈ l1 ++ l2, Φ k y)
     ([∗ list] k ↦ y ∈ l1, Φ k y) ([∗ list] k ↦ y ∈ l2, Φ (length l1 + k) y).
 Proof. intros. by rewrite /FromAnd big_opL_app always_and_sep_l. Qed.
@@ -455,21 +430,16 @@ Proof. intros. apply mk_into_and_sep. by rewrite (is_op a) ownM_op. Qed.
 Global Instance into_and_and P Q : IntoAnd true (P ∧ Q) P Q.
 Proof. done. Qed.
 Global Instance into_and_and_persistent_l P Q :
-  PersistentP P → IntoAnd false (P ∧ Q) P Q.
+  PersistentP true P → IntoAnd false (P ∧ Q) P Q.
 Proof. intros; by rewrite /IntoAnd /= always_and_sep_l. Qed.
 Global Instance into_and_and_persistent_r P Q :
-  PersistentP Q → IntoAnd false (P ∧ Q) P Q.
+  PersistentP true Q → IntoAnd false (P ∧ Q) P Q.
 Proof. intros; by rewrite /IntoAnd /= always_and_sep_r. Qed.
 
 Global Instance into_and_pure p φ ψ : @IntoAnd M p ⌜φ ∧ ψ⌝ ⌜φ⌝ ⌜ψ⌝.
 Proof. apply mk_into_and_sep. by rewrite pure_and always_and_sep_r. Qed.
-Global Instance into_and_plainly p P Q1 Q2 :
-  IntoAnd true P Q1 Q2 → IntoAnd p (☃ P) (☃ Q1) (☃ Q2).
-Proof.
-  rewrite /IntoAnd=>->. destruct p; by rewrite ?plainly_and always_and_sep_r.
-Qed.
-Global Instance into_and_always p P Q1 Q2 :
-  IntoAnd true P Q1 Q2 → IntoAnd p (□ P) (□ Q1) (□ Q2).
+Global Instance into_and_always p c P Q1 Q2 :
+  IntoAnd true P Q1 Q2 → IntoAnd p (□{c} P) (□{c} Q1) (□{c} Q2).
 Proof.
   rewrite /IntoAnd=>->. destruct p; by rewrite ?always_and always_and_sep_r.
 Qed.
@@ -653,11 +623,8 @@ Global Instance from_or_bupd P Q1 Q2 :
 Proof. rewrite /FromOr=><-. apply or_elim; apply bupd_mono; auto with I. Qed.
 Global Instance from_or_pure φ ψ : @FromOr M ⌜φ ∨ ψ⌝ ⌜φ⌝ ⌜ψ⌝.
 Proof. by rewrite /FromOr pure_or. Qed.
-Global Instance from_or_plainly P Q1 Q2 :
-  FromOr P Q1 Q2 → FromOr (☃ P) (☃ Q1) (☃ Q2).
-Proof. rewrite /FromOr=> <-. by rewrite plainly_or. Qed.
-Global Instance from_or_always P Q1 Q2 :
-  FromOr P Q1 Q2 → FromOr (□ P) (□ Q1) (□ Q2).
+Global Instance from_or_always c P Q1 Q2 :
+  FromOr P Q1 Q2 → FromOr (□{c} P) (□{c} Q1) (□{c} Q2).
 Proof. rewrite /FromOr=> <-. by rewrite always_or. Qed.
 Global Instance from_or_later P Q1 Q2 :
   FromOr P Q1 Q2 → FromOr (▷ P) (▷ Q1) (▷ Q2).
@@ -674,11 +641,8 @@ Global Instance into_or_or P Q : IntoOr (P ∨ Q) P Q.
 Proof. done. Qed.
 Global Instance into_or_pure φ ψ : @IntoOr M ⌜φ ∨ ψ⌝ ⌜φ⌝ ⌜ψ⌝.
 Proof. by rewrite /IntoOr pure_or. Qed.
-Global Instance into_or_plainly P Q1 Q2 :
-  IntoOr P Q1 Q2 → IntoOr (☃ P) (☃ Q1) (☃ Q2).
-Proof. rewrite /IntoOr=>->. by rewrite plainly_or. Qed.
-Global Instance into_or_always P Q1 Q2 :
-  IntoOr P Q1 Q2 → IntoOr (□ P) (□ Q1) (□ Q2).
+Global Instance into_or_always c P Q1 Q2 :
+  IntoOr P Q1 Q2 → IntoOr (□{c} P) (□{c} Q1) (□{c} Q2).
 Proof. rewrite /IntoOr=>->. by rewrite always_or. Qed.
 Global Instance into_or_later P Q1 Q2 :
   IntoOr P Q1 Q2 → IntoOr (▷ P) (▷ Q1) (▷ Q2).
@@ -701,11 +665,8 @@ Qed.
 Global Instance from_exist_pure {A} (φ : A → Prop) :
   @FromExist M A ⌜∃ x, φ x⌝ (λ a, ⌜φ a⌝)%I.
 Proof. by rewrite /FromExist pure_exist. Qed.
-Global Instance from_exist_plainly {A} P (Φ : A → uPred M) :
-  FromExist P Φ → FromExist (☃ P) (λ a, ☃ (Φ a))%I.
-Proof. rewrite /FromExist=> <-. by rewrite plainly_exist. Qed.
-Global Instance from_exist_always {A} P (Φ : A → uPred M) :
-  FromExist P Φ → FromExist (□ P) (λ a, □ (Φ a))%I.
+Global Instance from_exist_always {A} c P (Φ : A → uPred M) :
+  FromExist P Φ → FromExist (□{c} P) (λ a, □{c} (Φ a))%I.
 Proof. rewrite /FromExist=> <-. by rewrite always_exist. Qed.
 Global Instance from_exist_later {A} P (Φ : A → uPred M) :
   FromExist P Φ → FromExist (▷ P) (λ a, ▷ (Φ a))%I.
@@ -727,11 +688,8 @@ Proof. done. Qed.
 Global Instance into_exist_pure {A} (φ : A → Prop) :
   @IntoExist M A ⌜∃ x, φ x⌝ (λ a, ⌜φ a⌝)%I.
 Proof. by rewrite /IntoExist pure_exist. Qed.
-Global Instance into_exist_plainly {A} P (Φ : A → uPred M) :
-  IntoExist P Φ → IntoExist (☃ P) (λ a, ☃ (Φ a))%I.
-Proof. rewrite /IntoExist=> HP. by rewrite HP plainly_exist. Qed.
-Global Instance into_exist_always {A} P (Φ : A → uPred M) :
-  IntoExist P Φ → IntoExist (□ P) (λ a, □ (Φ a))%I.
+Global Instance into_exist_always {A} c P (Φ : A → uPred M) :
+  IntoExist P Φ → IntoExist (□{c} P) (λ a, □{c} (Φ a))%I.
 Proof. rewrite /IntoExist=> HP. by rewrite HP always_exist. Qed.
 Global Instance into_exist_later {A} P (Φ : A → uPred M) :
   IntoExist P Φ → Inhabited A → IntoExist (▷ P) (λ a, ▷ (Φ a))%I.
@@ -746,11 +704,8 @@ Proof. rewrite /IntoExist=> HP ?. by rewrite HP except_0_exist. Qed.
 (* IntoForall *)
 Global Instance into_forall_forall {A} (Φ : A → uPred M) : IntoForall (∀ a, Φ a) Φ.
 Proof. done. Qed.
-Global Instance into_forall_plainly {A} P (Φ : A → uPred M) :
-  IntoForall P Φ → IntoForall (☃ P) (λ a, ☃ (Φ a))%I.
-Proof. rewrite /IntoForall=> HP. by rewrite HP plainly_forall. Qed.
-Global Instance into_forall_always {A} P (Φ : A → uPred M) :
-  IntoForall P Φ → IntoForall (□ P) (λ a, □ (Φ a))%I.
+Global Instance into_forall_always {A} c P (Φ : A → uPred M) :
+  IntoForall P Φ → IntoForall (□{c} P) (λ a, □{c} (Φ a))%I.
 Proof. rewrite /IntoForall=> HP. by rewrite HP always_forall. Qed.
 
 (* FromModal *)
@@ -774,20 +729,19 @@ Proof.
   rewrite /ElimModal=> H. apply forall_intro=> a. by rewrite (forall_elim a).
 Qed.
 
-Global Instance elim_modal_plainly P Q : ElimModal (☃ P) P Q Q.
-Proof. intros. by rewrite /ElimModal plainly_elim wand_elim_r. Qed.
-
-Global Instance elim_modal_always P Q : ElimModal (□ P) P Q Q.
+Global Instance elim_modal_always c P Q : ElimModal (□{c} P) P Q Q.
 Proof. intros. by rewrite /ElimModal always_elim wand_elim_r. Qed.
 
 Global Instance elim_modal_bupd P Q : ElimModal (|==> P) P (|==> Q) (|==> Q).
 Proof. by rewrite /ElimModal bupd_frame_r wand_elim_r bupd_trans. Qed.
 
-Global Instance elim_modal_bupd_plain_goal P Q : PlainP Q → ElimModal (|==> P) P Q Q.
-Proof. intros. by rewrite /ElimModal bupd_frame_r wand_elim_r bupd_plain. Qed.
+Global Instance elim_modal_bupd_plain_goal P Q :
+  PersistentP false Q → ElimModal (|==> P) P Q Q.
+Proof. intros. by rewrite /ElimModal bupd_frame_r wand_elim_r bupd_persistent. Qed.
 
-Global Instance elim_modal_bupd_plain P Q : PlainP P → ElimModal (|==> P) P Q Q.
-Proof. intros. by rewrite /ElimModal bupd_plain wand_elim_r. Qed.
+Global Instance elim_modal_bupd_plain P Q :
+  PersistentP false P → ElimModal (|==> P) P Q Q.
+Proof. intros. by rewrite /ElimModal bupd_persistent wand_elim_r. Qed.
 
 Global Instance elim_modal_except_0 P Q : IsExcept0 Q → ElimModal (◇ P) P Q Q.
 Proof.
