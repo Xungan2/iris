@@ -39,6 +39,6 @@ Proof.
     { by iMod ("HQP" with "HQ [$]") as "(_ & _ & HP)". }
     iMod "HP". iFrame. auto.
   - rewrite uPred_fupd_eq /uPred_fupd_def. iIntros (E P ?) "HP [Hw HE]".
-    iAssert (▷ ◇ P)%I with "[-]" as "#$"; last by iFrame.
+    iAssert ((▷ ◇ P)%I with "[-]") as "#$"; last by iFrame.
     iNext. by iMod ("HP" with "[$]") as "(_ & _ & HP)".
 Qed.

@@ -1681,13 +1681,28 @@ Tactic Notation "iLöb" "as" constr (IH) "forall" "(" ident(x1) ident(x2)
   iLöbRevert Hs with (iRevertIntros(x1 x2 x3 x4 x5 x6 x7 x8) "" with (iLöbCore as IH)).
 
 (** * Assert *)
-(* The argument [p] denotes whether [Q] is persistent. It can either be a
-Boolean or an introduction pattern, which will be coerced into [true] if it
-only contains `#` or `%` patterns at the top-level, and [false] otherwise. *)
-Tactic Notation "iAssertCore" open_constr(Q)
-    "with" constr(Hs) "as" constr(p) tactic(tac) :=
+(* The argument [p] denotes whether the asserted proposition is persistent. It
+can either be a Boolean or an introduction pattern, which will be coerced into
+[true] if it only contains `#` or `%` patterns at the top-level, and [false]
+otherwise. *)
+Tactic Notation "iAssertCore" open_constr(t) "as" constr(p) tactic(tac) :=
   iStartProof;
-  let pats := spec_pat.parse Hs in
+  lazymatch t with
+  | ITrm _ (hcons _ _) _ => fail "iAssert: $! not supposed"
+  | _ => idtac
+  end;
+  let Q :=
+    lazymatch t with ITrm ?Q _ _ => Q | _ => t end in
+  let pats :=
+    lazymatch t with
+    | ITrm _ _ ?pats => spec_pat.parse pats
+    | _ =>
+       let p := intro_pat_persistent p in
+       lazymatch p with
+       | true => constr:([SGoal (SpecGoal GPersistent false [] [] false)])
+       | false => constr:([SGoal (SpecGoal GSpatial false [] [] false)])
+       end
+    end in
   lazymatch pats with
   | [_] => idtac
   | _ => fail "iAssert: exactly one specialization pattern should be given"
@@ -1696,30 +1711,6 @@ Tactic Notation "iAssertCore" open_constr(Q)
   eapply tac_assert with _ H Q;
     [env_reflexivity
     |iSpecializeCore H with hnil pats as p; [..|tac H]].
-
-Tactic Notation "iAssertCore" open_constr(Q) "as" constr(p) tactic(tac) :=
-  let p := intro_pat_persistent p in
-  lazymatch p with
-  | true => iAssertCore Q with "[#]" as p tac
-  | false => iAssertCore Q with "[]" as p tac
-  end.
-
-Tactic Notation "iAssert" open_constr(Q) "with" constr(Hs) "as" constr(pat) :=
-  iAssertCore Q with Hs as pat (fun H => iDestructHyp H as pat).
-Tactic Notation "iAssert" open_constr(Q) "with" constr(Hs) "as"
-    "(" simple_intropattern(x1) ")" constr(pat) :=
-  iAssertCore Q with Hs as pat (fun H => iDestructHyp H as (x1) pat).
-Tactic Notation "iAssert" open_constr(Q) "with" constr(Hs) "as"
-    "(" simple_intropattern(x1) simple_intropattern(x2) ")" constr(pat) :=
-  iAssertCore Q with Hs as pat (fun H => iDestructHyp H as (x1 x2) pat).
-Tactic Notation "iAssert" open_constr(Q) "with" constr(Hs) "as"
-    "(" simple_intropattern(x1) simple_intropattern(x2) simple_intropattern(x3)
-    ")" constr(pat) :=
-  iAssertCore Q with Hs as pat (fun H => iDestructHyp H as (x1 x2 x3) pat).
-Tactic Notation "iAssert" open_constr(Q) "with" constr(Hs) "as"
-    "(" simple_intropattern(x1) simple_intropattern(x2) simple_intropattern(x3)
-    simple_intropattern(x4) ")" constr(pat) :=
-  iAssertCore Q with Hs as pat (fun H => iDestructHyp H as (x1 x2 x3 x4) pat).
 
 Tactic Notation "iAssert" open_constr(Q) "as" constr(pat) :=
   iAssertCore Q as pat (fun H => iDestructHyp H as pat).
@@ -1738,11 +1729,8 @@ Tactic Notation "iAssert" open_constr(Q) "as"
     simple_intropattern(x4) ")" constr(pat) :=
   iAssertCore Q as pat (fun H => iDestructHyp H as (x1 x2 x3 x4) pat).
 
-Tactic Notation "iAssert" open_constr(Q) "with" constr(Hs)
-    "as" "%" simple_intropattern(pat) :=
-  iAssertCore Q with Hs as true (fun H => iPure H as pat).
 Tactic Notation "iAssert" open_constr(Q) "as" "%" simple_intropattern(pat) :=
-  iAssert Q with "[-]" as %pat.
+  iAssertCore Q as true (fun H => iPure H as pat).
 
 (** * Rewrite *)
 Local Ltac iRewriteFindPred :=

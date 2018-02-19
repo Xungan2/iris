@@ -20,7 +20,7 @@ Section base_logic_tests.
     iDestruct "H1" as (z1 z2 c) "(H1&_&#Hc)".
     iPoseProof "Hc" as "foo".
     iRevert (a b) "Ha Hb". iIntros (b a) "Hb {foo} Ha".
-    iAssert (uPred_ownM (a ⋅ core a)) with "[Ha]" as "[Ha #Hac]".
+    iAssert (uPred_ownM (a ⋅ core a) with "[Ha]") as "[Ha #Hac]".
     { by rewrite cmra_core_r. }
     iIntros "{$Hac $Ha}".
     iExists (S j + z1), z2.
@@ -35,7 +35,7 @@ Section base_logic_tests.
   Proof. iIntros (Hv) "Hxy". by iFrame (Hv) "Hxy". Qed.
 
   Lemma test_iAssert_modality P : (|==> False) -∗ |==> P.
-  Proof. iIntros. iAssert False%I with "[> - //]" as %[]. Qed.
+  Proof. iIntros. iAssert (False%I with "[> - //]") as %[]. Qed.
 
   Lemma test_iStartProof_1 P : P -∗ P.
   Proof. iStartProof. iStartProof. iIntros "$". Qed.

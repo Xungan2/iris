@@ -71,7 +71,7 @@ Proof.
       iModIntro. rewrite -{2}(left_id_L [] (++) (e2 :: _)). iApply "IH2".
       by setoid_rewrite (right_id_L [] (++)).
     + iMod ("IH1" with "[%] Hσ1") as "[$ [IH1 _]]"; first by econstructor.
-      iAssert (twptp t2) with "[IH2]" as "Ht2".
+      iAssert (twptp t2 with "[IH2]") as "Ht2".
       { rewrite twptp_unfold. iApply (twptp_pre_mono with "[] IH2").
         iIntros "!# * [_ ?] //". }
       iModIntro. rewrite -assoc_L (comm _ t2) !cons_middle !assoc_L.

@@ -88,9 +88,9 @@ Lemma test_iAssert_persistent P Q : P -∗ Q -∗ True.
 Proof.
   iIntros "HP HQ".
   iAssert True%I as "#_". { by iClear "HP HQ". }
-  iAssert True%I with "[HP]" as "#_". { Fail iClear "HQ". by iClear "HP". }
+  iAssert (True%I with "[HP]") as "#_". { Fail iClear "HQ". by iClear "HP". }
   iAssert True%I as %_. { by iClear "HP HQ". }
-  iAssert True%I with "[HP]" as %_. { Fail iClear "HQ". by iClear "HP". }
+  iAssert (True%I with "[HP]") as %_. { Fail iClear "HQ". by iClear "HP". }
   done.
 Qed.
 
@@ -119,7 +119,7 @@ Proof. iIntros (Hv) "#Hxy". iFrame (Hv) "Hxy". Qed.
 Lemma test_iAssert_modality P : ◇ False -∗ ▷ P.
 Proof.
   iIntros "HF".
-  iAssert (bi_affinely False)%I with "[> -]" as %[].
+  iAssert (bi_affinely False with "[> -]") as %[].
   by iMod "HF".
 Qed.
 
@@ -309,9 +309,8 @@ Qed.
 
 Lemma test_assert_affine_pure (φ : Prop) P :
   φ → P ⊢ P ∗ bi_affinely ⌜φ⌝.
-Proof. iIntros (Hφ). iAssert (bi_affinely ⌜φ⌝) with "[%]" as "$"; auto. Qed.
+Proof. iIntros (Hφ). iAssert (bi_affinely ⌜φ⌝ with "[%]") as "$"; auto. Qed.
 Lemma test_assert_pure (φ : Prop) P :
   φ → P ⊢ P ∗ ⌜φ⌝.
-Proof. iIntros (Hφ). iAssert ⌜φ⌝%I with "[%]" as "$"; auto. Qed.
-
+Proof. iIntros (Hφ). iAssert (⌜φ⌝%I with "[%]") as "$"; auto. Qed.
 End tests.

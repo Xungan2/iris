@@ -225,9 +225,9 @@ Lemma box_empty E f P :
   box N f P ={E}=∗ ▷ P ∗ box N (const false <$> f) P.
 Proof.
   iDestruct 1 as (Φ) "[#HeqP Hf]".
-  iAssert (([∗ map] γ↦b ∈ f, ▷ Φ γ) ∗
+  iAssert ((([∗ map] γ↦b ∈ f, ▷ Φ γ) ∗
     [∗ map] γ↦b ∈ f, box_own_auth γ (◯ Excl' false) ∗  box_own_prop γ (Φ γ) ∗
-      inv N (slice_inv γ (Φ γ)))%I with "[> Hf]" as "[HΦ ?]".
+      inv N (slice_inv γ (Φ γ)))%I with "[> Hf]") as "[HΦ ?]".
   { rewrite -big_opM_opM -fupd_big_sepM. iApply (@big_sepM_impl with "[$Hf]").
     iIntros "!#" (γ b ?) "(Hγ' & #HγΦ & #Hinv)".
     assert (true = b) as <- by eauto.
