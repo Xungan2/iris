@@ -26,18 +26,6 @@ variables:
 
 ## Build jobs
 
-build-coq.dev:
-  <<: *template
-  variables:
-    MAKE_REF: "1" # don't check test output
-    OPAM_PINS: "coq version dev"
-    VALIDATE: "1"
-
-build-coq.8.8.dev:
-  <<: *template
-  variables:
-    OPAM_PINS: "coq version 8.8.dev"
-
 build-coq.8.8.0:
   <<: *template
   variables:
@@ -48,13 +36,3 @@ build-coq.8.8.0:
     TIMING_CONF: "coq-8.8.0"
   tags:
   - fp-timing
-
-build-coq.8.7.2:
-  <<: *template
-  variables:
-    OPAM_PINS: "coq version 8.7.2"
-
-build-coq.8.7.1:
-  <<: *template
-  variables:
-    OPAM_PINS: "coq version 8.7.1"
