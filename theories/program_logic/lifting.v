@@ -125,11 +125,17 @@ Qed.
 
 Lemma wp_pure_step_fupd `{Inhabited (state Λ)} s E E' e1 e2 φ n Φ :
   PureExec φ n e1 e2 →
+  E' ⊆ E →
   φ →
   Nat.iter n (λ P, |={E,E'}▷=> P) (WP e2 @ s; E {{ Φ }}) ⊢ WP e1 @ s; E {{ Φ }}.
 Proof.
-  iIntros (Hexec Hφ) "Hwp". specialize (Hexec Hφ).
-  iInduction Hexec as [e|n e1 e2 e3 [Hsafe ?]] "IH"; simpl; first done.
+  iIntros (Hexec ? Hφ) "Hwp". specialize (Hexec Hφ) as (?&[n' ->]%nat_le_sum&Hexec).
+  iAssert (Nat.iter (n + n') (λ P, |={E,E'}▷=> P) (WP e2 @ s; E {{ v, Φ v }}))%I
+     with "[Hwp]" as "Hwp".
+  { clear Hexec. rewrite Nat.add_comm.
+    iInduction n' as [|n'] "IH"; simpl; first done.
+    iApply step_fupd_intro; first done. iNext. by iApply "IH". }
+  iInduction Hexec as [e|m e1 e2 e3 [Hsafe ?]] "IH"; simpl; first done.
   iApply wp_lift_pure_det_step.
   - intros σ. specialize (Hsafe σ). destruct s; eauto using reducible_not_val.
   - destruct s; naive_solver.

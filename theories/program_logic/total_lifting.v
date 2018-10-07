@@ -73,8 +73,8 @@ Lemma twp_pure_step `{Inhabited (state Λ)} s E e1 e2 φ n Φ :
   φ →
   WP e2 @ s; E [{ Φ }] ⊢ WP e1 @ s; E [{ Φ }].
 Proof.
-  iIntros (Hexec Hφ) "Hwp". specialize (Hexec Hφ).
-  iInduction Hexec as [e|n e1 e2 e3 [Hsafe ?]] "IH"; simpl; first done.
+  iIntros (Hexec Hφ) "Hwp". specialize (Hexec Hφ) as (n'&_&Hexec).
+  iInduction Hexec as [e|n' e1 e2 e3 [Hsafe ?]] "IH"; simpl; first done.
   iApply twp_lift_pure_det_step; [done|naive_solver|].
   iModIntro. rewrite /= right_id. by iApply "IH".
 Qed.

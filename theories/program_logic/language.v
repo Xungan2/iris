@@ -142,7 +142,11 @@ Section language.
   (* TODO: Exclude the case of [n=0], either here, or in [wp_pure] to avoid it
   succeeding when it did not actually do anything. *)
   Class PureExec (φ : Prop) (n : nat) (e1 e2 : expr Λ) :=
-    pure_exec : φ → nsteps pure_step n e1 e2.
+    pure_exec : φ → ∃ n', n ≤ n' ∧ nsteps pure_step n' e1 e2.
+  Lemma mk_pure_exec (φ : Prop) n e1 e2 :
+    (φ → nsteps pure_step n e1 e2) →
+    PureExec φ n e1 e2.
+  Proof. intros ??. exists n; eauto. Qed.
 
   Lemma pure_step_ctx K `{LanguageCtx Λ K} e1 e2 :
     pure_step e1 e2 →
@@ -165,7 +169,32 @@ Section language.
   Lemma pure_exec_ctx K `{LanguageCtx Λ K} φ n e1 e2 :
     PureExec φ n e1 e2 →
     PureExec φ n (K e1) (K e2).
-  Proof. rewrite /PureExec; eauto using pure_step_nsteps_ctx. Qed.
+  Proof.
+    intros He ?. destruct He as (n'&?&?); eauto using pure_step_nsteps_ctx.
+  Qed.
+
+  Lemma pure_exec_mono (φ φ' : Prop) n n' e1 e2 :
+    (φ' → φ) → n' ≤ n → PureExec φ n e1 e2 → PureExec φ' n' e1 e2.
+  Proof. intros  ?? He ?. destruct He as (n''&?&?); eauto using Nat.le_trans. Qed.
+  Lemma pure_exec_mono_steps n n' φ e1 e2 :
+    n' ≤ n → PureExec φ n e1 e2 → PureExec φ n' e1 e2.
+  Proof. eauto using pure_exec_mono. Qed.
+
+  Lemma pure_exec_refl φ e : PureExec φ 0 e e.
+  Proof. intros _. exists 0. eauto using nsteps_O. Qed.
+  Lemma pure_exec_trans n1 n2 φ1 φ2 e1 e2 e3 :
+    PureExec φ1 n1 e1 e2 → PureExec φ2 n2 e2 e3 →
+    PureExec (φ1 ∧ φ2) (n1 + n2) e1 e3.
+  Proof.
+    intros He1 He2 [??]. destruct He1 as (n1'&?&?), He2 as (n2'&?&?);
+      eauto using Nat.add_le_mono, nsteps_trans.
+  Qed.
+  Lemma pure_exec_0_l n φ e1 e2 e3 :
+    PureExec True 0 e1 e2 → PureExec φ n e2 e3 → PureExec φ n e1 e3.
+  Proof.
+    intros. apply pure_exec_mono with (True ∧ φ) (0 + n);
+      eauto using pure_exec_trans.
+  Qed.
 
   (* This is a family of frequent assumptions for PureExec *)
   Class IntoVal (e : expr Λ) (v : val Λ) :=

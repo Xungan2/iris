@@ -75,7 +75,9 @@ Proof. solve_atomic. Qed.
 Local Ltac solve_exec_safe := intros; subst; do 3 eexists; econstructor; eauto.
 Local Ltac solve_exec_puredet := simpl; intros; by inv_head_step.
 Local Ltac solve_pure_exec :=
-  subst; intros ?; apply nsteps_once, pure_head_step_pure_step;
+  subst;
+  apply mk_pure_exec; intros ?;
+  apply nsteps_once, pure_head_step_pure_step;
     constructor; [solve_exec_safe | solve_exec_puredet].
 
 Class AsRecV (v : val) (f x : binder) (erec : expr) :=
