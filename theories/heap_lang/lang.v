@@ -148,50 +148,50 @@ Instance bin_op_eq_dec : EqDecision bin_op.
 Proof. solve_decision. Defined.
 Instance expr_eq_dec : EqDecision expr.
 Proof.
-  unfold EqDecision, Decision.
-  refine (fix go (e1 e2 : expr) {struct e1} : Decision (e1 = e2) :=
-            match e1, e2 with
-            | Val v, Val v' => cast_if (decide (v = v'))
-            | Var x, Var x' => cast_if (decide (x = x'))
-            | Rec f x e, Rec f' x' e' =>
-              cast_if_and3 (decide (f = f')) (decide (x = x')) (decide (e = e'))
-            | App e1 e2, App e1' e2' => cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
-            | UnOp o e, UnOp o' e' => cast_if_and (decide (o = o')) (decide (e = e'))
-            | BinOp o e1 e2, BinOp o' e1' e2' =>
-              cast_if_and3 (decide (o = o')) (decide (e1 = e1')) (decide (e2 = e2'))
-            | If e0 e1 e2, If e0' e1' e2' =>
-              cast_if_and3 (decide (e0 = e0')) (decide (e1 = e1')) (decide (e2 = e2'))
-            | Pair e1 e2, Pair e1' e2' =>
-              cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
-            | Fst e, Fst e' => cast_if (decide (e = e'))
-            | Snd e, Snd e' => cast_if (decide (e = e'))
-            | InjL e, InjL e' => cast_if (decide (e = e'))
-            | InjR e, InjR e' => cast_if (decide (e = e'))
-            | Case e0 e1 e2, Case e0' e1' e2' =>
-              cast_if_and3 (decide (e0 = e0')) (decide (e1 = e1')) (decide (e2 = e2'))
-            | Fork e, Fork e' => cast_if (decide (e = e'))
-            | Alloc e, Alloc e' => cast_if (decide (e = e'))
-            | Load e, Load e' => cast_if (decide (e = e'))
-            | Store e1 e2, Store e1' e2' =>
-              cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
-            | CAS e0 e1 e2, CAS e0' e1' e2' =>
-              cast_if_and3 (decide (e0 = e0')) (decide (e1 = e1')) (decide (e2 = e2'))
-            | FAA e1 e2, FAA e1' e2' =>
-              cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
-            | _, _ => right _
-            end
-          with gov (v1 v2 : val) {struct v1} : Decision (v1 = v2) :=
-            match v1, v2 with
-            | LitV l, LitV l' => cast_if (decide (l = l'))
-            | RecV f x e, RecV f' x' e' =>
-              cast_if_and3 (decide (f = f')) (decide (x = x')) (decide (e = e'))
-            | PairV e1 e2, PairV e1' e2' =>
-              cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
-            | InjLV e, InjLV e' => cast_if (decide (e = e'))
-            | InjRV e, InjRV e' => cast_if (decide (e = e'))
-            | _, _ => right _
-            end
-          for go); try (clear go gov; abstract intuition congruence).
+ refine (
+  fix go (e1 e2 : expr) {struct e1} : Decision (e1 = e2) :=
+    match e1, e2 with
+    | Val v, Val v' => cast_if (decide (v = v'))
+    | Var x, Var x' => cast_if (decide (x = x'))
+    | Rec f x e, Rec f' x' e' =>
+       cast_if_and3 (decide (f = f')) (decide (x = x')) (decide (e = e'))
+    | App e1 e2, App e1' e2' => cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
+    | UnOp o e, UnOp o' e' => cast_if_and (decide (o = o')) (decide (e = e'))
+    | BinOp o e1 e2, BinOp o' e1' e2' =>
+       cast_if_and3 (decide (o = o')) (decide (e1 = e1')) (decide (e2 = e2'))
+    | If e0 e1 e2, If e0' e1' e2' =>
+       cast_if_and3 (decide (e0 = e0')) (decide (e1 = e1')) (decide (e2 = e2'))
+    | Pair e1 e2, Pair e1' e2' =>
+       cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
+    | Fst e, Fst e' => cast_if (decide (e = e'))
+    | Snd e, Snd e' => cast_if (decide (e = e'))
+    | InjL e, InjL e' => cast_if (decide (e = e'))
+    | InjR e, InjR e' => cast_if (decide (e = e'))
+    | Case e0 e1 e2, Case e0' e1' e2' =>
+       cast_if_and3 (decide (e0 = e0')) (decide (e1 = e1')) (decide (e2 = e2'))
+    | Fork e, Fork e' => cast_if (decide (e = e'))
+    | Alloc e, Alloc e' => cast_if (decide (e = e'))
+    | Load e, Load e' => cast_if (decide (e = e'))
+    | Store e1 e2, Store e1' e2' =>
+      cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
+    | CAS e0 e1 e2, CAS e0' e1' e2' =>
+      cast_if_and3 (decide (e0 = e0')) (decide (e1 = e1')) (decide (e2 = e2'))
+    | FAA e1 e2, FAA e1' e2' =>
+      cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
+    | _, _ => right _
+    end
+  with gov (v1 v2 : val) {struct v1} : Decision (v1 = v2) :=
+    match v1, v2 with
+    | LitV l, LitV l' => cast_if (decide (l = l'))
+    | RecV f x e, RecV f' x' e' =>
+       cast_if_and3 (decide (f = f')) (decide (x = x')) (decide (e = e'))
+    | PairV e1 e2, PairV e1' e2' =>
+       cast_if_and (decide (e1 = e1')) (decide (e2 = e2'))
+    | InjLV e, InjLV e' => cast_if (decide (e = e'))
+    | InjRV e, InjRV e' => cast_if (decide (e = e'))
+    | _, _ => right _
+    end
+  for go); try (clear go gov; abstract intuition congruence).
 Defined.
 Instance val_eq_dec : EqDecision val.
 Proof. solve_decision. Defined.
@@ -257,7 +257,7 @@ Proof.
      match v with
      | LitV l => GenLeaf (inr (inl l))
      | RecV f x e =>
-       GenNode 0 [GenLeaf (inl (inr f)); GenLeaf (inl (inr x)); go e]
+        GenNode 0 [GenLeaf (inl (inr f)); GenLeaf (inl (inr x)); go e]
      | PairV v1 v2 => GenNode 1 [gov v1; gov v2]
      | InjLV v => GenNode 2 [gov v]
      | InjRV v => GenNode 3 [gov v]
@@ -370,7 +370,7 @@ Fixpoint subst (x : string) (v : val) (e : expr)  : expr :=
   | Val _ => e
   | Var y => if decide (x = y) then Val v else Var y
   | Rec f y e =>
-      Rec f y $ if decide (BNamed x ≠ f ∧ BNamed x ≠ y) then subst x v e else e
+     Rec f y $ if decide (BNamed x ≠ f ∧ BNamed x ≠ y) then subst x v e else e
   | App e1 e2 => App (subst x v e1) (subst x v e2)
   | UnOp op e => UnOp op (subst x v e)
   | BinOp op e1 e2 => BinOp op (subst x v e1) (subst x v e2)
@@ -531,7 +531,6 @@ Proof.
   split; apply _ || eauto using to_of_val, of_to_val, val_head_stuck,
     fill_item_val, fill_item_no_val_inj, head_ctx_step_val.
 Qed.
-
 End heap_lang.
 
 (** Language *)
