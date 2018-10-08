@@ -198,8 +198,9 @@ Section language.
 
   (* This is a family of frequent assumptions for PureExec *)
   Class IntoVal (e : expr Λ) (v : val Λ) :=
-    into_val : of_val v = e.
+    into_val : PureExec True 0 e (of_val v).
 
+  (* TODO: either drop this class, or change it so that it matches IntoVal *)
   Class AsVal (e : expr Λ) := as_val : ∃ v, of_val v = e.
   (* There is no instance [IntoVal → AsVal] as often one can solve [AsVal] more
   efficiently since no witness has to be computed. *)

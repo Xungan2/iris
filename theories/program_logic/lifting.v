@@ -93,8 +93,8 @@ Proof.
   iMod ("H" $! e2 σ2 efs with "[#]") as "H"; [done|].
   iMod (fupd_intro_mask' E2 ∅) as "Hclose"; [set_solver|]. iIntros "!> !>".
   iMod "Hclose" as "_". iMod "H" as "($ & HΦ & $)".
-  destruct (to_val e2) eqn:?; last by iExFalso.
-  iApply wp_value; last done. by apply of_to_val.
+  destruct (to_val e2) eqn:He2; last by iExFalso.
+  apply of_to_val in He2 as <-. by iApply wp_value'.
 Qed.
 
 Lemma wp_lift_atomic_step {s E Φ} e1 :
@@ -150,4 +150,14 @@ Proof.
   intros Hexec ?. rewrite -wp_pure_step_fupd //. clear Hexec.
   induction n as [|n IH]; by rewrite //= -step_fupd_intro // IH.
 Qed.
+
+Lemma wp_value `{Inhabited (state Λ)} s E Φ e v :
+  IntoVal e v → Φ v ⊢ WP e @ s; E {{ Φ }}.
+Proof.
+  rewrite /IntoVal. iIntros (?) "?". iApply wp_pure_step_later=> //=.
+  by iApply wp_value'.
+Qed.
+Lemma wp_value_fupd `{Inhabited (state Λ)} s E Φ e v :
+  IntoVal e v → (|={E}=> Φ v) ⊢ WP e @ s; E {{ Φ }}.
+Proof. intros. rewrite -wp_fupd -wp_value //. Qed.
 End lifting.

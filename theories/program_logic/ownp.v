@@ -146,8 +146,8 @@ Section lifting.
     iModIntro; iExists σ1; iFrame; iSplit; first by destruct s.
     iNext; iIntros (e2 σ2 efs) "% Hσ".
     iDestruct ("H" $! e2 σ2 efs with "[] [Hσ]") as "[HΦ $]"; [by eauto..|].
-    destruct (to_val e2) eqn:?; last by iExFalso.
-    iMod "Hclose"; iApply wp_value; last done. by apply of_to_val.
+    destruct (to_val e2) eqn:He2; last by iExFalso.
+    iMod "Hclose". apply of_to_val in He2 as <-. by iApply wp_value'.
   Qed.
 
   Lemma ownP_lift_atomic_det_step {s E Φ e1} σ1 v2 σ2 efs :

@@ -47,11 +47,6 @@ Local Hint Constructors head_step.
 Local Hint Resolve alloc_fresh.
 Local Hint Resolve to_of_val.
 
-Instance into_val_val v : IntoVal (Val v) v.
-Proof. done. Qed.
-Instance as_val_val v : AsVal (Val v).
-Proof. by eexists. Qed.
-
 Local Ltac solve_atomic :=
   apply strongly_atomic_atomic, ectx_language_atomic;
     [inversion 1; naive_solver
@@ -72,10 +67,19 @@ Proof. solve_atomic. Qed.
 Instance skip_atomic s  : Atomic s Skip.
 Proof. solve_atomic. Qed.
 
+Local Ltac pure_exec_step :=
+  lazymatch goal with
+  | |- PureExec _ _ ?e _ => eapply pure_exec_0_l;
+     [reshape_expr e ltac:(fun K e' =>
+        eapply (pure_exec_fill K); eassumption)
+     |simpl]
+  end.
 Local Ltac solve_exec_safe := intros; subst; do 3 eexists; econstructor; eauto.
 Local Ltac solve_exec_puredet := simpl; intros; by inv_head_step.
 Local Ltac solve_pure_exec :=
-  subst;
+  intros; unfold IntoVal;
+  repeat pure_exec_step;
+  eapply pure_exec_mono_steps with 1%nat; [lia|];
   apply mk_pure_exec; intros ?;
   apply nsteps_once, pure_head_step_pure_step;
     constructor; [solve_exec_safe | solve_exec_puredet].
@@ -87,51 +91,78 @@ Instance AsRecV_recv_locked v f x e :
   AsRecV v f x e → AsRecV (locked v) f x e.
 Proof. by unlock. Qed.
 
-Instance pure_recc f x (erec : expr) :
+Instance into_val_val v : IntoVal (Val v) v.
+Proof. apply pure_exec_refl. Qed.
+Instance into_val_recc f x erec :
+  IntoVal (Rec f x erec) (RecV f x erec).
+Proof. solve_pure_exec. Qed.
+Instance into_val_pairc e1 e2 v1 v2 :
+  IntoVal e1 v1 → IntoVal e2 v2 →
+  IntoVal (Pair e1 e2) (PairV v1 v2).
+Proof. solve_pure_exec. Qed.
+Instance into_val_injlc v :
+  IntoVal e v → IntoVal (InjL e) (InjLV v).
+Proof. solve_pure_exec. Qed.
+Instance into_val_injrc e v :
+  IntoVal e v → IntoVal (InjR e) (InjRV v).
+Proof. solve_pure_exec. Qed.
+
+Instance pure_recc f x erec :
   PureExec True 1 (Rec f x erec) (Val $ RecV f x erec).
 Proof. solve_pure_exec. Qed.
-Instance pure_pairc (v1 v2 : val) :
-  PureExec True 1 (Pair (Val v1) (Val v2)) (Val $ PairV v1 v2).
+Instance pure_pairc v1 v2 :
+  IntoVal e1 v1 → IntoVal e2 v2 →
+  PureExec True 1 (Pair e1 e2) (Val $ PairV v1 v2).
 Proof. solve_pure_exec. Qed.
-Instance pure_injlc (v : val) :
-  PureExec True 1 (InjL $ Val v) (Val $ InjLV v).
+Instance pure_injlc v :
+  IntoVal e v → PureExec True 1 (InjL e) (Val $ InjLV v).
 Proof. solve_pure_exec. Qed.
 Instance pure_injrc (v : val) :
-  PureExec True 1 (InjR $ Val v) (Val $ InjRV v).
+  IntoVal e v → PureExec True 1 (InjR e) (Val $ InjRV v).
 Proof. solve_pure_exec. Qed.
 
-Instance pure_beta f x (erec : expr) (v1 v2 : val) `{AsRecV v1 f x erec} :
-  PureExec True 1 (App (Val v1) (Val v2)) (subst' x v2 (subst' f v1 erec)).
-Proof. unfold AsRecV in *. solve_pure_exec. Qed.
+Instance pure_beta e1 e2 f x (erec : expr) (v1 v2 : val)  :
+  IntoVal e1 v1 → AsRecV v1 f x erec →
+  IntoVal e2 v2 →
+  PureExec True 1 (App e1 e2) (subst' x v2 (subst' f v1 erec)).
+Proof. unfold AsRecV. solve_pure_exec. Qed.
 
-Instance pure_unop op v v' :
-  PureExec (un_op_eval op v = Some v') 1 (UnOp op (Val v)) (Val v').
+Instance pure_unop op e v v' :
+  IntoVal e v →
+  PureExec (un_op_eval op v = Some v') 1 (UnOp op e) (Val v').
 Proof. solve_pure_exec. Qed.
 
-Instance pure_binop op v1 v2 v' :
-  PureExec (bin_op_eval op v1 v2 = Some v') 1 (BinOp op (Val v1) (Val v2)) (Val v').
+Instance pure_binop op e1 e2 v1 v2 v' :
+  IntoVal e1 v1 → IntoVal e2 v2 →
+  PureExec (bin_op_eval op v1 v2 = Some v') 1 (BinOp op e1 e2) (Val v').
 Proof. solve_pure_exec. Qed.
 
-Instance pure_if_true e1 e2 : PureExec True 1 (If (Val $ LitV $ LitBool true) e1 e2) e1.
+Instance pure_if_true e1 e2 :
+  PureExec True 1 (If (Val $ LitV $ LitBool true) e1 e2) e1.
 Proof. solve_pure_exec. Qed.
 
-Instance pure_if_false e1 e2 : PureExec True 1 (If (Val $ LitV  $ LitBool false) e1 e2) e2.
+Instance pure_if_false e1 e2 :
+  PureExec True 1 (If (Val $ LitV  $ LitBool false) e1 e2) e2.
 Proof. solve_pure_exec. Qed.
 
-Instance pure_fst v1 v2 :
-  PureExec True 1 (Fst (Val $ PairV v1 v2)) (Val v1).
+Instance pure_fst e v1 v2 :
+  IntoVal e (PairV v1 v2) →
+  PureExec True 1 (Fst e) (Val v1).
 Proof. solve_pure_exec. Qed.
 
-Instance pure_snd v1 v2 :
-  PureExec True 1 (Snd (Val $ PairV v1 v2)) (Val v2).
+Instance pure_snd e v1 v2 :
+  IntoVal e (PairV v1 v2) →
+  PureExec True 1 (Snd e) (Val v2).
 Proof. solve_pure_exec. Qed.
 
-Instance pure_case_inl v e1 e2 :
-  PureExec True 1 (Case (Val $ InjLV v) e1 e2) (App e1 (Val v)).
+Instance pure_case_inl e v e1 e2 :
+  IntoVal e (InjLV v) →
+  PureExec True 1 (Case e e1 e2) (App e1 (Val v)).
 Proof. solve_pure_exec. Qed.
 
-Instance pure_case_inr v e1 e2 :
-  PureExec True 1 (Case (Val $ InjRV v) e1 e2) (App e2 (Val v)).
+Instance pure_case_inr e v e1 e2 :
+  IntoVal e (InjRV v) →
+  PureExec True 1 (Case e e1 e2) (App e2 (Val v)).
 Proof. solve_pure_exec. Qed.
 
 Section lifting.

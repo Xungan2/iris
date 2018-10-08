@@ -53,8 +53,8 @@ Proof.
   iMod (fupd_intro_mask' E ∅) as "Hclose"; first set_solver.
   iIntros "!>" (e2 σ2 efs) "%". iMod "Hclose" as "_".
   iMod ("H" $! e2 σ2 efs with "[#]") as "($ & HΦ & $)"; first by eauto.
-  destruct (to_val e2) eqn:?; last by iExFalso.
-  iApply twp_value; last done. by apply of_to_val.
+  destruct (to_val e2) eqn:He2; last by iExFalso.
+  apply of_to_val in He2 as <-. by iApply twp_value'.
 Qed.
 
 Lemma twp_lift_pure_det_step `{Inhabited (state Λ)} {s E Φ} e1 e2 efs :
@@ -78,4 +78,14 @@ Proof.
   iApply twp_lift_pure_det_step; [done|naive_solver|].
   iModIntro. rewrite /= right_id. by iApply "IH".
 Qed.
+
+Lemma twp_value `{Inhabited (state Λ)} s E Φ e v :
+  IntoVal e v → Φ v -∗ WP e @ s; E [{ Φ }].
+Proof.
+  rewrite /IntoVal. iIntros (?) "?". iApply twp_pure_step=> //=.
+  by iApply twp_value'.
+Qed.
+Lemma twp_value_fupd `{Inhabited (state Λ)} s E Φ e v :
+  IntoVal e v → (|={E}=> Φ v) -∗ WP e @ s; E [{ Φ }].
+Proof. intros ?. rewrite -twp_fupd -twp_value //. Qed.
 End lifting.
