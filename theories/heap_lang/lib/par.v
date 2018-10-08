@@ -6,12 +6,12 @@ Import uPred.
 Definition parN : namespace := nroot .@ "par".
 
 Definition par : val :=
-  λ: "fs",
-    let: "handle" := spawn (Fst "fs") in
-    let: "v2" := Snd "fs" #() in
+  λ: "e1" "e2",
+    let: "handle" := spawn "e1" in
+    let: "v2" := "e2" #() in
     let: "v1" := join "handle" in
     ("v1", "v2").
-Notation "e1 ||| e2" := (par ((λ: <>, e1), (λ: <>, e2)))%E : expr_scope.
+Notation "e1 ||| e2" := (par (λ: <>, e1)%E (λ: <>, e2)%E) : expr_scope.
 
 Section proof.
 Local Set Default Proof Using "Type*".
@@ -24,13 +24,13 @@ Context `{!heapG Σ, !spawnG Σ}.
 Lemma par_spec (Ψ1 Ψ2 : val → iProp Σ) (f1 f2 : val) (Φ : val → iProp Σ) :
   WP f1 #() {{ Ψ1 }} -∗ WP f2 #() {{ Ψ2 }} -∗
   (▷ ∀ v1 v2, Ψ1 v1 ∗ Ψ2 v2 -∗ ▷ Φ (v1,v2)%V) -∗
-  WP par (f1,f2)%V {{ Φ }}.
+  WP par f1 f2 {{ Φ }}.
 Proof.
   iIntros "Hf1 Hf2 HΦ".
-  rewrite /par /=. wp_lam. wp_proj.
+  rewrite /par /=. wp_lam. wp_let.
   wp_apply (spawn_spec parN with "Hf1").
-  iIntros (l) "Hl". wp_let. wp_proj. wp_bind (f2 _).
-  iApply (wp_wand with "Hf2"); iIntros (v) "H2". wp_let.
+  iIntros (l) "Hl". wp_let. wp_bind (f2 _).
+  wp_apply (wp_wand with "Hf2"); iIntros (v) "H2". wp_let.
   wp_apply (join_spec with "[$Hl]"). iIntros (w) "H1".
   iSpecialize ("HΦ" with "[-]"); first by iSplitL "H1". wp_let. by wp_pair.
 Qed.
@@ -40,7 +40,7 @@ Lemma wp_par (Ψ1 Ψ2 : val → iProp Σ) (e1 e2 : expr) (Φ : val → iProp Σ)
   (∀ v1 v2, Ψ1 v1 ∗ Ψ2 v2 -∗ ▷ Φ (v1,v2)%V) -∗
   WP e1 ||| e2 {{ Φ }}.
 Proof.
-  iIntros "H1 H2 H". do 2 wp_closure. wp_pair.
+  iIntros "H1 H2 H". do 2 wp_closure.
   iApply (par_spec Ψ1 Ψ2 with "[H1] [H2] [H]"); [by wp_lam..|auto].
 Qed.
 End proof.
