@@ -5,6 +5,31 @@ Import bi base_logic.bi.uPred.
 
 (** Derived laws for Iris-specific primitive connectives (own, valid).
     This file does NOT unseal! *)
+Definition uPred_bupd {M} (P : uPred M) : uPred M :=
+  (∀ Q, (P -∗ ■ Q) -∗ ■ Q)%I.
+Lemma uPred_bupd_mixin M : BiBUpdMixin (uPredI M) uPred_bupd.
+Proof.
+  split; rewrite /bupd /uPred_bupd.
+  - solve_proper.
+  - intros P. apply bi.forall_intro=> Q. apply bi.wand_intro_l.
+    by rewrite bi.wand_elim_l.
+  - intros P Q H. apply bi.forall_mono=> R. by repeat f_equiv.
+  - intros P. apply bi.forall_intro=> Q. apply bi.wand_intro_l.
+    rewrite !(bi.forall_elim Q). etrans; [apply bi.sep_mono_l|apply bi.wand_elim_r].
+    apply bi.wand_intro_r. by rewrite bi.wand_elim_r.
+  - intros P R. apply bi.forall_intro=> Q. apply bi.wand_intro_l.
+    rewrite (bi.forall_elim Q). rewrite !(comm _ _ R) assoc.
+    by rewrite -bi.wand_curry bi.wand_elim_l bi.wand_elim_r.
+Qed.
+Global Instance uPred_bi_bupd M : BiBUpd (uPredI M) :=
+  {| bi_bupd_mixin := uPred_bupd_mixin M |}.
+
+Global Instance uPred_bi_bupd_plainly M : BiBUpdPlainly (uPredSI M).
+Proof.
+  intros P. rewrite /bupd /bi_bupd_bupd /= /uPred_bupd.
+  rewrite (bi.forall_elim P) -(bi.entails_wand' (■ P)%I (■ P)%I) // bi.emp_wand.
+  apply (plainly_elim _).
+Qed.
 
 Module uPred.
 Section derived.
@@ -52,6 +77,15 @@ Proof.
   rewrite /bi_intuitionistically affine_affinely. intros; apply (anti_symm _);
     first by rewrite persistently_elim.
   apply:persistently_cmra_valid_1.
+Qed.
+
+Lemma bupd_ownM_updateP x (Φ : M → Prop) :
+  x ~~>: Φ → uPred_ownM x ⊢ |==> ∃ y, ⌜Φ y⌝ ∧ uPred_ownM y.
+Proof.
+  intros Hup. apply bi.forall_intro=> R. apply bi.wand_intro_r.
+  etrans; [apply bi.sep_mono_r|by eapply ownM_updateP].
+  apply bi.forall_intro=> y. rewrite -(bi.exist_intro y).
+  by rewrite bi.persistent_and_sep bi.wand_curry.
 Qed.
 Lemma bupd_ownM_update x y : x ~~> y → uPred_ownM x ⊢ |==> uPred_ownM y.
 Proof.

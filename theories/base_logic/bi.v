@@ -128,20 +128,6 @@ Qed.
 Global Instance uPred_plainlyC M : BiPlainly (uPredSI M) :=
   {| bi_plainly_mixin := uPred_plainly_mixin M |}.
 
-Lemma uPred_bupd_mixin M : BiBUpdMixin (uPredI M) uPred_bupd.
-Proof.
-  split.
-  - exact: bupd_ne.
-  - exact: bupd_intro.
-  - exact: bupd_mono.
-  - exact: bupd_trans.
-  - exact: bupd_frame_r.
-Qed.
-Global Instance uPred_bi_bupd M : BiBUpd (uPredI M) := {| bi_bupd_mixin := uPred_bupd_mixin M |}.
-
-Global Instance uPred_bi_bupd_plainly M : BiBUpdPlainly (uPredSI M).
-Proof. exact: bupd_plainly. Qed.
-
 (** extra BI instances *)
 
 Global Instance uPred_affine M : BiAffine (uPredI M) | 0.
@@ -181,9 +167,10 @@ Lemma ownM_unit P : P ⊢ (uPred_ownM ε).
 Proof. exact: uPred_primitive.ownM_unit. Qed.
 Lemma later_ownM a : ▷ uPred_ownM a ⊢ ∃ b, uPred_ownM b ∧ ▷ (a ≡ b).
 Proof. exact: uPred_primitive.later_ownM. Qed.
-Lemma bupd_ownM_updateP x (Φ : M → Prop) :
-  x ~~>: Φ → uPred_ownM x ⊢ |==> ∃ y, ⌜Φ y⌝ ∧ uPred_ownM y.
-Proof. exact: uPred_primitive.bupd_ownM_updateP. Qed.
+Lemma ownM_updateP x (Φ : M → Prop) R :
+  x ~~>: Φ →
+  uPred_ownM x ∗ (∀ y, ⌜Φ y⌝ -∗ uPred_ownM y -∗ ■ R) ⊢ ■ R.
+Proof. exact: uPred_primitive.ownM_updateP. Qed.
 
 Lemma ownM_valid (a : M) : uPred_ownM a ⊢ ✓ a.
 Proof. exact: uPred_primitive.ownM_valid. Qed.
