@@ -172,6 +172,12 @@ Section bupd_derived_sbi.
       - rewrite -bupd_intro. apply forall_intro=> x.
         by rewrite (forall_elim x) bupd_plain.
     Qed.
+
+    Lemma bupd_plausibly P : (|==> P) ⊢ <plausible> P.
+    Proof.
+      apply forall_intro=> Q. apply wand_intro_l. rewrite bupd_frame_l.
+      by rewrite plainly_elim wand_elim_l bupd_plain.
+    Qed.
   End bupd_plainly.
 End bupd_derived_sbi.
 
