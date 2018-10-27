@@ -47,6 +47,8 @@ Reserved Notation "■ P" (at level 20, right associativity).
 Reserved Notation "■? p P" (at level 20, p at level 9, P at level 20,
    right associativity, format "■? p  P").
 
+Reserved Notation "'<plausible>' P" (at level 20, right associativity).
+
 Reserved Notation "'<obj>' P" (at level 20, right associativity).
 Reserved Notation "'<subj>' P" (at level 20, right associativity).
 
