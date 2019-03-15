@@ -89,7 +89,7 @@ Section cmra.
   Proof.
     move=>x'; destruct (decide (x = x')) as [->|];
       by rewrite ofe_fun_lookup_core ?ofe_fun_lookup_singleton
-      ?ofe_fun_lookup_singleton_ne // (core_id_core ∅).
+      ?ofe_fun_lookup_singleton_ne // (core_id_core ε).
   Qed.
 
   Global Instance ofe_fun_singleton_core_id x (y : B x) :

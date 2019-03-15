@@ -40,10 +40,12 @@ Instance dec_agree_pcore : PCore (dec_agree A) := Some.
 
 Definition dec_agree_ra_mixin : RAMixin (dec_agree A).
 Proof.
-  apply ra_total_mixin; apply _ || eauto.
+  apply ra_leibniz_mixin; try (apply _ || done).
   - intros [?|] [?|] [?|]; by repeat (simplify_eq/= || case_match).
   - intros [?|] [?|]; by repeat (simplify_eq/= || case_match).
-  - intros [?|]; by repeat (simplify_eq/= || case_match).
+  - rewrite /pcore /dec_agree_pcore=> -? [?|] [->];
+      by repeat (simplify_eq/= || case_match).
+  - rewrite /pcore /dec_agree_pcore. naive_solver.
   - by intros [?|] [?|] ?.
 Qed.
 
