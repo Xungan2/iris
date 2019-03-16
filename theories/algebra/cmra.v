@@ -874,22 +874,6 @@ Record RAMixin A `{Equiv A, PCore A, Op A, Valid A} := {
   ra_valid_op_l x y : ✓ (x ⋅ y) → ✓ x
 }.
 
-Section leibniz.
-  Local Set Default Proof Using "Type*".
-  Context A `{Equiv A, PCore A, Op A, Valid A}.
-  Context `{!Equivalence (≡@{A}), !LeibnizEquiv A}.
-  Context (op_assoc : Assoc (=@{A}) (⋅)).
-  Context (op_comm : Comm (=@{A}) (⋅)).
-  Context (pcore_l : ∀ (x : A) cx, pcore x = Some cx → cx ⋅ x = x).
-  Context (ra_pcore_idemp : ∀ (x : A) cx, pcore x = Some cx → pcore cx = Some cx).
-  Context (ra_pcore_mono : ∀ (x y : A) cx,
-    x ≼ y → pcore x = Some cx → ∃ cy, pcore y = Some cy ∧ cx ≼ cy).
-  Context (ra_valid_op_l : ∀ x y : A, ✓ (x ⋅ y) → ✓ x).
-
-  Definition ra_leibniz_mixin : RAMixin A.
-  Proof. split; repeat intro; fold_leibniz; naive_solver. Qed.
-End leibniz.
-
 Section discrete.
   Local Set Default Proof Using "Type*".
   Context `{Equiv A, PCore A, Op A, Valid A} (Heq : @Equivalence A (≡)).
