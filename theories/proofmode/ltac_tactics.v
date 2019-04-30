@@ -1217,6 +1217,96 @@ Tactic Notation "iModCore" constr(H) :=
     |pm_prettify(* subgoal *)].
 
 (** * Basic destruct tactic *)
+Ltac iSolveCovfefe pat :=
+  lazymatch pat with
+  | IFresh =>
+     apply covfefe_fresh
+  | IDrop =>
+     apply covfefe_clear;
+       [pm_reduce; iSolveTC ||
+        let P := match goal with |- TCOr (Affine ?P) _ => P end in
+        fail "iDestruct: cannot clear " P "; not affine and the goal not absorbing"]
+  | IFrame =>
+     apply covfefe_frame;
+       [iSolveTC ||
+        let R := match goal with |- Frame _ ?R _ _ => R end in
+        fail "iDestruct: cannot frame" R]
+  | IIdent ?i =>
+     apply (covfefe_name i)
+  | IPureElim =>
+     eapply covfefe_pure;
+       [iSolveTC ||
+        let P := match goal with |- IntoPure ?P _ => P end in
+        fail "iDestruct:" P "not pure"
+       |pm_reduce; iSolveTC ||
+        let P := match goal with |- TCOr (Affine ?P) _ => P end in
+        fail "iDestruct:" P "not affine and the goal not absorbing"]
+  | IList [[?pat; IDrop]] =>
+     eapply covfefe_and_l;
+       [pm_reduce; iSolveTC ||
+        let P := match goal with |- context [ IntoAnd _ ?P _ _ ] => P end in
+        fail "iDestruct: cannot destruct" P
+       |iSolveCovfefe pat]
+  | IList [[IDrop; ?pat]] =>
+     eapply covfefe_and_r;
+       [pm_reduce; iSolveTC ||
+        let P := match goal with |- context [ IntoAnd _ ?P _ _ ] => P end in
+        fail "iDestruct: cannot destruct" P
+       |iSolveCovfefe pat]
+  | IList [[?pat1; ?pat2]] =>
+     eapply covfefe_and;
+       [pm_reduce; iSolveTC ||
+        let P :=
+          lazymatch goal with
+          | |- IntoSep ?P _ _ => P
+          | |- IntoAnd _ ?P _ _ => P
+          end in
+        fail "iDestruct: cannot destruct" P
+       |iSolveCovfefe pat1
+       |iSolveCovfefe pat2]
+  | IAlwaysElim ?pat =>
+     eapply covfefe_intuitionistic;
+       [iSolveTC ||
+        let P := match goal with |- IntoPersistent _ ?P _ => P end in
+        fail "iDestruct:" P "not persistent"
+       |pm_reduce; iSolveTC ||
+        let P := match goal with |- TCOr (Affine ?P) _ => P end in
+        fail "iDestruct:" P "not affine and the goal not absorbing"
+       |iSolveCovfefe pat]
+  | IModalElim ?pat =>
+     eapply covfefe_modal;
+       [iSolveTC ||
+        let P := match goal with |- ElimModal _ _ _ ?P _ _ _ => P end in
+        let Q := match goal with |- ElimModal _ _ _ _ _ ?Q _ => Q end in
+        fail "iMod: cannot eliminate modality" P "in" Q
+       |solve [iSolveSideCondition] ||
+        fail "iDestruct: `>`-pattern only supported with trivial side-conditions"
+       |iSolveCovfefe pat]
+  | _ => apply (covfefe_continue pat)
+  end.
+
+Tactic Notation "iCovfefe" constr(H) "as" constr(pat) "with" tactic(tac) :=
+  let rec go_cont cs :=
+    lazymatch cs with
+    | [] => idtac
+    | (?i, existT intro_pat ?pat) :: ?cs => tac i pat; go_cont cs
+    end in
+  let pat := intro_pat.parse_one pat in
+  notypeclasses refine (tac_covfefe _ H _ _ _ _ _ _ _ _);
+    [pm_reflexivity || fail "iDestruct:" H "not found"
+    |iSolveCovfefe pat
+    |lazymatch goal with
+     | |- context K [ envs_replace_actions ?i ?p ?acts ?Δ ] =>
+        lazymatch eval pm_eval in (envs_replace_actions i p acts Δ) with
+        | None => fail "iDestruct: name clash"
+        | Some (?Δ, ?φs, ?cs) =>
+           let res := context K [Some (Δ, φs, cs)] in
+           convert_concl_no_check res; pm_reduce;
+           repeat intro;
+           go_cont cs
+        end
+     end].
+
 Local Ltac iDestructHypGo Hz pat :=
   lazymatch pat with
   | IFresh =>
@@ -1228,16 +1318,15 @@ Local Ltac iDestructHypGo Hz pat :=
   | IFrame => iFrameHyp Hz
   | IIdent ?y => iRename Hz into y
   | IList [[]] => iExFalso; iExact Hz
-  | IList [[?pat1; IDrop]] => iAndDestructChoice Hz as Left Hz; iDestructHypGo Hz pat1
-  | IList [[IDrop; ?pat2]] => iAndDestructChoice Hz as Right Hz; iDestructHypGo Hz pat2
-  | IList [[?pat1; ?pat2]] =>
-     let Hy := iFresh in iAndDestruct Hz as Hz Hy; iDestructHypGo Hz pat1; iDestructHypGo Hy pat2
   | IList [[?pat1];[?pat2]] => iOrDestruct Hz as Hz Hz; [iDestructHypGo Hz pat1|iDestructHypGo Hz pat2]
   | IPureElim => iPure Hz as ?
   | IRewrite Right => iPure Hz as ->
   | IRewrite Left => iPure Hz as <-
-  | IAlwaysElim ?pat => iIntuitionistic Hz; iDestructHypGo Hz pat
-  | IModalElim ?pat => iModCore Hz; iDestructHypGo Hz pat
+  | IList [[_; IDrop]] => iCovfefe Hz as pat with iDestructHypGo
+  | IList [[IDrop; _]] => iCovfefe Hz as pat with iDestructHypGo
+  | IList [[_; _]] => iCovfefe Hz as pat with iDestructHypGo
+  | IAlwaysElim _ => iCovfefe Hz as pat with iDestructHypGo
+  | IModalElim _ => iCovfefe Hz as pat with iDestructHypGo
   | _ => fail "iDestruct:" pat "invalid"
   end.
 Local Ltac iDestructHypFindPat Hgo pat found pats :=

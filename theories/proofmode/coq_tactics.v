@@ -623,6 +623,125 @@ Proof.
   - setoid_rewrite <-(right_id emp%I _ (Pout _)). auto.
 Qed.
 
+(** * Covfefe *)
+Definition covfefe (p : bool) (P : PROP) (Q : PROP)
+     (acts : list (envs_action PROP)) (Q' : PROP) :=
+  □?p P ∗ (([∗ list] act ∈ acts, envs_action_to_prop act) -∗ Q') ⊢ Q.
+
+Lemma covfefe_continue {A} (x : A) p P Q : covfefe p P Q [AContinue x p P] Q.
+Proof. by rewrite /covfefe /= right_id wand_elim_r. Qed.
+Lemma covfefe_name i p P Q : covfefe p P Q [ARename i p P] Q.
+Proof. by rewrite /covfefe /= right_id wand_elim_r. Qed.
+Lemma covfefe_fresh p P Q : covfefe p P Q [AFresh p P] Q.
+Proof. by rewrite /covfefe /= right_id wand_elim_r. Qed.
+Lemma covfefe_clear (p : bool) P Q :
+  (if p then TCTrue else TCOr (Affine P) (Absorbing Q)) →
+  covfefe p P Q [] Q.
+Proof.
+  intros. rewrite /covfefe /= left_id.
+  destruct p; simpl; by rewrite sep_elim_r.
+Qed.
+Lemma covfefe_pure (p : bool) P Q φ :
+  IntoPure P φ →
+  (if p then TCTrue else TCOr (Affine P) (Absorbing Q)) →
+  covfefe p P Q [APure φ] Q.
+Proof.
+  intros ? HPQ. rewrite /covfefe /= right_id. destruct p; simpl.
+  - by rewrite (into_pure P) intuitionistically_affinely wand_elim_r.
+  - destruct HPQ.
+    + by rewrite -(affine_affinely P) (into_pure P) wand_elim_r.
+    + rewrite (into_pure P) -{1}(persistent_absorbingly_affinely ⌜ _ ⌝)%I.
+      by rewrite absorbingly_sep_l wand_elim_r.
+Qed.
+Lemma covfefe_frame p P Q Q' :
+  Frame p P Q Q' →
+  covfefe p P Q [] Q'.
+Proof. intros. by rewrite /covfefe /= left_id. Qed.
+
+Lemma covfefe_and_l (p : bool) P Q P1 P2 res Q' :
+  (if p then IntoAnd p P P1 P2 : Type else
+   TCOr (IntoAnd p P P1 P2) (TCAnd (IntoSep P P1 P2)
+     (TCOr (Affine P2) (Absorbing Q)))) →
+  covfefe p P1 Q res Q' →
+  covfefe p P Q res Q'.
+Proof.
+  rewrite /covfefe /IntoAnd /IntoSep=> HP HP1. destruct p; simpl in *.
+  { by rewrite HP and_elim_l. }
+  destruct HP as [HP|[HP [?|?]]].
+  - by rewrite HP and_elim_l.
+  - by rewrite HP sep_elim_l.
+  - by rewrite HP (comm _ P1) -assoc HP1 sep_elim_r.
+Qed.
+Lemma covfefe_and_r (p : bool) P Q P1 P2 res Q' :
+  (if p then IntoAnd p P P1 P2 : Type else
+   TCOr (IntoAnd p P P1 P2) (TCAnd (IntoSep P P1 P2)
+     (TCOr (Affine P1) (Absorbing Q)))) →
+  covfefe p P2 Q res Q' →
+  covfefe p P Q res Q'.
+Proof.
+  rewrite /covfefe /IntoAnd /IntoSep=> HP HP1. destruct p; simpl in *.
+  { by rewrite HP and_elim_r. }
+  destruct HP as [HP|[HP [?|?]]].
+  - by rewrite HP and_elim_r.
+  - by rewrite HP sep_elim_r.
+  - by rewrite HP -assoc HP1 sep_elim_r.
+Qed.
+
+Lemma covfefe_and (p : bool) P Q P1 P2 res1 res2 Q' Q'' :
+  (if p then IntoAnd true P P1 P2 else IntoSep P P1 P2) →
+  covfefe p P1 Q res1 Q' →
+  covfefe p P2 Q' res2 Q'' →
+  covfefe p P Q (pm_app res1 res2) Q''.
+Proof.
+  rewrite (_ : pm_app = app) // /covfefe /IntoAnd /IntoSep /=. destruct p; simpl.
+  - intros -> HP1 HP2. rewrite intuitionistically_and persistent_and_sep_1.
+    rewrite -HP1 -assoc. apply sep_mono; first done.
+    apply wand_intro_l. rewrite assoc -(comm _ (□ _))%I -assoc.
+    by rewrite big_sepL_app -wand_curry wand_elim_r.
+  - intros -> HP1 HP2. rewrite -HP1 -assoc. apply sep_mono; first done.
+    apply wand_intro_l. rewrite assoc -(comm _ P2)%I -assoc.
+    by rewrite big_sepL_app -wand_curry wand_elim_r.
+Qed.
+
+Lemma covfefe_intuitionistic p P Q P' res Q' :
+  IntoPersistent p P P' →
+  (if p then TCTrue else TCOr (Affine P) (Absorbing Q)) →
+  covfefe true P' Q res Q' →
+  covfefe p P Q res Q'.
+Proof.
+  rewrite /covfefe /IntoPersistent /=. destruct p; simpl.
+  - rewrite /bi_intuitionistically. by intros -> _.
+  - intros HP HPQ HP'. destruct HPQ.
+    + by rewrite -(affine_affinely P) HP.
+    + rewrite HP -absorbingly_intuitionistically_into_persistently.
+      by rewrite absorbingly_sep_l HP'.
+Qed.
+
+Lemma covfefe_modal p P Q φ p' P' res Q' Q'' :
+  ElimModal φ p p' P P' Q Q' →
+  φ →
+  covfefe p' P' Q' res Q'' →
+  covfefe p P Q res Q''.
+Proof.
+  rewrite /ElimModal /covfefe /= => HP Hφ HP'.
+  rewrite -HP //. apply sep_mono; first done. by apply wand_intro_l.
+Qed.
+
+Lemma tac_covfefe Δ i p P Q Q' acts :
+  envs_lookup i Δ = Some (p, P) →
+  covfefe p P Q acts Q' →
+  match envs_replace_actions i p acts Δ with
+  | Some (Δ', φs, cs) => pm_foldr (λ P1 P2 : Prop, P1 → P2) (envs_entails Δ' Q') φs
+  | None => False
+  end →
+  envs_entails Δ Q.
+Proof.
+  rewrite envs_entails_eq /covfefe => ? <- HQ'.
+  destruct (envs_replace_actions _ _ _ _) as [[[Δ' φs] cs]|] eqn:Hact; last done.
+  rewrite envs_replace_actions_sound //. apply sep_mono, wand_mono=> //.
+  rewrite -persistent_and_affinely_sep_l. apply pure_elim_l=> Hφs.
+  move: HQ'. clear -Hφs. induction Hφs; simpl; auto.
+Qed.
 End bi_tactics.
 
 (** The following _private_ classes are used internally by [tac_modal_intro] /

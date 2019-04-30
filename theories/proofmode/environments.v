@@ -344,9 +344,60 @@ Definition env_to_prop {PROP : bi} (Γ : env PROP) : PROP :=
   in
   match Γ with Enil => emp%I | Esnoc Γ _ P => aux Γ P end.
 
+Inductive envs_action (PROP : bi) :=
+  | AFresh (p : bool) (P : PROP)
+  | ARename (j : ident) (p : bool) (P : PROP)
+  | AContinue {A} (x : A) (p : bool) (P : PROP)
+  | APure (φ : Prop).
+Arguments AFresh {_} _ _.
+Arguments ARename {_} _ _ _.
+Arguments AContinue {_ _} _ _ _.
+Arguments APure {_} _.
+
+Definition envs_action_to_prop {PROP} (act : envs_action PROP) : PROP :=
+  match act with
+  | AFresh p P | ARename _ p P | AContinue _ p P => □?p P
+  | APure φ => <affine> ⌜ φ ⌝
+  end%I.
+
+Fixpoint envs_replace_actions_filter {PROP}
+    (c : positive) (acts : list (envs_action PROP))
+    (Γp Γs : env PROP) (φs : list Prop) (cont : list (ident * sigT id)) :
+    positive * env PROP * env PROP * list Prop * list (ident * sigT id) :=
+  match acts with
+  | [] => (c,Γp,Γs,pm_reverse φs,pm_reverse cont)
+  | act :: acts =>
+     match act with
+     | AFresh q P =>
+        if q
+        then envs_replace_actions_filter (Pos_succ c) acts (Esnoc Γp (IAnon c) P) Γs φs cont
+        else envs_replace_actions_filter (Pos_succ c) acts Γp (Esnoc Γs (IAnon c) P) φs cont
+     | ARename j q P =>
+        if q
+        then envs_replace_actions_filter c acts (Esnoc Γp j P) Γs φs cont
+        else envs_replace_actions_filter c acts Γp (Esnoc Γs j P) φs cont
+     | AContinue x q P =>
+        if q
+        then envs_replace_actions_filter (Pos_succ c)
+          acts (Esnoc Γp (IAnon c) P) Γs φs ((IAnon c,existT _ x) :: cont)
+        else envs_replace_actions_filter (Pos_succ c)
+          acts Γp (Esnoc Γs (IAnon c) P) φs ((IAnon c,existT _ x) :: cont)
+     | APure φ => envs_replace_actions_filter c acts Γp Γs (φ :: φs) cont
+     end
+  end.
+
+Definition envs_replace_actions {PROP} (i : ident) (p : bool)
+    (acts : list (envs_action PROP)) (Δ : envs PROP) :
+    option (envs PROP * list Prop * list (ident * sigT id)) :=
+  let '(c,Γp,Γs,φs,cont) :=
+    envs_replace_actions_filter (env_counter Δ) acts Enil Enil [] [] in
+  Δ ← envs_simple_replace i p (if p then Γp else Γs) Δ;
+  Δ ← envs_app (beq p false) (if p then Γs else Γp) Δ;
+  Some (envs_set_counter c Δ, φs, cont).
+
 Section envs.
 Context {PROP : bi}.
-Implicit Types Γ : env PROP.
+Implicit Types Γ Γs Γp : env PROP.
 Implicit Types Δ : envs PROP.
 Implicit Types P Q : PROP.
 
@@ -715,5 +766,42 @@ Proof.
   revert P. induction Γ as [|Γ IH ? Q]=>P; simpl.
   - by rewrite right_id.
   - rewrite /= IH (comm _ Q _) assoc. done.
+Qed.
+
+Lemma envs_replace_actions_filter_sound c acts Γp Γs φs cont c' Γp' Γs' φs' cont' :
+  envs_replace_actions_filter c acts Γp Γs φs cont = (c', Γp', Γs', φs', cont') →
+  ([∗ list] act ∈ acts, envs_action_to_prop act)
+  ∗ <affine> ⌜ Forall id φs ⌝ ∗ □ [∧] Γp ∗ [∗] Γs
+  ⊢ <affine> ⌜ Forall id φs' ⌝ ∗ □ [∧] Γp' ∗ [∗] Γs'.
+Proof.
+  revert c Γp Γs φs cont c' Γp' Γs' φs' cont'.
+  induction acts as [|act acts IH];
+    intros c Γp Γs φs cont c' Γp' Γs' φs' cont' Hact; simplify_eq/=.
+  { by rewrite left_id (_ : pm_reverse = reverse) // Forall_reverse. }
+  destruct act as [[] P|j [] P|A x [] P|φ] eqn:?; (etrans; [|by eapply IH]);
+    rewrite /= ?intuitionistically_and ?and_sep_intuitionistically; try solve_sep_entails.
+  rewrite Forall_cons /= pure_and affinely_and -sep_and. solve_sep_entails.
+Qed.
+
+Lemma envs_replace_actions_sound Δ Δ' i p acts P φs cs :
+  envs_lookup i Δ = Some (p, P) →
+  envs_replace_actions i p acts Δ = Some (Δ', φs, cs) →
+  of_envs Δ ⊢ □?p P ∗
+    (([∗ list] act ∈ acts, envs_action_to_prop act) -∗
+     <affine> ⌜ Forall id φs ⌝ ∗ of_envs Δ').
+Proof.
+  rewrite /envs_replace_actions=> ? Hact.
+  destruct (envs_replace_actions_filter _ _ _ _ _ _)
+    as [[[[c Γp] Γs] φs'] cont] eqn:Hfilter.
+  destruct (envs_simple_replace _ _ _ _) as [Δ1|] eqn:?; simplify_eq/=.
+  destruct (envs_app _ _ _) as [Δ2|] eqn:?; simplify_eq/=.
+  move: Hfilter=> /envs_replace_actions_filter_sound /=. rewrite Forall_nil.
+  rewrite intuitionistically_True_emp affinely_True_emp affinely_emp !right_id.
+  intros ->. rewrite envs_simple_replace_sound // envs_app_sound //.
+  apply sep_mono; first done. apply wand_intro_l.
+  rewrite -!assoc. apply sep_mono; first done.
+  destruct p; simpl.
+  - by rewrite wand_curry assoc wand_elim_r envs_set_counter_sound.
+  - by rewrite !wand_elim_r envs_set_counter_sound.
 Qed.
 End envs.
