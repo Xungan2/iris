@@ -316,8 +316,11 @@ Definition envs_clear_spatial {PROP} (Δ : envs PROP) : envs PROP :=
 Definition envs_clear_intuitionistic {PROP} (Δ : envs PROP) : envs PROP :=
   Envs Enil (env_spatial Δ) (env_counter Δ).
 
+Definition envs_set_counter {PROP} (c : positive) (Δ : envs PROP) : envs PROP :=
+  Envs (env_intuitionistic Δ) (env_spatial Δ) c.
+
 Definition envs_incr_counter {PROP} (Δ : envs PROP) : envs PROP :=
-  Envs (env_intuitionistic Δ) (env_spatial Δ) (Pos_succ (env_counter Δ)).
+  envs_set_counter (Pos_succ (env_counter Δ)) Δ.
 
 Fixpoint envs_split_go {PROP}
     (js : list ident) (Δ1 Δ2 : envs PROP) : option (envs PROP * envs PROP) :=
@@ -665,10 +668,12 @@ Proof.
   - destruct (Γp !! i); simplify_eq/=; by rewrite ?env_lookup_env_delete_ne.
 Qed.
 
-Lemma envs_incr_counter_equiv Δ : envs_Forall2 (⊣⊢) Δ (envs_incr_counter Δ).
+Lemma envs_set_counter_equiv c Δ : envs_Forall2 (⊣⊢) Δ (envs_set_counter c Δ).
 Proof. done. Qed.
-Lemma envs_incr_counter_sound Δ : of_envs (envs_incr_counter Δ) ⊣⊢ of_envs Δ.
+Lemma envs_set_counter_sound c Δ : of_envs (envs_set_counter c Δ) ⊣⊢ of_envs Δ.
 Proof. by f_equiv. Qed.
+Lemma envs_incr_counter_sound Δ : of_envs (envs_incr_counter Δ) ⊣⊢ of_envs Δ.
+Proof. apply envs_set_counter_sound. Qed.
 
 Lemma envs_split_go_sound js Δ1 Δ2 Δ1' Δ2' :
   (∀ j P, envs_lookup j Δ1 = Some (false, P) → envs_lookup j Δ2 = None) →
