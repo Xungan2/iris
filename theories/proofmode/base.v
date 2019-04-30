@@ -93,7 +93,24 @@ Qed.
 Lemma ident_beq_reflect i1 i2 : reflect (i1 = i2) (ident_beq i1 i2).
 Proof. apply iff_reflect. by rewrite ident_beq_true. Qed.
 
-(** Copies of some [option] combinators for better reduction control. *)
+(** Copies of some [list] and [option] combinators for better reduction control. *)
+Definition pm_app {A} : list A → list A → list A :=
+  fix go l l' :=
+  match l with  [] => l' | x :: l => x :: go l l' end.
+Definition pm_rev_append {A} : list A → list A → list A :=
+  fix go l l' :=
+  match l with [] => l' | x :: l => go l (x :: l') end.
+Definition pm_reverse {A} (l : list A) : list A := pm_rev_append l [].
+Definition pm_foldr {A B} (f : B → A → A) (a : A) : list B → A :=
+  fix go l :=
+  match l with [] => a | x :: l => f x (go l) end.
+Definition pm_list_bind {A B} (f : A → list B) : list A → list B :=
+  fix go l :=
+  match l with [] => [] | x :: l => pm_app (f x) (go l) end.
+Definition pm_list_fmap {A B} (f : A → B) : list A → list B :=
+  fix go l :=
+  match l with [] => [] | x :: l => f x :: go l end.
+
 Definition pm_option_bind {A B} (f : A → option B) (mx : option A) : option B :=
   match mx with Some x => f x | None => None end.
 Arguments pm_option_bind {_ _} _ !_ /.
@@ -108,3 +125,10 @@ Arguments pm_option_fun {_ _} !_ _ /.
 
 (* Can't write [id] here as that would not reduce. *)
 Notation pm_default := (pm_from_option (λ x, x)).
+
+Definition pm_list_mapM {A B} (f : A → option B) : list A → option (list B) :=
+  fix go l :=
+  match l with
+  | [] => Some []
+  | x :: l => pm_option_bind (λ a, pm_option_bind (λ k, Some (a :: k)) (go l)) (f x)
+  end.
