@@ -1288,29 +1288,128 @@ Tactic Notation "iModCore" constr(H) :=
     |pm_reduce; pm_prettify(* subgoal *)].
 
 (** * Basic destruct tactic *)
-Local Ltac iDestructHypGo Hz pat :=
+Local Ltac iFastDestructHypGo pat :=
   lazymatch pat with
   | IFresh =>
-     lazymatch Hz with
-     | IAnon _ => idtac
-     | INamed ?Hz => let Hz' := iFresh in iRename Hz into Hz'
-     end
-  | IDrop => iClearHyp Hz
-  | IFrame => iFrameHyp Hz
-  | IIdent ?y => iRename Hz into y
-  | IList [[]] => iExFalso; iExact Hz
-  | IList [[?pat1; IDrop]] => iAndDestructChoice Hz as Left Hz; iDestructHypGo Hz pat1
-  | IList [[IDrop; ?pat2]] => iAndDestructChoice Hz as Right Hz; iDestructHypGo Hz pat2
+     eapply (tac_delayed_rename _ _ _ _ None)
+  | IIdent ?y =>
+     eapply (tac_delayed_rename _ _ _ _ (Some y))
+  | IDrop =>
+     eapply tac_delayed_clear;
+       [pm_reduce; iSolveTC ||
+        let P := match goal with |- TCOr (Affine ?P) _ => P end in
+        fail "iDestruct: cannot clear" P "; not affine and the goal not absorbing"
+       |]
+  | IFrame =>
+     eapply tac_delayed_frame;
+       [iSolveTC ||
+        let R := match goal with |- Frame _ ?R _ _ => R end in
+        fail "iDestruct: cannot frame" R
+       |]
+  | IList [[]] =>
+     eapply tac_delayed_falso;
+       [iSolveTC ||
+        let P := match goal with |- FromAssumption _ ?P _ => P end in
+        fail "iDestruct:" P " is not False"]
+  | IList [[?pat; IDrop]] =>
+     eapply tac_delayed_and_l;
+       [pm_reduce; iSolveTC ||
+        let P := match goal with |- context [ IntoAnd _ ?P _ _ ] => P end in
+        fail "iDestruct: cannot destruct" P
+       |iFastDestructHypGo pat]
+  | IList [[IDrop; ?pat]] =>
+     eapply tac_delayed_and_r;
+       [pm_reduce; iSolveTC ||
+        let P := match goal with |- context [ IntoAnd _ ?P _ _ ] => P end in
+        fail "iDestruct: cannot destruct" P
+       |iFastDestructHypGo pat]
   | IList [[?pat1; ?pat2]] =>
-     let Hy := iFresh in iAndDestruct Hz as Hz Hy; iDestructHypGo Hz pat1; iDestructHypGo Hy pat2
-  | IList [[?pat1];[?pat2]] => iOrDestruct Hz as Hz Hz; [iDestructHypGo Hz pat1|iDestructHypGo Hz pat2]
-  | IPureElim => iPure Hz as ?
-  | IRewrite Right => iPure Hz as ->
-  | IRewrite Left => iPure Hz as <-
-  | IAlwaysElim ?pat => iIntuitionistic Hz; iDestructHypGo Hz pat
-  | IModalElim ?pat => iModCore Hz; iDestructHypGo Hz pat
+     eapply tac_delayed_and;
+       [pm_reduce; iSolveTC ||
+        let P :=
+          lazymatch goal with
+          | |- IntoSep ?P _ _ => P
+          | |- IntoAnd _ ?P _ _ => P
+          end in
+        fail "iDestruct: cannot destruct" P
+       |iFastDestructHypGo pat1; iFastDestructHypGo pat2]
+  | IList [[?pat1];[?pat2]] =>
+     eapply tac_delayed_or;
+       [pm_reduce; iSolveTC ||
+        let P := match goal with |- context [ IntoOr ?P _ _ ] => P end in
+        fail "iDestruct: cannot turn " P "into a disjunction"
+       |iFastDestructHypGo pat1
+       |iFastDestructHypGo pat2]
+  | IPureElim =>
+     eapply tac_delayed_pure;
+       [iSolveTC ||
+        let P := match goal with |- IntoPure ?P _ => P end in
+        fail "iDestruct:" P "not pure"
+       |pm_reduce; iSolveTC ||
+        let P := match goal with |- TCOr (Affine ?P) _ => P end in
+        fail "iDestruct:" P "not affine and the goal not absorbing"
+       |intros ?]
+  | IRewrite Right =>
+     (* Get rid of the duplication *)
+     eapply tac_delayed_pure;
+       [iSolveTC ||
+        let P := match goal with |- IntoPure ?P _ => P end in
+        fail "iDestruct:" P "not pure"
+       |pm_reduce; iSolveTC ||
+        let P := match goal with |- TCOr (Affine ?P) _ => P end in
+        fail "iDestruct:" P "not affine and the goal not absorbing"
+       |intros ->]
+  | IRewrite Left =>
+     (* Get rid of the duplication *)
+     eapply tac_delayed_pure;
+       [iSolveTC ||
+        let P := match goal with |- IntoPure ?P _ => P end in
+        fail "iDestruct:" P "not pure"
+       |pm_reduce; iSolveTC ||
+        let P := match goal with |- TCOr (Affine ?P) _ => P end in
+        fail "iDestruct:" P "not affine and the goal not absorbing"
+       |intros <-]
+  | IAlwaysElim ?pat =>
+     eapply tac_delayed_intuitionistic;
+       [iSolveTC ||
+        let P := match goal with |- IntoPersistent _ ?P _ => P end in
+        fail "iDestruct:" P "not persistent"
+       |pm_reduce; iSolveTC ||
+        let P := match goal with |- TCOr (Affine ?P) _ => P end in
+        fail "iDestruct:" P "not affine and the goal not absorbing"
+       |iFastDestructHypGo pat]
+  | IModalElim ?pat =>
+     eapply tac_delayed_modal;
+       [iSolveTC ||
+        let P := match goal with |- ElimModal _ _ _ ?P _ _ _ => P end in
+        let Q := match goal with |- ElimModal _ _ _ _ _ ?Q _ => Q end in
+        fail "iMod: cannot eliminate modality" P "in" Q
+       |iSolveSideCondition
+       |iFastDestructHypGo pat]
   | _ => fail "iDestruct:" pat "invalid"
   end.
+
+Tactic Notation "iFastDestructHyp" constr(H) "as" constr(pat) :=
+  let pat := intro_pat.parse_one pat in
+  iStartProof;
+  notypeclasses refine (tac_delay_destruct _ _ H _);
+  pm_reduce;
+  lazymatch goal with
+  | |- False => fail "iDestruct:" H "not found"
+  | |- envs_entails_delayed ?Δ ?acts ?tmps ?Q =>
+     let HΔ := fresh "Δ" in
+     pose (HΔ := Δ);
+     convert_concl_no_check (envs_entails_delayed HΔ acts tmps Q);
+     iFastDestructHypGo pat;
+     notypeclasses refine (tac_force _ _ _ _);
+     unfold HΔ; clear HΔ;
+     pm_reduce;
+     lazymatch goal with
+     | |- False => fail "iDestruct: given names not fresh"
+     | |- _ => idtac
+     end
+  end.
+
 Local Ltac iDestructHypFindPat Hgo pat found pats :=
   lazymatch pats with
   | [] =>
@@ -1323,7 +1422,7 @@ Local Ltac iDestructHypFindPat Hgo pat found pats :=
   | IClearFrame ?H :: ?pats => iFrame H; iDestructHypFindPat Hgo pat found pats
   | ?pat :: ?pats =>
      lazymatch found with
-     | false => iDestructHypGo Hgo pat; iDestructHypFindPat Hgo pat true pats
+     | false => iFastDestructHyp Hgo as pat; iDestructHypFindPat Hgo pat true pats
      | true => fail "iDestruct:" pat "should contain exactly one proper introduction pattern"
      end
   end.

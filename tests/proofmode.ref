@@ -555,10 +555,9 @@ In nested Ltac calls to "iPoseProof (open_constr) as (constr)",
 "tac" (bound to spec_tac ltac:(()); [ .. | tac Htmp ]), 
 "tac" (bound to fun H => iDestructHyp H as pat),
 "iDestructHyp (constr) as (constr)",
-"<iris.proofmode.ltac_tactics.iDestructHypFindPat>",
-"<iris.proofmode.ltac_tactics.iDestructHypGo>" and
-"iRename (constr) into (constr)", last call failed.
-Tactic failure: iRename: "H" not fresh.
+"<iris.proofmode.ltac_tactics.iDestructHypFindPat>" and
+"iFastDestructHyp (constr) as (constr)", last call failed.
+Tactic failure: iDestruct: given names not fresh.
 "iPoseProof_not_found_fail"
      : string
 The command has indeed failed with message:
@@ -602,8 +601,9 @@ In nested Ltac calls to "iDestruct (open_constr) as (constr)",
 "iDestructCore (open_constr) as (constr) (tactic)", 
 "tac" (bound to fun H => iDestructHyp H as pat),
 "iDestructHyp (constr) as (constr)",
-"<iris.proofmode.ltac_tactics.iDestructHypFindPat>" and
-"<iris.proofmode.ltac_tactics.iDestructHypGo>", last call failed.
+"<iris.proofmode.ltac_tactics.iDestructHypFindPat>",
+"iFastDestructHyp (constr) as (constr)" and
+"<iris.proofmode.ltac_tactics.iFastDestructHypGo>", last call failed.
 Tactic failure: iDestruct: (IList [[IClear (sel_patterns.SelIdent "HP")]])
 invalid.
 "iOrDestruct_fail"

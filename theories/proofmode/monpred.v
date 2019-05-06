@@ -192,7 +192,7 @@ Global Instance as_emp_valid_monPred_at_equiv φ P Q (Φ Ψ : I → PROP) :
 Proof.
   rewrite /AsEmpValid0 /AsEmpValid /MakeMonPredAt. intros -> EQ1 EQ2.
   setoid_rewrite <-EQ1. setoid_rewrite <-EQ2. split.
-  - move=>/bi.wand_iff_equiv HP. setoid_rewrite HP. iIntros. iSplit; iIntros "$".
+  - move=>/bi.wand_iff_equiv HP. setoid_rewrite HP. iIntros. iSplit; by iIntros "$".
   - move=>HP. apply bi.equiv_wand_iff. split=>i. by iSplit; iIntros; iApply HP.
 Qed.
 

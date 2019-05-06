@@ -715,6 +715,170 @@ Proof.
   - setoid_rewrite <-(right_id emp%I _ (Pout _)). auto.
 Qed.
 
+(** * Delayed tactics *)
+Local Notation of_env_temps tmps :=
+  ([∗ list] tmp ∈ tmps, of_env_temp tmp)%I.
+Local Notation of_env_actions acts :=
+  ([∗ list] act ∈ acts, of_env_action act)%I.
+
+Lemma envs_entails_delayed_unfold Δ acts tmps Q :
+  envs_entails_delayed Δ acts tmps Q ↔
+    (of_env_temps tmps ∗ of_env_actions acts ∗ of_envs Δ ⊢ Q).
+Proof.
+  rewrite /envs_entails_delayed envs_entails_eq. split.
+  - intros ->. by rewrite assoc (comm _ (of_env_temps _)) wand_elim_r.
+  - intros <-. apply wand_intro_l. by rewrite -(comm _ (of_env_temps _)) assoc.
+Qed.
+
+Lemma tac_delay_destruct Δ Q i :
+  match envs_lookup_delete true i Δ with
+  | Some (p,P,Δ') => envs_entails_delayed Δ' [] [ETemp p P] Q
+  | None => False
+  end →
+  envs_entails Δ Q.
+Proof.
+  destruct (envs_lookup_delete true i Δ) as [[[p P] Δ']|] eqn:?; last done.
+  rewrite envs_entails_delayed_unfold envs_entails_eq /= => <-.
+  rewrite envs_lookup_delete_sound //. by rewrite right_id left_id comm.
+Qed.
+
+Lemma tac_force Δ acts Q :
+  match envs_actions_app acts Δ with
+  | Some Δ' => envs_entails Δ' Q
+  | None => False
+  end →
+  envs_entails_delayed Δ acts [] Q.
+Proof.
+  destruct (envs_actions_app acts Δ) as [Δ'|] eqn:?; last done.
+  rewrite envs_entails_delayed_unfold envs_entails_eq /= => <-.
+  by rewrite left_id comm envs_actions_app_sound.
+Qed.
+
+Lemma tac_delayed_rename Δ acts tmps (p : bool) mi P Q :
+  envs_entails_delayed Δ (EAction p mi P :: acts) tmps Q →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof. rewrite !envs_entails_delayed_unfold /= => <-. solve_sep_entails. Qed.
+
+Lemma tac_delayed_falso Δ acts tmps p P Q :
+  FromAssumption p P False →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite !envs_entails_delayed_unfold /= => ->.
+  rewrite !left_absorb. apply False_elim.
+Qed.
+
+Lemma tac_delayed_clear Δ acts tmps (p : bool) P Q :
+  (if p then TCTrue else TCOr (Affine P) (Absorbing Q)) →
+  envs_entails_delayed Δ acts tmps Q →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite !envs_entails_delayed_unfold /= => HPQ HQ.
+  rewrite -!assoc HQ. destruct p; simpl; by rewrite sep_elim_r.
+Qed.
+Lemma tac_delayed_pure Δ acts tmps (p : bool) P Q φ :
+  IntoPure P φ →
+  (if p then TCTrue else TCOr (Affine P) (Absorbing Q)) →
+  (φ → envs_entails_delayed Δ acts tmps Q) →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite !envs_entails_delayed_unfold /= => ? HPQ HQ. rewrite -!assoc.
+  destruct p; simpl.
+  { rewrite (into_pure P) intuitionistically_affinely -persistent_and_affinely_sep_l.
+    auto using pure_elim_l. }
+  destruct HPQ.
+  - rewrite -(affine_affinely P) (into_pure P) -persistent_and_affinely_sep_l.
+    auto using pure_elim_l.
+  - rewrite (into_pure P) (persistent_absorbingly_affinely_2 ⌜ _ ⌝)%I.
+    rewrite !absorbingly_sep_l -(absorbing_absorbingly Q); f_equiv.
+    rewrite -persistent_and_affinely_sep_l. auto using pure_elim_l.
+Qed.
+
+Lemma tac_delayed_and Δ acts tmps (p : bool) P P1 P2 Q :
+  (if p then IntoAnd true P P1 P2 else IntoSep P P1 P2) →
+  envs_entails_delayed Δ acts (ETemp p P1 :: ETemp p P2 :: tmps) Q →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite !envs_entails_delayed_unfold /= -!assoc=> HP <-. destruct p.
+  - rewrite (into_and true P) /= .
+    by rewrite intuitionistically_and persistent_and_sep_1 -!assoc.
+  - by rewrite (into_sep P) /= -!assoc.
+Qed.
+
+Lemma tac_delayed_and_l Δ acts tmps (p : bool) P P1 P2 Q :
+  (if p then IntoAnd p P P1 P2 else
+   TCOr (IntoAnd p P P1 P2)
+        (TCAnd (IntoSep P P1 P2) (TCOr (Affine P2) (Absorbing Q)))) →
+  envs_entails_delayed Δ acts (ETemp p P1 :: tmps) Q →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite !envs_entails_delayed_unfold /= -!assoc=> HP HQ. destruct p.
+  { by rewrite (into_and true P) /= and_elim_l. }
+  destruct HP as [?|[? HP2Q]].
+  { by rewrite (into_and false P) /= and_elim_l. }
+  rewrite (into_sep P) /=. destruct HP2Q.
+  - by rewrite (sep_elim_l P1 P2).
+  - by rewrite (comm _ P1) -!assoc HQ sep_elim_r.
+Qed.
+Lemma tac_delayed_and_r Δ acts tmps (p : bool) P P1 P2 Q :
+  (if p then IntoAnd p P P1 P2 else
+   TCOr (IntoAnd p P P1 P2)
+        (TCAnd (IntoSep P P1 P2) (TCOr (Affine P1) (Absorbing Q)))) →
+  envs_entails_delayed Δ acts (ETemp p P2 :: tmps) Q →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite !envs_entails_delayed_unfold /= -!assoc=> HP HQ. destruct p.
+  { by rewrite (into_and true P) /= and_elim_r. }
+  destruct HP as [?|[? HP2Q]].
+  { by rewrite (into_and false P) /= and_elim_r. }
+  rewrite (into_sep P) /=. destruct HP2Q.
+  - by rewrite (sep_elim_r P1 P2).
+  - by rewrite -!assoc HQ sep_elim_r.
+Qed.
+
+Lemma tac_delayed_or Δ acts tmps (p : bool) P P1 P2 Q :
+  IntoOr P P1 P2 →
+  envs_entails_delayed Δ acts (ETemp p P1 :: tmps) Q →
+  envs_entails_delayed Δ acts (ETemp p P2 :: tmps) Q →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite !envs_entails_delayed_unfold /= -!assoc=> HP HQ1 HQ2.
+  rewrite (into_or P) intuitionistically_if_or sep_or_r. by apply or_elim.
+Qed.
+
+Lemma tac_delayed_intuitionistic Δ acts tmps (p : bool) P P' Q :
+  IntoPersistent p P P' →
+  (if p then TCTrue else TCOr (Affine P) (Absorbing Q)) →
+  envs_entails_delayed Δ acts (ETemp true P' :: tmps) Q →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite /IntoPersistent !envs_entails_delayed_unfold /= -!assoc=> HP HPQ HQ.
+  destruct p; simpl in *.
+  { by rewrite /bi_intuitionistically HP.  }
+  destruct HPQ.
+  - by rewrite -(affine_affinely P) HP.
+  - rewrite HP -absorbingly_intuitionistically_into_persistently.
+    by rewrite absorbingly_sep_l HQ.
+Qed.
+
+Lemma tac_delayed_modal Δ acts tmps p p' P P' Q Q' φ :
+  ElimModal φ p p' P P' Q Q' →
+  φ →
+  envs_entails_delayed Δ acts (ETemp p' P' :: tmps) Q' →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite /ElimModal !envs_entails_delayed_unfold /= -!assoc => HP Hφ HQ'.
+  rewrite -HP //. apply sep_mono; first done. by apply wand_intro_l.
+Qed.
+
+Lemma tac_delayed_frame Δ acts tmps p P Q Q' :
+  Frame p P Q Q' →
+  envs_entails_delayed Δ (if p then EAction p None P :: acts else acts) tmps Q' →
+  envs_entails_delayed Δ acts (ETemp p P :: tmps) Q.
+Proof.
+  rewrite /Frame !envs_entails_delayed_unfold /= -!assoc=> <- <-.
+  destruct p; simpl; last done.
+  rewrite {1}(intuitionistically_sep_dup P). solve_sep_entails.
+Qed.
 End bi_tactics.
 
 (** The following _private_ classes are used internally by [tac_modal_intro] /

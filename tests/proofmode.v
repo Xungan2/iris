@@ -261,7 +261,7 @@ Proof. iIntros "H". iNext. done. Qed.
 
 Lemma test_iFrame_persistent (P Q : PROP) :
   □ P -∗ Q -∗ <pers> (P ∗ P) ∗ (P ∗ Q ∨ Q).
-Proof. iIntros "#HP". iFrame "HP". iIntros "$". Qed.
+Proof. iIntros "#HP". iFrame "HP". by iIntros "$". Qed.
 
 Lemma test_iSplit_persistently P Q : □ P -∗ <pers> (P ∗ P).
 Proof. iIntros "#?". by iSplit. Qed.
@@ -321,7 +321,7 @@ Qed.
 
 Lemma test_iIntros_let P :
   ∀ Q, let R := emp%I in P -∗ R -∗ Q -∗ P ∗ Q.
-Proof. iIntros (Q R) "$ _ $". Qed.
+Proof. by iIntros (Q R) "$ _ $". Qed.
 
 Lemma test_iNext_iRewrite P Q : <affine> ▷ (Q ≡ P) -∗ <affine> ▷ Q -∗ <affine> ▷ P.
 Proof.
@@ -565,18 +565,18 @@ Proof. iIntros "HP" (Q) "_ #HPQ". by iApply "HPQ". Qed.
 Lemma test_and_sep (P Q R : PROP) : P ∧ (Q ∗ □ R) ⊢ (P ∧ Q) ∗ □ R.
 Proof.
   iIntros "H". repeat iSplit.
-  - iDestruct "H" as "[$ _]".
-  - iDestruct "H" as "[_ [$ _]]".
-  - iDestruct "H" as "[_ [_ #$]]".
+  - by iDestruct "H" as "[$ _]".
+  - by iDestruct "H" as "[_ [$ _]]".
+  - by iDestruct "H" as "[_ [_ #$]]".
 Qed.
 
 Lemma test_and_sep_2 (P Q R : PROP) `{!Persistent R, !Affine R} :
   P ∧ (Q ∗ R) ⊢ (P ∧ Q) ∗ R.
 Proof.
   iIntros "H". repeat iSplit.
-  - iDestruct "H" as "[$ _]".
-  - iDestruct "H" as "[_ [$ _]]".
-  - iDestruct "H" as "[_ [_ #$]]".
+  - by iDestruct "H" as "[$ _]".
+  - by iDestruct "H" as "[_ [$ _]]".
+  - by iDestruct "H" as "[_ [_ #$]]".
 Qed.
 
 Check "test_and_sep_affine_bi".

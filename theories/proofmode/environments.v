@@ -373,6 +373,44 @@ Definition env_to_prop {PROP : bi} (Γ : env PROP) : PROP :=
   in
   match Γ with Enil => emp%I | Esnoc Γ _ P => aux Γ P end.
 
+Inductive env_temp (PROP : bi) :=
+  | ETemp (p : bool) (P : PROP).
+Arguments ETemp {_} _ _.
+Inductive env_action (PROP : bi) :=
+  | EAction (p : bool) (i : option ident) (P : PROP).
+Arguments EAction {_} _ _ _.
+
+Definition of_env_temp {PROP} (act : env_temp PROP) : PROP :=
+  match act with ETemp p P => □?p P end%I.
+Definition of_env_action {PROP} (act : env_action PROP) : PROP :=
+  match act with EAction p _ P => □?p P end%I.
+
+Definition envs_entails_delayed {PROP : bi} (Δ : envs PROP)
+    (acts : list (env_action PROP)) (tmps : list (env_temp PROP)) (Q : PROP) :=
+  envs_entails Δ (([∗ list] act ∈ acts, of_env_action act) ∗
+                  ([∗ list] tmp ∈ tmps, of_env_temp tmp) -∗ Q).
+
+Fixpoint envs_actions_flatten {PROP} (acts : list (env_action PROP))
+    (c : positive) (Γp Γs : env PROP) : (positive * env PROP * env PROP) :=
+  match acts with
+  | [] => (c,Γp,Γs)
+  | EAction q None P :: acts =>
+     if q
+     then envs_actions_flatten acts (Pos_succ c) (Esnoc Γp (IAnon c) P) Γs
+     else envs_actions_flatten acts (Pos_succ c) Γp (Esnoc Γs (IAnon c) P)
+  | EAction q (Some j) P :: acts =>
+     if q
+     then envs_actions_flatten acts c (Esnoc Γp j P) Γs
+     else envs_actions_flatten acts c Γp (Esnoc Γs j P)
+  end.
+
+Definition envs_actions_app {PROP}
+    (acts : list (env_action PROP)) (Δ : envs PROP) : option (envs PROP) :=
+  let '(c,Γp,Γs) := envs_actions_flatten (pm_reverse acts) (env_counter Δ) Enil Enil in
+  Δ ← envs_app true Γp Δ;
+  Δ ← envs_app false Γs Δ;
+  Some (envs_set_counter c Δ).
+
 Section envs.
 Context {PROP : bi}.
 Implicit Types Γ Γp Γs : env PROP.
@@ -776,5 +814,44 @@ Proof.
   revert P. induction Γ as [|Γ IH ? Q]=>P; simpl.
   - by rewrite right_id.
   - rewrite /= IH (comm _ Q _) assoc. done.
+Qed.
+
+Lemma envs_replace_action_filter_sound acts c Γp Γs c' Γp' Γs' :
+  envs_actions_flatten acts c Γp Γs = (c',Γp',Γs') →
+  ([∗ list] act ∈ acts, of_env_action act) ∗ □ [∧] Γp ∗ [∗] Γs
+  ⊢ □ [∧] Γp' ∗ [∗] Γs'.
+Proof.
+  revert c Γp Γs.
+  induction acts as [|[q [j|] P] acts IH]=> c Γp Γs ?; simplify_eq/=.
+  - by rewrite left_id.
+  - destruct q; simplify_eq/=.
+    + rewrite -IH //; simpl.
+      rewrite intuitionistically_and and_sep_intuitionistically. solve_sep_entails.
+    + rewrite -IH //; simpl. solve_sep_entails.
+  - destruct q; simplify_eq/=.
+    + rewrite -IH //; simpl.
+      rewrite intuitionistically_and and_sep_intuitionistically. solve_sep_entails.
+    + rewrite -IH //; simpl. solve_sep_entails.
+Qed.
+
+Lemma envs_replace_action_filter_sound_nil acts c c' Γp' Γs' :
+  envs_actions_flatten acts c Enil Enil = (c',Γp',Γs') →
+  ([∗ list] act ∈ acts, of_env_action act) ⊢ □ [∧] Γp' ∗ [∗] Γs'.
+Proof.
+  intros. rewrite -envs_replace_action_filter_sound //; simpl.
+  by rewrite intuitionistically_True_emp !right_id.
+Qed.
+
+Lemma envs_actions_app_sound Δ Δ' acts :
+  envs_actions_app acts Δ = Some Δ' →
+  of_envs Δ ∗ ([∗ list] act ∈ acts, of_env_action act) ⊢ of_envs Δ'.
+Proof.
+  rewrite /envs_actions_app=> Hacts.
+  destruct (envs_actions_flatten _ _ _ _) as [[c Γp] Γs] eqn:?.
+  destruct (envs_app true _ _) as [Δ1|] eqn:?; simplify_eq/=.
+  destruct (envs_app false _ _) as [Δ2|] eqn:?; simplify_eq/=.
+  rewrite envs_app_sound // envs_app_sound // envs_set_counter_sound; simpl.
+  rewrite -(reverse_Permutation acts) envs_replace_action_filter_sound_nil //.
+  by rewrite wand_curry wand_elim_l.
 Qed.
 End envs.

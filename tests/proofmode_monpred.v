@@ -11,20 +11,20 @@ Section tests.
   Implicit Types i j : I.
 
   Lemma test0 P : P -∗ P.
-  Proof. iIntros "$". Qed.
+  Proof. by iIntros "$". Qed.
 
   Lemma test_iStartProof_1 P : P -∗ P.
-  Proof. iStartProof. iStartProof. iIntros "$". Qed.
+  Proof. iStartProof. iStartProof. by iIntros "$". Qed.
   Lemma test_iStartProof_2 P : P -∗ P.
-  Proof. iStartProof monPred. iStartProof monPredI. iIntros "$". Qed.
+  Proof. iStartProof monPred. iStartProof monPredI. by iIntros "$". Qed.
   Lemma test_iStartProof_3 P : P -∗ P.
-  Proof. iStartProof monPredI. iStartProof monPredSI. iIntros "$". Qed.
+  Proof. iStartProof monPredI. iStartProof monPredSI. by iIntros "$". Qed.
   Lemma test_iStartProof_4 P : P -∗ P.
-  Proof. iStartProof monPredSI. iStartProof monPred. iIntros "$". Qed.
+  Proof. iStartProof monPredSI. iStartProof monPred. by iIntros "$". Qed.
   Lemma test_iStartProof_5 P : P -∗ P.
-  Proof. iStartProof PROP. iIntros (i) "$". Qed.
+  Proof. iStartProof PROP. by iIntros (i) "$". Qed.
   Lemma test_iStartProof_6 P : P ⊣⊢ P.
-  Proof. iStartProof PROP. iIntros (i). iSplit; iIntros "$". Qed.
+  Proof. iStartProof PROP. iIntros (i). iSplit; by iIntros "$". Qed.
   Lemma test_iStartProof_7 P : ((P ≡ P)%I : monPredI).
   Proof. iStartProof PROP. done. Qed.
 
@@ -58,11 +58,11 @@ Section tests.
 
   Lemma test_iStartProof_forall_1 (Φ : nat → monPredI) : ∀ n, Φ n -∗ Φ n.
   Proof.
-    iStartProof PROP. iIntros (n i) "$".
+    iStartProof PROP. by iIntros (n i) "$".
   Qed.
   Lemma test_iStartProof_forall_2 (Φ : nat → monPredI) : ∀ n, Φ n -∗ Φ n.
   Proof.
-    iStartProof. iIntros (n) "$".
+    iStartProof. by iIntros (n) "$".
   Qed.
 
   Lemma test_embed_wand (P Q : PROP) : (⎡P⎤ -∗ ⎡Q⎤) -∗ ⎡P -∗ Q⎤ : monPred.
@@ -160,7 +160,7 @@ Section tests.
 
   Lemma test_iFrame_embed (P : PROP) i :
     P -∗ (embed (B:=monPredI) P) i.
-  Proof. iIntros "$". Qed.
+  Proof. by iIntros "$". Qed.
 
   (* Make sure search doesn't diverge on an evar *)
   Lemma test_iFrame_monPred_at_evar (P : monPred) i j :
