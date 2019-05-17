@@ -6,6 +6,7 @@
   A : Type
   P, R : iProp
   Ψ : A → iProp
+  IPM_INTERNAL : IPM_STATE 3
   x : A
   ============================
   "HP" : P
@@ -20,6 +21,7 @@
   A : Type
   P, R : iProp
   Ψ : A → iProp
+  IPM_INTERNAL : IPM_STATE 3
   x : A
   ============================
   "HΨ" : Ψ x
@@ -39,6 +41,7 @@ P
   A : Type
   P, R : iProp
   Ψ : A → iProp
+  IPM_INTERNAL : IPM_STATE 3
   x : A
   ============================
   "HP" : P
@@ -54,6 +57,7 @@ P
   A : Type
   P, R : iProp
   Ψ : A → iProp
+  IPM_INTERNAL : IPM_STATE 3
   ============================
   "HP" : P
   "HΨ" : ∃ a : A, Ψ a
@@ -72,6 +76,7 @@ P
   n : nat
   N : namespace
   γ : gname
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "Hinv" : inv N (I γ l)
   --------------------------------------□
@@ -88,6 +93,7 @@ P
   n : nat
   N : namespace
   γ : gname
+  IPM_INTERNAL : IPM_STATE 5
   c : nat
   ============================
   "Hinv" : inv N (I γ l)

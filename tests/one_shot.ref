@@ -5,6 +5,7 @@
   one_shotG0 : one_shotG Σ
   Φ : val → iProp Σ
   N : namespace
+  IPM_INTERNAL : IPM_STATE 10
   l : loc
   γ : gname
   ============================
@@ -24,6 +25,7 @@
   one_shotG0 : one_shotG Σ
   Φ : val → iProp Σ
   N : namespace
+  IPM_INTERNAL : IPM_STATE 13
   l : loc
   γ : gname
   m, m' : Z

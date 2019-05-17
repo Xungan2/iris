@@ -42,6 +42,7 @@
   FU0 : BiFUpd PROP * ()
   P, Q : monpred.monPred I PROP
   i : I
+  IPM_INTERNAL : IPM_STATE 1
   ============================
   --------------------------------------∗
   (Q -∗ emp) i
@@ -53,6 +54,7 @@
   FU0 : BiFUpd PROP * ()
   P : monpred.monPred I PROP
   i : I
+  IPM_INTERNAL : IPM_STATE 1
   ============================
   --------------------------------------∗
   ∀ _ : (), ∃ _ : (), emp

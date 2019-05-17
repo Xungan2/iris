@@ -91,21 +91,43 @@ Tactic Notation "iStartProof" uconstr(PROP) :=
   end.
 
 (** * Generate a fresh identifier *)
+Inductive IPM_STATE (n: positive) : Set := state_dummy.
+Definition ipm_init : IPM_STATE 1 := state_dummy 1.
+
+Lemma ipm_state_incr n : IPM_STATE n → IPM_STATE (Pos.succ n).
+Proof. intros; constructor. Qed.
+
 (* Tactic Notation tactics cannot return terms *)
 Ltac iFresh :=
-  (* We need to increment the environment counter using [tac_fresh].
+  (* We need to increment the environment counter using [ipm_state_incr].
      But because [iFresh] returns a value, we have to let bind
-     [tac_fresh] wrapped under a match to force evaluation of this
+     [ipm_state_incr] wrapped under a match to force evaluation of this
      side-effect. See https://stackoverflow.com/a/46178884 *)
+  let start_proof :=
+      lazymatch goal with
+      | _ => iStartProof
+      end in
   let do_incr :=
       lazymatch goal with
-      | _ => iStartProof; eapply tac_fresh; first by (pm_reflexivity)
+      | [ H : IPM_STATE _ |- _ ] =>
+        eapply ipm_state_incr in H; simpl in H
+      | [ |- envs_entails ?Δ _ ] =>
+        (* [vm_compute fails] if any of the hypotheses in [Δ] contain evars, so
+           first use [cbv] to compute the domain of [Δ] *)
+        let Hs := eval cbv in (envs_dom Δ) in
+        let n' := eval vm_compute in
+            (match Hs with
+                    | [] => 1
+                    | _ => 1 + foldr Pos.max 1 (omap (maybe IAnon) Hs)
+             end)%positive in
+        let H := fresh "IPM_INTERNAL" in
+        pose proof (state_dummy n') as H
       end in
   lazymatch goal with
-  |- envs_entails ?Δ _ =>
-    let n := pm_eval (env_counter Δ) in
+  | [ H : IPM_STATE ?n |- _ ] =>
     constr:(IAnon n)
   end.
+
 
 (** * Context manipulation *)
 Tactic Notation "iRename" constr(H1) "into" constr(H2) :=

@@ -15,6 +15,7 @@
   
   PROP : sbi
   P, Q : PROP
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "H2" : ∀ x : nat, ⌜x = 0⌝ ∨ ⌜x = 1⌝
   _ : P
@@ -29,6 +30,7 @@
   P, Q : PROP
   Persistent0 : Persistent P
   Persistent1 : Persistent Q
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   _ : P
   _ : Q
@@ -82,6 +84,7 @@ Tactic failure: iSpecialize: cannot instantiate (⌜φ⌝ → P -∗ False)%I wi
   φ : Prop
   P, P2, Q, R1, R2 : PROP
   H : φ
+  IPM_INTERNAL : IPM_STATE 3
   ============================
   "HP" : P
   "HQ" : P -∗ Q
@@ -161,6 +164,7 @@ Tactic failure: iFrame: cannot frame Q.
   PROP : sbi
   BiAffine0 : BiAffine PROP
   P, Q : PROP
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   _ : □ P
   _ : Q
@@ -175,6 +179,7 @@ Tactic failure: iFrame: cannot frame Q.
   x : nat
   l : list nat
   P : PROP
+  IPM_INTERNAL : IPM_STATE 3
   ============================
   "HP" : P
   _ : [∗ list] y ∈ l, <affine> ⌜y = y⌝
@@ -188,6 +193,7 @@ Tactic failure: iFrame: cannot frame Q.
   x : nat
   l : list nat
   P : PROP
+  IPM_INTERNAL : IPM_STATE 3
   ============================
   "HP" : P
   _ : [∗ list] y ∈ l, <affine> ⌜y = y⌝
@@ -203,6 +209,7 @@ Tactic failure: iFrame: cannot frame Q.
   x1, x2 : nat
   l1, l2 : list nat
   P : PROP
+  IPM_INTERNAL : IPM_STATE 3
   ============================
   "HP" : P
   _ : [∗ list] y1;y2 ∈ [];l2, <affine> ⌜y1 = y2⌝
@@ -216,6 +223,7 @@ Tactic failure: iFrame: cannot frame Q.
   x1, x2 : nat
   l1, l2 : list nat
   P : PROP
+  IPM_INTERNAL : IPM_STATE 3
   ============================
   "HP" : P
   _ : [∗ list] y1;y2 ∈ [];l2, <affine> ⌜y1 = y2⌝
@@ -232,6 +240,7 @@ Tactic failure: iFrame: cannot frame Q.
   Φ : nat → nat → PROP
   x1, x2 : nat
   l1, l2 : list nat
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   _ : Φ x1 x2
   _ : [∗ list] y1;y2 ∈ l1;l2, Φ y1 y2
@@ -243,6 +252,7 @@ Tactic failure: iFrame: cannot frame Q.
 1 subgoal
   
   PROP : sbi
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "H" : □ True
   --------------------------------------∗
@@ -253,6 +263,7 @@ Tactic failure: iFrame: cannot frame Q.
 1 subgoal
   
   PROP : sbi
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "H" : emp
   --------------------------------------□
@@ -263,6 +274,7 @@ Tactic failure: iFrame: cannot frame Q.
 1 subgoal
   
   PROP : sbi
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "H" : emp
   --------------------------------------□
@@ -287,6 +299,7 @@ Tactic failure: iFrame: cannot frame Q.
   PROP : sbi
   mP : option PROP
   Q, R : PROP
+  IPM_INTERNAL : IPM_STATE 3
   ============================
   "HP" : default emp mP
   --------------------------------------∗
@@ -303,6 +316,7 @@ Tactic failure: iFrame: cannot frame Q.
   α : X → PROP
   β : X → PROP
   γ : X → option PROP
+  IPM_INTERNAL : IPM_STATE 1
   ============================
   "Hacc" : ∃ x : X, α x ∗ (β x ={E2,E1}=∗ default emp (γ x))
   --------------------------------------∗
@@ -326,6 +340,7 @@ Tactic failure: iFrame: cannot frame Q.
   PROP : sbi
   BiFUpd0 : BiFUpd PROP
   P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P : PROP
+  IPM_INTERNAL : IPM_STATE 1
   ============================
   _ : P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P
       ∗ P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P
@@ -350,6 +365,7 @@ Tactic failure: iFrame: cannot frame Q.
   PROP : sbi
   BiFUpd0 : BiFUpd PROP
   P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P : PROP
+  IPM_INTERNAL : IPM_STATE 1
   ============================
   _ : TESTNOTATION {{ P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P |
       P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P }}

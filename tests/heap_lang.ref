@@ -12,6 +12,7 @@
   Σ : gFunctors
   heapG0 : heapG Σ
   E : coPset
+  IPM_INTERNAL : IPM_STATE 1
   l : loc
   ============================
   _ : l ↦ #1
@@ -23,6 +24,7 @@
   Σ : gFunctors
   heapG0 : heapG Σ
   E : coPset
+  IPM_INTERNAL : IPM_STATE 1
   l : loc
   ============================
   "Hl" : l ↦ #1
@@ -37,6 +39,7 @@
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
+  IPM_INTERNAL : IPM_STATE 1
   ============================
   _ : ▷ l ↦ #0
   --------------------------------------∗
@@ -47,6 +50,7 @@
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
+  IPM_INTERNAL : IPM_STATE 1
   ============================
   _ : l ↦ #1
   --------------------------------------∗
@@ -56,6 +60,7 @@
   
   Σ : gFunctors
   heapG0 : heapG Σ
+  IPM_INTERNAL : IPM_STATE 2
   l : loc
   ============================
   "Hl1" : l ↦{1 / 2} #0
@@ -67,6 +72,7 @@
   
   Σ : gFunctors
   heapG0 : heapG Σ
+  IPM_INTERNAL : IPM_STATE 1
   l : loc
   ============================
   --------------------------------------∗

@@ -4,6 +4,7 @@
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "HP" : P
   "H" : ∃ a : A, Φ a ∨ Ψ a
@@ -16,6 +17,7 @@
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
+  IPM_INTERNAL : IPM_STATE 2
   x : A
   ============================
   "HP" : P
@@ -29,6 +31,7 @@
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
+  IPM_INTERNAL : IPM_STATE 2
   x : A
   ============================
   "HP" : P
@@ -42,6 +45,7 @@
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "HP" : P
   "H" : ∃ a : A, Φ a ∨ Ψ a
@@ -54,6 +58,7 @@
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "H" : ∃ a : A, Φ a ∨ Ψ a
   --------------------------------------∗
@@ -65,6 +70,7 @@
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
+  IPM_INTERNAL : IPM_STATE 2
   x : A
   ============================
   "HP" : <affine> P
@@ -78,6 +84,7 @@
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
+  IPM_INTERNAL : IPM_STATE 2
   x : A
   ============================
   "HP" : <affine> P
@@ -91,6 +98,7 @@
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "HP" : P
   --------------------------------------□
@@ -104,6 +112,7 @@
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
+  IPM_INTERNAL : IPM_STATE 2
   x : A
   ============================
   "HP" : P
@@ -117,6 +126,7 @@
   PROP : bi
   A : Type
   P, Q : PROP
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "HP" : P
   "HQ" : Q
@@ -128,6 +138,7 @@
   I : biIndex
   PROP : bi
   Φ, Ψ : monPred I PROP
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "H1" : Φ
   "H2" : Φ -∗ Ψ

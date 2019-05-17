@@ -6,6 +6,7 @@
   na_invG0 : na_invG Σ
   N : namespace
   P : iProp Σ
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
@@ -20,6 +21,7 @@
   na_invG0 : na_invG Σ
   N : namespace
   P : iProp Σ
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
@@ -38,6 +40,7 @@
   p : Qp
   N : namespace
   P : iProp Σ
+  IPM_INTERNAL : IPM_STATE 4
   ============================
   _ : cinv N γ (<pers> P)
   "HP" : ▷ <pers> P
@@ -56,6 +59,7 @@
   p : Qp
   N : namespace
   P : iProp Σ
+  IPM_INTERNAL : IPM_STATE 4
   ============================
   _ : cinv N γ (<pers> P)
   "HP" : ▷ <pers> P
@@ -76,6 +80,7 @@
   E1, E2 : coPset
   P : iProp Σ
   H : ↑N ⊆ E2
+  IPM_INTERNAL : IPM_STATE 5
   ============================
   _ : na_inv t N (<pers> P)
   "HP" : ▷ <pers> P
@@ -97,6 +102,7 @@
   E1, E2 : coPset
   P : iProp Σ
   H : ↑N ⊆ E2
+  IPM_INTERNAL : IPM_STATE 5
   ============================
   _ : na_inv t N (<pers> P)
   "HP" : ▷ <pers> P
@@ -138,6 +144,7 @@ Tactic failure: iInv: invariant "H2" not found.
   E : coPset
   𝓟 : iProp Σ
   H : ↑N ⊆ E
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
   --------------------------------------∗
@@ -154,6 +161,7 @@ Tactic failure: iInv: invariant "H2" not found.
   E : coPset
   𝓟 : iProp Σ
   H : ↑N ⊆ E
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
   "Hclose" : ⎡ ▷ 𝓟 ={E ∖ ↑N,E}=∗ emp ⎤
