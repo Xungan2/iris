@@ -5,6 +5,7 @@
   hd, acc : val
   xs, ys : list val
   Φ : val → iPropI Σ
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   "Hxs" : is_list hd xs
   "Hys" : is_list acc ys
@@ -16,6 +17,7 @@
   
   Σ : gFunctors
   heapG0 : heapG Σ
+  IPM_INTERNAL : IPM_STATE 2
   acc : val
   ys : list val
   Φ : val → iPropI Σ

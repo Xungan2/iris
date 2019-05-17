@@ -6,6 +6,7 @@
   Q : iProp Σ
   l : loc
   v : val
+  IPM_INTERNAL : IPM_STATE 3
   ============================
   "Hl" : l ↦ v
   --------------------------------------∗
@@ -36,6 +37,7 @@
   heapG0 : heapG Σ
   P : val → iProp Σ
   Φ : language.val heap_lang → iProp Σ
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   _ : AACC << ∀ x : val, P x
               ABORT AU << ∀ x : val, P x >> @ ⊤, ∅
@@ -68,6 +70,7 @@
   heapG0 : heapG Σ
   l : loc
   Φ : language.val heap_lang → iProp Σ
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   _ : AACC << ∀ x : val, l ↦ x
               ABORT AU << ∀ x : val, l ↦ x >> @ ⊤, ∅ << l ↦ x, COMM Φ #() >> >> 
@@ -99,6 +102,7 @@
   heapG0 : heapG Σ
   l : loc
   Φ : language.val heap_lang → iProp Σ
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   _ : AACC << l ↦ #()
               ABORT AU << l ↦ #() >> @ ⊤, ∅
@@ -131,6 +135,7 @@
   heapG0 : heapG Σ
   l : loc
   Φ : language.val heap_lang → iProp Σ
+  IPM_INTERNAL : IPM_STATE 2
   ============================
   _ : AACC << l ↦ #()
               ABORT AU << l ↦ #() >> @ ⊤, ∅ << l ↦ #(), COMM Φ #() >> >> 
@@ -196,6 +201,7 @@
   heapG0 : heapG Σ
   l : loc
   Φ : language.val heap_lang → iProp Σ
+  IPM_INTERNAL : IPM_STATE 1
   ============================
   _ : AU << ∀ xx : val, l ↦ xx ∗ l ↦ xx ∗ l ↦ xx >> @ ⊤, ∅
          << ∃ yyyy : val, l ↦ yyyy
