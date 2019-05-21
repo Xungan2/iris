@@ -26,51 +26,58 @@ Section proof.
   Definition lock_inv (γ : gname) (l : loc) (R : iProp Σ) : iProp Σ :=
     (∃ b : bool, l ↦ #b ∗ if b then True else own γ (Excl ()) ∗ R)%I.
 
-  Definition is_lock (γ : gname) (lk : val) (R : iProp Σ) : iProp Σ :=
-    (∃ l: loc, ⌜lk = #l⌝ ∧ inv N (lock_inv γ l R))%I.
+  Definition is_lock (lk : val) (R : iProp Σ) : iProp Σ :=
+    (∃ γ (l: loc), ⌜lk = #l⌝ ∧ meta l nroot γ ∧ inv N (lock_inv γ l R))%I.
 
-  Definition locked (γ : gname) : iProp Σ := own γ (Excl ()).
+  Definition locked (lk : val) : iProp Σ :=
+    (∃ γ (l: loc), ⌜lk = #l⌝ ∧ meta l nroot γ ∧ own γ (Excl ()))%I.
 
-  Lemma locked_exclusive (γ : gname) : locked γ -∗ locked γ -∗ False.
-  Proof. iIntros "H1 H2". by iDestruct (own_valid_2 with "H1 H2") as %?. Qed.
+  Lemma locked_exclusive lk : locked lk -∗ locked lk -∗ False.
+  Proof.
+    iDestruct 1 as (γ1 l1 ?) "[#Hm1 H1]".
+    iDestruct 1 as (γ2 l2 ?) "[#Hm2 H2]"; simplify_eq/=.
+    iDestruct (meta_agree with "Hm1 Hm2") as %<-.
+    by iDestruct (own_valid_2 with "H1 H2") as %?.
+  Qed.
 
-  Global Instance lock_inv_ne γ l : NonExpansive (lock_inv γ l).
+  Global Instance lock_inv_ne γ lk : NonExpansive (lock_inv γ lk).
   Proof. solve_proper. Qed.
-  Global Instance is_lock_ne γ l : NonExpansive (is_lock γ l).
+  Global Instance is_lock_ne lk : NonExpansive (is_lock lk).
   Proof. solve_proper. Qed.
 
   (** The main proofs. *)
-  Global Instance is_lock_persistent γ l R : Persistent (is_lock γ l R).
+  Global Instance is_lock_persistent lk R : Persistent (is_lock lk R).
   Proof. apply _. Qed.
-  Global Instance locked_timeless γ : Timeless (locked γ).
+  Global Instance locked_timeless lk : Timeless (locked lk).
   Proof. apply _. Qed.
 
   Lemma newlock_spec (R : iProp Σ):
-    {{{ R }}} newlock #() {{{ lk γ, RET lk; is_lock γ lk R }}}.
+    {{{ R }}} newlock #() {{{ lk, RET lk; is_lock lk R }}}.
   Proof.
     iIntros (Φ) "HR HΦ". rewrite -wp_fupd /newlock /=.
-    wp_lam. wp_alloc l as "Hl".
+    wp_lam. wp_apply (wp_alloc with "[//]"); iIntros (l) "[Hl Hm]".
     iMod (own_alloc (Excl ())) as (γ) "Hγ"; first done.
+    iMod (meta_set _ _ γ nroot with "Hm") as "#Hm"; first done.
     iMod (inv_alloc N _ (lock_inv γ l R) with "[-HΦ]") as "#?".
     { iIntros "!>". iExists false. by iFrame. }
-    iModIntro. iApply "HΦ". iExists l. eauto.
+    iModIntro. iApply "HΦ". iExists γ, l. eauto.
   Qed.
 
-  Lemma try_acquire_spec γ lk R :
-    {{{ is_lock γ lk R }}} try_acquire lk
-    {{{ b, RET #b; if b is true then locked γ ∗ R else True }}}.
+  Lemma try_acquire_spec lk R :
+    {{{ is_lock lk R }}} try_acquire lk
+    {{{ b, RET #b; if b is true then locked lk ∗ R else True }}}.
   Proof.
-    iIntros (Φ) "#Hl HΦ". iDestruct "Hl" as (l ->) "#Hinv".
+    iIntros (Φ) "#Hl HΦ". iDestruct "Hl" as (γ l ->) "#[Hm Hinv]".
     wp_rec. iInv N as ([]) "[Hl HR]".
     - wp_cas_fail. iModIntro. iSplitL "Hl"; first (iNext; iExists true; eauto).
       iApply ("HΦ" $! false). done.
     - wp_cas_suc. iDestruct "HR" as "[Hγ HR]".
       iModIntro. iSplitL "Hl"; first (iNext; iExists true; eauto).
-      rewrite /locked. by iApply ("HΦ" $! true with "[$Hγ $HR]").
+      rewrite /locked. iApply ("HΦ" $! true with "[$HR Hγ]"); eauto.
   Qed.
 
-  Lemma acquire_spec γ lk R :
-    {{{ is_lock γ lk R }}} acquire lk {{{ RET #(); locked γ ∗ R }}}.
+  Lemma acquire_spec lk R :
+    {{{ is_lock lk R }}} acquire lk {{{ RET #(); locked lk ∗ R }}}.
   Proof.
     iIntros (Φ) "#Hl HΦ". iLöb as "IH". wp_rec.
     wp_apply (try_acquire_spec with "Hl"). iIntros ([]).
@@ -78,11 +85,13 @@ Section proof.
     - iIntros "_". wp_if. iApply ("IH" with "[HΦ]"). auto.
   Qed.
 
-  Lemma release_spec γ lk R :
-    {{{ is_lock γ lk R ∗ locked γ ∗ R }}} release lk {{{ RET #(); True }}}.
+  Lemma release_spec lk R :
+    {{{ is_lock lk R ∗ locked lk ∗ R }}} release lk {{{ RET #(); True }}}.
   Proof.
     iIntros (Φ) "(Hlock & Hlocked & HR) HΦ".
-    iDestruct "Hlock" as (l ->) "#Hinv".
+    iDestruct "Hlock" as (γ l ->) "#[Hm Hinv]".
+    iDestruct "Hlocked" as (γ' l' ?) "[#Hm' Hlocked]"; simplify_eq/=.
+    iDestruct (meta_agree with "Hm Hm'") as %<-.
     rewrite /release /=. wp_lam. iInv N as (b) "[Hl _]".
     wp_store. iSplitR "HΦ"; last by iApply "HΦ".
     iModIntro. iNext. iExists false. by iFrame.
