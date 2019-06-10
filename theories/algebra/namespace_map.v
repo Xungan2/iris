@@ -4,6 +4,18 @@ From iris.algebra Require Import updates.
 From iris.algebra Require Import proofmode_classes.
 Set Default Proof Using "Type".
 
+(** The camera [namespace_map A] over a camera [A] provides the connectives
+[namespace_map_data N a] that associates the data [a : A] to the namespace [N],
+and [namespace_map_token E] which says that no data has been associated to the
+namespaces in the mask [E]. The important properties of this RA are:
+
+- The lemma [namespace_map_token_union] enables one to split [namespace_map_token]
+  w.r.t. disjoint union. That is, if we have [E1 ## E2], then we get
+  [namespace_map_token (E1 ∪ E2) = namespace_map_token E1 ⋅ namespace_map_token E2]
+- The lemma [namespace_map_alloc_update] provides a frame preserving update to
+  associate data to a namespace [namespace_map_token E ~~> namespace_map_data N a]
+  provided [↑N ⊆ E] and [✓ a]. *)
+
 Record namespace_map (A : Type) := NamespaceMap {
   namespace_map_data_proj : gmap positive A;
   namespace_map_token_proj : coPset_disj
