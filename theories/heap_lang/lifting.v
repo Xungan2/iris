@@ -495,6 +495,7 @@ Proof.
     iMod "HΦ". iModIntro. by iApply "HΦ".
 Qed.
 
+(** Lemmas for some particular expression inside the [Resolve]. *)
 Lemma wp_resolve_proph s E p vs v :
   {{{ proph p vs }}}
     ResolveProph (Val $ LitV $ LitProphecy p) (Val v) @ s; E
@@ -503,6 +504,31 @@ Proof.
   iIntros (Φ) "Hp HΦ". iApply (wp_resolve with "Hp"); first done.
   iApply wp_pure_step_later=> //=. iApply wp_value.
   iIntros "!>" (vs') "HEq Hp". iApply "HΦ". iFrame.
+Qed.
+
+Lemma wp_cas_suc_resolve s E (l : loc) (p : proph_id) (vs : list (val * val)) (v1 v2 v : val) :
+  vals_cas_compare_safe v1 v1 →
+  {{{ proph p vs ∗ ▷ l ↦ v1 }}}
+    Resolve (CAS #l v1 v2) #p v @ s; E
+  {{{ RET v1 ; ∃ vs', ⌜vs = (v1, v)::vs'⌝ ∗ proph p vs' ∗ l ↦ v2 }}}.
+Proof.
+  iIntros (Hcmp Φ) "[Hp Hl] HΦ".
+  iApply (wp_resolve with "Hp"); first done.
+  assert (val_is_unboxed v1) as Hv1; first by destruct Hcmp.
+  iApply (wp_cas_suc with "Hl"); [done..|]. iIntros "!> Hl".
+  iIntros (vs' ->) "Hp". iApply "HΦ". eauto with iFrame.
+Qed.
+
+Lemma wp_cas_fail_resolve s E (l : loc) (p : proph_id) (vs : list (val * val)) q (v' v1 v2 v : val) :
+  val_for_compare v' ≠ val_for_compare v1 → vals_cas_compare_safe v' v1 →
+  {{{ proph p vs ∗ ▷ l ↦{q} v' }}}
+    Resolve (CAS #l v1 v2) #p v @ s; E
+  {{{ RET v' ; ∃ vs', ⌜vs = (v', v)::vs'⌝ ∗ proph p vs' ∗ l ↦{q} v' }}}.
+Proof.
+  iIntros (NEq Hcmp Φ) "[Hp Hl] HΦ".
+  iApply (wp_resolve with "Hp"); first done.
+  iApply (wp_cas_fail with "Hl"); [done..|]. iIntros "!> Hl".
+  iIntros (vs' ->) "Hp". iApply "HΦ". eauto with iFrame.
 Qed.
 
 End lifting.
