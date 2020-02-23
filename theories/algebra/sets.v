@@ -403,7 +403,7 @@ Section set_disj.
     by apply set_disj_alloc_local_update.
   Qed.
 
-  (** * The [SetDisj_uninj] operation *)
+  (** The [SetDisj_uninj] operation *)
   Lemma SetDisj_uninj_op X Y :
     ✓ (X ⋅ Y) → SetDisj_uninj (X ⋅ Y) = SetDisj_uninj X ∪ SetDisj_uninj Y.
   Proof.
