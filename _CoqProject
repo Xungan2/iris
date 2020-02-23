@@ -32,9 +32,14 @@ theories/algebra/vector.v
 theories/algebra/updates.v
 theories/algebra/local_updates.v
 theories/algebra/sets.v
+theories/algebra/propset.v
+theories/algebra/boolset.v
+theories/algebra/listset.v
+theories/algebra/hashset.v
 theories/algebra/gset.v
-theories/algebra/gmultiset.v
 theories/algebra/coPset.v
+theories/algebra/coGset.v
+theories/algebra/gmultiset.v
 theories/algebra/deprecated.v
 theories/algebra/proofmode_classes.v
 theories/algebra/ufrac.v

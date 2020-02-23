@@ -1,9 +1,31 @@
 From stdpp Require Export sets gmap mapset.
 From iris.algebra Require Export cmra sets.
-From iris.algebra Require Import updates local_updates.
 Set Default Proof Using "Type".
 
-(** The union CMRA *)
+(** Union and disjoint union CMRAs for [gset] (see [sets]). *)
+
+Section gset.
+  Context `{Countable K}.
+
+  Lemma gset_semi_set_mixin : SemiSet K (gset K).
+  Proof. apply _. Qed.
+  Canonical Structure gsetU := SemiSetT _ _ gset_semi_set_mixin.
+
+  Lemma gset_disjoint_set_mixin : DisjointSetMixin K (gset K).
+  Proof. split; apply _. Qed.
+  Canonical Structure gsetD := DisjointSet _ _ gset_disjoint_set_mixin.
+
+  Lemma gset_fresh_set_mixin `{Infinite K} : FreshSetMixin K (gset K).
+  Proof. split. exact is_fresh. Qed.
+  Canonical Structure gsetDF `{Infinite K} :=
+    FreshSet _ _ gset_disjoint_set_mixin gset_fresh_set_mixin.
+End gset.
+
+Arguments gsetU _ {_ _} : assert.
+Arguments gsetD _ {_ _} : assert.
+Arguments gsetDF _ {_ _ _} : assert.
+
+(** Backwards compatibility for the union CMRA *)
 Notation gsetO K := (setO (gsetU K)) (only parsing).
 Notation gsetR K := (setR (gsetU K)) (only parsing).
 Notation gsetUR K := (setUR (gsetU K)) (only parsing).
@@ -15,7 +37,7 @@ Notation gset_opM := set_opM (only parsing).
 Notation gset_update := set_update (only parsing).
 Notation gset_local_update := set_local_update (only parsing).
 
-(** The disjoint union CMRA *)
+(** Backwards compatibility for the disjoint union CMRA *)
 Notation gset_disj K := (set_disj (gset K)) (only parsing).
 Notation GSet X := (SetDisj X) (only parsing).
 Notation GSetBot := SetDisjBot (only parsing).

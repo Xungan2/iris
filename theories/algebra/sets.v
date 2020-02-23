@@ -1,7 +1,5 @@
 From stdpp Require Export sets.
 From stdpp Require Import countable.
-From stdpp Require Import propset boolset listset hashset.
-From stdpp Require Import gmap coPset coGset.
 From iris.algebra Require Export cmra.
 From iris.algebra Require Import updates local_updates.
 Set Default Proof Using "Type".
@@ -438,74 +436,3 @@ Section fresh_updates.
     SetDisj (∅ : C) ~~>: λ Y, ∃ i, Y ≡ SetDisj {[ i ]}.
   Proof. eauto using set_disj_alloc_empty_updateP. Qed.
 End fresh_updates.
-
-(** * Bundle some sets *)
-Lemma propset_semi_set_mixin {A} : SemiSet A (propset A).
-Proof. apply _. Qed.
-Canonical Structure propsetU A := SemiSetT A _ propset_semi_set_mixin.
-
-Section boolset.
-  Context `{EqDecision A}.
-
-  Lemma boolset_semi_set_mixin : SemiSet A (boolset A).
-  Proof. apply _. Qed.
-  Canonical Structure boolsetU := SemiSetT _ _ boolset_semi_set_mixin.
-End boolset.
-Arguments boolsetU _ {_} : assert.
-
-Lemma listset_semi_set_mixin {A} : SemiSet A (listset A).
-Proof. apply _. Qed.
-Canonical Structure listsetU A := SemiSetT A _ listset_semi_set_mixin.
-
-(** TODO: [hashset] could presumably satisfy [DisjointSetMixin]. *)
-Section hashset.
-  Context `{EqDecision A} (hash : A → Z).
-
-  Lemma hashset_semi_set_mixin : SemiSet A (hashset hash).
-  Proof. apply _. Qed.
-  Canonical Structure hashsetU := SemiSetT _ _ hashset_semi_set_mixin.
-End hashset.
-Arguments hashsetU {_ _} _ : assert.
-
-Section gset.
-  Context `{Countable K}.
-
-  Lemma gset_semi_set_mixin : SemiSet K (gset K).
-  Proof. apply _. Qed.
-  Canonical Structure gsetU := SemiSetT _ _ gset_semi_set_mixin.
-
-  Lemma gset_disjoint_set_mixin : DisjointSetMixin K (gset K).
-  Proof. split; apply _. Qed.
-  Canonical Structure gsetD := DisjointSet _ _ gset_disjoint_set_mixin.
-
-  Lemma gset_fresh_set_mixin `{Infinite K} : FreshSetMixin K (gset K).
-  Proof. split. exact is_fresh. Qed.
-  Canonical Structure gsetDF `{Infinite K} :=
-    FreshSet _ _ gset_disjoint_set_mixin gset_fresh_set_mixin.
-End gset.
-Arguments gsetU _ {_ _} : assert.
-Arguments gsetD _ {_ _} : assert.
-Arguments gsetDF _ {_ _ _} : assert.
-
-Lemma coPset_semi_set_mixin : SemiSet positive coPset.
-Proof. apply _. Qed.
-Canonical Structure coPsetU := SemiSetT _ _ coPset_semi_set_mixin.
-
-Lemma coPset_disjoint_set_mixin : DisjointSetMixin positive coPset.
-Proof. split; apply _. Qed.
-Canonical Structure coPsetD := DisjointSet _ _ coPset_disjoint_set_mixin.
-
-Section coGset.
-  Local Set Default Proof Using "Type*".
-  Context `{Countable A, Infinite A}.
-
-  Lemma coGset_semi_set_mixin : SemiSet A (coGset A).
-  Proof. apply _. Qed.
-  Canonical Structure coGsetU := SemiSetT _ _ coGset_semi_set_mixin.
-
-  Lemma coGset_disjoint_set_mixin : DisjointSetMixin A (coGset A).
-  Proof. split; apply _. Qed.
-  Canonical Structure coGsetD := DisjointSet _ _ coGset_disjoint_set_mixin.
-End coGset.
-Arguments coGsetU _ {_ _ _} : assert.
-Arguments coGsetD _ {_ _ _} : assert.

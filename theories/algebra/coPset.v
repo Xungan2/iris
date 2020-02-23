@@ -1,9 +1,18 @@
 From stdpp Require Export sets coPset.
 From iris.algebra Require Export cmra sets.
-From iris.algebra Require Import updates local_updates.
 Set Default Proof Using "Type".
 
-(** The union CMRA *)
+(** Union and disjoint union CMRAs for [coPset] (see [sets]). *)
+
+Lemma coPset_semi_set_mixin : SemiSet positive coPset.
+Proof. apply _. Qed.
+Canonical Structure coPsetU := SemiSetT _ _ coPset_semi_set_mixin.
+
+Lemma coPset_disjoint_set_mixin : DisjointSetMixin positive coPset.
+Proof. split; apply _. Qed.
+Canonical Structure coPsetD := DisjointSet _ _ coPset_disjoint_set_mixin.
+
+(** Backwards compatibility for the union CMRA *)
 Notation coPsetO := (setO coPsetU) (only parsing).
 Notation coPsetR := (setR coPsetU) (only parsing).
 Notation coPsetUR := (setUR coPsetU) (only parsing).
@@ -15,7 +24,7 @@ Notation coPset_opM := set_opM (only parsing).
 Notation coPset_update := set_update (only parsing).
 Notation coPset_local_update := set_local_update (only parsing).
 
-(** The disjoint union CMRA *)
+(** Backwards compatibility for the disjoint union CMRA *)
 Notation coPset_disj := (set_disj coPset) (only parsing).
 Notation CoPset X := (SetDisj X) (only parsing).
 Notation CoPsetBot := SetDisjBot (only parsing).
