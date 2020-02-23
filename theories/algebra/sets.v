@@ -19,7 +19,8 @@ structures for
 
 - [disjoint_setT] the disjoint union CMRA (suffix "D")
 
-- [fresh_setT] disjoint union with fresh elements (suffix "DF")
+- [fresh_setT] disjoint union with local updates for allocating
+  elements not in a finite set (suffix "DF")
 
 The `std++` type [gset], for example, supports all three via [gsetU],
 [gsetD], and [gsetDF]. *)
