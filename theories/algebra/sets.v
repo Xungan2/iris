@@ -3,7 +3,6 @@ From stdpp Require Import countable.
 From iris.algebra Require Export cmra.
 From iris.algebra Require Import updates local_updates.
 Set Default Proof Using "Type".
-Set Primitive Projections.
 
 (** CMRAs for sets with union and disjoint union. *)
 
@@ -188,7 +187,8 @@ Coercion fresh_to_disjoint_set : fresh_setT >-> disjoint_setT.
 
 (** * The union CMRA *)
 Section set.
-  Context {C : semi_setT}.
+  Local Set Default Proof Using "Type*".
+  Context `{SemiSet A C}.
   Implicit Types X Y : C.
 
   Canonical Structure setO := discreteO C.
@@ -247,9 +247,9 @@ Section set.
   Qed.
 End set.
 
-Arguments setO _ : clear implicits, assert.
-Arguments setR _ : clear implicits, assert.
-Arguments setUR _ : clear implicits, assert.
+Arguments setO {_} _ {_} : assert.
+Arguments setR {_} _ {_ _ _ _ _} : assert.
+Arguments setUR {_} _ {_ _ _ _ _} : assert.
 
 (** * The disjoint union CMRA *)
 Inductive set_disj {C} := SetDisj (X : C) | SetDisjBot.
@@ -268,7 +268,9 @@ Proof.
 Qed.
 
 Section set_disj.
-  Context {C : disjoint_setT}.
+  Local Set Default Proof Using "Type*".
+  Context `{Set_ A C, !RelDecision (∈@{C}), !RelDecision (##@{C})}.
+  Context `{@LeibnizEquiv C set_equiv}.
 
   Arguments op _ _ !_ !_ /.
   Arguments cmra_op _ !_ !_ /.
@@ -415,18 +417,21 @@ Section set_disj.
 End set_disj.
 
 Arguments set_disjO _ : clear implicits, assert.
-Arguments set_disjR _ : clear implicits, assert.
-Arguments set_disjUR _ : clear implicits, assert.
+Arguments set_disjR {_} _ {_ _ _ _ _ _ _ _ _ _ } : assert.
+Arguments set_disjUR {_} _ {_ _ _ _ _ _ _ _ _ _} : assert.
 
 (** Local updates for fresh elements. *)
 Section fresh_updates.
-  Context {C : fresh_setT}.
+  Local Set Default Proof Using "Type*".
+  Context `{FinSet A C, !RelDecision (∈@{C}), !RelDecision (##@{C})}.
+  Context `{@LeibnizEquiv C set_equiv}.
+  Context `{Infinite A}.
 
   Lemma set_disj_alloc_updateP (Q : set_disj C → Prop) X :
     (∀ i, i ∉ X → Q (SetDisj ({[i]} ∪ X))) → SetDisj X ~~>: Q.
   Proof.
     intro. eapply set_disj_alloc_updateP_strong with (λ _, True); eauto.
-    intros Y ?. exists (fresh Y). split. apply fresh_set_is_fresh. done.
+    intros Y ?. exists (fresh Y). split. apply is_fresh. done.
   Qed.
   Lemma set_disj_alloc_updateP' (X : C) :
     SetDisj X ~~>: λ Y, ∃ i, Y = SetDisj ({[ i ]} ∪ X) ∧ i ∉ X.

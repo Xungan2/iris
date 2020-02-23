@@ -85,10 +85,12 @@ Proof. solve_proper. Qed.
 Global Instance namespace_map_data_proper N :
   Proper ((≡) ==> (≡)) (@namespace_map_data A N).
 Proof. solve_proper. Qed.
+
 Global Instance namespace_map_data_discrete N a :
-  Discrete a → Discrete (namespace_map_data N a).
+  @Discrete A a → @Discrete (namespace_mapO A) (namespace_map_data N a).
 Proof. intros. apply NamespaceMap_discrete; apply _. Qed.
-Global Instance namespace_map_token_discrete E : Discrete (@namespace_map_token A E).
+Global Instance namespace_map_token_discrete E :
+  @Discrete (namespace_mapO A) (@namespace_map_token A E).
 Proof. intros. apply NamespaceMap_discrete; apply _. Qed.
 
 Instance namespace_map_valid : Valid (namespace_map A) := λ x,
@@ -151,7 +153,8 @@ Proof.
   apply cmra_total_mixin.
   - eauto.
   - by intros n x y1 y2 [Hy Hy']; split; simpl; rewrite ?Hy ?Hy'.
-  - solve_proper.
+  - Fail solve_proper.
+    intros n x1 x2 [Hx Hx']. solve_proper_prepare. by rewrite Hx.
   - intros n [m1 [E1|]] [m2 [E2|]] [Hm ?]=> // -[??]; split; simplify_eq/=.
     + by rewrite -Hm.
     + intros i. by rewrite -(dist_None n) -Hm dist_None.
@@ -161,10 +164,25 @@ Proof.
       naive_solver eauto using cmra_validN_S.
   - split; simpl; [by rewrite assoc|by rewrite assoc_L].
   - split; simpl; [by rewrite comm|by rewrite comm_L].
-  - split; simpl; [by rewrite cmra_core_l|by rewrite left_id_L].
+  - Fail split; simpl; [by rewrite cmra_core_l|by rewrite left_id_L].
+    split; simpl; [by rewrite cmra_core_l|].
+    (* The goal is an equality at type `set_disj coPset`. The `ε` in
+    the goal is `(@ε (set_disj coPset) ...)`. The problem is that
+    tactic `rewrite left_id_L` fails to find the [LeftId] instance
+    [ucmra_unit_left_id_L (A:=set_disjUR coPset)]. The tactic `rewrite
+    ucmra_unit_left_id_L` works here. *)
+    Fail by rewrite (left_id_L(A:=set_disj coPset)).
+    by rewrite (left_id_L(A:=ucmra_of (set_disj coPset))).
   - split; simpl; [by rewrite cmra_core_idemp|done].
   - intros ??; rewrite! namespace_map_included; intros [??].
-    by split; simpl; apply: cmra_core_mono. (* FIXME: FIXME(Coq #6294): needs new unification *)
+    Fail by split; simpl; apply: cmra_core_mono. (* FIXME: FIXME(Coq #6294): needs new unification *)
+    split; try by simpl; apply: cmra_core_mono. simpl.
+    (* The goal is [ε ≼ ε] with the units in the goal as above. The
+    problem is again a TC search that fails. The search this time is
+    for [CmraTotal ?A] which considers [A := set_disjR coPset] but not
+    [A := set_disjUR coPset]. *)
+    Set Typeclasses Debug. Fail by apply: cmra_core_mono. Unset Typeclasses Debug.
+    by apply: (cmra_core_mono(A:=set_disjUR coPset)).
   - intros n [m1 [E1|]] [m2 [E2|]]=> //=; rewrite namespace_map_validN_eq /=.
     rewrite {1}/op /cmra_op /=. case_decide; last done.
     intros [Hm Hdisj]; split; first by eauto using cmra_validN_op_l.
@@ -180,6 +198,7 @@ Proof.
       as (E1&E2&?&?&?); auto using namespace_map_token_proj_validN.
     by exists (NamespaceMap m1 E1), (NamespaceMap m2 E2).
 Qed.
+
 Canonical Structure namespace_mapR :=
   CmraT (namespace_map A) namespace_map_cmra_mixin.
 
