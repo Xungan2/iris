@@ -11,7 +11,7 @@ Set Default Proof Using "Type".
 (** To define these CMRAs generically without breaking canonical
 structures, we bundle the (mainly) typeclass instances used by the
 CMRAs into canonical structures. These TC instances are defined
-elsewhere, so we keep our `typelcass_instances` hints `Local`. *)
+elsewhere, so we keep our `typeclass_instances` hints `Local`. *)
 
 (** Union works with any [SemiSet]. *)
 Structure semi_setT := SemiSetT {
