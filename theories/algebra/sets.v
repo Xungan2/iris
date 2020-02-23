@@ -11,7 +11,19 @@ Set Default Proof Using "Type".
 (** To define these CMRAs generically without breaking canonical
 structures, we bundle the (mainly) typeclass instances used by the
 CMRAs into canonical structures. These TC instances are defined
-elsewhere, so we keep our `typeclass_instances` hints `Local`. *)
+elsewhere, so we keep our `typeclass_instances` hints `Local`.
+
+To use these CMRAs with a set implementation, define canonical
+structures for
+
+- [semi_setT] the union CMRA (suffix "U")
+
+- [disjoint_setT] the disjoint union CMRA (suffix "D")
+
+- [fresh_setT] disjoint union with fresh elements (suffix "DF")
+
+The `std++` type [gset], for example, supports all three via [gsetU],
+[gsetD], and [gsetDF]. *)
 
 (** Union works with any [SemiSet]. *)
 Structure semi_setT := SemiSetT {
