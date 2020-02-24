@@ -65,11 +65,11 @@ Canonical Structure namespace_mapO :=
   OfeT (namespace_map A) namespace_map_ofe_mixin.
 
 Global Instance NamespaceMap_discrete a b :
-  Discrete a → Discrete b → Discrete (NamespaceMap a b).
-Proof. intros ?? [??] [??]; split; unfold_leibniz; by eapply discrete. Qed.
+  Discrete a → Discrete (NamespaceMap a b).
+Proof. intros ? [??] [??]; split; unfold_leibniz. by eapply discrete. done. Qed.
 Global Instance namespace_map_ofe_discrete :
   OfeDiscrete A → OfeDiscrete namespace_mapO.
-Proof. intros ? [??]; apply _. Qed.
+Proof. intros ? [??]. apply _. Qed.
 End ofe.
 
 Arguments namespace_mapO : clear implicits.
@@ -86,11 +86,52 @@ Global Instance namespace_map_data_proper N :
   Proper ((≡) ==> (≡)) (@namespace_map_data A N).
 Proof. solve_proper. Qed.
 
+(* The problem with the following discrete instances isn't a failed TC
+search. *)
+Section diagnose.
+  Context (N : namespace) (a : A).
+
+  (* Here is one problem. The typeclass [Discrete] is indexed by [{B :
+  ofeT} (b : ofe_car B)], and we're passing it only [a : A] in context
+  [A : cmraT]. Rather than infer the canonical [B := cmra_ofeO A :
+  ofeT], Coq complains that `The term "a" has type "cmra_car A" while
+  it is expected to have type "ofe_car ?A".` *)
+  Fail Check Discrete a.
+  (* Coq knows how to compute the OFE for [A], it just doesn't try: *)
+  Check @Discrete A a.
+
+  (* This *seems* independent of the disjoint union RA. That's odd, as
+  the code "works" when that RA is defined differently. I can guess
+  what might be going on. Coq isn't trying to type [Discrete a] in
+  isolation, it's also trying to type [Discrete (namespace_map_data N
+  a)] which *does* depend on the disjoint union RA. One could imagine
+  Coq adjusting the type-checking problem for the former based on what
+  it learns when type-checking the latter. *)
+
+  (* The other [Discrete] assumption seems to have
+  context [namespace_map_data N a : namespace_map A]
+  and Coq fails to infer the canonical OFE [B := namespace_mapO A]. *)
+
+  Check namespace_map_data N a.	(* : namespace_map A *)
+  (* Here Coq doesn't coerce [namespace_map A] to [ofe_car ?B]. *)
+  Fail Check Discrete (namespace_map_data N a).
+  (* Here Coq doesn't like that we're suppying [@Discrete] with a
+  [Type] rather than an [ofeT]. *)
+  Fail Check @Discrete (namespace_map A) (namespace_map_data N a).
+  Check @Discrete (namespace_mapO A) (namespace_map_data N a).
+  (* FWIW, [Print Canonical Projections] reports the projection
+  `namespace_map <- ofe_car ( namespace_mapO )`. *)
+End diagnose.
+
+Fail
+Global Instance namespace_map_data_discrete N a :
+  Discrete a → Discrete (namespace_map_data N a).
 Global Instance namespace_map_data_discrete N a :
   @Discrete A a → @Discrete (namespace_mapO A) (namespace_map_data N a).
 Proof. intros. apply NamespaceMap_discrete; apply _. Qed.
-Global Instance namespace_map_token_discrete E :
-  @Discrete (namespace_mapO A) (@namespace_map_token A E).
+Fail
+Global Instance namespace_map_token_discrete E : Discrete (@namespace_map_token A E).
+Global Instance namespace_map_token_discrete E : @Discrete (namespace_mapO A) (@namespace_map_token A E).
 Proof. intros. apply NamespaceMap_discrete; apply _. Qed.
 
 Instance namespace_map_valid : Valid (namespace_map A) := λ x,
@@ -154,6 +195,11 @@ Proof.
   - eauto.
   - by intros n x y1 y2 [Hy Hy']; split; simpl; rewrite ?Hy ?Hy'.
   - Fail solve_proper.
+    (*solve_proper_prepare. f_equiv.*)
+    (* In context, we have [A : cmraT] and [x, y : namespace_map A]
+    and [H : x ≡{n}≡ y] (based on [ofe_dist (namespace_mapO (cmra_ofeO
+    A))]). Our goal is [core (namespace_map_data_proj x) ≡{n}≡ core
+    (namespace_map_data_proj y)] *)
     intros n x1 x2 [Hx Hx']. solve_proper_prepare. by rewrite Hx.
   - intros n [m1 [E1|]] [m2 [E2|]] [Hm ?]=> // -[??]; split; simplify_eq/=.
     + by rewrite -Hm.
@@ -198,9 +244,11 @@ Proof.
       as (E1&E2&?&?&?); auto using namespace_map_token_proj_validN.
     by exists (NamespaceMap m1 E1), (NamespaceMap m2 E2).
 Qed.
-
+Fail
 Canonical Structure namespace_mapR :=
   CmraT (namespace_map A) namespace_map_cmra_mixin.
+Canonical Structure namespace_mapR :=
+  CmraT (namespace_map (cmra_ofeO A)) namespace_map_cmra_mixin.
 
 Global Instance namespace_map_cmra_discrete :
   CmraDiscrete A → CmraDiscrete namespace_mapR.
