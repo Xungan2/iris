@@ -325,6 +325,45 @@ Proof. iIntros "HP HQ". iFrame "HQ". iExact "HP". Qed.
 Lemma test_iFrame_affinely_2 P Q `{!Affine P, !Affine Q} :
   P -∗ Q -∗ <affine> (P ∗ Q).
 Proof. iIntros "HP HQ". iFrame "HQ". iExact "HP". Qed.
+Lemma test_iFrame_affinely_3 P Q :
+  □ P -∗ <affine> Q -∗ <affine> (<pers> P ∗ Q).
+Proof. iIntros "HP HQ". iFrame "HQ". iExact "HP". Qed.
+Lemma test_iFrame_affinely_4 P Q `{!BiPositive PROP, !Affine P} :
+  <affine> P -∗ <affine> Q -∗ <affine> (<absorb> P ∗ Q).
+Proof. iIntros "HP HQ". iFrame "HQ". iExact "HP". Qed.
+
+Lemma test_iFrame_intuitionistically_1 P Q `{!Persistent P} :
+  <affine> P -∗ □ Q -∗ □ (P ∗ Q).
+Proof. iIntros "HP #HQ". iFrame "HQ". iExact "HP". Qed.
+Lemma test_iFrame_intuitionistically_2 P Q `{!Persistent P, !Affine P} :
+  P -∗ □ Q -∗ □ (P ∗ Q).
+Proof. iIntros "HP #HQ". iFrame "HQ". iExact "HP". Qed.
+Lemma test_iFrame_intuitionistically_3 P Q :
+  □ P -∗ □ Q -∗ □ (<pers> P ∗ Q).
+Proof. iIntros "HP #HQ". iFrame "HQ". iExact "HP". Qed.
+
+Lemma test_iFrame_absorbingly_1 P Q `{!Absorbing P, !Persistent P} :
+  P -∗ Q -∗ <absorb> (P ∧ Q).
+Proof. iIntros "HP HQ". iFrame "HQ". iExact "HP". Qed.
+Lemma test_iFrame_absorbingly_2 P Q :
+  <pers> P -∗ Q -∗ <absorb> (□ P ∗ Q).
+Proof. iIntros "HP HQ". iFrame "HQ". iExact "HP". Qed.
+Lemma test_iFrame_absorbingly_3 P Q `{!Absorbing P, !Persistent P} :
+  P -∗ Q -∗ True ∗ (P ∧ Q).
+Proof. iIntros "HP HQ". iFrame "HQ". iExact "HP". Qed.
+Lemma test_iFrame_absorbingly_4 P Q :
+  <pers> P -∗ Q -∗ True ∗ (□ P ∗ Q).
+Proof. iIntros "HP HQ". iFrame "HQ". iExact "HP". Qed.
+
+Lemma test_iFrame_persistently_1 P Q `{!Persistent P} :
+  <absorb> P -∗ □ Q -∗ <pers> (P ∗ Q).
+Proof. iIntros "HP #HQ". iFrame "HQ". iExact "HP". Qed.
+Lemma test_iFrame_persistently_2 P Q `{!Persistent P, !Absorbing P} :
+  P -∗ □ Q -∗ <pers> (P ∗ Q).
+Proof. iIntros "HP #HQ". iFrame "HQ". iExact "HP". Qed.
+Lemma test_iFrame_persistently_3 P Q :
+  <pers> P -∗ □ Q -∗ <pers> (□ P ∗ Q).
+Proof. iIntros "HP #HQ". iFrame "HQ". iExact "HP". Qed.
 
 Lemma test_iAssert_modality P : ◇ False -∗ ▷ P.
 Proof.
