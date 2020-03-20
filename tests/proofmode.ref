@@ -98,8 +98,17 @@ The command has indeed failed with message:
 Tactic failure: iSpecialize: Q not persistent.
 "test_iAssert_intuitionistic"
      : string
-The command has indeed failed with message:
-Tactic failure: iSpecialize: (|==> P)%I not persistent.
+1 subgoal
+  
+  PROP : bi
+  BiBUpd0 : BiBUpd PROP
+  P : PROP
+  ============================
+  "HP" : P
+  "HPupd1" : |==> P
+  --------------------------------------□
+  <pers> (|==> P)
+  
 The command has indeed failed with message:
 Tactic failure: iSpecialize: cannot instantiate (∀ _ : φ, P -∗ False)%I with
 P.

@@ -393,21 +393,20 @@ Qed.
 Lemma tac_specialize_assert_intuitionistic Δ j q P1 P1' P2 R Q :
   envs_lookup j Δ = Some (q, R) →
   IntoWand q true R P1 P2 →
-  Persistent P1 →
-  IntoAbsorbingly P1' P1 →
+  MakePersistently P1 P1' →
   envs_entails (envs_delete true j q Δ) P1' →
   match envs_simple_replace j q (Esnoc Enil j P2) Δ with
   | Some Δ'' => envs_entails Δ'' Q
   | None => False
   end → envs_entails Δ Q.
 Proof.
-  rewrite envs_entails_eq => ???? HP1 HQ.
+  rewrite /MakePersistently envs_entails_eq => ?? HP HΔ HQ.
   destruct (envs_simple_replace _ _ _ _) as [Δ''|] eqn:?; last done.
   rewrite -HQ envs_lookup_sound //.
   rewrite -(idemp bi_and (of_envs (envs_delete _ _ _ _))).
   rewrite {2}envs_simple_replace_singleton_sound' //; simpl.
-  rewrite {1}HP1 (into_absorbingly P1' P1) (persistent_persistently_2 P1).
-  rewrite absorbingly_elim_persistently persistently_and_intuitionistically_sep_l assoc.
+  rewrite {1}HΔ -HP.
+  rewrite persistently_and_intuitionistically_sep_l assoc.
   rewrite -intuitionistically_if_idemp -intuitionistically_idemp.
   rewrite (intuitionistically_intuitionistically_if q).
   by rewrite intuitionistically_if_sep_2 (into_wand q true) wand_elim_l wand_elim_r.

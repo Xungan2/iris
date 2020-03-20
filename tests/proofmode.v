@@ -239,8 +239,10 @@ Proof.
   iIntros "#HP".
   (* Test that [HPupd1] ends up in the intuitionistic context *)
   iAssert (|==> P)%I with "[]" as "#HPupd1"; first done.
-  (* This should not work, [|==> P] is not persistent. *)
-  Fail iAssert (|==> P)%I with "[#]" as "#HPupd2"; first done.
+  (* Since [|==> P] is not persistent, this should create a goal with a <pers>
+  modality. *)
+  iAssert (|==> P)%I with "[#]" as "#HPupd2".
+  { Show. done. }
   done.
 Qed.
 
