@@ -93,10 +93,9 @@ Proof.
 Qed.
 
 Canonical Structure uPredI (M : ucmraT) : bi :=
-  {| bi_ofe_mixin := ofe_mixin_of (uPred M); bi_bi_mixin := uPred_bi_mixin M |}.
-Canonical Structure uPredSI (M : ucmraT) : sbi :=
-  {| sbi_ofe_mixin := ofe_mixin_of (uPred M);
-     sbi_bi_mixin := uPred_bi_mixin M; sbi_sbi_mixin := uPred_sbi_mixin M |}.
+  {| bi_ofe_mixin := ofe_mixin_of (uPred M); bi_bi_mixin := uPred_bi_mixin M;
+     sbi_sbi_mixin := uPred_sbi_mixin M |}.
+Notation uPredSI := uPredI.
 
 Lemma uPred_plainly_mixin M : BiPlainlyMixin (uPredSI M) uPred_plainly.
 Proof.
@@ -220,12 +219,10 @@ End restate.
     This is used by [base_logic.double_negation].
     TODO: Can we get rid of this? *)
 Ltac unseal := (* Coq unfold is used to circumvent bug #5699 in rewrite /foo *)
-  unfold bi_emp; simpl; unfold sbi_emp; simpl;
+  unfold bi_emp; simpl; simpl;
   unfold uPred_emp, bupd, bi_bupd_bupd, bi_pure,
   bi_and, bi_or, bi_impl, bi_forall, bi_exist,
   bi_sep, bi_wand, bi_persistently, sbi_internal_eq, sbi_later; simpl;
-  unfold sbi_emp, sbi_pure, sbi_and, sbi_or, sbi_impl, sbi_forall, sbi_exist,
-  sbi_internal_eq, sbi_sep, sbi_wand, sbi_persistently; simpl;
   unfold plainly, bi_plainly_plainly; simpl;
   uPred_primitive.unseal.
 

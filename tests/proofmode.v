@@ -1126,10 +1126,6 @@ End error_tests.
 Section error_tests_bi.
 Context {PROP : bi}.
 Implicit Types P Q R : PROP.
-
-Check "iLöb_no_sbi".
-Lemma iLöb_no_sbi P : ⊢ P.
-Proof. Fail iLöb as "IH". Abort.
 End error_tests_bi.
 
 Section pure_name_tests.

@@ -163,9 +163,15 @@ Structure bi := Bi {
   bi_sep : bi_car → bi_car → bi_car;
   bi_wand : bi_car → bi_car → bi_car;
   bi_persistently : bi_car → bi_car;
+  sbi_internal_eq : ∀ A : ofeT, A → A → bi_car;
+  sbi_later : bi_car → bi_car;
   bi_ofe_mixin : OfeMixin bi_car;
+  sbi_cofe : Cofe (OfeT bi_car bi_ofe_mixin);
   bi_bi_mixin : BiMixin bi_entails bi_emp bi_pure bi_and bi_or bi_impl bi_forall
                         bi_exist bi_sep bi_wand bi_persistently;
+  sbi_sbi_mixin : SbiMixin bi_entails bi_pure bi_or bi_impl
+                           bi_forall bi_exist bi_sep
+                           bi_persistently sbi_internal_eq sbi_later;
 }.
 
 Coercion bi_ofeO (PROP : bi) : ofeT := OfeT PROP (bi_ofe_mixin PROP).
@@ -198,31 +204,10 @@ Arguments bi_sep {PROP} _%I _%I : simpl never, rename.
 Arguments bi_wand {PROP} _%I _%I : simpl never, rename.
 Arguments bi_persistently {PROP} _%I : simpl never, rename.
 
-Structure sbi := Sbi {
-  sbi_car :> Type;
-  sbi_dist : Dist sbi_car;
-  sbi_equiv : Equiv sbi_car;
-  sbi_entails : sbi_car → sbi_car → Prop;
-  sbi_emp : sbi_car;
-  sbi_pure : Prop → sbi_car;
-  sbi_and : sbi_car → sbi_car → sbi_car;
-  sbi_or : sbi_car → sbi_car → sbi_car;
-  sbi_impl : sbi_car → sbi_car → sbi_car;
-  sbi_forall : ∀ A, (A → sbi_car) → sbi_car;
-  sbi_exist : ∀ A, (A → sbi_car) → sbi_car;
-  sbi_sep : sbi_car → sbi_car → sbi_car;
-  sbi_wand : sbi_car → sbi_car → sbi_car;
-  sbi_persistently : sbi_car → sbi_car;
-  sbi_internal_eq : ∀ A : ofeT, A → A → sbi_car;
-  sbi_later : sbi_car → sbi_car;
-  sbi_ofe_mixin : OfeMixin sbi_car;
-  sbi_cofe : Cofe (OfeT sbi_car sbi_ofe_mixin);
-  sbi_bi_mixin : BiMixin sbi_entails sbi_emp sbi_pure sbi_and sbi_or sbi_impl
-                         sbi_forall sbi_exist sbi_sep sbi_wand sbi_persistently;
-  sbi_sbi_mixin : SbiMixin sbi_entails sbi_pure sbi_or sbi_impl
-                           sbi_forall sbi_exist sbi_sep
-                           sbi_persistently sbi_internal_eq sbi_later;
-}.
+Notation sbi := bi.
+
+Global Instance sbi_cofe' (PROP : sbi) : Cofe PROP.
+Proof. apply sbi_cofe. Qed.
 
 Instance: Params (@sbi_later) 1  := {}.
 Instance: Params (@sbi_internal_eq) 1 := {}.
@@ -230,28 +215,6 @@ Instance: Params (@sbi_internal_eq) 1 := {}.
 Arguments sbi_later {PROP} _%I : simpl never, rename.
 Arguments sbi_internal_eq {PROP _} _ _ : simpl never, rename.
 
-Coercion sbi_ofeO (PROP : sbi) : ofeT := OfeT PROP (sbi_ofe_mixin PROP).
-Canonical Structure sbi_ofeO.
-Coercion sbi_bi (PROP : sbi) : bi :=
-  {| bi_ofe_mixin := sbi_ofe_mixin PROP; bi_bi_mixin := sbi_bi_mixin PROP |}.
-Canonical Structure sbi_bi.
-Global Instance sbi_cofe' (PROP : sbi) : Cofe PROP.
-Proof. apply sbi_cofe. Qed.
-
-Arguments sbi_car : simpl never.
-Arguments sbi_dist : simpl never.
-Arguments sbi_equiv : simpl never.
-Arguments sbi_entails {PROP} _%I _%I : simpl never, rename.
-Arguments sbi_emp {PROP} : simpl never, rename.
-Arguments sbi_pure {PROP} _%stdpp : simpl never, rename.
-Arguments sbi_and {PROP} _%I _%I : simpl never, rename.
-Arguments sbi_or {PROP} _%I _%I : simpl never, rename.
-Arguments sbi_impl {PROP} _%I _%I : simpl never, rename.
-Arguments sbi_forall {PROP _} _%I : simpl never, rename.
-Arguments sbi_exist {PROP _} _%I : simpl never, rename.
-Arguments sbi_sep {PROP} _%I _%I : simpl never, rename.
-Arguments sbi_wand {PROP} _%I _%I : simpl never, rename.
-Arguments sbi_persistently {PROP} _%I : simpl never, rename.
 Arguments sbi_internal_eq {PROP _} _ _ : simpl never, rename.
 Arguments sbi_later {PROP} _%I : simpl never, rename.
 

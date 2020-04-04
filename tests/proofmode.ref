@@ -336,8 +336,7 @@ Tactic failure: iFrame: cannot frame Q.
   BiFUpd0 : BiFUpd PROP
   X : Type
   E1, E2 : coPset.coPset
-  α : X → PROP
-  β : X → PROP
+  α, β : X → PROP
   γ : X → option PROP
   ============================
   "Hacc" : ∃ x : X, α x ∗ (β x ={E2,E1}=∗ default emp (γ x))
@@ -622,10 +621,6 @@ k is used in hypothesis Hk.
      : string
 The command has indeed failed with message:
 Tactic failure: iRevert: k is used in hypothesis "Hk".
-"iLöb_no_sbi"
-     : string
-The command has indeed failed with message:
-Tactic failure: iLöb: not a step-indexed BI entailment.
 "test_pure_name"
      : string
 1 subgoal

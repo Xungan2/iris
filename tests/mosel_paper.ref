@@ -1,6 +1,6 @@
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
@@ -12,7 +12,7 @@
   
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
@@ -25,7 +25,7 @@
   
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
@@ -38,7 +38,7 @@
   
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
@@ -50,7 +50,7 @@
   
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
@@ -61,7 +61,7 @@
   
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
@@ -74,7 +74,7 @@
   
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
@@ -87,7 +87,7 @@
   
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
@@ -100,7 +100,7 @@
   
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P : PROP
   Φ, Ψ : A → PROP
@@ -114,7 +114,7 @@
   
 1 subgoal
   
-  PROP : bi
+  PROP : sbi
   A : Type
   P, Q : PROP
   ============================
@@ -126,7 +126,7 @@
 1 subgoal
   
   I : biIndex
-  PROP : bi
+  PROP : sbi
   Φ, Ψ : monPred I PROP
   ============================
   "H1" : Φ
@@ -137,7 +137,7 @@
 1 subgoal
   
   I : biIndex
-  PROP : bi
+  PROP : sbi
   Φ, Ψ : monPred I PROP
   ============================
   --------------------------------------∗
@@ -146,7 +146,7 @@
 1 subgoal
   
   I : biIndex
-  PROP : bi
+  PROP : sbi
   Φ : monPred I PROP
   P, Q : PROP
   ============================
@@ -160,7 +160,7 @@
 1 subgoal
   
   I : biIndex
-  PROP : bi
+  PROP : sbi
   Φ : monPred I PROP
   P, Q : PROP
   ============================

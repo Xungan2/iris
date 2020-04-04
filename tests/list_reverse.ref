@@ -4,7 +4,7 @@
   heapG0 : heapG Σ
   hd, acc : val
   xs, ys : list val
-  Φ : val → iPropI Σ
+  Φ : val → iPropSI Σ
   ============================
   "Hxs" : is_list hd xs
   "Hys" : is_list acc ys
@@ -18,7 +18,7 @@
   heapG0 : heapG Σ
   acc : val
   ys : list val
-  Φ : val → iPropI Σ
+  Φ : val → iPropSI Σ
   ============================
   "Hys" : is_list acc ys
   "HΦ" : ∀ w : val, is_list w ys -∗ Φ w
