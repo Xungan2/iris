@@ -120,7 +120,7 @@ Proof.
 Qed.
 
 Canonical Structure siPropI : bi :=
-  {| bi_ofe_mixin := ofe_mixin_of siProp; bi_bi_mixin := siProp_bi_mixin;
+  {| bi_bi_mixin := siProp_bi_mixin;
      sbi_sbi_mixin := siProp_sbi_mixin |}.
 Notation siPropSI := siPropI.
 

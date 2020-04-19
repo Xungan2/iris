@@ -93,7 +93,7 @@ Proof.
 Qed.
 
 Canonical Structure uPredI (M : ucmraT) : bi :=
-  {| bi_ofe_mixin := ofe_mixin_of (uPred M); bi_bi_mixin := uPred_bi_mixin M;
+  {| bi_bi_mixin := uPred_bi_mixin M;
      sbi_sbi_mixin := uPred_sbi_mixin M |}.
 Notation uPredSI := uPredI.
 

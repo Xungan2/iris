@@ -257,7 +257,7 @@ Import MonPred.
 Section canonical_bi.
 Context (I : biIndex) (PROP : bi).
 
-Lemma monPred_bi_mixin : BiMixin (PROP:=monPred I PROP)
+Lemma monPred_bi_mixin : BiMixin (PROP:=monPredO I PROP)
   monPred_entails monPred_emp monPred_pure monPred_and monPred_or
   monPred_impl monPred_forall monPred_exist monPred_sep monPred_wand
   monPred_persistently.
@@ -308,7 +308,7 @@ Proof.
 Qed.
 
 Lemma monPred_sbi_mixin :
-  SbiMixin (PROP:=monPred I PROP) monPred_entails monPred_pure
+  SbiMixin (PROP:=monPredO I PROP) monPred_entails monPred_pure
            monPred_or monPred_impl monPred_forall monPred_exist
            monPred_sep monPred_persistently monPred_internal_eq monPred_later.
 Proof.
@@ -338,7 +338,7 @@ Proof.
 Qed.
 
 Canonical Structure monPredI : bi :=
-  {| bi_ofe_mixin := monPred_ofe_mixin; bi_bi_mixin := monPred_bi_mixin;
+  {| bi_bi_mixin := monPred_bi_mixin;
      sbi_sbi_mixin := monPred_sbi_mixin |}.
 End canonical_bi.
 

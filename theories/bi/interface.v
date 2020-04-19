@@ -3,7 +3,7 @@ From iris.algebra Require Export ofe.
 Set Primitive Projections.
 
 Section bi_mixin.
-  Context {PROP : Type} `{Dist PROP, Equiv PROP}.
+  Context {PROP : ofeT}.
   Context (bi_entails : PROP → PROP → Prop).
   Context (bi_emp : PROP).
   Context (bi_pure : Prop → PROP).
@@ -149,9 +149,7 @@ Section bi_mixin.
 End bi_mixin.
 
 Structure bi := Bi {
-  bi_car :> Type;
-  bi_dist : Dist bi_car;
-  bi_equiv : Equiv bi_car;
+  bi_car :> ofeT;
   bi_entails : bi_car → bi_car → Prop;
   bi_emp : bi_car;
   bi_pure : Prop → bi_car;
@@ -165,8 +163,7 @@ Structure bi := Bi {
   bi_persistently : bi_car → bi_car;
   sbi_internal_eq : ∀ A : ofeT, A → A → bi_car;
   sbi_later : bi_car → bi_car;
-  bi_ofe_mixin : OfeMixin bi_car;
-  sbi_cofe : Cofe (OfeT bi_car bi_ofe_mixin);
+  sbi_cofe : Cofe bi_car;
   bi_bi_mixin : BiMixin bi_entails bi_emp bi_pure bi_and bi_or bi_impl bi_forall
                         bi_exist bi_sep bi_wand bi_persistently;
   sbi_sbi_mixin : SbiMixin bi_entails bi_pure bi_or bi_impl
@@ -174,8 +171,7 @@ Structure bi := Bi {
                            bi_persistently sbi_internal_eq sbi_later;
 }.
 
-Coercion bi_ofeO (PROP : bi) : ofeT := OfeT PROP (bi_ofe_mixin PROP).
-Canonical Structure bi_ofeO.
+Notation bi_ofeO := bi_car.
 
 Instance: Params (@bi_entails) 1 := {}.
 Instance: Params (@bi_emp) 1 := {}.
@@ -190,8 +186,6 @@ Instance: Params (@bi_wand) 1 := {}.
 Instance: Params (@bi_persistently) 1 := {}.
 
 Arguments bi_car : simpl never.
-Arguments bi_dist : simpl never.
-Arguments bi_equiv : simpl never.
 Arguments bi_entails {PROP} _%I _%I : simpl never, rename.
 Arguments bi_emp {PROP} : simpl never, rename.
 Arguments bi_pure {PROP} _%stdpp : simpl never, rename.
