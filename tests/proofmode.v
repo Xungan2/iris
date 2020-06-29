@@ -1142,6 +1142,18 @@ Proof. intros Hk. Fail iRevert (k). Abort.
 Check "iRevert_dep_var".
 Lemma iRevert_dep_var (k : nat) (Φ : nat → PROP) : Φ k -∗ Φ (S k).
 Proof. iIntros "Hk". Fail iRevert (k). Abort.
+
+Check "iNext_wrong_index".
+Lemma iNext_wrong_index i P : P -∗ ▷ ▷^i P.
+Proof. iIntros "H". Fail iNext (S i). Abort.
+
+Check "iModIntro_no_modality".
+Lemma iModIntro_no_modality P : P -∗ P.
+Proof. iIntros "H". Fail iModIntro. Abort.
+
+Check "iNext_wrong_index".
+Lemma iModIntro_wrong_pattern P : P -∗ P.
+Proof. iIntros "H". Fail iModIntro (□ _)%I. Abort.
 End error_tests.
 
 Section error_tests_bi.

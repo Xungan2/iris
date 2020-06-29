@@ -633,6 +633,20 @@ k is used in hypothesis Hk.
      : string
 The command has indeed failed with message:
 Tactic failure: iRevert: k is used in hypothesis "Hk".
+"iNext_wrong_index"
+     : string
+The command has indeed failed with message:
+Tactic failure: iModIntro: cannot find modality
+(modality_instances.modality_laterN (S i)) with pattern _.
+"iModIntro_no_modality"
+     : string
+The command has indeed failed with message:
+Tactic failure: iModIntro: cannot find modality _ with pattern _.
+"iNext_wrong_index"
+     : string
+The command has indeed failed with message:
+Tactic failure: iModIntro: cannot find modality _ with pattern 
+(□ _)%I.
 "iLöb_no_BiLöb"
      : string
 The command has indeed failed with message:
