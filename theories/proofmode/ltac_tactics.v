@@ -1344,11 +1344,16 @@ Local Tactic Notation "iExistDestruct" constr(H)
     end.
 
 (** * Modality introduction *)
-Tactic Notation "iModIntro" uconstr(sel) :=
+(** The tactic [iModIntro sel with M] introduces modality [M : modality]
+matching subterm [sel] (a term with holes matching the modality to be
+introduced, e.g., [□ _] or [|==> (_ ∧ _)]). The [M] or [sel] argument can be
+used in case there are multiple modalities (possibly appearing deeply in the
+term) that can be introduced. Hole (i.e., [_]) can be used for [sel] or [M]. *)
+Tactic Notation "iModIntro" uconstr(sel) "with" uconstr(M) :=
   iStartProof;
-  notypeclasses refine (tac_modal_intro _ sel _ _ _ _ _ _ _ _ _ _ _ _ _);
+  notypeclasses refine (tac_modal_intro M sel _ _ _ _ _ _ _ _ _ _ _ _ _);
     [iSolveTC ||
-     fail "iModIntro: the goal is not a modality"
+     fail "iModIntro: cannot find modality" M "with pattern" sel
     |iSolveTC ||
      let s := lazymatch goal with |- IntoModalIntuitionisticEnv _ _ _ ?s => s end in
      lazymatch eval hnf in s with
@@ -1365,14 +1370,15 @@ Tactic Notation "iModIntro" uconstr(sel) :=
      fail "iModIntro: cannot filter spatial context when goal is not absorbing"
     |pm_prettify (* reduce redexes created by instantiation *)
      (* subgoal *) ].
+Tactic Notation "iModIntro" uconstr(sel) := iModIntro sel with _.
 Tactic Notation "iModIntro" := iModIntro _.
 
 (** DEPRECATED *)
 Tactic Notation "iAlways" := iModIntro.
 
 (** * Later *)
-Tactic Notation "iNext" open_constr(n) := iModIntro (▷^n _)%I.
-Tactic Notation "iNext" := iModIntro (▷^_ _)%I.
+Tactic Notation "iNext" uconstr(n) := iModIntro _ with (modality_laterN n).
+Tactic Notation "iNext" := iNext _.
 
 (** * Update modality *)
 Tactic Notation "iModCore" constr(H) :=
