@@ -17,6 +17,7 @@ Inductive intro_pat :=
   | ISpatial : intro_pat → intro_pat
   | IModalElim : intro_pat → intro_pat
   | IRewrite : direction → intro_pat
+  | IPrepend : string → intro_pat → intro_pat
   | IPureIntro : intro_pat
   | IModalIntro : intro_pat
   | ISimpl : intro_pat
@@ -35,7 +36,8 @@ Inductive stack_item :=
   | StAmp : stack_item
   | StIntuitionistic : stack_item
   | StSpatial : stack_item
-  | StModalElim : stack_item.
+  | StModalElim : stack_item
+  | StPrepend : string → stack_item.
 Notation stack := (list stack_item).
 
 Fixpoint close_list (k : stack)
@@ -47,6 +49,8 @@ Fixpoint close_list (k : stack)
      '(p,ps) ← maybe2 (::) ps; close_list k (IIntuitionistic p :: ps) pss
   | StModalElim :: k =>
      '(p,ps) ← maybe2 (::) ps; close_list k (IModalElim p :: ps) pss
+  | StPrepend s :: k =>
+     '(p,ps) ← maybe2 (::) ps; close_list k (IPrepend s p :: ps) pss
   | StBar :: k => close_list k [] (ps :: pss)
   | _ => None
   end.
@@ -71,6 +75,7 @@ Fixpoint close_conj_list (k : stack)
   | StIntuitionistic :: k => p ← cur; close_conj_list k (Some (IIntuitionistic p)) ps
   | StSpatial :: k => p ← cur; close_conj_list k (Some (ISpatial p)) ps
   | StModalElim :: k => p ← cur; close_conj_list k (Some (IModalElim p)) ps
+  | StPrepend s :: k => p ← cur; close_conj_list k (Some (IPrepend s p)) ps
   | StAmp :: k => p ← cur; close_conj_list k None (p :: ps)
   | _ => None
   end.
@@ -78,6 +83,7 @@ Fixpoint close_conj_list (k : stack)
 Fixpoint parse_go (ts : list token) (k : stack) : option stack :=
   match ts with
   | [] => Some k
+  | TName s :: TDot :: ts => parse_go ts (StPrepend s :: k)
   | TName "_" :: ts => parse_go ts (StPat IDrop :: k)
   | TName s :: ts => parse_go ts (StPat (IIdent s) :: k)
   | TAnon :: ts => parse_go ts (StPat IFresh :: k)
@@ -124,6 +130,7 @@ Fixpoint close (k : stack) (ps : list intro_pat) : option (list intro_pat) :=
   | StIntuitionistic :: k => '(p,ps) ← maybe2 (::) ps; close k (IIntuitionistic p :: ps)
   | StSpatial :: k => '(p,ps) ← maybe2 (::) ps; close k (ISpatial p :: ps)
   | StModalElim :: k => '(p,ps) ← maybe2 (::) ps; close k (IModalElim p :: ps)
+  | StPrepend s :: k => '(p,ps) ← maybe2 (::) ps; close k (IPrepend s p :: ps)
   | _ => None
   end.
 

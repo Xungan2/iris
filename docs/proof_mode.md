@@ -259,6 +259,7 @@ _introduction patterns_:
   tactic is a no-op. If the hypothesis is not affine, an `<affine>` modality is
   added to the hypothesis.
 - `> ipat` : eliminate a modality (if the goal permits).
+- `H.ipat` : prepend the name `H` to all names appearing in `ipat`.
 
 Apart from this, there are the following introduction patterns that can only
 appear at the top level:

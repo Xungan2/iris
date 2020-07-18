@@ -1415,7 +1415,7 @@ Local Ltac string_to_ident s :=
   end.
 
 (** * Basic destruct tactic *)
-Local Ltac iDestructHypGo Hz pat :=
+Local Ltac iDestructHypGo Hacc Hz pat :=
   lazymatch pat with
   | IFresh =>
      lazymatch Hz with
@@ -1424,21 +1424,33 @@ Local Ltac iDestructHypGo Hz pat :=
      end
   | IDrop => iClearHyp Hz
   | IFrame => iFrameHyp Hz
-  | IIdent ?y => iRename Hz into y
+  | IIdent ?H =>
+     lazymatch H with
+     | IAnon ?n => iRename Hz into (IAnon n)
+     | INamed ?H => let H := eval cbv in (Hacc +:+ H) in iRename Hz into (INamed H)
+     end
   | IList [[]] => iExFalso; iExact Hz
-  | IList [[?pat1; IDrop]] => iAndDestructChoice Hz as Left Hz; iDestructHypGo Hz pat1
-  | IList [[IDrop; ?pat2]] => iAndDestructChoice Hz as Right Hz; iDestructHypGo Hz pat2
+  | IList [[?pat1; IDrop]] => iAndDestructChoice Hz as Left Hz; iDestructHypGo Hacc Hz pat1
+  | IList [[IDrop; ?pat2]] => iAndDestructChoice Hz as Right Hz; iDestructHypGo Hacc Hz pat2
   | IList [[?pat1; ?pat2]] =>
-     let Hy := iFresh in iAndDestruct Hz as Hz Hy; iDestructHypGo Hz pat1; iDestructHypGo Hy pat2
-  | IList [[?pat1];[?pat2]] => iOrDestruct Hz as Hz Hz; [iDestructHypGo Hz pat1|iDestructHypGo Hz pat2]
+     let Hy := iFresh in iAndDestruct Hz as Hz Hy;
+     iDestructHypGo Hacc Hz pat1; iDestructHypGo Hacc Hy pat2
+  | IList [[?pat1];[?pat2]] =>
+     iOrDestruct Hz as Hz Hz;
+       [iDestructHypGo Hacc Hz pat1|iDestructHypGo Hacc Hz pat2]
   | IPure IGallinaAnon => iPure Hz as ?
-  | IPure (IGallinaNamed ?s) => let x := string_to_ident s in
-                                iPure Hz as x
+  | IPure (IGallinaNamed ?s) =>
+     let s := eval cbv in (Hacc +:+ s) in
+     let x := string_to_ident s in
+     iPure Hz as x
   | IRewrite Right => iPure Hz as ->
   | IRewrite Left => iPure Hz as <-
-  | IIntuitionistic ?pat => iIntuitionistic Hz; iDestructHypGo Hz pat
-  | ISpatial ?pat => iSpatial Hz; iDestructHypGo Hz pat
-  | IModalElim ?pat => iModCore Hz; iDestructHypGo Hz pat
+  | IIntuitionistic ?pat => iIntuitionistic Hz; iDestructHypGo Hacc Hz pat
+  | ISpatial ?pat => iSpatial Hz; iDestructHypGo Hacc Hz pat
+  | IModalElim ?pat => iModCore Hz; iDestructHypGo Hacc Hz pat
+  | IPrepend ?H ?pat =>
+     let Hacc := eval cbv in (H +:+ Hacc) in
+     iDestructHypGo Hacc Hz pat
   | _ => fail "iDestruct:" pat "invalid"
   end.
 Local Ltac iDestructHypFindPat Hgo pat found pats :=
@@ -1453,7 +1465,7 @@ Local Ltac iDestructHypFindPat Hgo pat found pats :=
   | IClearFrame ?H :: ?pats => iFrame H; iDestructHypFindPat Hgo pat found pats
   | ?pat :: ?pats =>
      lazymatch found with
-     | false => iDestructHypGo Hgo pat; iDestructHypFindPat Hgo pat true pats
+     | false => iDestructHypGo "" Hgo pat; iDestructHypFindPat Hgo pat true pats
      | true => fail "iDestruct:" pat "should contain exactly one proper introduction pattern"
      end
   end.

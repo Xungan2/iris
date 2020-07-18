@@ -919,6 +919,16 @@ Lemma test_iDestruct_clear P Q R :
 Proof.
   iIntros "HP HQR". iDestruct "HQR" as "{HP} [HQ HR]". done.
 Qed.
+
+Lemma test_iDestruct_prepend_1 P Q :
+  P ∗ Q -∗ Q ∗ P.
+Proof. iIntros "H.[P Q]". iFrame "HP HQ". Qed.
+Lemma test_iDestruct_prepend_2 P Q :
+  P ∗ Q -∗ Q ∗ P.
+Proof. iIntros "H.[P ?]". by iFrame "HP". Qed.
+Lemma test_iDestruct_prepend_3 P Q :
+  P ∗ Q -∗ Q ∗ P.
+Proof. iIntros "H.H.[P Q]". by iFrame "HHP". Qed.
 End tests.
 
 Section parsing_tests.
@@ -1265,5 +1275,12 @@ Lemma test_not_fresh P (φ : Prop) (H : φ) :
 Proof.
   Fail iIntros "[H %H]".
 Abort.
+
+Lemma test_iDestruct_pure_prepend_1 φ :
+  ⌜ φ ⌝ ⊢@{PROP} ⌜ φ ⌝.
+Proof. iIntros "H.%P2". iPureIntro. exact HP2. Qed.
+Lemma test_iDestruct_pure_prepend_2 P φ :
+  P ∗ ⌜ φ ⌝ -∗ ⌜ φ ⌝ ∗ P.
+Proof. iIntros "H.[$ %P2]". iPureIntro. exact HP2. Qed.
 
 End pure_name_tests.
