@@ -178,4 +178,16 @@ Proof.
   iMod ("Hinner" with "Hα") as "[Hβ Hfin]".
   iMod ("Hclose" with "Hβ") as "Hγ". by iApply "Hfin".
 Qed.
+
+Global Instance elim_modal_fupd_fupd_adjust_mask `{!BiFUpd PROP} p E1 E1' E2 E2' P Q :
+  ElimModal (E1' ⊆ E1) p false
+    (|={E1',E2'}=> P) ((|={E1',E1}=> emp) ∗ P)
+    (|={E1,E2}=> Q) (|={E2',E2}=> Q) | 20.
+Proof.
+  rewrite /ElimModal /= intuitionistically_if_elim.
+  iIntros (HE) "[HP Hcont]".
+  iMod fupd_intro_mask' as "Hclose"; first exact HE.
+  iMod "HP" as "HP". iApply "Hcont". iSplitR "HP"; done.
+Qed.
+
 End class_instances_updates.

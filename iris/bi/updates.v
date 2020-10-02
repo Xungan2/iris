@@ -283,6 +283,17 @@ Section fupd_derived.
     (Q -∗ (|={E2,E3}=> P)) → (|={E1,E2}=> Q) -∗ (|={E1,E3}=> P).
   Proof. intros ->. rewrite fupd_trans //. Qed.
 
+  Lemma fupd_intro_adjust_mask E1 E2 P:
+    E2 ⊆ E1 →
+    ((|={E2,E1}=> emp) -∗ P) -∗ |={E1,E2}=> P.
+  Proof.
+    intros HE.
+    (* Get an [emp] so we can apply [fupd_intro_mask']. *)
+    rewrite -[X in (X -∗ _)](right_id emp%I).
+    rewrite {2}(fupd_intro_mask' E1 E2) //.
+    rewrite fupd_frame_l. apply fupd_mono. rewrite wand_elim_l. done.
+  Qed.
+
   Lemma fupd_mask_frame_r E1 E2 Ef P :
     E1 ## Ef → (|={E1,E2}=> P) ={E1 ∪ Ef,E2 ∪ Ef}=∗ P.
   Proof.
