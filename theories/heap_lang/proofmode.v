@@ -482,19 +482,28 @@ End heap.
 [wp_bind K; tac H] for every possible evaluation context.  [tac] can do
 [iApplyHyp H] to actually apply the hypothesis.  TC resolution of [lem] premises
 happens *after* [tac H] got executed. *)
+Ltac wp_pures_reshape_expr tac :=
+  lazymatch goal with
+  | |- envs_entails _ (wp ?s ?E ?e ?Q) =>
+    first
+      [ reshape_expr e ltac:(fun K e' => wp_bind_core K; tac K e')
+      | wp_pure _; [wp_pures_reshape_expr tac] ]
+  | |- envs_entails _ (twp ?s ?E ?e ?Q) =>
+    first
+      [ reshape_expr e ltac:(fun K e' => twp_bind_core K; tac K e')
+      | wp_pure _; [wp_pures_reshape_expr tac] ]
+  end.
+
 Tactic Notation "wp_apply_core" open_constr(lem) tactic3(tac) :=
-  wp_pures;
   iPoseProofCore lem as false (fun H =>
     lazymatch goal with
     | |- envs_entails _ (wp ?s ?E ?e ?Q) =>
-      reshape_expr e ltac:(fun K e' =>
-        wp_bind_core K; tac H) ||
+      wp_pures_reshape_expr ltac:(fun K e' => tac H) ||
       lazymatch iTypeOf H with
       | Some (_,?P) => fail "wp_apply: cannot apply" P
       end
     | |- envs_entails _ (twp ?s ?E ?e ?Q) =>
-      reshape_expr e ltac:(fun K e' =>
-        twp_bind_core K; tac H) ||
+      wp_pures_reshape_expr ltac:(fun K e' => tac H) ||
       lazymatch iTypeOf H with
       | Some (_,?P) => fail "wp_apply: cannot apply" P
       end
