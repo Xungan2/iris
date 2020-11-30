@@ -154,20 +154,22 @@ Proof.
     iModIntro. iFrame "Hσ Hefs". by iApply wp_value'.
 Qed.
 
-Lemma wp_step_fupdN n s E1 E2 e P Φ :
+Lemma wp_step_fupdN n s E1 E2 e P Q Φ :
   TCEq (to_val e) None → E2 ⊆ E1 →
   (∀ σ stepcnt κs n',
-      state_interp σ stepcnt κs n' ={E1,∅}=∗ ⌜n ≤ S (steps_per_step stepcnt)⌝) -∗
+      Q -∗ state_interp σ stepcnt κs n'
+      ={E1,∅}=∗ ⌜n ≤ S (steps_per_step stepcnt)⌝) -∗
+  Q -∗
   (|={E1,E2}=> |={∅}▷=>^n |={E2,E1}=> P) -∗ WP e @ s; E2 {{ v, P ={E1}=∗ Φ v }} -∗
-  WP e @ s; E1 {{ Φ }}.
+  WP e @ s; E1 {{ v, Φ v ∗ Q }}.
 Proof.
   destruct n as [|n].
-  { iIntros (_ ?) "/= _ HP Hwp". iApply (wp_strong_mono with "Hwp")=>//.
-    iIntros (v) "H". do 2 iMod "HP". by iApply "H". }
-  rewrite !wp_unfold /wp_pre /=. iIntros (-> ?) "Hn HR H".
+  { iIntros (_ ?) "/= _ HQ HP Hwp". iApply (wp_strong_mono with "Hwp")=>//.
+    iIntros (v) "H {$HQ}". do 2 iMod "HP". by iApply "H". }
+  rewrite !wp_unfold /wp_pre /=. iIntros (-> ?) "Hn HQ HR H".
   iIntros (σ1 stepcnt κ κs n') "Hσ".
   destruct (decide (n ≤ steps_per_step stepcnt)) as [Hn|Hn]; first last.
-  { iMod ("Hn" with "Hσ") as %?. lia. }
+  { iMod ("Hn" with "HQ Hσ") as %?. lia. }
   iMod "HR". iMod ("H" with "[$]") as "[$ H]". iMod "HR".
   iIntros "!>" (e2 σ2 efs Hstep). iMod ("H" $! e2 σ2 efs with "[% //]") as "H".
   iIntros "!>!>". iMod "H". iMod "HR". iModIntro. iClear "Hn".
@@ -175,19 +177,22 @@ Proof.
   iInduction n as [|n] "IH" forall (n0 Hn).
   - iApply (step_fupdN_wand with "H"). iIntros ">($ & Hwp & $)". iMod "HR".
     iModIntro. iApply (wp_strong_mono with "Hwp"); [done|set_solver|].
-    iIntros (v) "HΦ". by iApply "HΦ".
+    iIntros (v) "HΦ {$HQ}". by iApply "HΦ".
   - destruct n0 as [|n0]; [lia|]=>/=. iMod "HR". iMod "H". iIntros "!> !>".
-    iMod "HR". iMod "H". iModIntro. iApply ("IH" with "[] HR H"). auto with lia.
+    iMod "HR". iMod "H". iModIntro. iApply ("IH" with "[] HQ HR H").
+    auto with lia.
 Qed.
 
 Lemma wp_step_fupd s E1 E2 e P Φ :
   TCEq (to_val e) None → E2 ⊆ E1 →
   (|={E1}[E2]▷=> P) -∗ WP e @ s; E2 {{ v, P ={E1}=∗ Φ v }} -∗ WP e @ s; E1 {{ Φ }}.
 Proof.
-  iIntros (??) "HR H". iApply (wp_step_fupdN 1 with "[] [HR] H")=>//.
+  iIntros (??) "HR H".
+  iDestruct (wp_step_fupdN 1 _ E1 E2 _ _ True%I with "[] [//] [HR] [H]") as "H"=>//.
   - iIntros (????) "_". iMod (fupd_intro_mask' _ ∅) as "_"; [set_solver+|].
-    auto 10 with lia.
+    auto with lia.
   - iMod "HR". iIntros "!>!>!>!>". auto.
+  - iApply (wp_strong_mono with "H")=>//. by iIntros (?) "[$ _]".
 Qed.
 
 Lemma wp_bind K `{!LanguageCtx K} s E e Φ :
