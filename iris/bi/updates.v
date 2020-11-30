@@ -147,6 +147,9 @@ Section fupd_laws.
 
   Global Instance fupd_ne E1 E2 : NonExpansive (@fupd PROP _ E1 E2).
   Proof. eapply bi_fupd_mixin_fupd_ne, bi_fupd_mixin. Qed.
+  Global Instance fupdN_ne n Eo Ei :
+    NonExpansive (Nat.iter n (λ P, |={Eo}[Ei]▷=> P)%I).
+  Proof. induction n; solve_proper. Qed.
   Lemma fupd_intro_mask E1 E2 (P : PROP) : E2 ⊆ E1 → P ⊢ |={E1,E2}=> |={E2,E1}=> P.
   Proof. eapply bi_fupd_mixin_fupd_intro_mask, bi_fupd_mixin. Qed.
   Lemma except_0_fupd E1 E2 (P : PROP) : ◇ (|={E1,E2}=> P) ={E1,E2}=∗ P.
@@ -423,6 +426,23 @@ Section fupd_derived.
     rewrite -IH -fupd_frame_l later_sep -fupd_frame_l.
     by apply sep_mono; first apply later_intro.
   Qed.
+
+  Lemma step_fupdN_mask_frame_r Eo Ei Ef n P :
+    Eo ## Ef → Ei ## Ef → (|={Eo}[Ei]▷=>^n P) ⊢ |={Eo ∪ Ef}[Ei ∪ Ef]▷=>^n P.
+  Proof.
+    intros. induction n as [|n IH]=>//=. rewrite IH.
+    by apply step_fupd_mask_frame_r.
+  Qed.
+
+  Lemma step_fupdN_mask_mono Eo1 Eo2 Ei1 Ei2 n P :
+    Ei2 ⊆ Ei1 → Eo1 ⊆ Eo2 → (|={Eo1}[Ei1]▷=>^n P) ⊢ |={Eo2}[Ei2]▷=>^n P.
+  Proof.
+    intros. induction n as [|n IH]=>//=. rewrite IH.
+    by apply step_fupd_mask_mono.
+  Qed.
+
+  Lemma step_fupdN_intro Ei Eo n P : Ei ⊆ Eo → ▷^n P -∗ |={Eo}[Ei]▷=>^n P.
+  Proof. induction n as [|n IH]=>//= ?. rewrite -step_fupd_intro // IH //. Qed.
 
   Lemma step_fupdN_S_fupd n E P:
     (|={E}[∅]▷=>^(S n) P) ⊣⊢ (|={E}[∅]▷=>^(S n) |={E}=> P).
