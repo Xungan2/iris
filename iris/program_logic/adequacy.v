@@ -33,8 +33,8 @@ Proof.
   rewrite {1}wp_unfold /wp_pre. iIntros (?) "Hσ H".
   rewrite (val_stuck e1 σ1 κ e2 σ2 efs) //.
   iMod ("H" $! σ1 stepcnt with "Hσ") as "(_ & H)". iModIntro.
-  iApply (step_fupdN_wand with "[H]"); first by iApply ("H" with "[//]").
-  iIntros ">H". by rewrite Nat.add_comm big_sepL2_replicate_r.
+  iMod ("H" with "[//]") as ">H".
+  by rewrite Nat.add_comm big_sepL2_replicate_r.
 Qed.
 
 Lemma wptp_step s es1 es2 κ κs σ1 stepcnt σ2 Φs nt :
@@ -45,12 +45,12 @@ Lemma wptp_step s es1 es2 κ κs σ1 stepcnt σ2 Φs nt :
          wptp s es2 (Φs ++ replicate nt' fork_post).
 Proof.
   iIntros (Hstep) "Hσ Ht".
-  destruct Hstep as [e1' σ1' e2' σ2' efs t2' t3 Hstep]; simplify_eq/=.
+  destruct Hstep as [e1' σ1' e2' σ2' efs t2' t3 Hstep]; simplify_eq.
   iDestruct (big_sepL2_app_inv_l with "Ht") as (Φs1 Φs2 ->) "[? Ht]".
   iDestruct (big_sepL2_cons_inv_l with "Ht") as (Φ Φs3 ->) "[Ht ?]".
   iExists _. iMod (wp_step with "Hσ Ht") as "H"; first done. iModIntro.
-  iApply (step_fupdN_wand with "H"). iIntros ">($ & He2 & Hefs) !>".
-  rewrite -(assoc_L app) -app_comm_cons. iFrame.
+  iMod "H" as ">($ & He2 & Hefs)".
+  rewrite -(assoc_L app) -app_comm_cons. by iFrame.
 Qed.
 
 Lemma wptp_steps s n es1 es2 κs κs' σ1 stepcnt σ2 Φs nt :
@@ -61,17 +61,17 @@ Lemma wptp_steps s n es1 es2 κs κs' σ1 stepcnt σ2 Φs nt :
     wptp s es2 (Φs ++ replicate nt' fork_post).
 Proof.
   revert nt es1 es2 κs κs' σ1 stepcnt σ2 Φs.
-  induction n as [|n IH]=> nt es1 es2 κs κs' σ1 stepcnt σ2 Φs /=.
+  induction n as [|n IH]=> nt es1 es2 κs κs' σ1 stepcnt σ2 Φs.
   { inversion_clear 1; iIntros "? ?"; iExists 0=> /=.
     rewrite Nat.add_0_r right_id_L. iFrame. by iApply fupd_intro_mask'. }
   iIntros (Hsteps) "Hσ He". inversion_clear Hsteps as [|?? [t1' σ1']].
-  rewrite -(assoc_L (++)) step_fupdN_plus plus_n_Sm.
+  rewrite -(assoc_L (++)). simpl steps_sum. rewrite -plus_Sn_m step_fupdN_plus.
   iDestruct (wptp_step with "Hσ He") as (nt') ">H"; first eauto; simplify_eq.
-  iModIntro. iApply step_fupdN_S_fupd. iApply (step_fupdN_wand with "H").
-  iIntros ">(Hσ & He)". iMod (IH with "Hσ He") as "IH"; first done. iModIntro.
-  iApply (step_fupdN_wand with "IH"). iIntros ">IH".
-  iDestruct "IH" as (nt'') "[??]".
-  rewrite -Nat.add_assoc -(assoc_L app) -replicate_plus. by eauto with iFrame.
+  iModIntro. iApply step_fupdN_S_fupd. iMod "H" as ">(Hσ & He)".
+  iMod (IH with "Hσ He") as "IH"; first done. iModIntro.
+  iMod "IH". iMod "IH" as (nt'') "[??]".
+  rewrite -Nat.add_assoc -(assoc_L app) -replicate_plus plus_Snm_nSm.
+  by eauto with iFrame.
 Qed.
 
 Lemma wp_not_stuck κs nt e σ stepcnt Φ :
@@ -92,8 +92,7 @@ Lemma wptp_strong_adequacy Φs κs' s n es1 es2 κs σ1 stepcnt σ2 nt:
     [∗ list] e;Φ ∈ es2;Φs ++ replicate nt' fork_post, from_option Φ True (to_val e).
 Proof.
   iIntros (Hstep) "Hσ He". iMod (wptp_steps with "Hσ He") as "Hwp"; first done.
-  iModIntro. iApply (step_fupdN_wand with "Hwp").
-  iMod 1 as (nt') "(Hσ & Ht)"; simplify_eq/=.
+  iModIntro. iMod "Hwp". iMod "Hwp" as (nt') "(Hσ & Ht)" .
   iMod (fupd_plain_keep_l ⊤
     ⌜ ∀ e2, s = NotStuck → e2 ∈ es2 → not_stuck e2 σ2 ⌝%I
     (state_interp σ2 (n + stepcnt) κs' (nt + nt') ∗
@@ -105,8 +104,7 @@ Proof.
     iDestruct (big_sepL2_cons_inv_l with "Hwp") as (Φ Φs3 ->) "[Hwp ?]".
     iMod (wp_not_stuck with "Hσ Hwp") as "$"; auto. }
   iExists _. iSplitR; first done. iFrame "Hσ".
-  iApply big_sepL2_fupd.
-  iApply (big_sepL2_impl with "Hwp").
+  iApply big_sepL2_fupd. iApply (big_sepL2_impl with "Hwp").
   iIntros "!#" (? e Φ ??) "Hwp".
   destruct (to_val e) as [v2|] eqn:He2'; last done.
   apply of_to_val in He2' as <-. iApply (wp_value_inv' with "Hwp").
@@ -162,8 +160,7 @@ Proof.
   iAssert (|={∅}▷=>^(steps_sum steps_per_step 0 n) |={∅}=> ⌜φ⌝)%I
     with "[-]" as "H"; last first.
   { destruct steps_sum=>//. by iApply step_fupdN_S_fupd. }
-  iApply (step_fupdN_wand with "H").
-  iMod 1 as (nt' ?) "(Hσ & Hval) /=".
+  iMod "H". iMod "H" as (nt' ?) "(Hσ & Hval)".
   iDestruct (big_sepL2_app_inv_r with "Hval") as (es' t2' ->) "[Hes' Ht2']".
   iDestruct (big_sepL2_length with "Ht2'") as %Hlen2.
   rewrite replicate_length in Hlen2; subst.

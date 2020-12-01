@@ -119,8 +119,7 @@ Proof.
   iMod ("H" with "[$]") as "[% H]".
   iModIntro. iSplit; [by destruct s1, s2|]. iIntros (e2 σ2 efs Hstep).
   iMod ("H" $! _ _ _ with "[//]") as "H". iIntros "!> !>".  iMod "H". iModIntro.
-  iApply (step_fupdN_wand with "[H]"); first by iApply "H".
-  iIntros ">($ & H & Hefs)". iMod "Hclose" as "_". iModIntro. iSplitR "Hefs".
+  iMod "H" as ">($ & H & Hefs)". iMod "Hclose" as "_". iModIntro. iSplitR "Hefs".
   - iApply ("IH" with "[//] H HΦ").
   - iApply (big_sepL_impl with "Hefs"); iIntros "!>" (k ef _).
     iIntros "H". iApply ("IH" with "[] H"); auto.
@@ -143,8 +142,7 @@ Proof.
   { by iDestruct "H" as ">>> $". }
   iIntros (σ1 stepcnt κ κs n) "Hσ". iMod "H". iMod ("H" $! σ1 with "Hσ") as "[$ H]".
   iModIntro. iIntros (e2 σ2 efs Hstep).
-  iApply (step_fupdN_wand with "[H]"); first by iApply ("H" with "[//]").
-  iIntros ">(Hσ & H & Hefs)". destruct s.
+  iMod ("H" with "[//]") as ">(Hσ & H & Hefs)". destruct s.
   - rewrite !wp_unfold /wp_pre. destruct (to_val e2) as [v2|] eqn:He2.
     + iDestruct "H" as ">> $". by iFrame.
     + iMod ("H" $! _ _ [] with "[$]") as "[H _]". iDestruct "H" as %(? & ? & ? & ? & ?).
@@ -174,9 +172,9 @@ Proof.
   iIntros "!>" (e2 σ2 efs Hstep). iMod ("H" $! e2 σ2 efs with "[% //]") as "H".
   iIntros "!>!>". iMod "H". iMod "HR". iModIntro. iClear "Hn".
   revert n Hn. generalize (steps_per_step stepcnt)=>n0 n Hn.
-  iInduction n as [|n] "IH" forall (n0 Hn).
-  - iApply (step_fupdN_wand with "H"). iIntros ">($ & Hwp & $)". iMod "HR".
-    iModIntro. iApply (wp_strong_mono with "Hwp"); [done|set_solver|].
+  iInduction n as [|n] "IH" forall (n0 Hn)=>/=.
+  - iMod "H" as ">($ & Hwp & $)". iMod "HR". iModIntro.
+    iApply (wp_strong_mono with "Hwp"); [done|set_solver|].
     iIntros (v) "HΦ {$HQ}". by iApply "HΦ".
   - destruct n0 as [|n0]; [lia|]=>/=. iMod "HR". iMod "H". iIntros "!> !>".
     iMod "HR". iMod "H". iModIntro. iApply ("IH" with "[] HQ HR H").
@@ -208,8 +206,7 @@ Proof.
   iIntros (e2 σ2 efs Hstep).
   destruct (fill_step_inv e σ1 κ e2 σ2 efs) as (e2'&->&?); auto.
   iMod ("H" $! e2' σ2 efs with "[//]") as "H". iIntros "!>!>".
-  iMod "H". iModIntro. iApply (step_fupdN_wand with "H"). iIntros "H".
-  iMod "H" as "($ & H & $)". iModIntro. by iApply "IH".
+  iMod "H". iModIntro. iMod "H" as ">($ & H & $)". by iApply "IH".
 Qed.
 
 Lemma wp_bind_inv K `{!LanguageCtx K} s E e Φ :
@@ -224,8 +221,7 @@ Proof.
   { destruct s; eauto using reducible_fill_inv. }
   iIntros (e2 σ2 efs Hstep).
   iMod ("H" $! _ _ _ with "[]") as "H"; first eauto using fill_step.
-  iIntros "!> !>". iMod "H". iModIntro. iApply (step_fupdN_wand with "H").
-  iIntros "H". iMod "H" as "($ & H & $)". iModIntro. by iApply "IH".
+  iIntros "!> !>". iMod "H". iModIntro. iMod "H" as ">($ & H & $)". by iApply "IH".
 Qed.
 
 (** * Derived rules *)

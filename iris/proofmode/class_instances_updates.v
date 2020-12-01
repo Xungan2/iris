@@ -195,6 +195,13 @@ Proof.
     fupd_frame_r wand_elim_r fupd_trans.
 Qed.
 
+Global Instance elim_modal_step_fupdN `{!BiFUpd PROP} p E1 E2 n P Q :
+  ElimModal True p false (|={E1}[E2]▷=>^n P) P (|={E1}[E2]▷=>^n Q) Q.
+Proof.
+  by rewrite /ElimModal intuitionistically_if_elim /=
+             (step_fupdN_wand _ _ _ _ Q) wand_elim_l.
+Qed.
+
 Global Instance add_modal_bupd `{!BiBUpd PROP} P Q : AddModal (|==> P) P (|==> Q).
 Proof. by rewrite /AddModal bupd_frame_r wand_elim_r bupd_trans. Qed.
 

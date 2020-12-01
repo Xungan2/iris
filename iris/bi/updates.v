@@ -58,6 +58,7 @@ Fixpoint step_fupdN {PROP : bi} `{FUpd PROP} (n : nat) (Eo Ei : coPset)
 where "|={ Eo } [ Ei ]▷=>^ n P" := (step_fupdN n Eo Ei P) : bi_scope.
 Arguments step_fupdN {_ _} !_%nat_scope _ _ _%I.
 Instance: Params (@step_fupdN) 3 := {}.
+Typeclasses Opaque step_fupdN.
 
 Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q) (only parsing) : stdpp_scope.
@@ -481,6 +482,14 @@ Section fupd_derived.
   Proof.
     induction 2 as [|m _ IH]=>//=.
     by rewrite IH -step_fupd_intro // -bi.later_intro.
+  Qed.
+
+  Lemma step_fupdN_combine E1 E2 E3 n P Q:
+    (|={E1}[E2]▷=>^n P) -∗ (|={E2}[E3]▷=>^n Q) -∗ (|={E1}[E3]▷=>^n P ∗ Q).
+  Proof.
+    apply wand_intro_r. induction n as [|n IH]=>//=.
+    by rewrite -IH -(fupd_trans E1 E2 E3) fupd_frame_r fupd_frame_l -later_sep
+                   -(fupd_trans E3 E2 E1) fupd_frame_l fupd_frame_r.
   Qed.
 
   Global Instance step_fupdN_ne n Eo Ei :

@@ -99,6 +99,5 @@ Lemma step_fupdN_soundness' `{!invPreG Σ} φ n :
   φ.
 Proof.
   iIntros (Hiter). eapply (step_fupdN_soundness _ n).
-  iIntros (Hinv). iPoseProof (Hiter Hinv) as "Hiter".
-  iApply (step_fupdN_wand with "Hiter"). by iApply fupd_mask_weaken.
+  iIntros (Hinv). iMod (Hiter Hinv) as "Hiter". by iApply fupd_mask_weaken.
 Qed.
