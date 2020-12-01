@@ -39,7 +39,7 @@ Lemma wp_lift_step_fupd s E Φ e1 :
   ⊢ WP e1 @ s; E {{ Φ }}.
 Proof.
   intros ?. rewrite -wp_lift_step_fupdN //=.
-  do 22 f_equiv. rewrite -step_fupdN_intro // -bi.laterN_intro. auto.
+  do 22 f_equiv. rewrite -step_fupdN_intro //. auto.
 Qed.
 
 Lemma wp_lift_stuck E Φ e :
@@ -167,6 +167,6 @@ Lemma wp_pure_step_later `{!Inhabited (state Λ)} s E e1 e2 φ n Φ :
   ▷^n WP e2 @ s; E {{ Φ }} ⊢ WP e1 @ s; E {{ Φ }}.
 Proof.
   intros Hexec ?. rewrite -wp_pure_step_fupd //. clear Hexec.
-  induction n as [|n IH]; by rewrite //= -step_fupd_intro // IH.
+  induction n as [|n IH]; by rewrite //= -step_fupd_later // IH.
 Qed.
 End lifting.

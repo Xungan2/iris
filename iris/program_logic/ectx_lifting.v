@@ -146,6 +146,6 @@ Lemma wp_lift_pure_det_head_step_no_fork' {s E Φ} e1 e2 :
   ▷ WP e2 @ s; E {{ Φ }} ⊢ WP e1 @ s; E {{ Φ }}.
 Proof using Hinh.
   intros. rewrite -[(WP e1 @ s; _ {{ _ }})%I]wp_lift_pure_det_head_step_no_fork //.
-  rewrite -step_fupd_intro //.
+  by rewrite -step_fupd_later.
 Qed.
 End wp.

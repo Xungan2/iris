@@ -337,6 +337,9 @@ Proof. rewrite /Frame=><-. by rewrite bupd_frame_l. Qed.
 Global Instance frame_fupd `{BiFUpd PROP} p E1 E2 R P Q :
   Frame p R P Q → Frame p R (|={E1,E2}=> P) (|={E1,E2}=> Q).
 Proof. rewrite /Frame=><-. by rewrite fupd_frame_l. Qed.
+Global Instance frame_step_fupdN `{BiFUpd PROP} p n E1 E2 R P Q :
+  Frame p R P Q → Frame p R (|={E1}[E2]▷=>^n P) (|={E1}[E2]▷=>^n Q).
+Proof. rewrite /Frame=><-. by rewrite step_fupdN_frame_l. Qed.
 
 Global Instance make_except_0_True : @KnownMakeExcept0 PROP True True.
 Proof. by rewrite /KnownMakeExcept0 /MakeExcept0 except_0_True. Qed.

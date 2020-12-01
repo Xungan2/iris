@@ -16,6 +16,11 @@ Global Instance from_assumption_fupd
     `{!BiBUpd PROP, !BiFUpd PROP, !BiBUpdFUpd PROP} E p P Q :
   FromAssumption p P (|==> Q) → KnownRFromAssumption p P (|={E}=> Q)%I.
 Proof. rewrite /KnownRFromAssumption /FromAssumption=>->. apply bupd_fupd. Qed.
+Global Instance from_assumption_step_fupdN `{!BiFUpd PROP} n E p P Q :
+  FromAssumption p P (▷^n Q) → KnownRFromAssumption p P (|={E}▷=>^n Q)%I.
+Proof.
+  rewrite /KnownRFromAssumption /FromAssumption=>->. by apply step_fupdN_laterN.
+Qed.
 
 Global Instance from_pure_bupd `{!BiBUpd PROP} a P φ :
   FromPure a P φ → FromPure a (|==> P) φ.
@@ -23,6 +28,9 @@ Proof. rewrite /FromPure=> <-. apply bupd_intro. Qed.
 Global Instance from_pure_fupd `{!BiFUpd PROP} a E P φ :
   FromPure a P φ → FromPure a (|={E}=> P) φ.
 Proof. rewrite /FromPure. intros <-. apply fupd_intro. Qed.
+Global Instance from_pure_step_fupdN `{!BiFUpd PROP} n a E P φ :
+  FromPure a P φ → FromPure a (|={E}▷=>^n P) φ.
+Proof. rewrite /FromPure. intros <-. rewrite -step_fupdN_intro //. Qed.
 
 Global Instance into_wand_bupd `{!BiBUpd PROP} p q R P Q :
   IntoWand false false R P Q → IntoWand p q (|==> R) (|==> P) (|==> Q).
@@ -83,6 +91,13 @@ Proof.
   rewrite /FromOr=><-. apply or_elim; apply fupd_mono;
                          [apply bi.or_intro_l|apply bi.or_intro_r].
 Qed.
+Global Instance from_or_step_fupdN `{!BiFUpd PROP} E1 E2 n P Q1 Q2 :
+  FromOr P Q1 Q2 →
+  FromOr (|={E1}[E2]▷=>^n P) (|={E1}[E2]▷=>^n Q1) (|={E1}[E2]▷=>^n Q2).
+Proof.
+  rewrite /FromOr=><-. apply or_elim; apply step_fupdN_mono;
+                         [apply bi.or_intro_l|apply bi.or_intro_r].
+Qed.
 
 Global Instance from_exist_bupd `{!BiBUpd PROP} {A} P (Φ : A → PROP) :
   FromExist P Φ → FromExist (|==> P) (λ a, |==> Φ a)%I.
@@ -91,6 +106,11 @@ Proof.
 Qed.
 Global Instance from_exist_fupd `{!BiFUpd PROP} {A} E1 E2 P (Φ : A → PROP) :
   FromExist P Φ → FromExist (|={E1,E2}=> P) (λ a, |={E1,E2}=> Φ a)%I.
+Proof.
+  rewrite /FromExist=><-. apply exist_elim=> a. by rewrite -(exist_intro a).
+Qed.
+Global Instance from_exist_step_fupdN `{!BiFUpd PROP} {A} E1 E2 n P (Φ : A → PROP) :
+  FromExist P Φ → FromExist (|={E1}[E2]▷=>^n P) (λ a, |={E1}[E2]▷=>^n Φ a)%I.
 Proof.
   rewrite /FromExist=><-. apply exist_elim=> a. by rewrite -(exist_intro a).
 Qed.
@@ -113,6 +133,16 @@ Global Instance from_forall_step_fupd
 Proof.
   rewrite /FromForall=> -[->|[->|->]] <- ?; rewrite step_fupd_plain_forall; set_solver.
 Qed.
+Global Instance from_forall_step_fupdN
+    `{!BiFUpd PROP, !BiPlainly PROP, !BiFUpdPlainly PROP} E1 E2 n {A} P (Φ : A → PROP) name :
+  (* Some cases in which [E2 ⊆ E1] holds *)
+  TCOr (TCEq E1 E2) (TCOr (TCEq E1 ⊤) (TCEq E2 ∅)) →
+  FromForall P Φ name → (∀ x, Plain (Φ x)) →
+  FromForall (|={E1}[E2]▷=>^n P)%I (λ a, |={E1}[E2]▷=>^n (Φ a))%I name.
+Proof.
+  rewrite /FromForall=> -[->|[->|->]] <- ?; rewrite step_fupdN_plain_forall; set_solver.
+Qed.
+
 
 Global Instance is_except_0_bupd `{!BiBUpd PROP} P : IsExcept0 P → IsExcept0 (|==> P).
 Proof.
@@ -129,6 +159,9 @@ Proof. by rewrite /FromModal /= -bupd_intro. Qed.
 Global Instance from_modal_fupd E P `{!BiFUpd PROP} :
   FromModal modality_id (|={E}=> P) (|={E}=> P) P.
 Proof. by rewrite /FromModal /= -fupd_intro. Qed.
+Global Instance from_modal_step_fupdN E n P `{!BiFUpd PROP} :
+  FromModal (modality_laterN n) (|={E}▷=>^n P) (|={E}▷=>^n P) P.
+Proof. by rewrite /FromModal /= -step_fupdN_laterN. Qed.
 
 Global Instance elim_modal_bupd `{!BiBUpd PROP} p P Q :
   ElimModal True p false (|==> P) P (|==> Q) (|==> Q).

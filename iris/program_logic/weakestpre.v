@@ -143,7 +143,7 @@ Proof.
   { by iDestruct "H" as ">>> $". }
   iIntros (σ1 stepcnt κ κs n) "Hσ". iMod "H". iMod ("H" $! σ1 with "Hσ") as "[$ H]".
   iModIntro. iIntros (e2 σ2 efs Hstep).
-  iApply (step_fupdN_wand with "[H]"); first by iApply "H".
+  iApply (step_fupdN_wand with "[H]"); first by iApply ("H" with "[//]").
   iIntros ">(Hσ & H & Hefs)". destruct s.
   - rewrite !wp_unfold /wp_pre. destruct (to_val e2) as [v2|] eqn:He2.
     + iDestruct "H" as ">> $". by iFrame.
@@ -191,7 +191,7 @@ Proof.
   iDestruct (wp_step_fupdN 1 _ E1 E2 _ _ True%I with "[] [//] [HR] [H]") as "H"=>//.
   - iIntros (????) "_". iMod (fupd_intro_mask' _ ∅) as "_"; [set_solver+|].
     auto with lia.
-  - iMod "HR". iIntros "!>!>!>!>". auto.
+  - iMod "HR". iIntros "!>!> //".
   - iApply (wp_strong_mono with "H")=>//. by iIntros (?) "[$ _]".
 Qed.
 
@@ -366,8 +366,7 @@ Section proofmode_classes.
   Proof.
     rewrite /ElimAcc.
     iIntros "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
-    iApply wp_fupd.
-    iApply (wp_wand with "(Hinner Hα)").
+    iApply wp_fupd. iApply (wp_wand with "(Hinner Hα)").
     iIntros (v) ">[Hβ HΦ]". iApply "HΦ". by iApply "Hclose".
   Qed.
 End proofmode_classes.

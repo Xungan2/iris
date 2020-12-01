@@ -49,7 +49,16 @@ Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q) : stdpp_scope.
     that could potentially differ from [Eo]. The latter can be obtained from
     this notation by adding normal mask-changing update modalities: [
     |={E1,Eo}=> |={Eo}[Ei]▷=>^n |={Eo,E2}=> Q] *)
-Notation "|={ Eo } [ Ei ]▷=>^ n Q" := (Nat.iter n (λ P, |={Eo}[Ei]▷=> P) Q)%I : bi_scope.
+Fixpoint step_fupdN {PROP : bi} `{FUpd PROP} (n : nat) (Eo Ei : coPset)
+         (P : PROP) : PROP :=
+  match n with
+  | O => P
+  | S n' => |={ Eo }[ Ei ]▷=> |={ Eo }[ Ei ]▷=>^n' P
+  end%I
+where "|={ Eo } [ Ei ]▷=>^ n P" := (step_fupdN n Eo Ei P) : bi_scope.
+Arguments step_fupdN {_ _} !_%nat_scope _ _ _%I.
+Instance: Params (@step_fupdN) 3 := {}.
+
 Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q) (only parsing) : stdpp_scope.
 
@@ -147,9 +156,6 @@ Section fupd_laws.
 
   Global Instance fupd_ne E1 E2 : NonExpansive (@fupd PROP _ E1 E2).
   Proof. eapply bi_fupd_mixin_fupd_ne, bi_fupd_mixin. Qed.
-  Global Instance fupdN_ne n Eo Ei :
-    NonExpansive (Nat.iter n (λ P, |={Eo}[Ei]▷=> P)%I).
-  Proof. induction n; solve_proper. Qed.
   Lemma fupd_intro_mask E1 E2 (P : PROP) : E2 ⊆ E1 → P ⊢ |={E1,E2}=> |={E2,E1}=> P.
   Proof. eapply bi_fupd_mixin_fupd_intro_mask, bi_fupd_mixin. Qed.
   Lemma except_0_fupd E1 E2 (P : PROP) : ◇ (|={E1,E2}=> P) ={E1,E2}=∗ P.
@@ -238,10 +244,11 @@ Section fupd_derived.
   Context `{BiFUpd PROP}.
   Implicit Types P Q R : PROP.
 
+  (** FUpd derived rules *)
+
   Global Instance fupd_proper E1 E2 :
     Proper ((≡) ==> (≡)) (fupd (PROP:=PROP) E1 E2) := ne_proper _.
 
-  (** FUpd derived rules *)
   Global Instance fupd_mono' E1 E2 : Proper ((⊢) ==> (⊢)) (fupd (PROP:=PROP) E1 E2).
   Proof. intros P Q; apply fupd_mono. Qed.
   Global Instance fupd_flip_mono' E1 E2 :
@@ -393,8 +400,11 @@ Section fupd_derived.
     by rewrite fupd_frame_r left_id.
   Qed.
 
-  Lemma step_fupd_intro Ei Eo P : Ei ⊆ Eo → ▷ P -∗ |={Eo}[Ei]▷=> P.
+  Lemma step_fupd_later Ei Eo P : Ei ⊆ Eo → ▷ P -∗ |={Eo}[Ei]▷=> P.
   Proof. intros. by rewrite -(step_fupd_mask_mono Ei _ Ei _) // -!fupd_intro. Qed.
+
+  Lemma step_fupd_intro Ei Eo P : Ei ⊆ Eo → P -∗ |={Eo}[Ei]▷=> P.
+  Proof. intros. by rewrite -step_fupd_later // -later_intro. Qed.
 
   Lemma step_fupd_frame_l Eo Ei R Q :
     (R ∗ |={Eo}[Ei]▷=> Q) -∗ |={Eo}[Ei]▷=> (R ∗ Q).
@@ -441,14 +451,18 @@ Section fupd_derived.
     by apply step_fupd_mask_mono.
   Qed.
 
-  Lemma step_fupdN_intro Ei Eo n P : Ei ⊆ Eo → ▷^n P -∗ |={Eo}[Ei]▷=>^n P.
-  Proof. induction n as [|n IH]=>//= ?. rewrite -step_fupd_intro // IH //. Qed.
+  Lemma step_fupdN_laterN Ei Eo n P : Ei ⊆ Eo → ▷^n P -∗ |={Eo}[Ei]▷=>^n P.
+  Proof. induction n as [|n IH]=>//= ?. rewrite -step_fupd_later // IH //. Qed.
+
+  Lemma step_fupdN_intro Ei Eo n P : Ei ⊆ Eo → P -∗ |={Eo}[Ei]▷=>^n P.
+  Proof. intros ?. rewrite -step_fupdN_laterN // -laterN_intro //. Qed.
 
   Lemma step_fupdN_S_fupd n E P:
     (|={E}[∅]▷=>^(S n) P) ⊣⊢ (|={E}[∅]▷=>^(S n) |={E}=> P).
   Proof.
-    apply (anti_symm (⊢)); rewrite !Nat_iter_S_r; apply step_fupdN_mono;
-      rewrite -step_fupd_fupd //.
+    induction n as [|n IH].
+    - apply step_fupd_fupd.
+    - simpl in IH. by rewrite /= IH.
   Qed.
 
   Lemma step_fupdN_frame_l Eo Ei n R Q :
@@ -457,6 +471,29 @@ Section fupd_derived.
     induction n as [|n IH]; simpl; [done|].
     rewrite step_fupd_frame_l IH //=.
   Qed.
+
+  Lemma step_fupdN_plus Eo Ei n m P :
+    (|={Eo}[Ei]▷=>^(n + m) P) ⊣⊢ |={Eo}[Ei]▷=>^n |={Eo}[Ei]▷=>^m P.
+  Proof. induction n as [|n IH]=>//=. by rewrite IH. Qed.
+
+  Lemma step_fupdN_le Eo Ei n m P :
+    Ei ⊆ Eo → n ≤ m → (|={Eo}[Ei]▷=>^n P) ⊢ |={Eo}[Ei]▷=>^m P.
+  Proof.
+    induction 2 as [|m _ IH]=>//=.
+    by rewrite IH -step_fupd_intro // -bi.later_intro.
+  Qed.
+
+  Global Instance step_fupdN_ne n Eo Ei :
+    NonExpansive (step_fupdN (PROP:=PROP) n Eo Ei).
+  Proof. induction n; solve_proper. Qed.
+  Global Instance step_fupdN_proper n Eo Ei :
+    Proper ((≡) ==> (≡)) (step_fupdN (PROP:=PROP) n Eo Ei) := ne_proper _.
+  Global Instance step_fupdN_mono' n Eo Ei :
+    Proper ((⊢) ==> (⊢)) (step_fupdN (PROP:=PROP) n Eo Ei).
+  Proof. intros ??. apply step_fupdN_mono. Qed.
+  Global Instance step_fupdN_flip_mono' n Eo Ei :
+    Proper (flip (⊢) ==> flip (⊢)) (step_fupdN (PROP:=PROP) n Eo Ei).
+  Proof. intros ??. apply step_fupdN_mono. Qed.
 
   Section fupd_plainly_derived.
     Context `{!BiPlainly PROP, !BiFUpdPlainly PROP}.
@@ -529,27 +566,36 @@ Section fupd_derived.
       apply fupd_elim. by rewrite fupd_plain_mask -fupd_plain_later.
     Qed.
 
-    Lemma step_fupdN_plain Eo Ei n P `{!Plain P} : (|={Eo}[Ei]▷=>^n P) ={Eo}=∗ ▷^n ◇ P.
+    Lemma step_fupdN_plain Eo Ei n P `{!Plain P} :
+      (|={Eo}[Ei]▷=>^n P) ={Eo}=∗ ▷^n ◇ P.
     Proof.
       induction n as [|n IH].
       - by rewrite -fupd_intro -except_0_intro.
-      - rewrite Nat_iter_S step_fupd_fupd IH !fupd_trans step_fupd_plain.
+      - rewrite /= step_fupd_fupd IH !fupd_trans step_fupd_plain.
         apply fupd_mono. destruct n as [|n]; simpl.
         * by rewrite except_0_idemp.
         * by rewrite except_0_later.
     Qed.
 
-    Lemma step_fupd_plain_forall Eo Ei {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
+    Lemma step_fupdN_plain_forall Eo Ei n {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
       Ei ⊆ Eo →
-      (|={Eo}[Ei]▷=> ∀ x, Φ x) ⊣⊢ (∀ x, |={Eo}[Ei]▷=> Φ x).
+      (|={Eo}[Ei]▷=>^n ∀ x, Φ x) ⊣⊢ (∀ x, |={Eo}[Ei]▷=>^n Φ x).
     Proof.
       intros. apply (anti_symm _).
       { apply forall_intro=> x. by rewrite (forall_elim x). }
-      trans (∀ x, |={Eo}=> ▷ ◇ Φ x)%I.
-      { apply forall_mono=> x. by rewrite step_fupd_plain. }
+      destruct n as [|n]=>//=.
+      trans (∀ x, |={Eo}=> ▷^(S n) ◇ Φ x)%I.
+      { apply forall_mono=> x. by rewrite -(step_fupdN_plain Eo Ei (S n)). }
       rewrite -fupd_plain_forall'. apply fupd_elim.
-      rewrite -(fupd_except_0 Ei Eo) -step_fupd_intro //.
-      by rewrite -later_forall -except_0_forall.
+      change ((∀ x, ▷^(S n) ◇ Φ x) ={Eo}[Ei]▷=∗^(S n) ∀ x : A, Φ x).
+      rewrite (_:S n = n + 1) ?step_fupdN_plus /=; [|lia].
+      rewrite -(fupd_except_0 Ei Eo) -step_fupdN_laterN // -step_fupd_later //.
+      by rewrite -laterN_forall laterN_plus -except_0_forall.
     Qed.
+
+    Lemma step_fupd_plain_forall Eo Ei {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
+      Ei ⊆ Eo →
+      (|={Eo}[Ei]▷=> ∀ x, Φ x) ⊣⊢ (∀ x, |={Eo}[Ei]▷=> Φ x).
+    Proof. apply (step_fupdN_plain_forall _ _ 1), _. Qed.
   End fupd_plainly_derived.
 End fupd_derived.
