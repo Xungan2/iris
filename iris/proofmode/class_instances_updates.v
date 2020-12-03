@@ -159,9 +159,14 @@ Proof. by rewrite /FromModal /= -bupd_intro. Qed.
 Global Instance from_modal_fupd E P `{!BiFUpd PROP} :
   FromModal modality_id (|={E}=> P) (|={E}=> P) P.
 Proof. by rewrite /FromModal /= -fupd_intro. Qed.
-Global Instance from_modal_step_fupdN E n P `{!BiFUpd PROP} :
-  FromModal (modality_laterN n) (|={E}▷=>^n P) (|={E}▷=>^n P) P.
-Proof. by rewrite /FromModal /= -step_fupdN_laterN. Qed.
+Global Instance from_modal_step_fupdN Ei Eo n P `{!BiFUpd PROP} :
+  (* Some cases in which [Ei ⊆ Eo] holds *)
+  TCOr (TCEq Ei Eo) (TCOr (TCEq Eo ⊤) (TCEq Ei ∅)) →
+  FromModal (modality_laterN n) (|={Eo}[Ei]▷=>^n P) (|={Eo}[Ei]▷=>^n P) P.
+Proof.
+  intros HE. rewrite /FromModal /= -step_fupdN_laterN //.
+  destruct HE as [->|[->| ->]]; set_solver+.
+Qed.
 
 Global Instance elim_modal_bupd `{!BiBUpd PROP} p P Q :
   ElimModal True p false (|==> P) P (|==> Q) (|==> Q).
