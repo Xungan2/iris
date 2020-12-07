@@ -52,7 +52,7 @@ Definition wp_pre `{!irisG Λ Σ} (s : stuckness)
 
 Local Instance wp_pre_contractive `{!irisG Λ Σ} s : Contractive (wp_pre s).
 Proof.
-  rewrite /wp_pre /==> n wp wp' Hwp E e1 Φ.
+  rewrite /wp_pre /= => n wp wp' Hwp E e1 Φ.
   repeat (f_contractive || f_equiv); apply Hwp.
 Qed.
 
