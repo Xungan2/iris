@@ -114,14 +114,11 @@ Section proofs.
     ▷ P ∗ cinv_own γ p ∗ (∀ E' : coPset, ▷ P ∨ cinv_own γ 1 ={E',↑N ∪ E'}=∗ True)).
   Proof.
     iIntros (?) "Hinv Hown".
-    iPoseProof (inv_acc (↑ N) N with "Hinv") as "H"; first done.
-    rewrite difference_diag_L.
-    iPoseProof (fupd_mask_frame_r _ _ (E ∖ ↑ N) with "H") as "H"; first set_solver.
-    rewrite left_id_L -union_difference_L //. iMod "H" as "[[$ | >Hown'] H]".
-    - iIntros "{$Hown} !>" (E') "HP".
-      iPoseProof (fupd_mask_frame_r _ _ E' with "(H [HP])") as "H"; first set_solver.
-      { iDestruct "HP" as "[?|?]"; eauto. }
-      by rewrite left_id_L.
+    iMod (inv_acc (↑ N) N with "Hinv") as "[[$ | >Hown'] H]"; first done.
+    - iApply fupd_intro_mask_eq; [set_solver|].
+      iIntros "{$Hown}" (E') "HP".
+      iMod ("H" with "[HP]") as "_"; [by iModIntro|set_solver|..].
+      by iApply fupd_intro_mask_eq; [set_solver|].
     - iDestruct (cinv_own_1_l with "Hown' Hown") as %[].
   Qed.
 
@@ -131,9 +128,8 @@ Section proofs.
   Proof.
     iIntros (?) "#Hinv Hγ".
     iMod (cinv_acc_strong with "Hinv Hγ") as "($ & $ & H)"; first done.
-    iIntros "!> HP".
-    rewrite {2}(union_difference_L (↑N) E)=> //.
-    iApply "H". by iLeft.
+    iIntros "!> HP". iMod ("H" with "[$HP]") as "_".
+    by rewrite -union_difference_L.
   Qed.
 
   (*** Other *)
@@ -141,8 +137,8 @@ Section proofs.
   Proof.
     iIntros (?) "#Hinv Hγ".
     iMod (cinv_acc_strong with "Hinv Hγ") as "($ & Hγ & H)"; first done.
-    rewrite {2}(union_difference_L (↑N) E)=> //.
-    iApply "H". by iRight.
+    iMod ("H" with "[$Hγ]") as "_".
+    by rewrite -union_difference_L.
   Qed.
 
   Global Instance into_inv_cinv N γ P : IntoInv (cinv N γ P) N := {}.
