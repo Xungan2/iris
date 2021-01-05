@@ -178,4 +178,11 @@ Proof.
   iMod ("Hinner" with "Hα") as "[Hβ Hfin]".
   iMod ("Hclose" with "Hβ") as "Hγ". by iApply "Hfin".
 Qed.
+
+Global Instance into_fupd_default `{!BiFUpd PROP} E P :
+  IntoFUpd E (|={E}=> P) P | 100.
+Proof. by rewrite /IntoFUpd. Qed.
+Global Instance into_fupd_fupd `{!BiFUpd PROP} E1 E2 P :
+  IntoFUpd E1 (|={E1,E2}=> P) (|={E1,E2}=> P) | 1.
+Proof. apply fupd_intro. Qed.
 End class_instances_updates.

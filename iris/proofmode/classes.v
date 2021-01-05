@@ -1,5 +1,5 @@
 From stdpp Require Import namespaces.
-From iris.bi Require Export bi.
+From iris.bi Require Export bi updates.
 From iris.proofmode Require Import base.
 From iris.proofmode Require Export ident_name modalities.
 From iris.prelude Require Import options.
@@ -262,6 +262,16 @@ Global Hint Mode AddModal + - ! ! : typeclass_instances.
 
 Lemma add_modal_id {PROP : bi} (P Q : PROP) : AddModal P P Q.
 Proof. by rewrite /AddModal wand_elim_r. Qed.
+
+(** The [into_fupd E P Q] class is used to add an [|={E}=>] modality to the
+proposition [Q].
+
+The input are [E] and [Q], the output is [P]. *)
+Class IntoFUpd `{!BiFUpd PROP} E (P Q : PROP) :=
+  into_fupd : P ={E}=∗ Q.
+Arguments IntoFUpd {_ _} _ _%I _%I : simpl never.
+Arguments into_fupd {_ _} _ _%I _%I {_}.
+Global Hint Mode IntoFUpd + + ! - ! : typeclass_instances.
 
 (** We use the classes [IsCons] and [IsApp] to make sure that instances such as
 [frame_big_sepL_cons] and [frame_big_sepL_app] cannot be applied repeatedly

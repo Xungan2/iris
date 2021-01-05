@@ -321,4 +321,8 @@ Section proofmode_classes.
     iApply (wp_wand with "(Hinner Hα)").
     iIntros (v) ">[Hβ HΦ]". iApply "HΦ". by iApply "Hclose".
   Qed.
+
+  Global Instance into_fupd_wp E e s Φ :
+    IntoFUpd E (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
+  Proof. apply fupd_intro. Qed.
 End proofmode_classes.

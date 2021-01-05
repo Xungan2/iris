@@ -303,4 +303,8 @@ Section proofmode_classes.
   Global Instance add_modal_fupd_twp s E e P Φ :
     AddModal (|={E}=> P) P (WP e @ s; E [{ Φ }]).
   Proof. by rewrite /AddModal fupd_frame_r wand_elim_r fupd_twp. Qed.
+
+  Global Instance into_fupd_twp E e s Φ :
+    IntoFUpd E (WP e @ s; E [{ Φ }]) (WP e @ s; E [{ Φ }]).
+  Proof. apply fupd_intro. Qed.
 End proofmode_classes.
