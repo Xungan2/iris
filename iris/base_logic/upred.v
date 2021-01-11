@@ -243,7 +243,7 @@ Global Instance uPredOF_contractive F :
   urFunctorContractive F → oFunctorContractive (uPredOF F).
 Proof.
   intros ? A1 ? A2 ? B1 ? B2 ? n P Q HPQ.
-  apply uPredO_map_ne, urFunctor_map_contractive. destruct n; split; by apply HPQ.
+  apply uPredO_map_ne, urFunctor_map_contractive. constructor. destruct n; split; by apply HPQ.
 Qed.
 
 (** logical entailement *)
@@ -551,8 +551,8 @@ Qed.
 
 Lemma later_contractive : Contractive (@uPred_later M).
 Proof.
-  unseal; intros [|n] P Q HPQ; split=> -[|n'] x ?? //=; try lia.
-  apply HPQ; eauto using cmra_validN_S.
+  unseal; intros n P Q HPQ; split=> -[|n'] x ?? //=.
+  eapply HPQ; eauto using cmra_validN_S.
 Qed.
 
 Lemma plainly_ne : NonExpansive (@uPred_plainly M).
@@ -788,9 +788,16 @@ Lemma sig_eq {A : ofe} (P : A → Prop) (x y : sigO P) :
 Proof. by unseal. Qed.
 
 Lemma later_eq_1 {A : ofe} (x y : A) : Next x ≡ Next y ⊢ ▷ (x ≡ y).
-Proof. by unseal. Qed.
+Proof.
+  unseal; split; intros [|n]; rewrite /uPred_internal_eq_def //=.
+  intros m ? Hlt; apply Hlt; lia.
+Qed.
 Lemma later_eq_2 {A : ofe} (x y : A) : ▷ (x ≡ y) ⊢ Next x ≡ Next y.
-Proof. by unseal. Qed.
+Proof.
+  unseal; split; intros [|n]; rewrite /uPred_internal_eq_def //=.
+  - intros ???. constructor. intros ??; lia.
+  - intros ???. constructor. intros ? Hlt. eapply dist_le; eauto.
+Qed.
 
 Lemma discrete_eq_1 {A : ofe} (a b : A) : Discrete a → a ≡ b ⊢ ⌜a ≡ b⌝.
 Proof.

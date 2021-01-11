@@ -180,6 +180,8 @@ Section ofe.
   Proof. induction 2; eauto using dist_S. Qed.
   Lemma dist_le' n n' x y : n' ≤ n → x ≡{n}≡ y → x ≡{n'}≡ y.
   Proof. intros; eauto using dist_le. Qed.
+  Lemma dist_lt n n' x y : x ≡{n}≡ y → n' < n → x ≡{n'}≡ y.
+  Proof. intros H Hlt; eapply dist_le; first done; lia. Qed.
   (** [ne_proper] and [ne_proper_2] are not instances to improve efficiency of
   type class search during setoid rewriting.
   Local Instances of [NonExpansive{,2}] are hence accompanied by instances of
@@ -209,18 +211,26 @@ Section ofe.
 End ofe.
 
 (** Contractive functions *)
-Definition dist_later `{Dist A} (n : nat) (x y : A) : Prop :=
-  match n with 0 => True | S n => x ≡{n}≡ y end.
-Global Arguments dist_later _ _ !_ _ _ /.
+(* We wrap dist_later into a record to prevent an [intros ?] in some
+proof automation from unfolding the definition of [dist_later]. *)
+Record dist_later `{Dist A} (n : nat) (x y : A) : Prop := {
+  dist_later_lt : ∀ m, m < n → x ≡{m}≡ y
+}.
+Global Arguments dist_later_lt {_ _ _ _ _} _.
 
 Global Instance dist_later_equivalence (A : ofe) n : Equivalence (@dist_later A _ n).
-Proof. destruct n as [|n]; [by split|]. apply dist_equivalence. Qed.
+Proof.
+  split.
+  - intros x. constructor. by intros m ?.
+  - intros x y [Hxy]. constructor. intros m ?. by rewrite Hxy.
+  - intros x y z [Hxy] [Hyz]. constructor. intros m ?. rewrite Hxy // Hyz //.
+Qed.
 
 Lemma dist_dist_later {A : ofe} n (x y : A) : dist n x y → dist_later n x y.
-Proof. intros Heq. destruct n; first done. exact: dist_S. Qed.
+Proof. intros ?. constructor. intros m ?. by eapply dist_lt. Qed.
 
 Lemma dist_later_dist {A : ofe} n (x y : A) : dist_later (S n) x y → dist n x y.
-Proof. done. Qed.
+Proof. intros Hxy; apply Hxy; lia. Qed.
 
 (* We don't actually need this lemma (as our tactics deal with this through
    other means), but technically speaking, this is the reason why
@@ -228,7 +238,7 @@ Proof. done. Qed.
    preserves contractivity. *)
 Lemma ne_dist_later {A B : ofe} (f : A → B) :
   NonExpansive f → ∀ n, Proper (dist_later n ==> dist_later n) f.
-Proof. intros Hf [|n]; last exact: Hf. hnf. by intros. Qed.
+Proof. intros Hf n a b [Hab]. constructor. intros m Hlt. by apply Hf, Hab, Hlt. Qed.
 
 Notation Contractive f := (∀ n, Proper (dist_later n ==> dist n) f).
 
@@ -241,9 +251,11 @@ Section contractive.
   Implicit Types x y : A.
 
   Lemma contractive_0 x y : f x ≡{0}≡ f y.
-  Proof. by apply (_ : Contractive f). Qed.
+  Proof. apply (_ : Contractive f). constructor. intros m Hlt. lia. Qed.
   Lemma contractive_S n x y : x ≡{n}≡ y → f x ≡{S n}≡ f y.
-  Proof. intros. by apply (_ : Contractive f). Qed.
+  Proof.
+    intros Heq. apply (_ : Contractive f). constructor. intros m Hlt; eapply dist_le', Heq; lia.
+  Qed.
 
   Global Instance contractive_ne : NonExpansive f | 100.
   Proof. by intros n x y ?; apply dist_S, contractive_S. Qed.
@@ -251,7 +263,19 @@ Section contractive.
   Proof. apply (ne_proper _). Qed.
 End contractive.
 
-Ltac f_contractive :=
+Lemma dist_pointwise_lt' {A} {B: ofe} n m (f g: A → B):
+  m < n →
+  pointwise_relation A (dist_later n) f g →
+  pointwise_relation A (dist m) f g.
+Proof. intros Hlt Hp a. by apply Hp. Qed.
+
+Lemma dist_later_lt' {A : ofe} n m (x y : A):
+  dist_later n x y →
+  m < n →
+  x ≡{m}≡ y ∧ dist_later m x y.
+Proof. intros [Hxy] Hlt. split; [naive_solver|]. constructor. naive_solver lia. Qed.
+
+Ltac f_contractive' idxName ltName :=
   match goal with
   | |- ?f _ ≡{_}≡ ?f _ => simple apply (_ : Proper (dist_later _ ==> dist _) f)
   | |- ?f _ _ ≡{_}≡ ?f _ _ => simple apply (_ : Proper (dist_later _ ==> _ ==> dist _) f)
@@ -259,11 +283,23 @@ Ltac f_contractive :=
   end;
   try match goal with
   | |- @dist_later ?A _ ?n ?x ?y =>
-         destruct n as [|n]; [exact I|change (@dist A _ n x y)]
+      constructor; intros idxName ltName;
+        repeat match goal with
+        | H: @dist_later _ _ n _ _ |- _ =>
+            let H' := fresh in
+            destruct (dist_later_lt' _ idxName _ _ H ltName) as [H' ?];
+            clear H; rename H' into H
+        | H: pointwise_relation _ (@dist_later _ _ n) _ _ |- _ => apply (dist_pointwise_lt' _ idxName _ _ ltName) in H
+        end
   end;
   (* Only try reflexivity if the terms are syntactically equal. This avoids
      very expensive failing unification. *)
   try match goal with  |- _ ?x ?x => simple apply reflexivity end.
+
+Ltac f_contractive :=
+  let m := fresh "m" in
+  let Hlt := fresh "Hlt" in
+  f_contractive' m Hlt.
 
 Ltac solve_contractive :=
   solve_proper_core ltac:(fun _ => first [f_contractive | f_equiv]).
@@ -491,11 +527,11 @@ Section fixpointAB.
 
   Local Instance: Proper ((≡) ==> (≡) ==> (≡)) fA.
   Proof using fA_contractive.
-    apply ne_proper_2=> n x x' ? y y' ?. f_contractive; auto using dist_S.
+    apply ne_proper_2=> n x x' ? y y' ?. f_contractive; eauto using dist_lt.
   Qed.
   Local Instance: Proper ((≡) ==> (≡) ==> (≡)) fB.
   Proof using fB_contractive.
-    apply ne_proper_2=> n x x' ? y y' ?. f_contractive; auto using dist_S.
+    apply ne_proper_2=> n x x' ? y y' ?. f_contractive; eauto using dist_lt.
   Qed.
 
   Lemma fixpoint_A_unique p q : fA p q ≡ p → fB p q ≡ q → p ≡ fixpoint_A.
@@ -528,7 +564,7 @@ Section fixpointAB_ne.
     fixpoint_B fA fB ≡{n}≡ fixpoint_B fA' fB'.
   Proof.
     intros HfA HfB. apply fixpoint_ne=> z. rewrite HfB. f_contractive.
-    apply fixpoint_A_ne; auto using dist_S.
+    apply fixpoint_A_ne; eauto using dist_lt.
   Qed.
 
   Lemma fixpoint_A_proper :
@@ -865,7 +901,7 @@ Global Instance ofe_morOF_contractive F1 F2 :
   oFunctorContractive (ofe_morOF F1 F2).
 Proof.
   intros ?? A1 ? A2 ? B1 ? B2 ? n [f g] [f' g'] Hfg; simpl in *.
-  apply ofe_morO_map_ne; apply oFunctor_map_contractive; destruct n, Hfg; by split.
+  apply ofe_morO_map_ne; f_contractive; destruct Hfg; by split.
 Qed.
 
 (** * Sum type *)
@@ -1150,13 +1186,13 @@ Section later.
     split.
     - intros x y; unfold equiv, later_equiv; rewrite !equiv_dist.
       split.
-      + intros Hxy [|n]; [done|apply Hxy].
-      + intros Hxy n; apply (Hxy (S n)).
+      + intros Hxy n. constructor. by intros m Hlt.
+      + intros Hxy n; apply (Hxy (S n)). lia.
     - split; rewrite /dist /later_dist.
       + by intros [x].
       + by intros [x] [y].
       + by intros [x] [y] [z] ??; trans y.
-    - intros [|n] [x] [y] ?; [done|]; rewrite /dist /later_dist; by apply dist_S.
+    - intros n [x] [y] Heq. rewrite /dist /later_dist. eapply dist_dist_later, Heq. lia.
   Qed.
   Canonical Structure laterO : ofe := Ofe (later A) later_ofe_mixin.
 
@@ -1166,13 +1202,14 @@ Section later.
   Global Program Instance later_cofe `{Cofe A} : Cofe laterO :=
     { compl c := Next (compl (later_chain c)) }.
   Next Obligation.
-    intros ? [|n] c; [done|by apply (conv_compl n (later_chain c))].
+    intros ? n c. constructor. intros m Hlt; simpl. rewrite conv_compl //=.
+    symmetry; apply (chain_cauchy c (S m)); lia.
   Qed.
 
   Global Instance Next_contractive : Contractive (@Next A).
   Proof. by intros [|n] x y. Qed.
   Global Instance Next_inj n : Inj (dist n) (dist (S n)) (@Next A).
-  Proof. by intros x y. Qed.
+  Proof. intros x y H; apply H; lia. Qed.
 
   Lemma Next_uninj x : ∃ a, x ≡ Next a.
   Proof. by exists (later_car x). Qed.
@@ -1195,10 +1232,10 @@ Global Arguments laterO : clear implicits.
 
 Definition later_map {A B} (f : A → B) (x : later A) : later B :=
   Next (f (later_car x)).
-Global Instance later_map_ne {A B : ofe} (f : A → B) n :
-  Proper (dist (pred n) ==> dist (pred n)) f →
-  Proper (dist n ==> dist n) (later_map f) | 0.
-Proof. destruct n as [|n]; intros Hf [x] [y] ?; do 2 red; simpl; auto. Qed.
+Global Instance later_map_ne {A B : ofe} (f : A → B):
+  NonExpansive f →
+  NonExpansive (later_map f) | 0.
+Proof. intros Hf n [x] [y] [?]. constructor. intros m Hlt; simpl; apply Hf; auto. Qed.
 Global Instance later_map_proper {A B : ofe} (f : A → B) :
   Proper ((≡) ==> (≡)) f →
   Proper ((≡) ==> (≡)) (later_map f).
@@ -1214,7 +1251,7 @@ Proof. destruct x; intros Hf; apply Hf. Qed.
 Definition laterO_map {A B} (f : A -n> B) : laterO A -n> laterO B :=
   OfeMor (later_map f).
 Global Instance laterO_map_contractive (A B : ofe) : Contractive (@laterO_map A B).
-Proof. intros [|n] f g Hf n'; [done|]; apply Hf; lia. Qed.
+Proof. intros n f g Hf [x]. constructor. intros m Hlt; simpl. by apply Hf. Qed.
 
 Program Definition laterOF (F : oFunctor) : oFunctor := {|
   oFunctor_car A _ B _ := laterO (oFunctor_car F A B);
@@ -1237,7 +1274,7 @@ Notation "▶ F"  := (laterOF F%OF) (at level 20, right associativity) : oFuncto
 Global Instance laterOF_contractive F : oFunctorContractive (laterOF F).
 Proof.
   intros A1 ? A2 ? B1 ? B2 ? n fg fg' Hfg. apply laterO_map_contractive.
-  destruct n as [|n]; simpl in *; first done. apply oFunctor_map_ne, Hfg.
+  constructor. intros m Hlt. by apply oFunctor_map_ne, Hfg.
 Qed.
 
 (** * Dependently-typed functions over a discrete domain *)

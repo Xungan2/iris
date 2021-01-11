@@ -199,7 +199,7 @@ Qed.
 Lemma later_contractive : Contractive siProp_later.
 Proof.
   unseal; intros [|n] P Q HPQ; split=> -[|n'] ? //=; try lia.
-  apply HPQ; lia.
+  by eapply HPQ.
 Qed.
 Lemma internal_eq_ne (A : ofe) : NonExpansive2 (@siProp_internal_eq A).
 Proof.
@@ -281,9 +281,16 @@ Qed.
 
 (** Later *)
 Lemma later_eq_1 {A : ofe} (x y : A) : Next x ≡ Next y ⊢ ▷ (x ≡ y).
-Proof. by unseal. Qed.
+Proof.
+  unseal; split; intros [|n]; rewrite /siProp_internal_eq_def //=.
+  intros Hlt; apply Hlt; lia.
+ Qed.
 Lemma later_eq_2 {A : ofe} (x y : A) : ▷ (x ≡ y) ⊢ Next x ≡ Next y.
-Proof. by unseal. Qed.
+Proof.
+  unseal; split; intros [|n]; rewrite /siProp_internal_eq_def //=.
+  - intros ?. constructor. intros ??; lia.
+  - intros ?. constructor. intros ? Hlt. eapply dist_le; eauto; lia.
+Qed.
 
 Lemma later_mono P Q : (P ⊢ Q) → ▷ P ⊢ ▷ Q.
 Proof. unseal=> HP; split=>-[|n]; [done|apply HP; eauto using cmra_validN_S]. Qed.
