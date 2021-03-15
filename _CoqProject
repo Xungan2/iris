@@ -166,6 +166,7 @@ iris_heap_lang/lib/increment.v
 iris_heap_lang/lib/diverge.v
 iris_heap_lang/lib/arith.v
 iris_heap_lang/lib/array.v
+iris_heap_lang/lib/one_shot.v
 
 iris_deprecated/base_logic/auth.v
 iris_deprecated/base_logic/sts.v
