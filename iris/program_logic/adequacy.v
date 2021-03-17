@@ -116,6 +116,8 @@ Proof.
 Qed.
 End adequacy.
 
+Implicit Types Λ : language.
+
 (** Iris's generic adequacy result *)
 Theorem wp_strong_adequacy Σ Λ `{!invPreG Σ} es σ1 n κs t2 σ2 φ
         (num_laters_per_step : nat → nat) :

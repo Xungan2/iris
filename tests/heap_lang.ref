@@ -292,7 +292,7 @@ WP #() #() @ E ∖ ↑N {{ _, |={E ∖ ↑N}=> ▷ P ∗ True }}
   Σ : gFunctors
   heapG0 : heapG Σ
   fun1, fun2, fun3 : expr
-  Φ : language.val heap_lang → iPropI Σ
+  Φ : weakestpre.val heap_pre_lang → iPropI Σ
   ============================
   --------------------------------------∗
   WP let: "val1" := fun1 #() in
@@ -305,7 +305,7 @@ WP #() #() @ E ∖ ↑N {{ _, |={E ∖ ↑N}=> ▷ P ∗ True }}
   Σ : gFunctors
   heapG0 : heapG Σ
   fun1, fun2, fun3 : expr
-  Φ : language.val heap_lang → iPropI Σ
+  Φ : weakestpre.val heap_pre_lang → iPropI Σ
   E : coPset
   ============================
   --------------------------------------∗

@@ -1,5 +1,11 @@
 From iris.algebra Require Export ofe.
+From iris.bi Require Export weakestpre.
 From iris.prelude Require Import options.
+
+(** TAKE CARE: When you define a [language] canonical structure for your
+language, you need to also define a corresponding [pre_language] canonical
+structure. Use the coercion [PreOfLanguage] as defined in the bottom of this
+file for doing that. *)
 
 Section language_mixin.
   Context {expr val state observation : Type}.
@@ -18,32 +24,23 @@ Section language_mixin.
 End language_mixin.
 
 Structure language := Language {
-  expr : Type;
-  val : Type;
+  pre :> pre_language; (* Avoid having two [val] and [expr] projections. *)
   state : Type;
   observation : Type;
-  of_val : val → expr;
-  to_val : expr → option val;
-  prim_step : expr → state → list observation → expr → state → list expr → Prop;
+  of_val : val pre → expr pre;
+  to_val : expr pre → option (val pre);
+  prim_step : expr pre → state → list observation → expr pre → state → list (expr pre) → Prop;
   language_mixin : LanguageMixin of_val to_val prim_step
 }.
 
-Declare Scope expr_scope.
-Delimit Scope expr_scope with E.
-Bind Scope expr_scope with expr.
-
-Declare Scope val_scope.
-Delimit Scope val_scope with V.
-Bind Scope val_scope with val.
-
-Global Arguments Language {_ _ _ _ _ _ _} _.
+Global Arguments Language {_ _ _ _ _ _} _.
 Global Arguments of_val {_} _.
 Global Arguments to_val {_} _.
 Global Arguments prim_step {_} _ _ _ _ _ _.
 
-Canonical Structure stateO Λ := leibnizO (state Λ).
-Canonical Structure valO Λ := leibnizO (val Λ).
-Canonical Structure exprO Λ := leibnizO (expr Λ).
+Canonical Structure stateO (Λ : language) := leibnizO (state Λ).
+Canonical Structure valO (Λ : language) := leibnizO (val Λ).
+Canonical Structure exprO (Λ : language) := leibnizO (expr Λ).
 
 Definition cfg (Λ : language) := (list (expr Λ) * state Λ)%type.
 
@@ -58,10 +55,13 @@ Class LanguageCtx {Λ : language} (K : expr Λ → expr Λ) := {
     ∃ e2', e2 = K e2' ∧ prim_step e1' σ1 κ e2' σ2 efs
 }.
 
-Global Instance language_ctx_id Λ : LanguageCtx (@id (expr Λ)).
+Global Instance language_ctx_id (Λ : language) : LanguageCtx (@id (expr Λ)).
 Proof. constructor; naive_solver. Qed.
 
 Inductive atomicity := StronglyAtomic | WeaklyAtomic.
+
+Definition stuckness_to_atomicity (s : stuckness) : atomicity :=
+  if s is MaybeStuck then StronglyAtomic else WeaklyAtomic.
 
 Section language.
   Context {Λ : language}.
@@ -331,3 +331,14 @@ End language.
 Global Arguments step_atomic {Λ ρ1 κ ρ2}.
 
 Notation pure_steps_tp := (Forall2 (rtc pure_step)).
+
+(* This definition makes sure that the fields of the [pre_language] record do not
+refer to the projections of the [language] record but to the actual fields
+of the [language] record. This is crucial for canonical structure search to
+work.
+
+Note that this trick no longer works when we switch to canonical projections
+because then the pattern match [let '...] will be desugared into projections. *)
+Definition PreOfLanguage (Λ : language) : pre_language :=
+  let '@Language (PreLanguage E V) St K of_val to_val prim mix := Λ in
+  PreLanguage E V.

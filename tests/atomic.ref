@@ -32,7 +32,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   P : val → iProp Σ
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << ∀ x : val, P x >> @ ⊤, ∅ << ∃ y : val, P y, COMM Φ #() >>
   --------------------------------------∗
@@ -43,7 +43,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   P : val → iProp Σ
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   _ : AACC << ∀ x : val, P x
               ABORT AU << ∀ x : val, P x >> @ ⊤, ∅
@@ -64,7 +64,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << ∀ x : val, l ↦ x >> @ ⊤, ∅ << l ↦ x, COMM Φ #() >>
   --------------------------------------∗
@@ -75,7 +75,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   _ : AACC << ∀ x : val, l ↦ x
               ABORT AU << ∀ x : val, l ↦ x >> @ ⊤, ∅ << l ↦ x, COMM Φ #() >> >> 
@@ -95,7 +95,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << l ↦ #() >> @ ⊤, ∅ << ∃ y : val, l ↦ y, COMM Φ #() >>
   --------------------------------------∗
@@ -106,7 +106,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   _ : AACC << l ↦ #()
               ABORT AU << l ↦ #() >> @ ⊤, ∅
@@ -127,7 +127,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << l ↦ #() >> @ ⊤, ∅ << l ↦ #(), COMM Φ #() >>
   --------------------------------------∗
@@ -138,7 +138,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   _ : AACC << l ↦ #()
               ABORT AU << l ↦ #() >> @ ⊤, ∅ << l ↦ #(), COMM Φ #() >> >> 
@@ -162,7 +162,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << ∀ x : val, l ↦ x ∗ l ↦ x >> @ ⊤, ∅
             << ∃ y : val, l ↦ y, COMM Φ #() >>
@@ -183,7 +183,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << ∀ x : val, l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x >>
             @ ⊤, ∅ << ∃ y : val, l ↦ y, COMM Φ #() >>
@@ -205,7 +205,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   _ : AU << ∀ xx : val, l ↦ xx ∗ l ↦ xx ∗ l ↦ xx >> @ ⊤, ∅
          << ∃ yyyy : val, l ↦ yyyy
@@ -228,7 +228,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   l : loc
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << ∀ x : val, l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x >> @ ⊤, ∅
             << l ↦ x, COMM Φ #() >>
@@ -251,7 +251,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   heapG0 : heapG Σ
   l : loc
   x : val
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x >> @ ⊤, ∅
             << ∃ y : val, l ↦ y, COMM Φ #() >>
@@ -274,7 +274,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   heapG0 : heapG Σ
   l : loc
   x : val
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x ∗ l ↦ x >> @ ⊤, ∅
             << l ↦ #(), COMM Φ #() >>
@@ -297,7 +297,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   heapG0 : heapG Σ
   l : loc
   xx, yyyy : val
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << l ↦ xx ∗ l ↦ xx ∗ l ↦ xx ∗ l ↦ xx ∗ l ↦ xx ∗ l ↦ xx ∗ l ↦ xx >>
             @ ⊤, ∅ << l ↦ yyyy, COMM Φ #() >>
@@ -321,7 +321,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   heapG0 : heapG Σ
   l : loc
   xx, yyyy : val
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : AU << l ↦ xx ∗ l ↦ xx ∗ l ↦ xx >> @ ⊤, ∅
             << l ↦ yyyy ∗ l ↦ xx ∗ l ↦ xx ∗ l ↦ xx ∗ l ↦ xx ∗ l ↦ xx ∗ l ↦ xx,
@@ -336,7 +336,7 @@ Tactic failure: iAuIntro: not all spatial assumptions are laterable.
   Σ : gFunctors
   heapG0 : heapG Σ
   P : val → iProp Σ
-  Φ : language.val heap_lang → iProp Σ
+  Φ : weakestpre.val heap_ectx_lang → iProp Σ
   ============================
   "AU" : ∃ x : val,
            P x

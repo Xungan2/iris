@@ -748,6 +748,7 @@ End heap_lang.
 Canonical Structure heap_ectxi_lang := EctxiLanguage heap_lang.heap_lang_mixin.
 Canonical Structure heap_ectx_lang := EctxLanguageOfEctxi heap_ectxi_lang.
 Canonical Structure heap_lang := LanguageOfEctx heap_ectx_lang.
+Canonical Structure heap_pre_lang := PreOfLanguage heap_lang.
 
 (* Prefer heap_lang names over ectx_language names. *)
 Export heap_lang.

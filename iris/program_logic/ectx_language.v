@@ -141,7 +141,9 @@ Section ectx_language.
       apply eq_None_not_Some. by intros ?%fill_val%eq_None_not_Some.
   Qed.
 
-  Canonical Structure ectx_lang : language := Language ectx_lang_mixin.
+  Canonical Structure ectx_lang : language :=
+    Language (pre:=PreLanguage (expr Λ) (val Λ)) ectx_lang_mixin.
+  Canonical Structure ectxi_pre_lang := PreOfLanguage ectx_lang.
 
   Definition head_atomic (a : atomicity) (e : expr Λ) : Prop :=
     ∀ σ κ e' σ' efs,
@@ -322,5 +324,5 @@ Note that this trick no longer works when we switch to canonical projections
 because then the pattern match [let '...] will be desugared into projections. *)
 Definition LanguageOfEctx (Λ : ectxLanguage) : language :=
   let '@EctxLanguage E V C St K of_val to_val empty comp fill head mix := Λ in
-  @Language E V St K of_val to_val _
+  @Language (PreLanguage E V) St K of_val to_val _
     (@ectx_lang_mixin (@EctxLanguage E V C St K of_val to_val empty comp fill head mix)).
