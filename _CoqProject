@@ -85,6 +85,7 @@ iris/base_logic/proofmode.v
 iris/base_logic/base_logic.v
 iris/base_logic/algebra.v
 iris/base_logic/bupd_alt.v
+iris/base_logic/lib/si_embed.v
 iris/base_logic/lib/iprop.v
 iris/base_logic/lib/own.v
 iris/base_logic/lib/saved_prop.v
