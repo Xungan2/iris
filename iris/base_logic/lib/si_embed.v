@@ -3,7 +3,7 @@ From iris.bi Require Import monpred.
 From iris.bi Require Import embedding.
 From iris.base_logic Require Import bi.
 
-(* Embedding of si in uPred. *)
+(** * Embedding of si in uPred. *)
 Section si_uPred.
   Context {M : ucmra}.
 
@@ -75,7 +75,7 @@ Section si_uPred.
   Proof. constructor. intros. by rewrite /bi_emp /= /uPred_emp uPred_pure_eq. Qed.
 End si_uPred.
 
-(* Embeding of siProp in monPred *)
+(** * Embeding of siProp in monPred *)
 Section si_monPred.
   Context {I : biIndex} {M : ucmra}.
 
@@ -94,5 +94,5 @@ Section si_monPred.
     BiEmbed siPropI monPredI := embed_bi_embed.
 
   Global Instance siProp_bi_embed_emp_monpred :
-  BiEmbedEmp siPropI monPredI := embed_embed_emp.
+    BiEmbedEmp siPropI monPredI := embed_embed_emp.
 End si_monPred.
