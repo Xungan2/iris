@@ -253,6 +253,8 @@ Inductive uPred_entails {M} (P Q : uPred M) : Prop :=
 Global Hint Resolve uPred_mono : uPred_def.
 
 (** logical connectives *)
+(* FIXME: embedding of Prop into uPred should be defined via the embedding of
+  siProp [uPred_si_embed]. *)
 Program Definition uPred_pure_def {M} (φ : Prop) : uPred M :=
   {| uPred_holds n x := φ |}.
 Solve Obligations with done.
