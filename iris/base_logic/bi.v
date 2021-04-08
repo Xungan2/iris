@@ -1,5 +1,6 @@
 From iris.bi Require Export derived_connectives updates internal_eq plainly.
 From iris.base_logic Require Export upred.
+From iris.si_logic Require Import bi.
 From iris.prelude Require Import options.
 Import uPred_primitive.
 
@@ -252,3 +253,55 @@ Ltac unseal := (* Coq unfold is used to circumvent bug #5699 in rewrite /foo *)
   uPred_primitive.unseal.
 
 End uPred.
+
+(** Embedding of siProp into uPredI *)
+(* Contribution by BedRock Systems. *)
+Global Instance uPred_siProp_embed M : Embed siPropI (uPredI M) := uPred_si_embed.
+
+Local Existing Instance uPred_si_unembed_ne.
+Local Ltac unseal_embed :=
+    rewrite /embed /uPred_siProp_embed;
+    uPred.unseal;
+    rewrite /bi_emp /= /uPred_emp /= ?uPred_pure_eq /=
+            /bi_emp /= /siProp_emp /= ?siProp_pure_eq /=
+            /bi_impl /= ?uPred_impl_eq
+            /bi_impl /= ?siProp_impl_eq /=
+            /bi_forall /= ?uPred_forall_eq /=
+            /bi_forall /= ?siProp_forall_eq /=
+            /bi_exist /= ?siProp_exist_eq
+            /bi_exist /= ?uPred_exist_eq /=
+            /bi_sep /= /siProp_sep ?siProp_and_eq
+            /bi_sep /= ?uPred_sep_eq /=
+            /bi_wand /= ?uPred_wand_eq
+            /bi_wand /= /siProp_wand ?siProp_impl_eq /=
+            /bi_persistently /= /siProp_persistently
+            /bi_persistently /= ?uPred_persistently_eq.
+Local Ltac unseal_embed' := constructor => ???; unseal_embed.
+
+Lemma uPred_siProp_embedding_mixin M : BiEmbedMixin siPropI (uPredI M) embed.
+Proof.
+  split.
+  - apply uPred_si_embed_ne.
+  - apply uPred_si_embed_mono.
+  - unseal_embed. intros P [EP]. constructor => ??. apply (EP _ ε).
+    + apply ucmra_unit_validN.
+    + by uPred.unseal.
+  - intros PROP' IN P Q.
+    rewrite -{2}(uPred_si_embed_unembed Q) -{2}(uPred_si_embed_unembed P).
+    apply (f_equivI uPred_si_unembed).
+  - by unseal_embed'.
+  - intros ??. unseal_embed' => PQ ??. eapply PQ; [done..|by eapply cmra_validN_le].
+  - intros A Φ. by unseal_embed'.
+  - intros A Φ. by unseal_embed'.
+  - intros P Q. unseal_embed'. split.
+    + intros []. exists ε. eexists. by rewrite left_id.
+    + intros (?&?&?&?&?). split; auto.
+  - intros P Q. unseal_embed' => PQ ??.
+    apply (PQ _ ε); [done|rewrite right_id; by eapply cmra_validN_le].
+  - intros P. by unseal_embed'.
+Qed.
+
+Global Instance uPred_bi_embed_siProp M : BiEmbed siPropI (uPredI M) :=
+  {| bi_embed_mixin := uPred_siProp_embedding_mixin M |}.
+Global Instance uPred_bi_embed_emp_siProp M : BiEmbedEmp siPropI (uPredI M).
+Proof. constructor. intros. by rewrite /bi_emp /= /uPred_emp uPred_pure_eq. Qed.

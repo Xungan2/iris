@@ -1,6 +1,7 @@
 From stdpp Require Import finite.
 From iris.algebra Require Export cmra updates.
 From iris.bi Require Import notation.
+From iris.si_logic Require Import bi.
 From iris.prelude Require Import options.
 
 Local Hint Extern 1 (_ ≼ _) => etrans; [eassumption|] : core.
@@ -387,6 +388,30 @@ Global Arguments uPred_ownM {M}.
 Definition uPred_ownM_eq :
   @uPred_ownM = @uPred_ownM_def := uPred_ownM_aux.(seal_eq).
 
+(** Embeding of siProp *)
+(* Contribution by BedRock Systems. *)
+(* Locally break the abstraction of siProp. *)
+Local Coercion siProp_holds : siProp >-> Funclass.
+Program Definition uPred_si_embed_def {M : ucmra} (P : siProp) : uPred M :=
+  {| uPred_holds n x := P n |}.
+Solve Obligations with naive_solver eauto using siProp_closed.
+Definition uPred_si_embed_aux : seal (@uPred_si_embed_def). Proof. by eexists. Qed.
+Definition uPred_si_embed := uPred_si_embed_aux.(unseal).
+Global Arguments uPred_si_embed {M}.
+Definition uPred_si_embed_eq :
+  @uPred_si_embed = @uPred_si_embed_def := uPred_si_embed_aux.(seal_eq).
+
+Program Definition uPred_si_unembed_def {M : ucmra} (P : uPred M) : siProp :=
+  {| siProp_holds n := P n ε |}.
+Solve Obligations with naive_solver eauto using uPred_mono.
+Definition uPred_si_unembed_aux : seal (@uPred_si_unembed_def). Proof. by eexists. Qed.
+Definition uPred_si_unembed := uPred_si_unembed_aux.(unseal).
+Global Arguments uPred_si_unembed {M}.
+Definition uPred_si_unembed_eq :
+  @uPred_si_unembed = @uPred_si_unembed_def := uPred_si_unembed_aux.(seal_eq).
+
+(* FIXME: validity should be defined as an siProp, and uPred_cmra_valid should
+  be defined as an embedding of that into uPred. *)
 Program Definition uPred_cmra_valid_def {M} {A : cmra} (a : A) : uPred M :=
   {| uPred_holds n x := ✓{n} a |}.
 Solve Obligations with naive_solver eauto 2 using cmra_validN_le.
@@ -423,6 +448,7 @@ Definition unseal_eqs :=
   (uPred_pure_eq, uPred_and_eq, uPred_or_eq, uPred_impl_eq, uPred_forall_eq,
   uPred_exist_eq, uPred_internal_eq_eq, uPred_sep_eq, uPred_wand_eq,
   uPred_plainly_eq, uPred_persistently_eq, uPred_later_eq, uPred_ownM_eq,
+  uPred_si_embed_eq, uPred_si_unembed_eq,
   uPred_cmra_valid_eq, @uPred_bupd_eq).
 Ltac unseal :=
   rewrite !unseal_eqs /=.
@@ -860,6 +886,23 @@ Proof.
   exists (y ⋅ x3); split; first by rewrite -assoc.
   exists y; eauto using cmra_includedN_l.
 Qed.
+
+(** Embedding *)
+(* Contribution by BedRock Systems. *)
+Local Instance uPred_si_embed_mono :
+  Proper ((⊢@{siPropI}) ==> (⊢)) (@uPred_si_embed M).
+Proof. intros ?? Hm. unseal. split => ??? /=. by apply Hm. Qed.
+Local Instance uPred_si_embed_ne : NonExpansive (@uPred_si_embed M).
+Proof. intros ??? He. unseal. split => ???? /=. by apply He. Qed.
+Local Instance uPred_si_embed_proper : Proper ((≡) ==> (≡)) (@uPred_si_embed M).
+Proof. apply ne_proper, _. Qed.
+Local Instance uPred_si_unembed_ne : NonExpansive (@uPred_si_unembed M).
+Proof.
+  intros ??? He. unseal. split => ??. apply He; [done|apply ucmra_unit_validN].
+Qed.
+Lemma uPred_si_embed_unembed (P : siProp) :
+  @uPred_si_unembed M (uPred_si_embed P) ≡ P.
+Proof. unseal. by constructor. Qed.
 
 (** Valid *)
 Lemma ownM_valid (a : M) : uPred_ownM a ⊢ ✓ a.
