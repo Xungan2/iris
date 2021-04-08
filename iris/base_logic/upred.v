@@ -887,22 +887,65 @@ Proof.
   exists y; eauto using cmra_includedN_l.
 Qed.
 
-(** Embedding *)
+(** Embedding of siProp *)
 (* Contribution by BedRock Systems. *)
-Local Instance uPred_si_embed_mono :
+Local Instance si_embed_mono :
   Proper ((⊢@{siPropI}) ==> (⊢)) (@uPred_si_embed M).
 Proof. intros ?? Hm. unseal. split => ??? /=. by apply Hm. Qed.
-Local Instance uPred_si_embed_ne : NonExpansive (@uPred_si_embed M).
+Local Instance si_embed_ne : NonExpansive (@uPred_si_embed M).
 Proof. intros ??? He. unseal. split => ???? /=. by apply He. Qed.
-Local Instance uPred_si_embed_proper : Proper ((≡) ==> (≡)) (@uPred_si_embed M).
+Local Instance si_embed_proper : Proper ((≡) ==> (≡)) (@uPred_si_embed M).
 Proof. apply ne_proper, _. Qed.
-Local Instance uPred_si_unembed_ne : NonExpansive (@uPred_si_unembed M).
+Local Instance si_unembed_ne : NonExpansive (@uPred_si_unembed M).
 Proof.
   intros ??? He. unseal. split => ??. apply He; [done|apply ucmra_unit_validN].
 Qed.
-Lemma uPred_si_embed_unembed (P : siProp) :
-  @uPred_si_unembed M (uPred_si_embed P) ≡ P.
+
+Local Notation "⎡ P ⎤" := (@uPred_si_embed M (P : siProp)) : bi_scope.
+Local Ltac unseal_embed :=
+  rewrite /bi_emp /= /siProp_emp /= ?siProp_pure_eq /=
+          /bi_impl /= ?siProp_impl_eq /=
+          /bi_forall /= ?siProp_forall_eq /=
+          /bi_exist /= ?siProp_exist_eq /=
+          /bi_sep /= /siProp_sep ?siProp_and_eq /=
+          /bi_wand /= /siProp_wand ?siProp_impl_eq /=
+          /bi_persistently /= /siProp_persistently
+    ; unseal.
+
+Lemma si_embed_unembed (P : siProp) : @uPred_si_unembed M (uPred_si_embed P) ≡ P.
 Proof. unseal. by constructor. Qed.
+Lemma si_embed_emp_valid_inj (P : siProp) : (True ⊢ ⎡ P ⎤) → ⊢@{siPropI} P.
+Proof.
+  unseal. intros [EP]. constructor => ??.
+  apply (EP _ ε); [apply ucmra_unit_validN|done].
+Qed.
+Lemma si_embed_emp : True ⊢ ⎡ emp ⎤.
+Proof. by unseal_embed. Qed.
+Lemma si_embed_impl (P Q : siProp) : (⎡ P ⎤ → ⎡ Q ⎤) ⊢ ⎡ bi_impl P Q ⎤.
+Proof.
+  unseal_embed.
+  constructor => ???. intros PQ ??. eapply PQ; [done..|by eapply cmra_validN_le].
+Qed.
+Lemma si_embed_forall (A : Type) (Φ : A → siProp) :
+  (∀ x : A, ⎡ Φ x ⎤) ⊢ ⎡ bi_forall Φ ⎤.
+Proof. by unseal_embed. Qed.
+Lemma si_embed_exist (A : Type) (Φ : A → siProp) :
+  ⎡ bi_exist Φ ⎤ ⊢ ∃ x : A, ⎡ Φ x ⎤.
+Proof. by unseal_embed. Qed.
+Lemma si_embed_sep (P Q : siProp) : ⎡ bi_sep P Q ⎤ ⊣⊢ ⎡ P ⎤ ∗ ⎡ Q ⎤.
+Proof.
+  constructor => ???. unseal_embed. split.
+  + intros []. exists ε. eexists. by rewrite left_id.
+  + intros (?&?&?&?&?). split; auto.
+Qed.
+Lemma si_embed_wand (P Q : siProp) : (⎡ P ⎤ -∗ ⎡ Q ⎤) ⊢ ⎡ bi_wand P Q ⎤.
+Proof.
+  unseal_embed.
+  constructor => ???. intros PQ ??.
+  apply (PQ _ ε); [done|rewrite right_id; by eapply cmra_validN_le].
+Qed.
+Lemma si_embed_persistently (P : siProp) : ⎡ <pers> P ⎤ ⊣⊢ □ ⎡ P ⎤.
+Proof. by unseal_embed. Qed.
 
 (** Valid *)
 Lemma ownM_valid (a : M) : uPred_ownM a ⊢ ✓ a.
