@@ -311,6 +311,7 @@ Definition uPred_exist := uPred_exist_aux.(unseal).
 Global Arguments uPred_exist {M A}.
 Definition uPred_exist_eq: @uPred_exist = @uPred_exist_def := uPred_exist_aux.(seal_eq).
 
+(* FIXME: internal_eq should be defined as an siProp embedded into uPred. *)
 Program Definition uPred_internal_eq_def {M} {A : ofe} (a1 a2 : A) : uPred M :=
   {| uPred_holds n x := a1 ≡{n}≡ a2 |}.
 Solve Obligations with naive_solver eauto 2 using dist_le.
@@ -391,7 +392,6 @@ Definition uPred_ownM_eq :
   @uPred_ownM = @uPred_ownM_def := uPred_ownM_aux.(seal_eq).
 
 (** Embeding of siProp *)
-(* Contribution by BedRock Systems. *)
 (* Locally break the abstraction of siProp. *)
 Local Coercion siProp_holds : siProp >-> Funclass.
 Program Definition uPred_si_embed_def {M : ucmra} (P : siProp) : uPred M :=
@@ -403,14 +403,14 @@ Global Arguments uPred_si_embed {M}.
 Definition uPred_si_embed_eq :
   @uPred_si_embed = @uPred_si_embed_def := uPred_si_embed_aux.(seal_eq).
 
-Program Definition uPred_si_unembed_def {M : ucmra} (P : uPred M) : siProp :=
+Program Definition uPred_si_emp_valid_def {M : ucmra} (P : uPred M) : siProp :=
   {| siProp_holds n := P n ε |}.
 Solve Obligations with naive_solver eauto using uPred_mono.
-Definition uPred_si_unembed_aux : seal (@uPred_si_unembed_def). Proof. by eexists. Qed.
-Definition uPred_si_unembed := uPred_si_unembed_aux.(unseal).
-Global Arguments uPred_si_unembed {M}.
-Definition uPred_si_unembed_eq :
-  @uPred_si_unembed = @uPred_si_unembed_def := uPred_si_unembed_aux.(seal_eq).
+Definition uPred_si_emp_valid_aux : seal (@uPred_si_emp_valid_def). Proof. by eexists. Qed.
+Definition uPred_si_emp_valid := uPred_si_emp_valid_aux.(unseal).
+Global Arguments uPred_si_emp_valid {M}.
+Definition uPred_si_emp_valid_eq :
+  @uPred_si_emp_valid = @uPred_si_emp_valid_def := uPred_si_emp_valid_aux.(seal_eq).
 
 (* FIXME: validity should be defined as an siProp, and uPred_cmra_valid should
   be defined as an embedding of that into uPred. *)
@@ -450,7 +450,7 @@ Definition unseal_eqs :=
   (uPred_pure_eq, uPred_and_eq, uPred_or_eq, uPred_impl_eq, uPred_forall_eq,
   uPred_exist_eq, uPred_internal_eq_eq, uPred_sep_eq, uPred_wand_eq,
   uPred_plainly_eq, uPred_persistently_eq, uPred_later_eq, uPred_ownM_eq,
-  uPred_si_embed_eq, uPred_si_unembed_eq,
+  uPred_si_embed_eq, uPred_si_emp_valid_eq,
   uPred_cmra_valid_eq, @uPred_bupd_eq).
 Ltac unseal :=
   rewrite !unseal_eqs /=.
@@ -890,7 +890,6 @@ Proof.
 Qed.
 
 (** Embedding of siProp *)
-(* Contribution by BedRock Systems. *)
 Local Instance si_embed_mono :
   Proper ((⊢@{siPropI}) ==> (⊢)) (@uPred_si_embed M).
 Proof. intros ?? Hm. unseal. split => ??? /=. by apply Hm. Qed.
@@ -898,7 +897,7 @@ Local Instance si_embed_ne : NonExpansive (@uPred_si_embed M).
 Proof. intros ??? He. unseal. split => ???? /=. by apply He. Qed.
 Local Instance si_embed_proper : Proper ((≡) ==> (≡)) (@uPred_si_embed M).
 Proof. apply ne_proper, _. Qed.
-Local Instance si_unembed_ne : NonExpansive (@uPred_si_unembed M).
+Local Instance si_emp_valid_ne : NonExpansive (@uPred_si_emp_valid M).
 Proof.
   intros ??? He. unseal. split => ??. apply He; [done|apply ucmra_unit_validN].
 Qed.
@@ -914,7 +913,7 @@ Local Ltac unseal_embed :=
           /bi_persistently /= /siProp_persistently
     ; unseal.
 
-Lemma si_embed_unembed (P : siProp) : @uPred_si_unembed M (uPred_si_embed P) ≡ P.
+Lemma si_embed_si_emp_valid (P : siProp) : @uPred_si_emp_valid M (uPred_si_embed P) ≡ P.
 Proof. unseal. by constructor. Qed.
 Lemma si_embed_emp_valid_inj (P : siProp) : (True ⊢ ⎡ P ⎤) → ⊢@{siPropI} P.
 Proof.

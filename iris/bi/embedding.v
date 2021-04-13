@@ -313,7 +313,6 @@ End embed.
 
 (** Constructs an embedding of [PROP1] into [PROP3] by combining the embeddings
   of [PROP1] into [PROP2] and [PROP2] into [PROP3]. *)
-(* Contribution by BedRock Systems. *)
 (* Note that declaring these instances globally can make TC search ambiguous or
   diverging. These are only defined so that a user can conveniently use them to
   manually combine embeddings. *)

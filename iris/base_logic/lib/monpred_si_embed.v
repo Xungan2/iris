@@ -3,8 +3,9 @@ From iris.bi Require Import monpred embedding.
 From iris.base_logic Require Import bi.
 From iris.prelude Require Import options.
 
-(** Embeding of siProp in monPred *)
-(* Contribution by BedRock Systems. *)
+(** Embeding of [siProp] in [monPred] over [uPred]. *)
+(** This is simply instantiating the embedding chain of [siProp] into [uPred]
+  and then [monPred]. *)
 Section si_monPred.
   Context {I : biIndex} {M : ucmra}.
 

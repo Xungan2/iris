@@ -255,10 +255,9 @@ Ltac unseal := (* Coq unfold is used to circumvent bug #5699 in rewrite /foo *)
 End uPred.
 
 (** Embedding of siProp into uPredI *)
-(* Contribution by BedRock Systems. *)
 Global Instance uPred_siProp_embed M : Embed siPropI (uPredI M) := uPred_si_embed.
 
-Local Existing Instance si_unembed_ne.
+Local Existing Instance si_emp_valid_ne.
 
 Lemma uPred_siProp_embedding_mixin M : BiEmbedMixin siPropI (uPredI M) embed.
 Proof.
@@ -267,8 +266,8 @@ Proof.
   - exact : si_embed_mono.
   - exact : si_embed_emp_valid_inj.
   - intros PROP' IN P Q.
-    rewrite -{2}(si_embed_unembed Q) -{2}(si_embed_unembed P).
-    apply (f_equivI uPred_si_unembed).
+    rewrite -{2}(si_embed_si_emp_valid Q) -{2}(si_embed_si_emp_valid P).
+    apply (f_equivI uPred_si_emp_valid).
   - exact : si_embed_emp.
   - exact : si_embed_impl.
   - exact : si_embed_forall.
