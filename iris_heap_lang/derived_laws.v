@@ -15,7 +15,7 @@ From iris.prelude Require Import options.
 with lists of values. *)
 
 Definition array `{!heapG Σ} (l : loc) (dq : dfrac) (vs : list val) : iProp Σ :=
-  ([∗ list] i ↦ v ∈ vs, (l +ₗ i) ↦{dq} v)%I.
+  ([∗ list] i ↦ v ∈ vs, (l +ₗ Z.of_nat i) ↦{dq} v)%I.
 
 (** FIXME: Refactor these notations using custom entries once Coq bug #13654
 has been fixed. *)
@@ -56,7 +56,7 @@ Lemma array_singleton l dq v : l ↦∗{dq} [v] ⊣⊢ l ↦{dq} v.
 Proof. by rewrite /array /= right_id loc_add_0. Qed.
 
 Lemma array_app l dq vs ws :
-  l ↦∗{dq} (vs ++ ws) ⊣⊢ l ↦∗{dq} vs ∗ (l +ₗ length vs) ↦∗{dq} ws.
+  l ↦∗{dq} (vs ++ ws) ⊣⊢ l ↦∗{dq} vs ∗ (l +ₗ Z.of_nat (length vs)) ↦∗{dq} ws.
 Proof.
   rewrite /array big_sepL_app.
   setoid_rewrite Nat2Z.inj_add.
@@ -78,7 +78,9 @@ Proof. by rewrite /Frame array_cons. Qed.
 
 Lemma update_array l dq vs off v :
   vs !! off = Some v →
-  ⊢ l ↦∗{dq} vs -∗ ((l +ₗ off) ↦{dq} v ∗ ∀ v', (l +ₗ off) ↦{dq} v' -∗ l ↦∗{dq} <[off:=v']>vs).
+  l ↦∗{dq} vs -∗
+  ((l +ₗ Z.of_nat off) ↦{dq} v ∗
+    ∀ v', (l +ₗ Z.of_nat off) ↦{dq} v' -∗ l ↦∗{dq} <[off:=v']>vs).
 Proof.
   iIntros (Hlookup) "Hl".
   rewrite -[X in (l ↦∗{_} X)%I](take_drop_middle _ off v); last done.
@@ -97,7 +99,7 @@ Qed.
 
 (** * Rules for allocation *)
 Lemma mapsto_seq_array l dq v n :
-  ([∗ list] i ∈ seq 0 n, (l +ₗ (i : nat)) ↦{dq} v) -∗
+  ([∗ list] i ∈ seq 0 n, (l +ₗ (Z.of_nat i)) ↦{dq} v) -∗
   l ↦∗{dq} replicate n v.
 Proof.
   rewrite /array. iInduction n as [|n'] "IH" forall (l); simpl.
@@ -111,7 +113,7 @@ Lemma twp_allocN s E v n :
   (0 < n)%Z →
   [[{ True }]] AllocN (Val $ LitV $ LitInt $ n) (Val v) @ s; E
   [[{ l, RET LitV (LitLoc l); l ↦∗ replicate (Z.to_nat n) v ∗
-         [∗ list] i ∈ seq 0 (Z.to_nat n), meta_token (l +ₗ (i : nat)) ⊤ }]].
+         [∗ list] i ∈ seq 0 (Z.to_nat n), meta_token (l +ₗ (Z.of_nat i)) ⊤ }]].
 Proof.
   iIntros (Hzs Φ) "_ HΦ". iApply twp_allocN_seq; [done..|].
   iIntros (l) "Hlm". iApply "HΦ".
@@ -122,7 +124,7 @@ Lemma wp_allocN s E v n :
   (0 < n)%Z →
   {{{ True }}} AllocN (Val $ LitV $ LitInt $ n) (Val v) @ s; E
   {{{ l, RET LitV (LitLoc l); l ↦∗ replicate (Z.to_nat n) v ∗
-         [∗ list] i ∈ seq 0 (Z.to_nat n), meta_token (l +ₗ (i : nat)) ⊤ }}}.
+         [∗ list] i ∈ seq 0 (Z.to_nat n), meta_token (l +ₗ (Z.of_nat i)) ⊤ }}}.
 Proof.
   iIntros (? Φ) "_ HΦ". iApply (twp_wp_step with "HΦ").
   iApply twp_allocN; [auto..|]; iIntros (l) "H HΦ". by iApply "HΦ".
@@ -133,7 +135,7 @@ Lemma twp_allocN_vec s E v n :
   [[{ True }]]
     AllocN #n v @ s ; E
   [[{ l, RET #l; l ↦∗ vreplicate (Z.to_nat n) v ∗
-         [∗ list] i ∈ seq 0 (Z.to_nat n), meta_token (l +ₗ (i : nat)) ⊤ }]].
+         [∗ list] i ∈ seq 0 (Z.to_nat n), meta_token (l +ₗ (Z.of_nat i)) ⊤ }]].
 Proof.
   iIntros (Hzs Φ) "_ HΦ". iApply twp_allocN; [ lia | done | .. ].
   iIntros (l) "[Hl Hm]". iApply "HΦ". rewrite vec_to_list_replicate. iFrame.
@@ -143,7 +145,7 @@ Lemma wp_allocN_vec s E v n :
   {{{ True }}}
     AllocN #n v @ s ; E
   {{{ l, RET #l; l ↦∗ vreplicate (Z.to_nat n) v ∗
-         [∗ list] i ∈ seq 0 (Z.to_nat n), meta_token (l +ₗ (i : nat)) ⊤ }}}.
+         [∗ list] i ∈ seq 0 (Z.to_nat n), meta_token (l +ₗ (Z.of_nat i)) ⊤ }}}.
 Proof.
   iIntros (? Φ) "_ HΦ". iApply (twp_wp_step with "HΦ").
   iApply twp_allocN_vec; [auto..|]; iIntros (l) "H HΦ". by iApply "HΦ".
@@ -152,7 +154,7 @@ Qed.
 (** * Rules for accessing array elements *)
 Lemma twp_load_offset s E l dq off vs v :
   vs !! off = Some v →
-  [[{ l ↦∗{dq} vs }]] ! #(l +ₗ off) @ s; E [[{ RET v; l ↦∗{dq} vs }]].
+  [[{ l ↦∗{dq} vs }]] ! #(l +ₗ Z.of_nat off) @ s; E [[{ RET v; l ↦∗{dq} vs }]].
 Proof.
   iIntros (Hlookup Φ) "Hl HΦ".
   iDestruct (update_array l _ _ _ _ Hlookup with "Hl") as "[Hl1 Hl2]".
@@ -162,22 +164,22 @@ Proof.
 Qed.
 Lemma wp_load_offset s E l dq off vs v :
   vs !! off = Some v →
-  {{{ ▷ l ↦∗{dq} vs }}} ! #(l +ₗ off) @ s; E {{{ RET v; l ↦∗{dq} vs }}}.
+  {{{ ▷ l ↦∗{dq} vs }}} ! #(l +ₗ Z.of_nat off) @ s; E {{{ RET v; l ↦∗{dq} vs }}}.
 Proof.
   iIntros (? Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").
   iApply (twp_load_offset with "H"); [eauto..|]; iIntros "H HΦ". by iApply "HΦ".
 Qed.
 
 Lemma twp_load_offset_vec s E l dq sz (off : fin sz) (vs : vec val sz) :
-  [[{ l ↦∗{dq} vs }]] ! #(l +ₗ off) @ s; E [[{ RET vs !!! off; l ↦∗{dq} vs }]].
+  [[{ l ↦∗{dq} vs }]] ! #(l +ₗ Z.of_nat off) @ s; E [[{ RET vs !!! off; l ↦∗{dq} vs }]].
 Proof. apply twp_load_offset. by apply vlookup_lookup. Qed.
 Lemma wp_load_offset_vec s E l dq sz (off : fin sz) (vs : vec val sz) :
-  {{{ ▷ l ↦∗{dq} vs }}} ! #(l +ₗ off) @ s; E {{{ RET vs !!! off; l ↦∗{dq} vs }}}.
+  {{{ ▷ l ↦∗{dq} vs }}} ! #(l +ₗ Z.of_nat off) @ s; E {{{ RET vs !!! off; l ↦∗{dq} vs }}}.
 Proof. apply wp_load_offset. by apply vlookup_lookup. Qed.
 
 Lemma twp_store_offset s E l off vs v :
   is_Some (vs !! off) →
-  [[{ l ↦∗ vs }]] #(l +ₗ off) <- v @ s; E [[{ RET #(); l ↦∗ <[off:=v]> vs }]].
+  [[{ l ↦∗ vs }]] #(l +ₗ Z.of_nat off) <- v @ s; E [[{ RET #(); l ↦∗ <[off:=v]> vs }]].
 Proof.
   iIntros ([w Hlookup] Φ) "Hl HΦ".
   iDestruct (update_array l _ _ _ _ Hlookup with "Hl") as "[Hl1 Hl2]".
@@ -186,20 +188,20 @@ Proof.
 Qed.
 Lemma wp_store_offset s E l off vs v :
   is_Some (vs !! off) →
-  {{{ ▷ l ↦∗ vs }}} #(l +ₗ off) <- v @ s; E {{{ RET #(); l ↦∗ <[off:=v]> vs }}}.
+  {{{ ▷ l ↦∗ vs }}} #(l +ₗ Z.of_nat off) <- v @ s; E {{{ RET #(); l ↦∗ <[off:=v]> vs }}}.
 Proof.
   iIntros (? Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").
   iApply (twp_store_offset with "H"); [eauto..|]; iIntros "H HΦ". by iApply "HΦ".
 Qed.
 
 Lemma twp_store_offset_vec s E l sz (off : fin sz) (vs : vec val sz) v :
-  [[{ l ↦∗ vs }]] #(l +ₗ off) <- v @ s; E [[{ RET #(); l ↦∗ vinsert off v vs }]].
+  [[{ l ↦∗ vs }]] #(l +ₗ Z.of_nat off) <- v @ s; E [[{ RET #(); l ↦∗ vinsert off v vs }]].
 Proof.
   setoid_rewrite vec_to_list_insert. apply twp_store_offset.
   eexists. by apply vlookup_lookup.
 Qed.
 Lemma wp_store_offset_vec s E l sz (off : fin sz) (vs : vec val sz) v :
-  {{{ ▷ l ↦∗ vs }}} #(l +ₗ off) <- v @ s; E {{{ RET #(); l ↦∗ vinsert off v vs }}}.
+  {{{ ▷ l ↦∗ vs }}} #(l +ₗ Z.of_nat off) <- v @ s; E {{{ RET #(); l ↦∗ vinsert off v vs }}}.
 Proof.
   iIntros (Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").
   iApply (twp_store_offset_vec with "H"); [eauto..|]; iIntros "H HΦ". by iApply "HΦ".
@@ -207,7 +209,7 @@ Qed.
 
 Lemma twp_xchg_offset s E l off vs v v' :
   vs !! off = Some v →
-  [[{ l ↦∗ vs }]] Xchg #(l +ₗ off) v' @ s; E [[{ RET v; l ↦∗ <[off:=v']> vs }]].
+  [[{ l ↦∗ vs }]] Xchg #(l +ₗ Z.of_nat off) v' @ s; E [[{ RET v; l ↦∗ <[off:=v']> vs }]].
 Proof.
   iIntros (Hlookup Φ) "Hl HΦ".
   iDestruct (update_array l _ _ _ _ Hlookup with "Hl") as "[Hl1 Hl2]".
@@ -216,20 +218,20 @@ Proof.
 Qed.
 Lemma wp_xchg_offset s E l off vs v v' :
   vs !! off = Some v →
-  {{{ ▷ l ↦∗ vs }}} Xchg #(l +ₗ off) v' @ s; E {{{ RET v; l ↦∗ <[off:=v']> vs }}}.
+  {{{ ▷ l ↦∗ vs }}} Xchg #(l +ₗ Z.of_nat off) v' @ s; E {{{ RET v; l ↦∗ <[off:=v']> vs }}}.
 Proof.
   iIntros (? Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").
   iApply (twp_xchg_offset with "H"); [eauto..|]; iIntros "H HΦ". by iApply "HΦ".
 Qed.
 
 Lemma twp_xchg_offset_vec s E l sz (off : fin sz) (vs : vec val sz) v :
-  [[{ l ↦∗ vs }]] Xchg #(l +ₗ off) v @ s; E [[{ RET (vs !!! off); l ↦∗ vinsert off v vs }]].
+  [[{ l ↦∗ vs }]] Xchg #(l +ₗ Z.of_nat off) v @ s; E [[{ RET (vs !!! off); l ↦∗ vinsert off v vs }]].
 Proof.
   setoid_rewrite vec_to_list_insert. apply twp_xchg_offset => //.
   by apply vlookup_lookup.
 Qed.
 Lemma wp_xchg_offset_vec s E l sz (off : fin sz) (vs : vec val sz) v :
-   {{{ ▷ l ↦∗ vs }}} Xchg #(l +ₗ off) v @ s; E {{{ RET (vs !!! off); l ↦∗ vinsert off v vs }}}.
+   {{{ ▷ l ↦∗ vs }}} Xchg #(l +ₗ Z.of_nat off) v @ s; E {{{ RET (vs !!! off); l ↦∗ vinsert off v vs }}}.
 Proof.
   iIntros (Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").
   iApply (twp_xchg_offset_vec with "H"); [eauto..|]; iIntros "H HΦ". by iApply "HΦ".
@@ -240,7 +242,7 @@ Lemma twp_cmpxchg_suc_offset s E l off vs v' v1 v2 :
   v' = v1 →
   vals_compare_safe v' v1 →
   [[{ l ↦∗ vs }]]
-    CmpXchg #(l +ₗ off) v1 v2 @ s; E
+    CmpXchg #(l +ₗ Z.of_nat off) v1 v2 @ s; E
   [[{ RET (v', #true); l ↦∗ <[off:=v2]> vs }]].
 Proof.
   iIntros (Hlookup ?? Φ) "Hl HΦ".
@@ -253,7 +255,7 @@ Lemma wp_cmpxchg_suc_offset s E l off vs v' v1 v2 :
   v' = v1 →
   vals_compare_safe v' v1 →
   {{{ ▷ l ↦∗ vs }}}
-    CmpXchg #(l +ₗ off) v1 v2 @ s; E
+    CmpXchg #(l +ₗ Z.of_nat off) v1 v2 @ s; E
   {{{ RET (v', #true); l ↦∗ <[off:=v2]> vs }}}.
 Proof.
   iIntros (??? Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").
@@ -264,7 +266,7 @@ Lemma twp_cmpxchg_suc_offset_vec s E l sz (off : fin sz) (vs : vec val sz) v1 v2
   vs !!! off = v1 →
   vals_compare_safe (vs !!! off) v1 →
   [[{ l ↦∗ vs }]]
-    CmpXchg #(l +ₗ off) v1 v2 @ s; E
+    CmpXchg #(l +ₗ Z.of_nat off) v1 v2 @ s; E
   [[{ RET (vs !!! off, #true); l ↦∗ vinsert off v2 vs }]].
 Proof.
   intros. setoid_rewrite vec_to_list_insert. eapply twp_cmpxchg_suc_offset=> //.
@@ -274,7 +276,7 @@ Lemma wp_cmpxchg_suc_offset_vec s E l sz (off : fin sz) (vs : vec val sz) v1 v2 
   vs !!! off = v1 →
   vals_compare_safe (vs !!! off) v1 →
   {{{ ▷ l ↦∗ vs }}}
-    CmpXchg #(l +ₗ off) v1 v2 @ s; E
+    CmpXchg #(l +ₗ Z.of_nat off) v1 v2 @ s; E
   {{{ RET (vs !!! off, #true); l ↦∗ vinsert off v2 vs }}}.
 Proof.
   iIntros (?? Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").
@@ -286,7 +288,7 @@ Lemma twp_cmpxchg_fail_offset s E l dq off vs v0 v1 v2 :
   v0 ≠ v1 →
   vals_compare_safe v0 v1 →
   [[{ l ↦∗{dq} vs }]]
-    CmpXchg #(l +ₗ off) v1 v2 @ s; E
+    CmpXchg #(l +ₗ Z.of_nat off) v1 v2 @ s; E
   [[{ RET (v0, #false); l ↦∗{dq} vs }]].
 Proof.
   iIntros (Hlookup HNEq Hcmp Φ) "Hl HΦ".
@@ -301,7 +303,7 @@ Lemma wp_cmpxchg_fail_offset s E l dq off vs v0 v1 v2 :
   v0 ≠ v1 →
   vals_compare_safe v0 v1 →
   {{{ ▷ l ↦∗{dq} vs }}}
-    CmpXchg #(l +ₗ off) v1 v2 @ s; E
+    CmpXchg #(l +ₗ Z.of_nat off) v1 v2 @ s; E
   {{{ RET (v0, #false); l ↦∗{dq} vs }}}.
 Proof.
   iIntros (??? Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").
@@ -312,20 +314,20 @@ Lemma twp_cmpxchg_fail_offset_vec s E l dq sz (off : fin sz) (vs : vec val sz) v
   vs !!! off ≠ v1 →
   vals_compare_safe (vs !!! off) v1 →
   [[{ l ↦∗{dq} vs }]]
-    CmpXchg #(l +ₗ off) v1 v2 @ s; E
+    CmpXchg #(l +ₗ Z.of_nat off) v1 v2 @ s; E
   [[{ RET (vs !!! off, #false); l ↦∗{dq} vs }]].
 Proof. intros. eapply twp_cmpxchg_fail_offset=> //. by apply vlookup_lookup. Qed.
 Lemma wp_cmpxchg_fail_offset_vec s E l dq sz (off : fin sz) (vs : vec val sz) v1 v2 :
   vs !!! off ≠ v1 →
   vals_compare_safe (vs !!! off) v1 →
   {{{ ▷ l ↦∗{dq} vs }}}
-    CmpXchg #(l +ₗ off) v1 v2 @ s; E
+    CmpXchg #(l +ₗ Z.of_nat off) v1 v2 @ s; E
   {{{ RET (vs !!! off, #false); l ↦∗{dq} vs }}}.
 Proof. intros. eapply wp_cmpxchg_fail_offset=> //. by apply vlookup_lookup. Qed.
 
 Lemma twp_faa_offset s E l off vs (i1 i2 : Z) :
   vs !! off = Some #i1 →
-  [[{ l ↦∗ vs }]] FAA #(l +ₗ off) #i2 @ s; E
+  [[{ l ↦∗ vs }]] FAA #(l +ₗ Z.of_nat off) #i2 @ s; E
   [[{ RET LitV (LitInt i1); l ↦∗ <[off:=#(i1 + i2)]> vs }]].
 Proof.
   iIntros (Hlookup Φ) "Hl HΦ".
@@ -335,7 +337,7 @@ Proof.
 Qed.
 Lemma wp_faa_offset s E l off vs (i1 i2 : Z) :
   vs !! off = Some #i1 →
-  {{{ ▷ l ↦∗ vs }}} FAA #(l +ₗ off) #i2 @ s; E
+  {{{ ▷ l ↦∗ vs }}} FAA #(l +ₗ Z.of_nat off) #i2 @ s; E
   {{{ RET LitV (LitInt i1); l ↦∗ <[off:=#(i1 + i2)]> vs }}}.
 Proof.
   iIntros (? Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").
@@ -344,7 +346,7 @@ Qed.
 
 Lemma twp_faa_offset_vec s E l sz (off : fin sz) (vs : vec val sz) (i1 i2 : Z) :
   vs !!! off = #i1 →
-  [[{ l ↦∗ vs }]] FAA #(l +ₗ off) #i2 @ s; E
+  [[{ l ↦∗ vs }]] FAA #(l +ₗ Z.of_nat off) #i2 @ s; E
   [[{ RET LitV (LitInt i1); l ↦∗ vinsert off #(i1 + i2) vs }]].
 Proof.
   intros. setoid_rewrite vec_to_list_insert. apply twp_faa_offset=> //.
@@ -352,7 +354,7 @@ Proof.
 Qed.
 Lemma wp_faa_offset_vec s E l sz (off : fin sz) (vs : vec val sz) (i1 i2 : Z) :
   vs !!! off = #i1 →
-  {{{ ▷ l ↦∗ vs }}} FAA #(l +ₗ off) #i2 @ s; E
+  {{{ ▷ l ↦∗ vs }}} FAA #(l +ₗ Z.of_nat off) #i2 @ s; E
   {{{ RET LitV (LitInt i1); l ↦∗ vinsert off #(i1 + i2) vs }}}.
 Proof.
   iIntros (? Φ) ">H HΦ". iApply (twp_wp_step with "HΦ").

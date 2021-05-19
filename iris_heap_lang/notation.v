@@ -7,6 +7,7 @@ Coercion LitInt : Z >-> base_lit.
 Coercion LitBool : bool >-> base_lit.
 Coercion LitLoc : loc >-> base_lit.
 Coercion LitProphecy : proph_id >-> base_lit.
+Coercion LitNat (n : nat) : base_lit := LitInt (Z.of_nat n).
 
 Coercion App : expr >-> Funclass.
 

@@ -53,7 +53,7 @@ Section proof.
   Context `{!heapG Σ}.
 
   Lemma twp_array_free s E l vs (n : Z) :
-    n = length vs →
+    n = Z.of_nat (length vs) →
     [[{ l ↦∗ vs }]] array_free #l #n @ s; E [[{ RET #(); True }]].
   Proof.
     iIntros (Hlen Φ) "Hl HΦ".
@@ -63,7 +63,7 @@ Section proof.
     wp_free. wp_pures. iApply ("IH" with "[] Hl"); eauto with lia.
   Qed.
   Lemma wp_array_free s E l vs (n : Z) :
-    n = length vs →
+    n = Z.of_nat (length vs) →
     {{{ l ↦∗ vs }}} array_free #l #n @ s; E {{{ RET #(); True }}}.
   Proof.
     iIntros (? Φ) "H HΦ". iApply (twp_wp_step with "HΦ").
@@ -132,12 +132,12 @@ Section proof.
     Local Lemma wp_array_init_loop stk E l i n k f  :
       n = Z.of_nat (i + k) →
       {{{
-        (l +ₗ i) ↦∗ replicate k #() ∗
-        [∗ list] j ∈ seq i k, WP f #(j : nat) @ stk; E {{ Q j }}
+        (l +ₗ Z.of_nat i) ↦∗ replicate k #() ∗
+        [∗ list] j ∈ seq i k, WP f #(Z.of_nat j) @ stk; E {{ Q j }}
       }}}
-        array_init_loop #l #i #n f @ stk; E
+        array_init_loop #l #(Z.of_nat i) #n f @ stk; E
       {{{ vs, RET #();
-        ⌜ length vs = k ⌝ ∗ (l +ₗ i) ↦∗ vs ∗ [∗ list] j↦v ∈ vs, Q (i + j) v
+        ⌜ length vs = k ⌝ ∗ (l +ₗ Z.of_nat i) ↦∗ vs ∗ [∗ list] j↦v ∈ vs, Q (i + j) v
       }}}.
     Proof.
       iIntros (Hn Φ) "[Hl Hf] HΦ".
@@ -159,12 +159,12 @@ Section proof.
     Local Lemma twp_array_init_loop stk E l i n k f  :
       n = Z.of_nat (i + k) →
       [[{
-        (l +ₗ i) ↦∗ replicate k #() ∗
-        [∗ list] j ∈ seq i k, WP f #(j : nat) @ stk; E [{ Q j }]
+        (l +ₗ Z.of_nat i) ↦∗ replicate k #() ∗
+        [∗ list] j ∈ seq i k, WP f #(Z.of_nat j) @ stk; E [{ Q j }]
       }]]
-        array_init_loop #l #i #n f @ stk; E
+        array_init_loop #l #(Z.of_nat i) #n f @ stk; E
       [[{ vs, RET #();
-        ⌜ length vs = k ⌝ ∗ (l +ₗ i) ↦∗ vs ∗ [∗ list] j↦v ∈ vs, Q (i + j) v
+        ⌜ length vs = k ⌝ ∗ (l +ₗ Z.of_nat i) ↦∗ vs ∗ [∗ list] j↦v ∈ vs, Q (i + j) v
       }]].
     Proof.
       iIntros (Hn Φ) "[Hl Hf] HΦ".
@@ -187,7 +187,7 @@ Section proof.
     Lemma wp_array_init stk E n f :
       (0 < n)%Z →
       {{{
-        [∗ list] i ∈ seq 0 (Z.to_nat n), WP f #(i : nat) @ stk; E {{ Q i }}
+        [∗ list] i ∈ seq 0 (Z.to_nat n), WP f #(Z.of_nat i) @ stk; E {{ Q i }}
       }}}
         array_init #n f @ stk; E
       {{{ l vs, RET #l;
@@ -206,7 +206,7 @@ Section proof.
     Lemma twp_array_init stk E n f :
       (0 < n)%Z →
       [[{
-        [∗ list] i ∈ seq 0 (Z.to_nat n), WP f #(i : nat) @ stk; E [{ Q i }]
+        [∗ list] i ∈ seq 0 (Z.to_nat n), WP f #(Z.of_nat i) @ stk; E [{ Q i }]
       }]]
         array_init #n f @ stk; E
       [[{ l vs, RET #l;
@@ -243,7 +243,7 @@ Section proof.
       (0 < n)%Z →
       {{{
         [∗ list] i ∈ seq 0 (Z.to_nat n),
-          WP f #(i : nat) @ stk; E {{ v, ∃ x, ⌜v = g x⌝ ∗ Q i x }}
+          WP f #(Z.of_nat i) @ stk; E {{ v, ∃ x, ⌜v = g x⌝ ∗ Q i x }}
       }}}
         array_init #n f @ stk; E
       {{{ l xs, RET #l;
@@ -259,7 +259,7 @@ Section proof.
       (0 < n)%Z →
       [[{
         [∗ list] i ∈ seq 0 (Z.to_nat n),
-          WP f #(i : nat) @ stk; E [{ v, ∃ x, ⌜v = g x⌝ ∗ Q i x }]
+          WP f #(Z.of_nat i) @ stk; E [{ v, ∃ x, ⌜v = g x⌝ ∗ Q i x }]
       }]]
         array_init #n f @ stk; E
       [[{ l xs, RET #l;

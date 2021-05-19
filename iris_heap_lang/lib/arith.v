@@ -26,7 +26,7 @@ Qed.
 Lemma minimum_spec_nat `{!heapG Σ} s E (Φ : val → iProp Σ) (m n : nat) :
   ▷ Φ #(m `min` n)%nat -∗
   WP minimum #m #n @ s;E {{ Φ }}.
-Proof. iIntros "HΦ". iApply minimum_spec. by rewrite Nat2Z.inj_min. Qed.
+Proof. iIntros "HΦ". iApply minimum_spec. by rewrite /LitNat Nat2Z.inj_min. Qed.
 
 Lemma maximum_spec `{!heapG Σ} s E (Φ : val → iProp Σ) (m n : Z) :
   ▷ Φ #(m `max` n) -∗
@@ -40,4 +40,4 @@ Qed.
 Lemma maximum_spec_nat `{!heapG Σ} s E (Φ : val → iProp Σ) (m n : nat) :
   ▷ Φ #(m `max` n)%nat -∗
   WP maximum #m #n @ s;E {{ Φ }}.
-Proof. iIntros "HΦ". iApply maximum_spec. by rewrite Nat2Z.inj_max. Qed.
+Proof. iIntros "HΦ". iApply maximum_spec. by rewrite /LitNat Nat2Z.inj_max. Qed.

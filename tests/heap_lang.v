@@ -135,12 +135,12 @@ Section tests.
   Lemma Id_wp (n : nat) : ⊢ WP Id #n {{ v, ⌜ v = #() ⌝ }}.
   Proof.
     iInduction n as [|n] "IH"; wp_rec; wp_pures; first done.
-    by replace (S n - 1)%Z with (n:Z) by lia.
+    by replace (Z.of_nat (S n) - 1)%Z with (Z.of_nat n) by lia.
   Qed.
   Lemma Id_twp (n : nat) : ⊢ WP Id #n [{ v, ⌜ v = #() ⌝ }].
   Proof.
     iInduction n as [|n] "IH"; wp_rec; wp_pures; first done.
-    by replace (S n - 1)%Z with (n:Z) by lia.
+    by replace (Z.of_nat (S n) - 1)%Z with (Z.of_nat n) by lia.
   Qed.
 
   (* Make sure [wp_bind] works even when it changes nothing. *)
@@ -353,7 +353,9 @@ Section mapsto_tests.
   Proof. iIntros (Φ) "Hl HΦ". wp_load. by iApply "HΦ". Qed.
 
   Lemma persistent_mapsto_load l (n : nat) :
-    {{{ l ↦ #n }}} Store #l (! #l + #5) ;; ! #l {{{ RET #(n + 5); l ↦□ #(n + 5) }}}.
+    {{{ l ↦ #n }}}
+      Store #l (! #l + #5) ;; ! #l
+    {{{ RET #(Z.of_nat n + 5); l ↦□ #(Z.of_nat n + 5) }}}.
   Proof.
     iIntros (Φ) "Hl HΦ".
     wp_load. wp_store.

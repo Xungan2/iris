@@ -131,7 +131,7 @@ Section proof.
       rewrite -(set_seq_S_end_union_L 0).
       wp_cmpxchg_suc. iModIntro. iSplitL "Hlo' Hln' Haown Hauth".
       { iNext. iExists o', (S n).
-        rewrite Nat2Z.inj_succ -Z.add_1_r. by iFrame. }
+        rewrite /LitNat Nat2Z.inj_succ -Z.add_1_r. by iFrame. }
       wp_pures.
       iApply (wait_loop_spec γ (#lo, #ln) with "[-HΦ]").
       + iFrame. rewrite /is_lock; eauto 10.
@@ -166,7 +166,7 @@ Section proof.
       by apply option_local_update, (exclusive_local_update _ (Excl (S o))). }
     iModIntro. iSplitR "HΦ"; last by iApply "HΦ".
     iIntros "!> !>". iExists (S o), n'.
-    rewrite Nat2Z.inj_succ -Z.add_1_r. iFrame. iLeft. by iFrame.
+    rewrite /LitNat Nat2Z.inj_succ -Z.add_1_r. iFrame. iLeft. by iFrame.
   Qed.
 End proof.
 

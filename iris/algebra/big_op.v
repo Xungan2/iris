@@ -185,10 +185,10 @@ Section list.
   Proof. intros f f' Hf l ? <-. apply big_opL_proper; intros; apply Hf. Qed.
 
   Lemma big_opL_consZ_l (f : Z → A → M) x l :
-    ([^o list] k↦y ∈ x :: l, f k y) = f 0 x `o` [^o list] k↦y ∈ l, f (1 + k)%Z y.
+    ([^o list] k↦y ∈ x :: l, f (Z.of_nat k) y) = f 0%Z x `o` [^o list] k↦y ∈ l, f (1 + Z.of_nat k)%Z y.
   Proof. rewrite big_opL_cons. auto using big_opL_ext with f_equal lia. Qed.
   Lemma big_opL_consZ_r (f : Z → A → M) x l :
-    ([^o list] k↦y ∈ x :: l, f k y) = f 0 x `o` [^o list] k↦y ∈ l, f (k + 1)%Z y.
+    ([^o list] k↦y ∈ x :: l, f (Z.of_nat k) y) = f 0%Z x `o` [^o list] k↦y ∈ l, f (Z.of_nat k + 1)%Z y.
   Proof. rewrite big_opL_cons. auto using big_opL_ext with f_equal lia. Qed.
 
   Lemma big_opL_fmap {B} (h : A → B) (f : nat → B → M) l :
