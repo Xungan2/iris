@@ -1,5 +1,6 @@
 From stdpp Require Import finite.
 From iris.algebra Require Export cmra updates.
+From iris.si_logic Require Import siprop.
 From iris.bi Require Import notation.
 From iris.prelude Require Import options.
 
@@ -251,16 +252,28 @@ Inductive uPred_entails {M} (P Q : uPred M) : Prop :=
   { uPred_in_entails : ∀ n x, ✓{n} x → P n x → Q n x }.
 Global Hint Resolve uPred_mono : uPred_def.
 
-(** logical connectives *)
-Program Definition uPred_pure_def {M} (φ : Prop) : uPred M :=
-  {| uPred_holds n x := φ |}.
-Solve Obligations with done.
-Definition uPred_pure_aux : seal (@uPred_pure_def). Proof. by eexists. Qed.
-Definition uPred_pure := uPred_pure_aux.(unseal).
-Global Arguments uPred_pure {M}.
-Definition uPred_pure_eq :
-  @uPred_pure = @uPred_pure_def := uPred_pure_aux.(seal_eq).
+(** Embeding of siProp *)
+(* Locally break the abstraction of siProp. *)
+Local Coercion siProp_holds : siProp >-> Funclass.
+Program Definition uPred_si_embed_def {M : ucmra} (P : siProp) : uPred M :=
+  {| uPred_holds n x := P n |}.
+Solve Obligations with naive_solver eauto using siProp_closed.
+Definition uPred_si_embed_aux : seal (@uPred_si_embed_def). Proof. by eexists. Qed.
+Definition uPred_si_embed := uPred_si_embed_aux.(unseal).
+Global Arguments uPred_si_embed {M}.
+Definition uPred_si_embed_eq :
+  @uPred_si_embed = @uPred_si_embed_def := uPred_si_embed_aux.(seal_eq).
 
+Program Definition uPred_si_emp_valid_def {M : ucmra} (P : uPred M) : siProp :=
+  {| siProp_holds n := P n ε |}.
+Solve Obligations with naive_solver eauto using uPred_mono.
+Definition uPred_si_emp_valid_aux : seal (@uPred_si_emp_valid_def). Proof. by eexists. Qed.
+Definition uPred_si_emp_valid := uPred_si_emp_valid_aux.(unseal).
+Global Arguments uPred_si_emp_valid {M}.
+Definition uPred_si_emp_valid_eq :
+  @uPred_si_emp_valid = @uPred_si_emp_valid_def := uPred_si_emp_valid_aux.(seal_eq).
+
+(** logical connectives *)
 Program Definition uPred_and_def {M} (P Q : uPred M) : uPred M :=
   {| uPred_holds n x := P n x ∧ Q n x |}.
 Solve Obligations with naive_solver eauto 2 with uPred_def.
@@ -308,15 +321,6 @@ Definition uPred_exist := uPred_exist_aux.(unseal).
 Global Arguments uPred_exist {M A}.
 Definition uPred_exist_eq: @uPred_exist = @uPred_exist_def := uPred_exist_aux.(seal_eq).
 
-Program Definition uPred_internal_eq_def {M} {A : ofe} (a1 a2 : A) : uPred M :=
-  {| uPred_holds n x := a1 ≡{n}≡ a2 |}.
-Solve Obligations with naive_solver eauto 2 using dist_le.
-Definition uPred_internal_eq_aux : seal (@uPred_internal_eq_def). Proof. by eexists. Qed.
-Definition uPred_internal_eq := uPred_internal_eq_aux.(unseal).
-Global Arguments uPred_internal_eq {M A}.
-Definition uPred_internal_eq_eq:
-  @uPred_internal_eq = @uPred_internal_eq_def := uPred_internal_eq_aux.(seal_eq).
-
 Program Definition uPred_sep_def {M} (P Q : uPred M) : uPred M :=
   {| uPred_holds n x := ∃ x1 x2, x ≡{n}≡ x1 ⋅ x2 ∧ P n x1 ∧ Q n x2 |}.
 Next Obligation.
@@ -342,18 +346,6 @@ Definition uPred_wand := uPred_wand_aux.(unseal).
 Global Arguments uPred_wand {M}.
 Definition uPred_wand_eq :
   @uPred_wand = @uPred_wand_def := uPred_wand_aux.(seal_eq).
-
-(* Equivalently, this could be `∀ y, P n y`.  That's closer to the intuition
-   of "embedding the step-indexed logic in Iris", but the two are equivalent
-   because Iris is afine.  The following is easier to work with. *)
-Program Definition uPred_plainly_def {M} (P : uPred M) : uPred M :=
-  {| uPred_holds n x := P n ε |}.
-Solve Obligations with naive_solver eauto using uPred_mono, ucmra_unit_validN.
-Definition uPred_plainly_aux : seal (@uPred_plainly_def). Proof. by eexists. Qed.
-Definition uPred_plainly := uPred_plainly_aux.(unseal).
-Global Arguments uPred_plainly {M}.
-Definition uPred_plainly_eq :
-  @uPred_plainly = @uPred_plainly_def := uPred_plainly_aux.(seal_eq).
 
 Program Definition uPred_persistently_def {M} (P : uPred M) : uPred M :=
   {| uPred_holds n x := P n (core x) |}.
@@ -420,9 +412,10 @@ Notation "✓ x" := (uPred_cmra_valid x) (at level 20) : bi_scope.
     connectives. *)
 Module uPred_primitive.
 Definition unseal_eqs :=
-  (uPred_pure_eq, uPred_and_eq, uPred_or_eq, uPred_impl_eq, uPred_forall_eq,
-  uPred_exist_eq, uPred_internal_eq_eq, uPred_sep_eq, uPred_wand_eq,
-  uPred_plainly_eq, uPred_persistently_eq, uPred_later_eq, uPred_ownM_eq,
+  (uPred_si_embed_eq, uPred_si_emp_valid_eq,
+  uPred_and_eq, uPred_or_eq, uPred_impl_eq, uPred_forall_eq,
+  uPred_exist_eq, uPred_sep_eq, uPred_wand_eq,
+  uPred_persistently_eq, uPred_later_eq, uPred_ownM_eq,
   uPred_cmra_valid_eq, @uPred_bupd_eq).
 Ltac unseal :=
   rewrite !unseal_eqs /=.
@@ -440,9 +433,6 @@ Notation "(⊢)" := (@uPred_entails M) (only parsing) : stdpp_scope.
 Notation "P ⊣⊢ Q" := (@uPred_equiv M P%I Q%I) : stdpp_scope.
 Notation "(⊣⊢)" := (@uPred_equiv M) (only parsing) : stdpp_scope.
 
-Notation "'True'" := (uPred_pure True) : bi_scope.
-Notation "'False'" := (uPred_pure False) : bi_scope.
-Notation "'⌜' φ '⌝'" := (uPred_pure φ%type%stdpp) : bi_scope.
 Infix "∧" := uPred_and : bi_scope.
 Infix "∨" := uPred_or : bi_scope.
 Infix "→" := uPred_impl : bi_scope.
@@ -453,8 +443,6 @@ Notation "∃ x .. y , P" :=
 Infix "∗" := uPred_sep : bi_scope.
 Infix "-∗" := uPred_wand : bi_scope.
 Notation "□ P" := (uPred_persistently P) : bi_scope.
-Notation "■ P" := (uPred_plainly P) : bi_scope.
-Notation "x ≡ y" := (uPred_internal_eq x y) : bi_scope.
 Notation "▷ P" := (uPred_later P) : bi_scope.
 Notation "|==> P" := (uPred_bupd P) : bi_scope.
 
@@ -480,10 +468,192 @@ Proof.
   eapply uPred_holds_ne, Hlim, HP; rewrite ?conv_compl; eauto.
 Qed.
 
-(** Non-expansiveness and setoid morphisms *)
-Lemma pure_ne n : Proper (iff ==> dist n) (@uPred_pure M).
-Proof. intros φ1 φ2 Hφ. by unseal; split=> -[|m] ?; try apply Hφ. Qed.
+(* Embedding *)
+Lemma embed_mono :
+  Proper (siProp_entails ==> uPred_entails) (@uPred_si_embed M).
+Proof. intros ?? Hm. unseal. split => ??? /=. by apply Hm. Qed.
+Lemma embed_ne :
+  NonExpansive (@uPred_si_embed M).
+Proof. intros ??? He. unseal. split => ???? /=. by apply He. Qed.
+Lemma embed_proper :
+  Proper ((≡) ==> (≡)) (@uPred_si_embed M).
+Proof. apply ne_proper, embed_ne. Qed.
 
+Lemma emp_valid_mono :
+  Proper (uPred_entails ==> siProp_entails) (@uPred_si_emp_valid M).
+Proof. intros ?? Hm. unseal. split => ?? /=. apply Hm; [apply ucmra_unit_validN|done]. Qed.
+Lemma emp_valid_ne :
+  NonExpansive (@uPred_si_emp_valid M).
+Proof. intros ??? He. unseal. split => ??. apply He; [done|apply ucmra_unit_validN]. Qed.
+Lemma emp_valid_proper :
+  Proper ((≡) ==> (≡)) (@uPred_si_emp_valid M).
+Proof. apply ne_proper, emp_valid_ne. Qed.
+
+Local Existing Instance entails_po.
+Local Arguments siProp_holds !_ _ /.
+Local Ltac unseal_embed := unseal; siProp_primitive.unseal.
+Local Notation "⎡ P ⎤" := (@uPred_si_embed M (P : siProp)) : stdpp_scope.
+Local Notation "⎣ P ⎦" := (uPred_si_emp_valid (P : uPred M)) : stdpp_scope.
+
+Notation "P ⊢ Q" := (siProp_entails P Q)
+  (at level 99, Q at level 200, right associativity) : siProp_scope.
+Notation "'True'" := (siProp_pure True) : siProp_scope.
+Notation "'False'" := (siProp_pure False) : siProp_scope.
+Notation "'⌜' φ '⌝'" := (siProp_pure φ%type%stdpp) : siProp_scope.
+Infix "∧" := siProp_and : siProp_scope.
+Infix "∨" := siProp_or : siProp_scope.
+Infix "→" := siProp_impl : siProp_scope.
+Notation "∀ x .. y , P" := (siProp_forall (λ x, .. (siProp_forall (λ y, P%SI)) ..)) : siProp_scope.
+Notation "∃ x .. y , P" := (siProp_exist (λ x, .. (siProp_exist (λ y, P%SI)) ..)) : siProp_scope.
+Notation "x ≡ y" := (siProp_internal_eq x y) : siProp_scope.
+Notation "▷ P" := (siProp_later P) (at level 20, right associativity) : siProp_scope.
+
+Lemma emp_valid_embed (P : siProp) :
+  ⎣ ⎡ P ⎤ ⎦ ≡ P.
+Proof. by unseal. Qed.
+
+Lemma embed_emp_valid (P : uPred M) :
+  ⎡ ⎣ P ⎦ ⎤ ⊢ P.
+Proof. unseal. constructor => ????. by eapply uPred_mono; [|apply ucmra_unit_leastN|eauto]. Qed.
+
+Lemma entails_embed_l (P : uPred M) (Q : siProp) :
+  (True ⊢ Q)%SI → P ⊢ ⎡ Q ⎤.
+Proof. unseal_embed. intros [HQ]. constructor => ????. by apply HQ. Qed.
+
+Lemma entails_embed_r (P : siProp) (Q : uPred M) :
+  (P ⊢ ⎣ Q ⎦)%SI → ⎡ P ⎤ ⊢ Q.
+Proof. intros ?. etrans; [|apply embed_emp_valid]. by apply embed_mono. Qed.
+
+Lemma entails_emp_valid_inj (P : siProp) (Q : uPred M) :
+  (⎡ P ⎤ ⊢ Q) → (P ⊢ ⎣ Q ⎦)%SI.
+Proof.
+  unseal. intros [HP]. constructor => ??.
+  apply (HP _ ε); [apply ucmra_unit_validN|done].
+Qed.
+
+Lemma embed_sep_1 (P : uPred M) :
+  P ⊢ ⎡ True%SI ⎤ ∗ P.
+Proof.
+  unseal_embed. constructor. intros n x ??.
+  exists (core x), x. by rewrite cmra_core_l.
+Qed.
+
+Lemma embed_sep_2 (P : siProp) (Q : uPred M) :
+  ⎡ P ⎤ ∗ Q ⊢ Q.
+Proof.
+  unseal. constructor. intros n x ? (x1&x2&?&_&?); ofe_subst;
+  eauto using uPred_mono, cmra_includedN_r.
+Qed.
+
+(* Embedding interactions with other connectives *)
+Lemma embed_and (P Q : siProp) : (⎡ P ⎤ ∧ ⎡ Q ⎤) ⊣⊢ ⎡ P ∧ Q ⎤%SI.
+Proof. by unseal_embed. Qed.
+
+Lemma embed_or (P Q : siProp) : (⎡ P ⎤ ∨ ⎡ Q ⎤) ⊣⊢ ⎡ P ∨ Q ⎤%SI.
+Proof. by unseal_embed. Qed.
+
+Lemma embed_impl (P Q : siProp) : (⎡ P ⎤ → ⎡ Q ⎤) ⊣⊢ ⎡ P → Q ⎤%SI.
+Proof.
+  unseal_embed.
+  constructor => ???. split.
+  - intros PQ ??. eapply PQ; [done..|by eapply cmra_validN_le].
+  - intros PQ ?????. by eapply PQ.
+Qed.
+
+Lemma embed_sep (P Q : siProp) : (⎡ P ⎤ ∗ ⎡ Q ⎤) ⊣⊢ ⎡ P ∧ Q ⎤%SI.
+Proof.
+  constructor => ???. unseal_embed. split.
+  + intros (?&?&?&?&?). split; auto.
+  + intros []. exists ε. eexists. by rewrite left_id.
+Qed.
+
+Lemma embed_wand (P Q : siProp) : (⎡ P ⎤ -∗ ⎡ Q ⎤) ⊢ ⎡ P → Q ⎤%SI.
+Proof.
+  unseal_embed.
+  constructor => ???. intros PQ ??.
+  apply (PQ _ ε); [done|rewrite right_id; by eapply cmra_validN_le].
+Qed.
+
+Lemma embed_forall (A : Type) (Φ : A → siProp) :
+  (∀ x : A, ⎡ Φ x ⎤) ⊣⊢ ⎡ ∀ x : A, Φ x ⎤%SI.
+Proof. by unseal_embed. Qed.
+
+Lemma embed_exist (A : Type) (Φ : A → siProp) :
+  (∃ x : A, ⎡ Φ x ⎤) ⊣⊢ ⎡ ∃ x : A, Φ x ⎤%SI.
+Proof. by unseal_embed. Qed.
+
+Lemma embed_later (P : siProp) : ▷ ⎡ P ⎤ ⊣⊢ ⎡ ▷ P ⎤%SI.
+Proof. by unseal_embed. Qed.
+
+Lemma embed_persistently (P : siProp) : □ ⎡ P ⎤ ⊣⊢ ⎡ P ⎤.
+Proof. by unseal. Qed.
+
+Lemma persistently_impl_embed (P : siProp) Q : (⎡ P ⎤ → □ Q) ⊢ □ (⎡ P ⎤ → Q).
+Proof.
+  unseal; split=> /= n x ? HPQ n' x' ????.
+  eapply uPred_mono with n' (core x)=>//; [|by apply cmra_included_includedN].
+  apply (HPQ n' x); eauto using cmra_validN_le.
+Qed.
+
+Lemma emp_valid_and P Q :
+  siProp_equiv ⎣ P ∧ Q ⎦%I (⎣ P ⎦ ∧ ⎣ Q ⎦)%SI.
+Proof. by unseal_embed. Qed.
+
+Lemma emp_valid_or P Q :
+  siProp_equiv ⎣ P ∨ Q ⎦%I (⎣ P ⎦ ∨ ⎣ Q ⎦)%SI.
+Proof. by unseal_embed. Qed.
+
+Lemma emp_valid_impl P Q :
+  (⎣ P → Q ⎦%I ⊢ ⎣ P ⎦ → ⎣ Q ⎦)%SI.
+Proof.
+  unseal_embed. constructor => n /= HP n' ?. apply HP; [done..|apply ucmra_unit_validN].
+Qed.
+
+Lemma emp_valid_impl_embed_l (P : siProp) Q :
+  ((P → ⎣ Q ⎦) ⊢ ⎣ ⎡ P ⎤ → Q ⎦%I)%SI .
+Proof.
+  unseal_embed. constructor => n /= HP n' ?????.
+  eapply uPred_mono; [apply HP|..]; eauto. apply ucmra_unit_leastN.
+Qed.
+
+Lemma emp_valid_sep P Q :
+  siProp_equiv ⎣ P ∗ Q ⎦%I (⎣ P ⎦ ∧ ⎣ Q ⎦)%SI.
+Proof.
+  unseal_embed. constructor => n /=. split.
+  - intros (?&?&Eqε&?&?). split; eapply uPred_mono; eauto; rewrite Eqε.
+    + apply cmra_includedN_l. + apply cmra_includedN_r.
+  - intros []. exists ε, ε. by rewrite left_id.
+Qed.
+
+Lemma emp_valid_wand P Q :
+  (⎣ P -∗ Q ⎦%I ⊢ ⎣ P ⎦ → ⎣ Q ⎦)%SI.
+Proof.
+  unseal_embed. constructor => n /= HP n' ?.
+  specialize (HP n' ε). revert HP. rewrite left_id => HP.
+  apply HP; [done..|apply ucmra_unit_validN].
+Qed.
+
+Lemma emp_valid_forall (A : Type) (Φ : A → uPred M) :
+  siProp_equiv (∀ x : A, ⎣ Φ x ⎦)%SI ⎣ (∀ x : A, Φ x)%I ⎦.
+Proof. by unseal_embed. Qed.
+
+Lemma emp_valid_exist (A : Type) (Φ : A → uPred M) :
+  siProp_equiv (∃ x : A, ⎣ Φ x ⎦)%SI ⎣ (∃ x : A, Φ x)%I ⎦.
+Proof. by unseal_embed. Qed.
+
+Lemma emp_valid_exist_later P :
+  siProp_equiv (⎣ (▷ P)%I ⎦) (▷ ⎣ P ⎦)%SI.
+Proof. by unseal_embed. Qed.
+
+Lemma emp_valid_siProp_internal_eq P Q :
+  ((⎣ P -∗ Q ⎦%I) ∧ (⎣ Q -∗ P ⎦%I) ⊢ P ≡ Q)%SI.
+Proof.
+  unseal_embed. constructor => n /= [HP HQ]. constructor => n' x Le Valx.
+  move : (HP _ x Le). rewrite left_id => /(_ Valx) HP'.
+  move : (HQ _ x Le). rewrite left_id => /(_ Valx) HQ'. by split.
+Qed.
+
+(** Non-expansiveness and setoid morphisms *)
 Lemma and_ne : NonExpansive2 (@uPred_and M).
 Proof.
   intros n P P' HP Q Q' HQ; unseal; split=> x n' ??.
@@ -518,14 +688,6 @@ Proof.
     apply HQ, HPQ, HP; eauto using cmra_validN_op_r.
 Qed.
 
-Lemma internal_eq_ne (A : ofe) :
-  NonExpansive2 (@uPred_internal_eq M A).
-Proof.
-  intros n x x' Hx y y' Hy; split=> n' z; unseal; split; intros; simpl in *.
-  - by rewrite -(dist_le _ _ _ _ Hx) -?(dist_le _ _ _ _ Hy); auto.
-  - by rewrite (dist_le _ _ _ _ Hx) ?(dist_le _ _ _ _ Hy); auto.
-Qed.
-
 Lemma forall_ne A n :
   Proper (pointwise_relation _ (dist n) ==> dist n) (@uPred_forall M A).
 Proof.
@@ -543,12 +705,6 @@ Lemma later_contractive : Contractive (@uPred_later M).
 Proof.
   unseal; intros [|n] P Q HPQ; split=> -[|n'] x ?? //=; try lia.
   apply HPQ; eauto using cmra_validN_S.
-Qed.
-
-Lemma plainly_ne : NonExpansive (@uPred_plainly M).
-Proof.
-  intros n P1 P2 HP.
-  unseal; split=> n' x; split; apply HP; eauto using ucmra_unit_validN.
 Qed.
 
 Lemma persistently_ne : NonExpansive (@uPred_persistently M).
@@ -579,13 +735,6 @@ Proof.
 Qed.
 
 (** Introduction and elimination rules *)
-Lemma pure_intro φ P : φ → P ⊢ ⌜φ⌝.
-Proof. by intros ?; unseal; split. Qed.
-Lemma pure_elim' φ P : (φ → True ⊢ P) → ⌜φ⌝ ⊢ P.
-Proof. unseal; intros HP; split=> n x ??. by apply HP. Qed.
-Lemma pure_forall_2 {A} (φ : A → Prop) : (∀ x : A, ⌜φ x⌝) ⊢ ⌜∀ x : A, φ x⌝.
-Proof. by unseal. Qed.
-
 Lemma and_elim_l P Q : P ∧ Q ⊢ P.
 Proof. by unseal; split=> n x ? [??]. Qed.
 Lemma and_elim_r P Q : P ∧ Q ⊢ Q.
@@ -628,15 +777,6 @@ Proof.
   intros HQ HQ'; unseal.
   split; intros n' x ? (x1&x2&?&?&?); exists x1,x2; ofe_subst x;
     eauto 7 using cmra_validN_op_l, cmra_validN_op_r, uPred_in_entails.
-Qed.
-Lemma True_sep_1 P : P ⊢ True ∗ P.
-Proof.
-  unseal; split; intros n x ??. exists (core x), x. by rewrite cmra_core_l.
-Qed.
-Lemma True_sep_2 P : True ∗ P ⊢ P.
-Proof.
-  unseal; split; intros n x ? (x1&x2&?&_&?); ofe_subst;
-    eauto using uPred_mono, cmra_includedN_r.
 Qed.
 Lemma sep_comm' P Q : P ∗ Q ⊢ Q ∗ P.
 Proof.
@@ -683,40 +823,6 @@ Proof.
   by rewrite cmra_core_l.
 Qed.
 
-(** Plainly *)
-Lemma plainly_mono P Q : (P ⊢ Q) → ■ P ⊢ ■ Q.
-Proof. intros HP; unseal; split=> n x ? /=. apply HP, ucmra_unit_validN. Qed.
-Lemma plainly_elim_persistently P : ■ P ⊢ □ P.
-Proof. unseal; split; simpl; eauto using uPred_mono, ucmra_unit_leastN. Qed.
-Lemma plainly_idemp_2 P : ■ P ⊢ ■ ■ P.
-Proof. unseal; split=> n x ?? //. Qed.
-
-Lemma plainly_forall_2 {A} (Ψ : A → uPred M) : (∀ a, ■ Ψ a) ⊢ (■ ∀ a, Ψ a).
-Proof. by unseal. Qed.
-Lemma plainly_exist_1 {A} (Ψ : A → uPred M) : (■ ∃ a, Ψ a) ⊢ (∃ a, ■ Ψ a).
-Proof. by unseal. Qed.
-
-Lemma prop_ext_2 P Q : ■ ((P -∗ Q) ∧ (Q -∗ P)) ⊢ P ≡ Q.
-Proof.
-  unseal; split=> n x ? /=. setoid_rewrite (left_id ε op). split; naive_solver.
-Qed.
-
-(* The following two laws are very similar, and indeed they hold not just for □
-   and ■, but for any modality defined as `M P n x := ∀ y, R x y → P n y`. *)
-Lemma persistently_impl_plainly P Q : (■ P → □ Q) ⊢ □ (■ P → Q).
-Proof.
-  unseal; split=> /= n x ? HPQ n' x' ????.
-  eapply uPred_mono with n' (core x)=>//; [|by apply cmra_included_includedN].
-  apply (HPQ n' x); eauto using cmra_validN_le.
-Qed.
-
-Lemma plainly_impl_plainly P Q : (■ P → ■ Q) ⊢ ■ (■ P → Q).
-Proof.
-  unseal; split=> /= n x ? HPQ n' x' ????.
-  eapply uPred_mono with n' ε=>//; [|by apply cmra_included_includedN].
-  apply (HPQ n' x); eauto using cmra_validN_le.
-Qed.
-
 (** Later *)
 Lemma later_mono P Q : (P ⊢ Q) → ▷ P ⊢ ▷ Q.
 Proof.
@@ -729,9 +835,6 @@ Proof.
 Qed.
 Lemma later_forall_2 {A} (Φ : A → uPred M) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a.
 Proof. unseal; by split=> -[|n] x. Qed.
-Lemma later_exist_false {A} (Φ : A → uPred M) :
-  (▷ ∃ a, Φ a) ⊢ ▷ False ∨ (∃ a, ▷ Φ a).
-Proof. unseal; split=> -[|[|n]] x /=; eauto. Qed.
 Lemma later_sep_1 P Q : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q.
 Proof.
   unseal; split=> n x ?.
@@ -748,52 +851,10 @@ Proof.
   exists x1, x2; eauto using dist_S.
 Qed.
 
-Lemma later_false_em P : ▷ P ⊢ ▷ False ∨ (▷ False → P).
-Proof.
-  unseal; split=> -[|n] x ? /= HP; [by left|right].
-  intros [|n'] x' ????; eauto using uPred_mono, cmra_included_includedN.
-Qed.
-
 Lemma later_persistently_1 P : ▷ □ P ⊢ □ ▷ P.
 Proof. by unseal. Qed.
 Lemma later_persistently_2 P : □ ▷ P ⊢ ▷ □ P.
 Proof. by unseal. Qed.
-Lemma later_plainly_1 P : ▷ ■ P ⊢ ■ ▷ P.
-Proof. by unseal. Qed.
-Lemma later_plainly_2 P : ■ ▷ P ⊢ ▷ ■ P.
-Proof. by unseal. Qed.
-
-(** Internal equality *)
-Lemma internal_eq_refl {A : ofe} P (a : A) : P ⊢ (a ≡ a).
-Proof. unseal; by split=> n x ??; simpl. Qed.
-Lemma internal_eq_rewrite {A : ofe} a b (Ψ : A → uPred M) :
-  NonExpansive Ψ → a ≡ b ⊢ Ψ a → Ψ b.
-Proof. intros HΨ. unseal; split=> n x ?? n' x' ??? Ha. by apply HΨ with n a. Qed.
-
-Lemma fun_ext {A} {B : A → ofe} (g1 g2 : discrete_fun B) :
-  (∀ i, g1 i ≡ g2 i) ⊢ g1 ≡ g2.
-Proof. by unseal. Qed.
-Lemma sig_eq {A : ofe} (P : A → Prop) (x y : sigO P) :
-  proj1_sig x ≡ proj1_sig y ⊢ x ≡ y.
-Proof. by unseal. Qed.
-
-Lemma later_eq_1 {A : ofe} (x y : A) : Next x ≡ Next y ⊢ ▷ (x ≡ y).
-Proof. by unseal. Qed.
-Lemma later_eq_2 {A : ofe} (x y : A) : ▷ (x ≡ y) ⊢ Next x ≡ Next y.
-Proof. by unseal. Qed.
-
-Lemma discrete_eq_1 {A : ofe} (a b : A) : Discrete a → a ≡ b ⊢ ⌜a ≡ b⌝.
-Proof.
-  unseal=> ?. split=> n x ?. by apply (discrete_iff n).
-Qed.
-
-(** This is really just a special case of an entailment
-between two [siProp], but we do not have the infrastructure
-to express the more general case. This temporary proof rule will
-be replaced by the proper one eventually. *)
-Lemma internal_eq_entails {A B : ofe} (a1 a2 : A) (b1 b2 : B) :
-  (∀ n, a1 ≡{n}≡ a2 → b1 ≡{n}≡ b2) → a1 ≡ a2 ⊢ b1 ≡ b2.
-Proof. unseal=>Hsi. split=>n x ?. apply Hsi. Qed.
 
 (** Basic update modality *)
 Lemma bupd_intro P : P ⊢ |==> P.
@@ -817,12 +878,6 @@ Proof.
   exists (x' ⋅ x2); split; first by rewrite -assoc.
   exists x', x2. eauto using uPred_mono, cmra_validN_op_l, cmra_validN_op_r.
 Qed.
-Lemma bupd_plainly P : (|==> ■ P) ⊢ P.
-Proof.
-  unseal; split => n x Hnx /= Hng.
-  destruct (Hng n ε) as [? [_ Hng']]; try rewrite right_id; auto.
-  eapply uPred_mono; eauto using ucmra_unit_leastN.
-Qed.
 
 (** Own *)
 Lemma ownM_op (a1 a2 : M) :
@@ -843,23 +898,6 @@ Proof.
 Qed.
 Lemma ownM_unit P : P ⊢ (uPred_ownM ε).
 Proof. unseal; split=> n x ??; by  exists x; rewrite left_id. Qed.
-Lemma later_ownM a : ▷ uPred_ownM a ⊢ ∃ b, uPred_ownM b ∧ ▷ (a ≡ b).
-Proof.
-  unseal; split=> -[|n] x /= ? Hax; first by eauto using ucmra_unit_leastN.
-  destruct Hax as [y ?].
-  destruct (cmra_extend n x a y) as (a'&y'&Hx&?&?); auto using cmra_validN_S.
-  exists a'. rewrite Hx. eauto using cmra_includedN_l.
-Qed.
-
-Lemma bupd_ownM_updateP x (Φ : M → Prop) :
-  x ~~>: Φ → uPred_ownM x ⊢ |==> ∃ y, ⌜Φ y⌝ ∧ uPred_ownM y.
-Proof.
-  unseal=> Hup; split=> n x2 ? [x3 Hx] k yf ??.
-  destruct (Hup k (Some (x3 ⋅ yf))) as (y&?&?); simpl in *.
-  { rewrite /= assoc -(dist_le _ _ _ _ Hx); auto. }
-  exists (y ⋅ x3); split; first by rewrite -assoc.
-  exists y; eauto using cmra_includedN_l.
-Qed.
 
 (** Valid *)
 Lemma ownM_valid (a : M) : uPred_ownM a ⊢ ✓ a.
@@ -868,15 +906,8 @@ Proof.
 Qed.
 Lemma cmra_valid_intro {A : cmra} P (a : A) : ✓ a → P ⊢ (✓ a).
 Proof. unseal=> ?; split=> n x ? _ /=; by apply cmra_valid_validN. Qed.
-Lemma cmra_valid_elim {A : cmra} (a : A) : ¬ ✓{0} a → ✓ a ⊢ False.
-Proof. unseal=> Ha; split=> n x ??; apply Ha, cmra_validN_le with n; auto. Qed.
-Lemma plainly_cmra_valid_1 {A : cmra} (a : A) : ✓ a ⊢ ■ ✓ a.
-Proof. by unseal. Qed.
 Lemma cmra_valid_weaken {A : cmra} (a b : A) : ✓ (a ⋅ b) ⊢ ✓ a.
 Proof. unseal; split=> n x _; apply cmra_validN_op_l. Qed.
-
-Lemma discrete_valid {A : cmra} `{!CmraDiscrete A} (a : A) : ✓ a ⊣⊢ ⌜✓ a⌝.
-Proof. unseal; split=> n x _. by rewrite /= -cmra_discrete_valid_iff. Qed.
 
 (** This is really just a special case of an entailment
 between two [siProp], but we do not have the infrastructure
@@ -886,23 +917,5 @@ Lemma valid_entails {A B : cmra} (a : A) (b : B) :
   (∀ n, ✓{n} a → ✓{n} b) → ✓ a ⊢ ✓ b.
 Proof. unseal=> Hval. split=>n x ?. apply Hval. Qed.
 
-(** Consistency/soundness statement *)
-(** The lemmas [pure_soundness] and [internal_eq_soundness] should become an
-instance of [siProp] soundness in the future. *)
-Lemma pure_soundness φ : (True ⊢ ⌜ φ ⌝) → φ.
-Proof. unseal=> -[H]. by apply (H 0 ε); eauto using ucmra_unit_validN. Qed.
-
-Lemma internal_eq_soundness {A : ofe} (x y : A) : (True ⊢ x ≡ y) → x ≡ y.
-Proof.
-  unseal=> -[H]. apply equiv_dist=> n.
-  by apply (H n ε); eauto using ucmra_unit_validN.
-Qed.
-
-Lemma later_soundness P : (True ⊢ ▷ P) → (True ⊢ P).
-Proof.
-  unseal=> -[HP]; split=> n x Hx _.
-  apply uPred_mono with n ε; eauto using ucmra_unit_leastN.
-  by apply (HP (S n)); eauto using ucmra_unit_validN.
-Qed.
 End primitive.
 End uPred_primitive.
