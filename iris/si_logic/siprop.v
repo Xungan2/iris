@@ -1,4 +1,5 @@
 From iris.algebra Require Export ofe.
+From iris.algebra Require Export cmra.
 From iris.bi Require Import notation.
 From iris.prelude Require Import options.
 
@@ -118,13 +119,23 @@ Definition siProp_later := unseal siProp_later_aux.
 Definition siProp_later_eq :
   @siProp_later = @siProp_later_def := seal_eq siProp_later_aux.
 
+Program Definition siProp_cmra_valid_def {A : cmra} (a : A) : siProp :=
+  {| siProp_holds n := ✓{n} a |}.
+Solve Obligations with naive_solver eauto using cmra_validN_le.
+Definition siProp_cmra_valid_aux : seal (@siProp_cmra_valid_def). Proof. by eexists. Qed.
+Definition siProp_cmra_valid := siProp_cmra_valid_aux.(unseal).
+Global Arguments siProp_cmra_valid {A}.
+Definition siProp_cmra_valid_eq :
+  @siProp_cmra_valid = @siProp_cmra_valid_def := siProp_cmra_valid_aux.(seal_eq).
+
+
 (** Primitive logical rules.
     These are not directly usable later because they do not refer to the BI
     connectives. *)
 Module siProp_primitive.
 Definition unseal_eqs :=
   (siProp_pure_eq, siProp_and_eq, siProp_or_eq, siProp_impl_eq, siProp_forall_eq,
-  siProp_exist_eq, siProp_internal_eq_eq, siProp_later_eq).
+  siProp_exist_eq, siProp_internal_eq_eq, siProp_later_eq, siProp_cmra_valid_eq).
 Ltac unseal := rewrite !unseal_eqs /=.
 
 Section primitive.
@@ -132,6 +143,7 @@ Local Arguments siProp_holds !_ _ /.
 
 Notation "P ⊢ Q" := (siProp_entails P Q)
   (at level 99, Q at level 200, right associativity).
+Notation "P ⊣⊢ Q" := (siProp_equiv P Q) : siProp_scope.
 Notation "'True'" := (siProp_pure True) : siProp_scope.
 Notation "'False'" := (siProp_pure False) : siProp_scope.
 Notation "'⌜' φ '⌝'" := (siProp_pure φ%type%stdpp) : siProp_scope.
@@ -142,6 +154,7 @@ Notation "∀ x .. y , P" := (siProp_forall (λ x, .. (siProp_forall (λ y, P%SI
 Notation "∃ x .. y , P" := (siProp_exist (λ x, .. (siProp_exist (λ y, P%SI)) ..)) : siProp_scope.
 Notation "x ≡ y" := (siProp_internal_eq x y) : siProp_scope.
 Notation "▷ P" := (siProp_later P) (at level 20, right associativity) : siProp_scope.
+Notation "✓ x" := (siProp_cmra_valid x) (at level 20) : siProp_scope.
 
 (** Below there follow the primitive laws for [siProp]. There are no derived laws
 in this file. *)
@@ -202,6 +215,14 @@ Proof.
   - by rewrite -(dist_le _ _ _ _ Hx) -?(dist_le _ _ _ _ Hy); auto.
   - by rewrite (dist_le _ _ _ _ Hx) ?(dist_le _ _ _ _ Hy); auto.
 Qed.
+
+Lemma cmra_valid_ne {A : cmra} :
+  NonExpansive (@siProp_cmra_valid A).
+Proof.
+  intros n a b Ha; unseal; split=> n' ? /=.
+  by rewrite (dist_le _ _ _ _ Ha); last lia.
+Qed.
+
 
 (** Introduction and elimination rules *)
 Lemma pure_intro (φ : Prop) P : φ → P ⊢ ⌜ φ ⌝.
@@ -274,6 +295,14 @@ Proof.
   move: HPQ=> [] /(_ n') ? /(_ n'). naive_solver.
 Qed.
 
+(** This is really just a special case of an entailment
+between two [siProp], but we do not have the infrastructure
+to express the more general case. This temporary proof rule will
+be replaced by the proper one eventually. *)
+Lemma internal_eq_entails {A B : ofe} (a1 a2 : A) (b1 b2 : B) :
+  (∀ n, a1 ≡{n}≡ a2 → b1 ≡{n}≡ b2) → a1 ≡ a2 ⊢ b1 ≡ b2.
+Proof. unseal=>Hsi. split=>x ?. by apply Hsi. Qed.
+
 (** Later *)
 Lemma later_eq_1 {A : ofe} (x y : A) : Next x ≡ Next y ⊢ ▷ (x ≡ y).
 Proof. by unseal. Qed.
@@ -295,6 +324,25 @@ Proof.
   unseal; split=> -[|n] /= HP; [by left|right].
   intros [|n'] ?; eauto using siProp_closed with lia.
 Qed.
+
+(** Valid *)
+Lemma cmra_valid_intro {A : cmra} P (a : A) : ✓ a → P ⊢ (✓ a).
+Proof. unseal=> ?. split=> n ?; by apply cmra_valid_validN. Qed.
+Lemma cmra_valid_elim {A : cmra} (a : A) : ¬ ✓{0} a → ✓ a ⊢ False.
+Proof. unseal=> Ha; split=> n ?; apply Ha, cmra_validN_le with n; auto. lia. Qed.
+Lemma cmra_valid_weaken {A : cmra} (a b : A) : ✓ (a ⋅ b) ⊢ ✓ a.
+Proof. unseal; split=> n; apply cmra_validN_op_l. Qed.
+
+Lemma discrete_valid {A : cmra} `{!CmraDiscrete A} (a : A) : (✓ a ⊣⊢ ⌜✓ a⌝)%SI.
+Proof. unseal; split=> n. by rewrite /= -cmra_discrete_valid_iff. Qed.
+
+(** This is really just a special case of an entailment
+between two [siProp], but we do not have the infrastructure
+to express the more general case. This temporary proof rule will
+be replaced by the proper one eventually. *)
+Lemma valid_entails {A B : cmra} (a : A) (b : B) :
+  (∀ n, ✓{n} a → ✓{n} b) → ✓ a ⊢ ✓ b.
+Proof. unseal=> Hval. split=>n. apply Hval. Qed.
 
 (** Consistency/soundness statement *)
 Lemma pure_soundness φ : (True ⊢ ⌜ φ ⌝) → φ.
