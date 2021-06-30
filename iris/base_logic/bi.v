@@ -246,3 +246,36 @@ Ltac unseal := (* Coq unfold is used to circumvent bug #5699 in rewrite /foo *)
   uPred_primitive.unseal.
 
 End uPred.
+
+(** Embedding of siProp into uPredI *)
+Section embedding.
+
+Global Instance uPred_siProp_embed M : Embed siPropI (uPredI M) := uPred_si_embed.
+
+Local Existing Instance emp_valid_ne.
+
+Lemma uPred_siProp_embedding_mixin M : BiEmbedMixin siPropI (uPredI M) embed.
+Proof.
+  split.
+  - exact : embed_ne.
+  - exact : embed_mono.
+  - intros 𝓟. rewrite /bi_emp_valid /= /bi_emp /= /uPred_emp uPred_pure_eq.
+    intros HP. by apply (@entails_embed_inj M).
+  - intros PROP' IN 𝓟 𝓠.
+    rewrite -{2}(emp_valid_embed 𝓠) -{2}(emp_valid_embed 𝓟).
+    apply (f_equivI uPred_si_emp_valid).
+  - exact : embed_True.
+  - exact : embed_impl_2.
+  - exact : embed_forall_2.
+  - exact : embed_exist_1.
+  - exact : embed_sep.
+  - exact : embed_wand_2.
+  - exact : embed_persistently.
+Qed.
+
+Global Instance uPred_bi_embed_siProp M : BiEmbed siPropI (uPredI M) :=
+  {| bi_embed_mixin := uPred_siProp_embedding_mixin M |}.
+Global Instance uPred_bi_embed_emp_siProp M : BiEmbedEmp siPropI (uPredI M).
+Proof. constructor. intros. by rewrite /bi_emp /= /uPred_emp uPred_pure_eq. Qed.
+
+End embedding.
