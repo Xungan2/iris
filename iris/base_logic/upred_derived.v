@@ -139,12 +139,20 @@ Proof.
   by apply emp_valid_mono.
 Qed.
 
+Lemma entails_True P :
+  P ⊢ True.
+Proof. unseal. apply embed_True. Qed.
+
 Lemma embed_sep_1 P :
   P ⊢ ⎡ True ⎤ ∗ P.
 Proof.
   etrans; last apply persistently_and_sep_l_1. apply and_intro; [|done].
   rewrite -embed_persistently. apply embed_True.
 Qed.
+
+Lemma embed_internal_eq_1 (A : ofe) :
+  ∀ x y : A, ⎡ x ≡ y ⎤ ⊢ x ≡ y.
+Proof. by unseal. Qed.
 
 (** The followings duplicate derivations for general bi/embedding. We need them
   here because we don't have a [bi] yet. *)

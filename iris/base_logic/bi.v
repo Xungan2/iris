@@ -276,6 +276,11 @@ Qed.
 Global Instance uPred_bi_embed_siProp M : BiEmbed siPropI (uPredI M) :=
   {| bi_embed_mixin := uPred_siProp_embedding_mixin M |}.
 Global Instance uPred_bi_embed_emp_siProp M : BiEmbedEmp siPropI (uPredI M).
-Proof. constructor. intros. by rewrite /bi_emp /= /uPred_emp uPred_pure_eq. Qed.
+Proof. apply entails_True. Qed.
+Global Instance uPred_bi_embed_later_siProp M : BiEmbedLater siPropI (uPredI M).
+Proof. intros 𝓟. by apply embed_later. Qed.
+Global Instance uPred_bi_embed_internal_eq_siProp M :
+  BiEmbedInternalEq siPropI (uPredI M).
+Proof. intros ???. by apply embed_internal_eq_1. Qed.
 
 End embedding.
