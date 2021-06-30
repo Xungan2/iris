@@ -45,7 +45,7 @@ Module uPred_derived.
 
 Local Definition unseal_eqs :=
   (uPred_pure_eq, uPred_internal_eq_eq, uPred_plainly_eq, uPred_cmra_valid_eq).
-Ltac unseal :=
+Local Ltac unseal :=
   rewrite !unseal_eqs /=.
 
 Section derived_primitive.
