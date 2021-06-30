@@ -5,7 +5,9 @@ From iris.prelude Require Import options.
 
 Import uPred_primitive.
 
-(* Derived connectives for uPred from siProp. *)
+(** Derived connectives for uPred from siProp.
+    This file does not unseal uPred primitives. *)
+
 Definition uPred_pure_def {M} (φ : Prop) : uPred M :=
   uPred_si_embed (siProp_pure φ).
 Definition uPred_pure_aux : seal (@uPred_pure_def). Proof. by eexists. Qed.
@@ -54,23 +56,9 @@ Implicit Types φ : Prop.
 Implicit Types P Q : uPred M.
 Implicit Types A : Type.
 
-Local Existing Instances entails_po siProp_primitive.entails_po.
-Local Existing Instances embed_mono embed_proper emp_valid_mono emp_valid_proper.
+Import siProp_primitive_notations.
 
-Local Instance uPred_equiv_entails_flip_proper_1 :
-  Proper (uPred_equiv ==> (=) ==> flip impl) (@uPred_entails M).
-Proof. intros ?? []%equiv_entails ?? -> ?. etrans; eauto. Qed.
-Local Instance uPred_equiv_entails_flip_proper_2 x :
-  Proper (uPred_equiv ==> flip impl) (@uPred_entails M x).
-Proof. intros ?? []%equiv_entails ?. etrans; eauto. Qed.
-
-Local Instance siProp_equiv_entails_flip_proper_1 :
-  Proper (siProp_equiv ==> (=) ==> flip impl) (siProp_entails).
-Proof. intros ?? []%siProp_primitive.equiv_entails ?? -> ?. etrans; eauto. Qed.
-Local Instance siProp_equiv_entails_flip_proper_2 x :
-  Proper (siProp_equiv ==> flip impl) (siProp_entails x).
-Proof. intros ?? []%siProp_primitive.equiv_entails ?. etrans; eauto. Qed.
-
+(* TODO: duplicated with uPred's internal notations. *)
 Notation "'True'" := (uPred_pure True) : bi_scope.
 Notation "'False'" := (uPred_pure False) : bi_scope.
 Notation "'⌜' φ '⌝'" := (uPred_pure φ%type%stdpp) : bi_scope.
@@ -81,6 +69,9 @@ Notation "P ⊢ Q" := (@uPred_entails M P%I Q%I) : stdpp_scope.
 Notation "(⊢)" := (@uPred_entails M) (only parsing) : stdpp_scope.
 Notation "P ⊣⊢ Q" := (@uPred_equiv M P%I Q%I) : stdpp_scope.
 Notation "(⊣⊢)" := (@uPred_equiv M) (only parsing) : stdpp_scope.
+
+Notation "⎡ 𝓟 ⎤" := (@uPred_si_embed M 𝓟%SI) : stdpp_scope.
+Notation "⎣ P ⎦" := (uPred_si_emp_valid P%I) : stdpp_scope.
 
 Infix "∧" := uPred_and : bi_scope.
 Infix "∨" := uPred_or : bi_scope.
@@ -94,6 +85,98 @@ Infix "-∗" := uPred_wand : bi_scope.
 Notation "□ P" := (uPred_persistently P) : bi_scope.
 Notation "▷ P" := (uPred_later P) : bi_scope.
 Notation "|==> P" := (uPred_bupd P) : bi_scope.
+
+Notation "𝓟 ⊢ 𝓠" := (siProp_entails 𝓟%SI 𝓠%SI)
+  (at level 99, 𝓠 at level 200, right associativity) : siProp_scope.
+
+Local Existing Instances entails_po siProp_primitive.entails_po.
+Local Existing Instances entails_anti_sym siProp_primitive.entails_anti_symm.
+Local Existing Instances embed_mono embed_proper
+                         emp_valid_mono emp_valid_proper.
+
+(** Derived properties of embed and emp_valid *)
+
+(* TODO: The following instances are needed for simpler proofs below.
+  They are duplications with those of [bi], but those of [bi] are not available
+  yet because we don't have a [bi] yet. *)
+Lemma uPred_equiv_entails_flip_proper_1 P :
+  Proper (uPred_equiv ==> (=) ==> flip impl) (@uPred_entails M).
+Proof. intros ?? []%equiv_entails ?? -> ?. etrans; eauto. Qed.
+Lemma uPred_equiv_entails_flip_proper_2 P :
+  Proper (uPred_equiv ==> flip impl) (@uPred_entails M P).
+Proof. intros ?? []%equiv_entails ?. etrans; eauto. Qed.
+Lemma siProp_equiv_entails_flip_proper_1 :
+  Proper (siProp_equiv ==> (=) ==> flip impl) (siProp_entails).
+Proof. intros ?? []%siProp_primitive.equiv_entails ?? -> ?. etrans; eauto. Qed.
+Lemma siProp_equiv_entails_flip_proper_2 𝓟 :
+  Proper (siProp_equiv ==> flip impl) (siProp_entails 𝓟).
+Proof. intros ?? []%siProp_primitive.equiv_entails ?. etrans; eauto. Qed.
+
+Local Existing Instances siProp_equiv_entails_flip_proper_1
+                         siProp_equiv_entails_flip_proper_2
+                         uPred_equiv_entails_flip_proper_1
+                         uPred_equiv_entails_flip_proper_2.
+
+Lemma entails_embed_l P 𝓠 :
+  (True ⊢ 𝓠)%SI → P ⊢ ⎡ 𝓠 ⎤.
+Proof. intros HQ. etrans; [apply embed_True|apply embed_mono, HQ]. Qed.
+
+Lemma entails_embed_r 𝓟 Q :
+  (𝓟 ⊢ ⎣ Q ⎦)%SI → ⎡ 𝓟 ⎤ ⊢ Q.
+Proof. intros HP. etrans; [apply embed_mono, HP|apply embed_emp_valid]. Qed.
+
+Lemma entails_emp_valid_inj 𝓟 Q :
+  (⎡ 𝓟 ⎤ ⊢ Q) → (𝓟 ⊢ ⎣ Q ⎦)%SI.
+Proof.
+  intros HP. etrans; [|apply emp_valid_mono, HP].
+  apply siProp_primitive.equiv_entails, emp_valid_embed.
+Qed.
+
+Lemma entails_embed_inj 𝓟 𝓠 :
+  (⎡ 𝓟 ⎤ ⊢ ⎡ 𝓠 ⎤) → (𝓟 ⊢ 𝓠)%SI.
+Proof.
+  intros ?. rewrite -(emp_valid_embed 𝓟) -(emp_valid_embed 𝓠).
+  by apply emp_valid_mono.
+Qed.
+
+Lemma embed_sep_1 P :
+  P ⊢ ⎡ True ⎤ ∗ P.
+Proof.
+  etrans; last apply persistently_and_sep_l_1. apply and_intro; [|done].
+  rewrite -embed_persistently. apply embed_True.
+Qed.
+
+(** The followings duplicate derivations for general bi/embedding. We need them
+  here because we don't have a [bi] yet. *)
+(* Duplicating bi.derived_laws *)
+Lemma and_alt_1 P Q : P ∧ Q ⊢ ∀ b : bool, if b then P else Q.
+Proof. apply forall_intro=> -[]; auto using and_elim_l, and_elim_r. Qed.
+
+Lemma siProp_and_alt_2 𝓟 𝓠 :
+  ((∀ b : bool, if b then 𝓟 else 𝓠) ⊢ 𝓟 ∧ 𝓠) %SI.
+Proof.
+  apply siProp_primitive.and_intro.
+  - etrans; [apply (siProp_primitive.forall_elim true)|done].
+  - etrans; [apply (siProp_primitive.forall_elim false)|done].
+Qed.
+
+Lemma emp_valid_forall_1 A (Φ : A → uPred M) :
+  (⎣ ∀ x : A, Φ x ⎦ ⊢ ∀ x : A, ⎣ Φ x ⎦)%SI.
+Proof.
+  apply siProp_primitive.forall_intro=>?. by apply emp_valid_mono, forall_elim.
+Qed.
+
+Lemma emp_valid_and_2 P Q :
+  (⎣ P ∧ Q ⎦ ⊢ ⎣ P ⎦ ∧ ⎣ Q ⎦)%SI.
+Proof.
+  etrans; first apply emp_valid_mono, and_alt_1.
+  etrans; last apply siProp_and_alt_2.
+  etrans; first apply emp_valid_forall_1.
+  apply siProp_primitive.equiv_entails.
+  apply equiv_dist=> n.
+  apply siProp_primitive.forall_ne=> b. apply equiv_dist.
+  destruct b; by apply siProp_primitive.equiv_entails.
+Qed.
 
 (* Non-expansiveness *)
 Lemma pure_ne n : Proper (iff ==> dist n) (@uPred_pure M).
@@ -124,7 +207,8 @@ Qed.
 
 Lemma pure_forall_2 {A} (φ : A → Prop) : (∀ x : A, ⌜φ x⌝) ⊢ ⌜∀ x : A, φ x⌝.
 Proof.
-  unseal. rewrite embed_forall. by apply embed_mono, siProp_primitive.pure_forall_2.
+  unseal. etrans; first apply embed_forall_2.
+  by apply embed_mono, siProp_primitive.pure_forall_2.
 Qed.
 
 Lemma True_sep_1 P : P ⊢ True ∗ P.
@@ -138,19 +222,22 @@ Proof. intros. unseal. by apply embed_mono, emp_valid_mono. Qed.
 Lemma plainly_elim_persistently P : ■ P ⊢ □ P.
 Proof.
   unseal. etrans; [|apply persistently_mono, embed_emp_valid].
-  by rewrite embed_persistently.
+  by rewrite -embed_persistently.
 Qed.
 Lemma plainly_idemp_2 P : ■ P ⊢ ■ ■ P.
 Proof. unseal. apply embed_mono, siProp_primitive.equiv_entails, (@emp_valid_embed M). Qed.
 
 Lemma plainly_forall_2 {A} (Ψ : A → uPred M) : (∀ a, ■ Ψ a) ⊢ (■ ∀ a, Ψ a).
-Proof. unseal. by rewrite embed_forall emp_valid_forall. Qed.
+Proof.
+  unseal. etrans; first apply embed_forall_2.
+  apply embed_mono, emp_valid_forall_2.
+Qed.
 Lemma plainly_exist_1 {A} (Ψ : A → uPred M) : (■ ∃ a, Ψ a) ⊢ (∃ a, ■ Ψ a).
-Proof. unseal. by rewrite embed_exist emp_valid_exist. Qed.
+Proof. unseal. etrans; [apply embed_mono, emp_valid_exist_1|apply embed_exist_1]. Qed.
 
 Lemma prop_ext_2 P Q : ■ ((P -∗ Q) ∧ (Q -∗ P)) ⊢ P ≡ Q.
 Proof.
-  unseal. apply embed_mono. rewrite emp_valid_and. apply emp_valid_siProp_internal_eq.
+  unseal. apply embed_mono. etrans; [apply emp_valid_and_2|apply emp_valid_siProp_internal_eq].
 Qed.
 
 (* The following two laws are very similar, and indeed they hold not just for □
@@ -159,7 +246,7 @@ Lemma persistently_impl_plainly P Q : (■ P → □ Q) ⊢ □ (■ P → Q).
 Proof. unseal. by apply persistently_impl_embed. Qed.
 
 Lemma plainly_impl_plainly P Q : (■ P → ■ Q) ⊢ ■ (■ P → Q).
-Proof. unseal. rewrite embed_impl. by apply embed_mono, emp_valid_impl_embed_l. Qed.
+Proof. unseal. etrans; first apply embed_impl_2. by apply embed_mono, emp_valid_impl_embed_l. Qed.
 
 Lemma later_exist_false {A} (Φ : A → uPred M) :
   (▷ ∃ a, Φ a) ⊢ ▷ False ∨ (∃ a, ▷ Φ a).
@@ -169,9 +256,9 @@ Lemma later_false_em P : ▷ P ⊢ ▷ False ∨ (▷ False → P).
 Proof. unseal. apply later_false_em. Qed.
 
 Lemma later_plainly_1 P : ▷ ■ P ⊢ ■ ▷ P.
-Proof. unseal. by rewrite embed_later -emp_valid_later. Qed.
+Proof. unseal. by rewrite /uPred_plainly_def emp_valid_later embed_later. Qed.
 Lemma later_plainly_2 P : ■ ▷ P ⊢ ▷ ■ P.
-Proof. unseal. by rewrite embed_later -emp_valid_later. Qed.
+Proof. unseal. by rewrite /uPred_plainly_def -embed_later -emp_valid_later. Qed.
 
 (** Internal equality *)
 Lemma internal_eq_refl {A : ofe} P (a : A) : P ⊢ (a ≡ a).
@@ -182,29 +269,25 @@ Proof. unseal. by apply internal_eq_rewrite. Qed.
 
 Lemma fun_ext {A} {B : A → ofe} (g1 g2 : discrete_fun B) :
   (∀ i, g1 i ≡ g2 i) ⊢ g1 ≡ g2.
-Proof. unseal. rewrite embed_forall. apply embed_mono, siProp_primitive.fun_ext. Qed.
+Proof. unseal. etrans; [apply embed_forall_2|apply embed_mono, siProp_primitive.fun_ext]. Qed.
 Lemma sig_eq {A : ofe} (P : A → Prop) (x y : sigO P) :
   proj1_sig x ≡ proj1_sig y ⊢ x ≡ y.
 Proof. unseal. apply embed_mono, siProp_primitive.sig_eq. Qed.
 
 Lemma later_eq_1 {A : ofe} (x y : A) : Next x ≡ Next y ⊢ ▷ (x ≡ y).
-Proof. unseal. rewrite embed_later. apply embed_mono, siProp_primitive.later_eq_1. Qed.
+Proof. unseal. rewrite -embed_later. apply embed_mono, siProp_primitive.later_eq_1. Qed.
 Lemma later_eq_2 {A : ofe} (x y : A) : ▷ (x ≡ y) ⊢ Next x ≡ Next y.
-Proof. unseal. rewrite embed_later. apply embed_mono, siProp_primitive.later_eq_2. Qed.
+Proof. unseal. etrans; last apply embed_mono, siProp_primitive.later_eq_2. by rewrite embed_later. Qed.
 
 Lemma discrete_eq_1 {A : ofe} (a b : A) : Discrete a → a ≡ b ⊢ ⌜a ≡ b⌝.
 Proof. unseal=> ?. by apply embed_mono, siProp_primitive.discrete_eq_1. Qed.
 
-(** This is really just a special case of an entailment
-between two [siProp], but we do not have the infrastructure
-to express the more general case. This temporary proof rule will
-be replaced by the proper one eventually. *)
 Lemma internal_eq_entails {A B : ofe} (a1 a2 : A) (b1 b2 : B) :
-  (∀ n, a1 ≡{n}≡ a2 → b1 ≡{n}≡ b2) → a1 ≡ a2 ⊢ b1 ≡ b2.
-Proof. unseal=>Hsi. by apply embed_mono, siProp_primitive.internal_eq_entails. Qed.
+  (a1 ≡ a2 ⊢ b1 ≡ b2)%SI → a1 ≡ a2 ⊢ b1 ≡ b2.
+Proof. unseal=>Hsi. by apply embed_mono. Qed.
 
 Lemma bupd_plainly P : (|==> ■ P) ⊢ P.
-Proof. unseal. rewrite embed_bupd. apply embed_emp_valid. Qed.
+Proof. unseal. etrans; last apply embed_emp_valid. by rewrite -embed_bupd. Qed.
 
 Lemma later_ownM a : ▷ uPred_ownM a ⊢ ∃ b, uPred_ownM b ∧ ▷ (a ≡ b).
 Proof. unseal. apply later_ownM. Qed.
@@ -228,17 +311,12 @@ Proof. unseal. apply embed_mono, siProp_primitive.cmra_valid_weaken. Qed.
 Lemma discrete_valid {A : cmra} `{!CmraDiscrete A} (a : A) : ✓ a ⊣⊢ ⌜✓ a⌝.
 Proof. unseal. apply embed_proper, siProp_primitive.discrete_valid. Qed.
 
-(** This is really just a special case of an entailment
-between two [siProp], but we do not have the infrastructure
-to express the more general case. This temporary proof rule will
-be replaced by the proper one eventually. *)
 Lemma valid_entails {A B : cmra} (a : A) (b : B) :
-  (∀ n, ✓{n} a → ✓{n} b) → ✓ a ⊢ ✓ b.
-Proof. unseal=> Hval. by apply embed_mono, siProp_primitive.valid_entails. Qed.
+  (✓ a ⊢ ✓ b)%SI → ✓ a ⊢ ✓ b.
+Proof. unseal=> Hval. by apply embed_mono. Qed.
 
 (** Consistency/soundness statement *)
-(** The lemmas [pure_soundness] and [internal_eq_soundness] should become an
-instance of [siProp] soundness in the future. *)
+(** All of these are derived from soundness lemmas of [siProp]. *)
 Lemma pure_soundness φ : (True ⊢ ⌜ φ ⌝) → φ.
 Proof. unseal. by intros ?%entails_embed_inj%siProp_primitive.pure_soundness. Qed.
 

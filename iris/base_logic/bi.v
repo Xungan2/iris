@@ -1,5 +1,6 @@
 From iris.bi Require Export derived_connectives extensions updates internal_eq plainly.
 From iris.base_logic Require Export upred upred_derived.
+From iris.si_logic Require Export bi.
 From iris.prelude Require Import options.
 Import uPred_primitive.
 Import uPred_derived.
@@ -198,12 +199,8 @@ Lemma bupd_ownM_updateP x (Φ : M → Prop) :
   x ~~>: Φ → uPred_ownM x ⊢ |==> ∃ y, ⌜Φ y⌝ ∧ uPred_ownM y.
 Proof. exact: uPred_derived.bupd_ownM_updateP. Qed.
 
-(** This is really just a special case of an entailment
-between two [siProp], but we do not have the infrastructure
-to express the more general case. This temporary proof rule will
-be replaced by the proper one eventually. *)
 Lemma internal_eq_entails {A B : ofe} (a1 a2 : A) (b1 b2 : B) :
-  (∀ n, a1 ≡{n}≡ a2 → b1 ≡{n}≡ b2) → a1 ≡ a2 ⊢ b1 ≡ b2.
+  (a1 ≡ a2 ⊢@{siPropI} b1 ≡ b2) → a1 ≡ a2 ⊢ b1 ≡ b2.
 Proof. exact: uPred_derived.internal_eq_entails. Qed.
 
 Lemma ownM_valid (a : M) : uPred_ownM a ⊢ ✓ a.
@@ -219,12 +216,8 @@ Proof. exact: uPred_derived.cmra_valid_weaken. Qed.
 Lemma discrete_valid {A : cmra} `{!CmraDiscrete A} (a : A) : ✓ a ⊣⊢ ⌜✓ a⌝.
 Proof. exact: uPred_derived.discrete_valid. Qed.
 
-(** This is really just a special case of an entailment
-between two [siProp], but we do not have the infrastructure
-to express the more general case. This temporary proof rule will
-be replaced by the proper one eventually. *)
 Lemma valid_entails {A B : cmra} (a : A) (b : B) :
-  (∀ n, ✓{n} a → ✓{n} b) → ✓ a ⊢ ✓ b.
+  ((✓ a)%SI ⊢@{siPropI} (✓ b)%SI) → ✓ a ⊢ ✓ b.
 Proof. exact: uPred_derived.valid_entails. Qed.
 
 (** Consistency/soundness statement *)

@@ -128,6 +128,25 @@ Global Arguments siProp_cmra_valid {A}.
 Definition siProp_cmra_valid_eq :
   @siProp_cmra_valid = @siProp_cmra_valid_def := siProp_cmra_valid_aux.(seal_eq).
 
+(** Global siProp-specific Notation *)
+Notation "✓ x" := (siProp_cmra_valid x) (at level 20) : siProp_scope.
+
+Module siProp_primitive_notations.
+
+Notation "P ⊣⊢ Q" := (siProp_equiv P Q) : siProp_scope.
+Notation "'True'" := (siProp_pure True) : siProp_scope.
+Notation "'False'" := (siProp_pure False) : siProp_scope.
+Notation "'⌜' φ '⌝'" := (siProp_pure φ%type%stdpp) : siProp_scope.
+Infix "∧" := siProp_and : siProp_scope.
+Infix "∨" := siProp_or : siProp_scope.
+Infix "→" := siProp_impl : siProp_scope.
+Notation "∀ x .. y , P" := (siProp_forall (λ x, .. (siProp_forall (λ y, P%SI)) ..)) : siProp_scope.
+Notation "∃ x .. y , P" := (siProp_exist (λ x, .. (siProp_exist (λ y, P%SI)) ..)) : siProp_scope.
+Notation "x ≡ y" := (siProp_internal_eq x y) : siProp_scope.
+Notation "▷ P" := (siProp_later P) (at level 20, right associativity) : siProp_scope.
+Notation "✓ x" := (siProp_cmra_valid x) (at level 20) : siProp_scope.
+
+End siProp_primitive_notations.
 
 (** Primitive logical rules.
     These are not directly usable later because they do not refer to the BI
@@ -141,20 +160,10 @@ Ltac unseal := rewrite !unseal_eqs /=.
 Section primitive.
 Local Arguments siProp_holds !_ _ /.
 
+Import siProp_primitive_notations.
+
 Notation "P ⊢ Q" := (siProp_entails P Q)
   (at level 99, Q at level 200, right associativity).
-Notation "P ⊣⊢ Q" := (siProp_equiv P Q) : siProp_scope.
-Notation "'True'" := (siProp_pure True) : siProp_scope.
-Notation "'False'" := (siProp_pure False) : siProp_scope.
-Notation "'⌜' φ '⌝'" := (siProp_pure φ%type%stdpp) : siProp_scope.
-Infix "∧" := siProp_and : siProp_scope.
-Infix "∨" := siProp_or : siProp_scope.
-Infix "→" := siProp_impl : siProp_scope.
-Notation "∀ x .. y , P" := (siProp_forall (λ x, .. (siProp_forall (λ y, P%SI)) ..)) : siProp_scope.
-Notation "∃ x .. y , P" := (siProp_exist (λ x, .. (siProp_exist (λ y, P%SI)) ..)) : siProp_scope.
-Notation "x ≡ y" := (siProp_internal_eq x y) : siProp_scope.
-Notation "▷ P" := (siProp_later P) (at level 20, right associativity) : siProp_scope.
-Notation "✓ x" := (siProp_cmra_valid x) (at level 20) : siProp_scope.
 
 (** Below there follow the primitive laws for [siProp]. There are no derived laws
 in this file. *)
@@ -295,14 +304,6 @@ Proof.
   move: HPQ=> [] /(_ n') ? /(_ n'). naive_solver.
 Qed.
 
-(** This is really just a special case of an entailment
-between two [siProp], but we do not have the infrastructure
-to express the more general case. This temporary proof rule will
-be replaced by the proper one eventually. *)
-Lemma internal_eq_entails {A B : ofe} (a1 a2 : A) (b1 b2 : B) :
-  (∀ n, a1 ≡{n}≡ a2 → b1 ≡{n}≡ b2) → a1 ≡ a2 ⊢ b1 ≡ b2.
-Proof. unseal=>Hsi. split=>x ?. by apply Hsi. Qed.
-
 (** Later *)
 Lemma later_eq_1 {A : ofe} (x y : A) : Next x ≡ Next y ⊢ ▷ (x ≡ y).
 Proof. by unseal. Qed.
@@ -336,13 +337,6 @@ Proof. unseal; split=> n; apply cmra_validN_op_l. Qed.
 Lemma discrete_valid {A : cmra} `{!CmraDiscrete A} (a : A) : (✓ a ⊣⊢ ⌜✓ a⌝)%SI.
 Proof. unseal; split=> n. by rewrite /= -cmra_discrete_valid_iff. Qed.
 
-(** This is really just a special case of an entailment
-between two [siProp], but we do not have the infrastructure
-to express the more general case. This temporary proof rule will
-be replaced by the proper one eventually. *)
-Lemma valid_entails {A B : cmra} (a : A) (b : B) :
-  (∀ n, ✓{n} a → ✓{n} b) → ✓ a ⊢ ✓ b.
-Proof. unseal=> Hval. split=>n. apply Hval. Qed.
 
 (** Consistency/soundness statement *)
 Lemma pure_soundness φ : (True ⊢ ⌜ φ ⌝) → φ.
