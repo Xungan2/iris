@@ -81,6 +81,7 @@ iris/bi/lib/core.v
 iris/bi/lib/relations.v
 iris/base_logic/upred.v
 iris/base_logic/upred_derived.v
+iris/base_logic/cmra_valid.v
 iris/base_logic/bi.v
 iris/base_logic/derived.v
 iris/base_logic/proofmode.v

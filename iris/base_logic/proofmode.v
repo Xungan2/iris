@@ -18,7 +18,7 @@ Global Instance from_pure_cmra_valid {A : cmra} (a : A) :
   @FromPure (uPredI M) false (✓ a) (✓ a).
 Proof.
   rewrite /FromPure /=. eapply bi.pure_elim=> // ?.
-  rewrite -uPred.cmra_valid_intro //.
+  rewrite -cmra_valid_intro //.
 Qed.
 
 Global Instance from_sep_ownM (a b1 b2 : M) :

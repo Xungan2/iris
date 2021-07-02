@@ -32,21 +32,10 @@ Global Arguments uPred_plainly {M}.
 Definition uPred_plainly_eq :
   @uPred_plainly = @uPred_plainly_def := uPred_plainly_aux.(seal_eq).
 
-Definition uPred_cmra_valid_def {M} {A : cmra} (a : A) : uPred M :=
-  uPred_si_embed (siProp_cmra_valid a).
-Definition uPred_cmra_valid_aux : seal (@uPred_cmra_valid_def). Proof. by eexists. Qed.
-Definition uPred_cmra_valid := uPred_cmra_valid_aux.(unseal).
-Global Arguments uPred_cmra_valid {M A}.
-Definition uPred_cmra_valid_eq :
-  @uPred_cmra_valid = @uPred_cmra_valid_def := uPred_cmra_valid_aux.(seal_eq).
-
-(** Global uPred-specific Notation *)
-Notation "✓ x" := (uPred_cmra_valid x) (at level 20) : bi_scope.
-
 Module uPred_derived.
 
 Local Definition unseal_eqs :=
-  (uPred_pure_eq, uPred_internal_eq_eq, uPred_plainly_eq, uPred_cmra_valid_eq).
+  (uPred_pure_eq, uPred_internal_eq_eq, uPred_plainly_eq).
 Local Ltac unseal :=
   rewrite !unseal_eqs /=.
 
@@ -199,11 +188,6 @@ Qed.
 Lemma plainly_ne : NonExpansive (@uPred_plainly M).
 Proof. intros n P1 P2 HP. unseal. by apply embed_ne, emp_valid_ne. Qed.
 
-Lemma cmra_valid_ne {A : cmra} :
-  NonExpansive (@uPred_cmra_valid M A).
-Proof. unseal => ????. by apply embed_ne, siProp_primitive.cmra_valid_ne. Qed.
-
-
 (* Introductions and eliminations, derived from siProp and embedding *)
 Lemma pure_intro φ P : φ → P ⊢ ⌜φ⌝.
 Proof. intros ?. unseal. by apply entails_embed_l, siProp_primitive.pure_intro. Qed.
@@ -305,23 +289,11 @@ Lemma bupd_ownM_updateP x (Φ : M → Prop) :
 Proof. unseal. apply bupd_ownM_updateP. Qed.
 
 (* Validity *)
-Lemma ownM_valid (a : M) : uPred_ownM a ⊢ ✓ a.
-Proof. unseal. apply ownM_valid. Qed.
-Lemma cmra_valid_intro {A : cmra} P (a : A) : ✓ a → P ⊢ (✓ a).
-Proof. unseal=> ?. by apply entails_embed_l, siProp_primitive.cmra_valid_intro. Qed.
-Lemma cmra_valid_elim {A : cmra} (a : A) : ¬ ✓{0} a → ✓ a ⊢ False.
-Proof. unseal=> Ha. by apply embed_mono, siProp_primitive.cmra_valid_elim. Qed.
-Lemma plainly_cmra_valid_1 {A : cmra} (a : A) : ✓ a ⊢ ■ ✓ a.
+Lemma ownM_valid (a : M) : uPred_ownM a ⊢ uPred_si_embed (siProp_cmra_valid a).
+Proof. apply ownM_valid. Qed.
+Lemma plainly_cmra_valid_1 {A : cmra} (a : A) :
+  uPred_si_embed (siProp_cmra_valid a) ⊢ ■ uPred_si_embed (siProp_cmra_valid a).
 Proof. unseal. apply embed_mono. by rewrite emp_valid_embed. Qed.
-Lemma cmra_valid_weaken {A : cmra} (a b : A) : ✓ (a ⋅ b) ⊢ ✓ a.
-Proof. unseal. apply embed_mono, siProp_primitive.cmra_valid_weaken. Qed.
-
-Lemma discrete_valid {A : cmra} `{!CmraDiscrete A} (a : A) : ✓ a ⊣⊢ ⌜✓ a⌝.
-Proof. unseal. apply embed_proper, siProp_primitive.discrete_valid. Qed.
-
-Lemma valid_entails {A B : cmra} (a : A) (b : B) :
-  (✓ a ⊢ ✓ b)%SI → ✓ a ⊢ ✓ b.
-Proof. unseal=> Hval. by apply embed_mono. Qed.
 
 (** Consistency/soundness statement *)
 (** All of these are derived from soundness lemmas of [siProp]. *)

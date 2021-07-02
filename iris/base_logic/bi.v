@@ -1,5 +1,5 @@
 From iris.bi Require Export derived_connectives extensions updates internal_eq plainly.
-From iris.base_logic Require Export upred upred_derived.
+From iris.base_logic Require Export upred upred_derived cmra_valid.
 From iris.si_logic Require Export bi.
 From iris.prelude Require Import options.
 Import uPred_primitive.
@@ -167,85 +167,6 @@ Global Hint Immediate uPred_affine : core.
 Global Instance uPred_plainly_exist_1 M : BiPlainlyExist (uPredI M).
 Proof. exact: @plainly_exist_1. Qed.
 
-(** Re-state/export lemmas about Iris-specific primitive connectives (own, valid) *)
-
-Module uPred.
-
-Section restate.
-Context {M : ucmra}.
-Implicit Types φ : Prop.
-Implicit Types P Q : uPred M.
-Implicit Types A : Type.
-
-(* Force implicit argument M *)
-Notation "P ⊢ Q" := (bi_entails (PROP:=uPredI M) P%I Q%I).
-Notation "P ⊣⊢ Q" := (equiv (A:=uPredI M) P%I Q%I).
-
-Global Instance ownM_ne : NonExpansive (@uPred_ownM M) := uPred_primitive.ownM_ne.
-Global Instance cmra_valid_ne {A : cmra} : NonExpansive (@uPred_cmra_valid M A)
-  := uPred_derived.cmra_valid_ne.
-
-(** Re-exporting primitive lemmas that are not in any interface *)
-Lemma ownM_op (a1 a2 : M) :
-  uPred_ownM (a1 ⋅ a2) ⊣⊢ uPred_ownM a1 ∗ uPred_ownM a2.
-Proof. exact: uPred_primitive.ownM_op. Qed.
-Lemma persistently_ownM_core (a : M) : uPred_ownM a ⊢ <pers> uPred_ownM (core a).
-Proof. exact: uPred_primitive.persistently_ownM_core. Qed.
-Lemma ownM_unit P : P ⊢ (uPred_ownM ε).
-Proof. exact: uPred_primitive.ownM_unit. Qed.
-Lemma later_ownM a : ▷ uPred_ownM a ⊢ ∃ b, uPred_ownM b ∧ ▷ (a ≡ b).
-Proof. exact: uPred_derived.later_ownM. Qed.
-Lemma bupd_ownM_updateP x (Φ : M → Prop) :
-  x ~~>: Φ → uPred_ownM x ⊢ |==> ∃ y, ⌜Φ y⌝ ∧ uPred_ownM y.
-Proof. exact: uPred_derived.bupd_ownM_updateP. Qed.
-
-Lemma internal_eq_entails {A B : ofe} (a1 a2 : A) (b1 b2 : B) :
-  (a1 ≡ a2 ⊢@{siPropI} b1 ≡ b2) → a1 ≡ a2 ⊢ b1 ≡ b2.
-Proof. exact: uPred_derived.internal_eq_entails. Qed.
-
-Lemma ownM_valid (a : M) : uPred_ownM a ⊢ ✓ a.
-Proof. exact: uPred_derived.ownM_valid. Qed.
-Lemma cmra_valid_intro {A : cmra} P (a : A) : ✓ a → P ⊢ (✓ a).
-Proof. exact: uPred_derived.cmra_valid_intro. Qed.
-Lemma cmra_valid_elim {A : cmra} (a : A) : ¬ ✓{0} a → ✓ a ⊢ False.
-Proof. exact: uPred_derived.cmra_valid_elim. Qed.
-Lemma plainly_cmra_valid_1 {A : cmra} (a : A) : ✓ a ⊢ ■ ✓ a.
-Proof. exact: uPred_derived.plainly_cmra_valid_1. Qed.
-Lemma cmra_valid_weaken {A : cmra} (a b : A) : ✓ (a ⋅ b) ⊢ ✓ a.
-Proof. exact: uPred_derived.cmra_valid_weaken. Qed.
-Lemma discrete_valid {A : cmra} `{!CmraDiscrete A} (a : A) : ✓ a ⊣⊢ ⌜✓ a⌝.
-Proof. exact: uPred_derived.discrete_valid. Qed.
-
-Lemma valid_entails {A B : cmra} (a : A) (b : B) :
-  ((✓ a)%SI ⊢@{siPropI} (✓ b)%SI) → ✓ a ⊢ ✓ b.
-Proof. exact: uPred_derived.valid_entails. Qed.
-
-(** Consistency/soundness statement *)
-Lemma pure_soundness φ : (⊢@{uPredI M} ⌜ φ ⌝) → φ.
-Proof. apply pure_soundness. Qed.
-
-Lemma internal_eq_soundness {A : ofe} (x y : A) : (⊢@{uPredI M} x ≡ y) → x ≡ y.
-Proof. apply internal_eq_soundness. Qed.
-
-Lemma later_soundness P : (⊢ ▷ P) → ⊢ P.
-Proof. apply later_soundness. Qed.
-(** See [derived.v] for a similar soundness result for basic updates. *)
-End restate.
-
-
-(** New unseal tactic that also unfolds the BI layer.
-    This is used by [base_logic.algebra] and [base_logic.bupd_alt].
-    TODO: Can we get rid of this? *)
-Ltac unseal := (* Coq unfold is used to circumvent bug #5699 in rewrite /foo *)
-  unfold bi_emp; simpl;
-  unfold uPred_emp, bupd, bi_bupd_bupd, bi_pure,
-    bi_and, bi_or, bi_impl, bi_forall, bi_exist,
-    bi_sep, bi_wand, bi_persistently, bi_later; simpl;
-  unfold internal_eq, bi_internal_eq_internal_eq,
-    plainly, bi_plainly_plainly; simpl;
-  uPred_primitive.unseal.
-
-End uPred.
 
 (** Embedding of siProp into uPredI *)
 Section embedding.
@@ -284,3 +205,71 @@ Global Instance uPred_bi_embed_internal_eq_siProp M :
 Proof. intros ???. by apply embed_internal_eq_1. Qed.
 
 End embedding.
+
+
+(** Re-state/export lemmas about Iris-specific primitive connectives (own, valid) *)
+
+Module uPred.
+
+Section restate.
+Context {M : ucmra}.
+Implicit Types φ : Prop.
+Implicit Types P Q : uPred M.
+Implicit Types A : Type.
+
+(* Force implicit argument M *)
+Notation "P ⊢ Q" := (bi_entails (PROP:=uPredI M) P%I Q%I).
+Notation "P ⊣⊢ Q" := (equiv (A:=uPredI M) P%I Q%I).
+
+Global Instance ownM_ne : NonExpansive (@uPred_ownM M) := uPred_primitive.ownM_ne.
+
+(** Re-exporting primitive lemmas that are not in any interface *)
+Lemma ownM_op (a1 a2 : M) :
+  uPred_ownM (a1 ⋅ a2) ⊣⊢ uPred_ownM a1 ∗ uPred_ownM a2.
+Proof. exact: uPred_primitive.ownM_op. Qed.
+Lemma persistently_ownM_core (a : M) : uPred_ownM a ⊢ <pers> uPred_ownM (core a).
+Proof. exact: uPred_primitive.persistently_ownM_core. Qed.
+Lemma ownM_unit P : P ⊢ (uPred_ownM ε).
+Proof. exact: uPred_primitive.ownM_unit. Qed.
+Lemma later_ownM a : ▷ uPred_ownM a ⊢ ∃ b, uPred_ownM b ∧ ▷ (a ≡ b).
+Proof. exact: uPred_derived.later_ownM. Qed.
+Lemma bupd_ownM_updateP x (Φ : M → Prop) :
+  x ~~>: Φ → uPred_ownM x ⊢ |==> ∃ y, ⌜Φ y⌝ ∧ uPred_ownM y.
+Proof. exact: uPred_derived.bupd_ownM_updateP. Qed.
+
+Lemma internal_eq_entails {A B : ofe} (a1 a2 : A) (b1 b2 : B) :
+  (a1 ≡ a2 ⊢@{siPropI} b1 ≡ b2) → a1 ≡ a2 ⊢ b1 ≡ b2.
+Proof. exact: uPred_derived.internal_eq_entails. Qed.
+
+Lemma ownM_valid (a : M) : uPred_ownM a ⊢ ✓ a.
+Proof. bi_cmra_valid.unseal. exact: uPred_derived.ownM_valid. Qed.
+Lemma plainly_cmra_valid_1 {A : cmra} (a : A) : ✓ a ⊢ ■ ✓ a.
+Proof. bi_cmra_valid.unseal. exact: uPred_derived.plainly_cmra_valid_1. Qed.
+
+
+(** Consistency/soundness statement *)
+Lemma pure_soundness φ : (⊢@{uPredI M} ⌜ φ ⌝) → φ.
+Proof. apply pure_soundness. Qed.
+
+Lemma internal_eq_soundness {A : ofe} (x y : A) : (⊢@{uPredI M} x ≡ y) → x ≡ y.
+Proof. apply internal_eq_soundness. Qed.
+
+Lemma later_soundness P : (⊢ ▷ P) → ⊢ P.
+Proof. apply later_soundness. Qed.
+(** See [derived.v] for a similar soundness result for basic updates. *)
+End restate.
+
+
+(** New unseal tactic that also unfolds the BI layer.
+    This is used by [base_logic.algebra] and [base_logic.bupd_alt].
+    TODO: Can we get rid of this? *)
+Ltac unseal := (* Coq unfold is used to circumvent bug #5699 in rewrite /foo *)
+  unfold bi_emp; simpl;
+  unfold uPred_emp, bupd, bi_bupd_bupd, bi_pure,
+    bi_and, bi_or, bi_impl, bi_forall, bi_exist,
+    bi_sep, bi_wand, bi_persistently, bi_later; simpl;
+  unfold internal_eq, bi_internal_eq_internal_eq,
+    plainly, bi_plainly_plainly; simpl;
+  uPred_primitive.unseal.
+
+End uPred.
