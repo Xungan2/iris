@@ -56,6 +56,7 @@ iris/algebra/lib/mono_nat.v
 iris/algebra/lib/gset_bij.v
 iris/si_logic/siprop.v
 iris/si_logic/bi.v
+iris/si_logic/algebra.v
 iris/bi/notation.v
 iris/bi/interface.v
 iris/bi/derived_connectives.v

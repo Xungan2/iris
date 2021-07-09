@@ -177,6 +177,26 @@ Proof. done. Qed.
 
 Module siProp.
 Section restate.
+
+(** Valid *)
+Notation "✓ x" := (siProp_cmra_valid x) : bi_scope.
+
+Global Instance cmra_valid_ne {A : cmra} :
+  NonExpansive (@siProp_cmra_valid A) := siProp_primitive.cmra_valid_ne.
+Global Instance cmra_valid_proper {A : cmra} :
+  Proper ((≡) ==> (⊣⊢)) (@siProp_cmra_valid A) := ne_proper _.
+
+Lemma cmra_valid_intro {A : cmra} P (a : A) : ✓ a → P ⊢ ✓ a.
+Proof. exact: siProp_primitive.cmra_valid_intro. Qed.
+Lemma cmra_valid_elim {A : cmra} (a : A) : ¬ ✓{0} a → ✓ a ⊢ False.
+Proof. exact: siProp_primitive.cmra_valid_elim. Qed.
+Lemma cmra_valid_weaken {A : cmra} (a b : A) : ✓ (a ⋅ b) ⊢ ✓ a.
+Proof. exact: siProp_primitive.cmra_valid_weaken. Qed.
+
+Lemma discrete_valid {A : cmra} `{!CmraDiscrete A} (a : A) : ✓ a ⊣⊢ ⌜✓ a⌝.
+Proof. exact: siProp_primitive.discrete_valid. Qed.
+
+(** Soundness *)
 Lemma pure_soundness φ : (⊢@{siPropI} ⌜ φ ⌝) → φ.
 Proof. apply pure_soundness. Qed.
 
@@ -186,4 +206,15 @@ Proof. apply internal_eq_soundness. Qed.
 Lemma later_soundness (P : siProp) : (⊢ ▷ P) → ⊢ P.
 Proof. apply later_soundness. Qed.
 End restate.
+
+(** New unseal tactic that also unfolds the BI layer.
+    TODO: Can we get rid of this? *)
+    Ltac unseal := (* Coq unfold is used to circumvent bug #5699 in rewrite /foo *)
+    unfold bi_emp; simpl;
+    unfold siProp_emp, bupd, bi_bupd_bupd, bi_pure,
+      bi_and, bi_or, bi_impl, bi_forall, bi_exist,
+      bi_sep, bi_wand, bi_persistently, bi_later; simpl;
+    unfold internal_eq, bi_internal_eq_internal_eq,
+      plainly, bi_plainly_plainly; simpl;
+    siProp_primitive.unseal.
 End siProp.
