@@ -15,7 +15,7 @@ iris.prelude, iris.algebra, iris.si_logic, iris.bi, iris.proofmode, iris.base_lo
 
 depends: [
   "coq" { (>= "8.12" & < "8.15~") | (= "dev") }
-  "coq-stdpp" { (= "dev.2021-09-06.1.64419715") | (= "dev") }
+  "coq-stdpp" { (= "dev.2021-09-06.2.8dbccce2") | (= "dev") }
 ]
 
 build: ["./make-package" "iris" "-j%{jobs}%"]
