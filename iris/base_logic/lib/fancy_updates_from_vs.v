@@ -2,7 +2,7 @@
 view shift, and that the laws of the fancy update can be derived from the
 laws of the view shift. *)
 From stdpp Require Export coPset.
-From iris.proofmode Require Import proofmode.
+From iris.proofmode Require Import level proofmode.
 From iris.base_logic Require Export base_logic.
 From iris.prelude Require Import options.
 
@@ -45,16 +45,18 @@ Proof. iIntros "HP". iExists P. iFrame "HP". iApply vs_impl; auto. Qed.
 Lemma fupd_mono E1 E2 P Q : (P ⊢ Q) → (|={E1,E2}=> P) ⊢ |={E1,E2}=> Q.
 Proof.
   iIntros (HPQ); iDestruct 1 as (R) "[HR Hvs]".
-  iExists R; iFrame "HR". iApply (vs_transitive with "[$Hvs]").
+  iExists R; iFrame "HR".
+  at_level FrameLevel 2 (fun _ => (* frame ∧ *) iApply (vs_transitive with "[$Hvs]")).
   iApply vs_impl. iIntros "!> HP". by iApply HPQ.
 Qed.
 
 Lemma fupd_trans E1 E2 E3 P : (|={E1,E2}=> |={E2,E3}=> P) ⊢ |={E1,E3}=> P.
 Proof.
   iDestruct 1 as (R) "[HR Hvs]". iExists R. iFrame "HR".
-  iApply (vs_transitive with "[$Hvs]"). clear R.
+  at_level FrameLevel 2 (fun _ => (* frame ∧ *) iApply (vs_transitive with "[$Hvs]")). clear R.
   iApply vs_exists; iIntros (R). iApply vs_persistent_intro_r; iIntros "Hvs".
-  iApply (vs_transitive with "[$Hvs]"). iApply vs_impl; auto.
+  at_level FrameLevel 2 (fun _ => (* frame ∧ *) iApply (vs_transitive with "[$Hvs]")).
+  iApply vs_impl; auto.
 Qed.
 
 Lemma fupd_mask_frame_r E1 E2 Ef P :

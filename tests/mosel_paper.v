@@ -6,7 +6,7 @@ Robbert Krebbers, Jacques-Henri Jourdan, Ralf Jung, Joseph Tassarotti,
 Jan-Oliver Kaiser, Amin Timany, Arthur Charguéraud, Derek Dreyer
 ICFP 2018 *)
 From iris.bi Require Import monpred.
-From iris.proofmode Require Import tactics monpred.
+From iris.proofmode Require Import level tactics monpred.
 From iris.prelude Require Import options.
 
 Unset Mangle Names.
@@ -23,7 +23,7 @@ Lemma example {PROP : bi} {A : Type} (P : PROP) (Φ Ψ : A → PROP) :
 P ∗ (∃ a, Φ a ∨ Ψ a) -∗ ∃ a, (P ∗ Φ a) ∨ (P ∗ Ψ a).
 Proof.
   iIntros "[HP H]". Show.
-  iFrame "HP". Show.
+  at_level FrameLevel 2 (fun _ => (* frame ∨ *) iFrame "HP"). Show.
   iAssumption.
 Qed.
 

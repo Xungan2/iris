@@ -3,7 +3,7 @@ to use than just directly using the RA, hence it is deprecated and will be
 removed entirely after some grace period. *)
 
 From iris.algebra Require Export sts.
-From iris.proofmode Require Import tactics.
+From iris.proofmode Require Import level tactics.
 From iris.base_logic.lib Require Export invariants.
 From iris.prelude Require Import options.
 Import uPred.
@@ -125,7 +125,8 @@ Section sts.
     iIntros "Hφ". rewrite /sts_ctx /sts_own.
     iMod (own_alloc (sts_auth s (⊤ ∖ sts.tok s))) as (γ) "Hγ".
     { apply sts_auth_valid; set_solver. }
-    iExists γ; iRevert "Hγ"; rewrite -sts_auth_frag_up_op; iIntros "[Hγ $]".
+    iExists γ; iRevert "Hγ"; rewrite -sts_auth_frag_up_op.
+    at_level FrameLevel 2 (fun _ => (* frame ∧ *) iIntros "[Hγ $]").
     iMod (inv_alloc N _ (sts_inv γ φ) with "[Hφ Hγ]") as "#?"; auto.
     rewrite /sts_inv. iNext. iExists s. by iFrame.
   Qed.

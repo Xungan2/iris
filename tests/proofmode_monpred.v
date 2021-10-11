@@ -1,4 +1,4 @@
-From iris.proofmode Require Import tactics monpred.
+From iris.proofmode Require Import level tactics monpred.
 From iris.base_logic.lib Require Import invariants.
 From iris.prelude Require Import options.
 
@@ -107,7 +107,7 @@ Section tests.
   Lemma test_monPred_at_and_pure P i j :
     (monPred_in j ∧ P) i ⊢ ⌜ j ⊑ i ⌝ ∧ P i.
   Proof.
-    iDestruct 1 as "[% $]". done.
+    at_level FrameLevel 2 (fun _ => (* frame ∧ *) iDestruct 1 as "[% $]"). done.
   Qed.
   Lemma test_monPred_at_sep_pure P i j :
     (monPred_in j ∗ <absorb> P) i ⊢ ⌜ j ⊑ i ⌝ ∧ <absorb> P i.

@@ -1,6 +1,6 @@
 From stdpp Require Import namespaces.
 From iris.bi Require Export bi.
-From iris.proofmode Require Import base.
+From iris.proofmode Require Import base level.
 From iris.proofmode Require Export ident_name modalities.
 From iris.prelude Require Import options.
 Import bi.
@@ -296,6 +296,8 @@ Global Instance is_cons_cons {A} (x : A) (l : list A) : IsCons (x :: l) x l.
 Proof. done. Qed.
 Global Instance is_app_app {A} (l1 l2 : list A) : IsApp (l1 ++ l2) l1 l2.
 Proof. done. Qed.
+
+Record FrameLevel := {}.
 
 Class Frame {PROP : bi} (p : bool) (R P Q : PROP) := frame : □?p R ∗ Q ⊢ P.
 Global Arguments Frame {_} _ _%I _%I _%I.

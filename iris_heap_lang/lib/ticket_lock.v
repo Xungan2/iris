@@ -1,5 +1,5 @@
 From iris.algebra Require Import excl auth gset.
-From iris.proofmode Require Import proofmode.
+From iris.proofmode Require Import proofmode level.
 From iris.program_logic Require Export weakestpre.
 From iris.heap_lang Require Export lang.
 From iris.heap_lang Require Import proofmode notation.
@@ -101,7 +101,7 @@ Section proof.
     wp_load. destruct (decide (x = o)) as [->|Hneq].
     - iDestruct "Ha" as "[Hainv [[Ho HR] | Haown]]".
       + iModIntro. iSplitL "Hlo Hln Hainv Ht".
-        { iNext. iExists o, n. iFrame. }
+        { iNext. iExists o, n. at_level FrameLevel 2 (fun _ => (* frame ∨ *) iFrame). }
         wp_pures. case_bool_decide; [|done]. wp_if.
         iApply ("HΦ" with "[-]"). rewrite /locked. iFrame. eauto.
       + iDestruct (own_valid_2 with "Ht Haown")

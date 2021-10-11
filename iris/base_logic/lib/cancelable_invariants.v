@@ -1,6 +1,6 @@
 From iris.algebra Require Export frac.
 From iris.bi.lib Require Import fractional.
-From iris.proofmode Require Import proofmode.
+From iris.proofmode Require Import level proofmode.
 From iris.base_logic.lib Require Export invariants.
 From iris.prelude Require Import options.
 Import uPred.
@@ -56,7 +56,8 @@ Section proofs.
   Lemma cinv_iff N γ P Q : cinv N γ P -∗ ▷ □ (P ↔ Q) -∗ cinv N γ Q.
   Proof.
     iIntros "HI #HPQ". iApply (inv_iff with "HI"). iIntros "!> !>".
-    iSplit; iIntros "[?|$]"; iLeft; by iApply "HPQ".
+    iSplit; at_level FrameLevel 2 (fun _ => (* frame ∨ *) iIntros "[?|$]");
+      iLeft; by iApply "HPQ".
   Qed.
 
   (*** Allocation rules. *)

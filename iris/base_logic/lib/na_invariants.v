@@ -1,5 +1,5 @@
 From iris.algebra Require Import gset coPset.
-From iris.proofmode Require Import proofmode.
+From iris.proofmode Require Import level proofmode.
 From iris.base_logic.lib Require Export invariants.
 From iris.prelude Require Import options.
 Import uPred.
@@ -48,7 +48,8 @@ Section proofs.
     rewrite /na_inv. iIntros "(%i & % & HI) #HPQ".
     iExists i. iSplit; first done. iApply (inv_iff with "HI").
     iIntros "!> !>".
-    iSplit; iIntros "[[? Ho]|$]"; iLeft; iFrame "Ho"; by iApply "HPQ".
+    iSplit; at_level FrameLevel 2 (fun _ => (* frame ∨ *) iIntros "[[? Ho]|$]");
+      iLeft; iFrame "Ho"; by iApply "HPQ".
   Qed.
 
   Lemma na_alloc : ⊢ |==> ∃ p, na_own p ⊤.
