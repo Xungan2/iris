@@ -298,7 +298,7 @@ Proof.
   - by rewrite HP1 sep_and pure_impl_1 impl_elim_r.
 Qed.
 
-Global Instance from_pure_persistently P a φ :
+Global Instance from_pure_persistently `{!BiPersistentlyEmp PROP} P a φ :
   FromPure true P φ → FromPure a (<pers> P) φ.
 Proof.
   rewrite /FromPure=> <- /=.
@@ -307,7 +307,7 @@ Qed.
 Global Instance from_pure_affinely_true a P φ :
   FromPure a P φ → FromPure true (<affine> P) φ.
 Proof. rewrite /FromPure=><- /=. by rewrite -affinely_affinely_if affinely_idemp. Qed.
-Global Instance from_pure_intuitionistically_true a P φ :
+Global Instance from_pure_intuitionistically_true `{!BiPersistentlyEmp PROP} a P φ :
   FromPure a P φ → FromPure true (□ P) φ.
 Proof.
   rewrite /FromPure=><- /=.
@@ -399,13 +399,14 @@ Global Instance from_modal_affinely P :
   FromModal True modality_affinely (<affine> P) (<affine> P) P | 2.
 Proof. by rewrite /FromModal. Qed.
 
-Global Instance from_modal_persistently P :
+Global Instance from_modal_persistently `{!BiPersistentlyEmp PROP} P :
   FromModal True modality_persistently (<pers> P) (<pers> P) P | 2.
 Proof. by rewrite /FromModal. Qed.
-Global Instance from_modal_intuitionistically P :
+Global Instance from_modal_intuitionistically `{!BiPersistentlyEmp PROP} P :
   FromModal True modality_intuitionistically (□ P) (□ P) P | 1.
 Proof. by rewrite /FromModal. Qed.
-Global Instance from_modal_intuitionistically_affine_bi P :
+Global Instance from_modal_intuitionistically_affine_bi
+    `{!BiPersistentlyEmp PROP} P :
   BiAffine PROP → FromModal True modality_persistently (□ P) (□ P) P | 0.
 Proof.
   intros. by rewrite /FromModal /= intuitionistically_into_persistently.
@@ -601,7 +602,8 @@ Global Instance from_and_big_sepL_cons_persistent {A} (Φ : nat → A → PROP) 
   Persistent (Φ 0 x) →
   FromAnd ([∗ list] k ↦ y ∈ l, Φ k y) (Φ 0 x) ([∗ list] k ↦ y ∈ l', Φ (S k) y).
 Proof. rewrite /IsCons=> -> ?. by rewrite /FromAnd big_sepL_cons and_sep_1. Qed.
-Global Instance from_and_big_sepL_app_persistent {A} (Φ : nat → A → PROP) l l1 l2 :
+Global Instance from_and_big_sepL_app_persistent `{!BiPersistentlyEmp PROP}
+    {A} (Φ : nat → A → PROP) l l1 l2 :
   IsApp l l1 l2 →
   (∀ k y, Persistent (Φ k y)) →
   FromAnd ([∗ list] k ↦ y ∈ l, Φ k y)
@@ -618,8 +620,8 @@ Proof.
   rewrite /IsCons=> -> -> ?.
   by rewrite /FromAnd big_sepL2_cons and_sep_1.
 Qed.
-Global Instance from_and_big_sepL2_app_persistent {A B}
-    (Φ : nat → A → B → PROP) l1 l1' l1'' l2 l2' l2'' :
+Global Instance from_and_big_sepL2_app_persistent `{!BiPersistentlyEmp PROP}
+    {A B} (Φ : nat → A → B → PROP) l1 l1' l1'' l2 l2' l2'' :
   IsApp l1 l1' l1'' → IsApp l2 l2' l2'' →
   (∀ k y1 y2, Persistent (Φ k y1 y2)) →
   FromAnd ([∗ list] k ↦ y1;y2 ∈ l1;l2, Φ k y1 y2)
@@ -631,7 +633,7 @@ Proof.
 Qed.
 
 Global Instance from_and_big_sepMS_disj_union_persistent
-    `{Countable A} (Φ : A → PROP) X1 X2 :
+    `{!BiPersistentlyEmp PROP} `{Countable A} (Φ : A → PROP) X1 X2 :
   (∀ y, Persistent (Φ y)) →
   FromAnd ([∗ mset] y ∈ X1 ⊎ X2, Φ y) ([∗ mset] y ∈ X1, Φ y) ([∗ mset] y ∈ X2, Φ y).
 Proof. intros. by rewrite /FromAnd big_sepMS_disj_union and_sep_1. Qed.
@@ -1004,7 +1006,8 @@ Proof. rewrite /IntoForall=> HP. by rewrite HP affinely_forall. Qed.
 Global Instance into_forall_intuitionistically {A} P (Φ : A → PROP) :
   IntoForall P Φ → IntoForall (□ P) (λ a, □ (Φ a))%I.
 Proof. rewrite /IntoForall=> HP. by rewrite HP intuitionistically_forall. Qed.
-Global Instance into_forall_persistently `{!BiPersistentlyForall PROP} {A} P (Φ : A → PROP) :
+Global Instance into_forall_persistently
+    `{!BiPersistentlyForall PROP} {A} P (Φ : A → PROP) :
   IntoForall P Φ → IntoForall (<pers> P) (λ a, <pers> (Φ a))%I.
 Proof. rewrite /IntoForall=> HP. by rewrite HP persistently_forall. Qed.
 
@@ -1070,8 +1073,8 @@ Proof.
   - by rewrite (into_pure P) -pure_wand_forall wand_elim_l.
 Qed.
 
-Global Instance from_forall_intuitionistically `{!BiAffine PROP, !BiPersistentlyForall PROP}
-    {A} P (Φ : A → PROP) name :
+Global Instance from_forall_intuitionistically
+    `{!BiAffine PROP, !BiPersistentlyForall PROP} {A} P (Φ : A → PROP) name :
   FromForall P Φ name → FromForall (□ P) (λ a, □ (Φ a))%I name.
 Proof.
   rewrite /FromForall=> <-. setoid_rewrite intuitionistically_into_persistently.

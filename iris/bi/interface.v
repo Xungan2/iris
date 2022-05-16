@@ -102,14 +102,19 @@ Section bi_mixin.
     (* In the ordered RA model: `core` is idempotent *)
     bi_mixin_persistently_idemp_2 P : <pers> P ⊢ <pers> <pers> P;
 
-    (* In the ordered RA model: [ε ≼ core x]. *)
-    bi_mixin_persistently_emp_2 : emp ⊢ <pers> emp;
+    (** We do not have [emp ⊢ <pers> emp] here (in the ordered RA model:
+        [ε ≼ core x]), because that law does not hold for an arbitrary BI which
+        might not have a [<pers>] modality. We can define [<pers> P := False]
+        for such a BI, but then the above law fails to hold, and hence it is
+        factored into a separate typeclass. Instead, we just require the weaker
+        [<pers> True ⊢ <pers> emp]. *)
+    bi_mixin_persistently_True_emp_1 : <pers> True ⊢ <pers> emp;
 
     (* The laws of a "frame" (https://ncatlab.org/nlab/show/frame, not to be
     confused with separation logic terminology): commuting with finite
     conjunction and infinite disjunction.
     The null-ary case, [persistently_True : True ⊢ <pers> True], is derivable from the
-    other laws. *)
+    other laws *if* the BI has [emp ⊢ <pers> emp]. *)
     bi_mixin_persistently_and_2 (P Q : PROP) :
       (<pers> P) ∧ (<pers> Q) ⊢ <pers> (P ∧ Q);
     bi_mixin_persistently_exist_1 {A} (Ψ : A → PROP) :
@@ -385,8 +390,8 @@ Proof. eapply bi_mixin_persistently_mono, bi_bi_mixin. Qed.
 Lemma persistently_idemp_2 P : <pers> P ⊢ <pers> <pers> P.
 Proof. eapply bi_mixin_persistently_idemp_2, bi_bi_mixin. Qed.
 
-Lemma persistently_emp_2 : emp ⊢@{PROP} <pers> emp.
-Proof. eapply bi_mixin_persistently_emp_2, bi_bi_mixin. Qed.
+Lemma persistently_True_emp_1 : <pers> True ⊢@{PROP} <pers> emp.
+Proof. eapply bi_mixin_persistently_True_emp_1, bi_bi_mixin. Qed.
 
 Lemma persistently_and_2 (P Q : PROP) :
   ((<pers> P) ∧ (<pers> Q)) ⊢ <pers> (P ∧ Q).

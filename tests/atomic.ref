@@ -31,7 +31,7 @@
   "AU" : AU << ∃∃ x : val, P x >> @ ⊤, ∅ << ∀∀ y : val, P y, COMM Φ #() >>
   --------------------------------------∗
   WP code {{ v, Φ v }}
-1 goal
+1 focused goal (shelved: 1)
   
   Σ : gFunctors
   heapGS0 : heapGS Σ
@@ -63,7 +63,7 @@
   "AU" : AU << ∃∃ x : val, l ↦ x >> @ ⊤ ∖ ∅, ∅ << l ↦ x, COMM Φ #() >>
   --------------------------------------∗
   WP code {{ v, Φ v }}
-1 goal
+1 focused goal (shelved: 1)
   
   Σ : gFunctors
   heapGS0 : heapGS Σ
@@ -95,7 +95,7 @@
   "AU" : AU << l ↦ #() >> @ ⊤ ∖ ∅, ∅ << ∀∀ y : val, l ↦ y, COMM Φ #() >>
   --------------------------------------∗
   WP code {{ v, Φ v }}
-1 goal
+1 focused goal (shelved: 1)
   
   Σ : gFunctors
   heapGS0 : heapGS Σ
@@ -127,7 +127,7 @@
   "AU" : AU << l ↦ #() >> @ ⊤ ∖ ∅, ∅ << l ↦ #(), COMM Φ #() >>
   --------------------------------------∗
   WP code {{ v, Φ v }}
-1 goal
+1 focused goal (shelved: 1)
   
   Σ : gFunctors
   heapGS0 : heapGS Σ

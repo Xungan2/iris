@@ -90,7 +90,7 @@ Lemma tac_assumption Δ i p P Q :
 Proof.
   intros ?? H. rewrite envs_entails_unseal envs_lookup_sound //.
   simpl in *. destruct (env_spatial_is_nil _) eqn:?.
-  - by rewrite (env_spatial_is_nil_intuitionistically _) // sep_elim_l.
+  - by rewrite (env_spatial_is_nil_emp _) // sep_elim_l.
   - rewrite from_assumption. destruct H; by rewrite sep_elim_l.
 Qed.
 
@@ -105,7 +105,7 @@ Proof.
   rewrite envs_entails_unseal -(left_id emp%I bi_sep (of_envs Δ)).
   rewrite HP HPQ.
   destruct (env_spatial_is_nil _) eqn:?.
-  - by rewrite (env_spatial_is_nil_intuitionistically _) // sep_elim_l.
+  - by rewrite (env_spatial_is_nil_emp _) // sep_elim_l.
   - destruct H; by rewrite sep_elim_l.
 Qed.
 
@@ -165,7 +165,7 @@ Lemma tac_pure Δ i p P φ Q :
 Proof.
   rewrite envs_entails_unseal=> ?? HPQ HQ.
   rewrite envs_lookup_sound //; simpl. destruct p; simpl.
-  - rewrite (into_pure P) -persistently_and_intuitionistically_sep_l persistently_pure.
+  - rewrite (into_pure P) -persistently_and_intuitionistically_sep_l persistently_elim.
     by apply pure_elim_l.
   - destruct HPQ.
     + rewrite -(affine_affinely P) (into_pure P) -and_affinely_sep_l.
@@ -233,14 +233,16 @@ Lemma tac_impl_intro Δ i P P' Q R :
   end →
   envs_entails Δ R.
 Proof.
-  destruct (envs_app _ _ _) eqn:?; last done.
-  rewrite /FromImpl envs_entails_unseal => <- ???. destruct (env_spatial_is_nil Δ) eqn:?.
-  - rewrite (env_spatial_is_nil_intuitionistically Δ) //; simpl. apply impl_intro_l.
-    rewrite envs_app_singleton_sound //; simpl.
-    rewrite -(from_affinely P' P) -affinely_and_lr.
-    by rewrite persistently_and_intuitionistically_sep_r intuitionistically_elim wand_elim_r.
-  - apply impl_intro_l. rewrite envs_app_singleton_sound //; simpl.
-    by rewrite -(from_affinely P' P) and_affinely_sep_l_1 wand_elim_r.
+  destruct (envs_app _ _ _) as [Δ'|] eqn:?; last done.
+  rewrite /FromImpl envs_entails_unseal => <- ?? <-. apply impl_intro_r.
+  destruct (env_spatial_is_nil Δ) eqn:?.
+  - assert (Affine (of_envs Δ)) by (by apply env_spatial_is_nil_emp).
+    assert (Separable (of_envs Δ)) by (by apply env_spatial_is_nil_separable).
+    rewrite -(affine_affinely (of_envs Δ)) affinely_and_lr from_affinely.
+    rewrite and_sep_l_1 envs_app_singleton_sound //; simpl.
+    by rewrite wand_elim_l.
+  - rewrite envs_app_singleton_sound //; simpl.
+    by rewrite -(from_affinely P' P) and_affinely_sep_r_1 wand_elim_l.
 Qed.
 Lemma tac_impl_intro_intuitionistic Δ i P P' Q R :
   FromImpl R P Q →
@@ -352,8 +354,9 @@ Proof.
   rewrite -intuitionistically_if_idemp (into_wand q false) /=.
   destruct (negb am &&& q &&& env_spatial_is_nil Δ1) eqn:Hp; simpl.
   - move: Hp. rewrite !lazy_andb_true negb_true. intros [[-> ->] ?]; simpl.
-    destruct Hmod. rewrite env_spatial_is_nil_intuitionistically // HP1.
-    by rewrite assoc intuitionistically_sep_2 wand_elim_l wand_elim_r HQ.
+    destruct Hmod.
+    rewrite assoc [(_ ∗ of_envs _)%I]comm env_spatial_is_nil_sep_intuitionistically //.
+    rewrite HP1 wand_elim_r wand_elim_r. done.
   - rewrite intuitionistically_if_elim HP1. destruct am; last destruct Hmod.
     + by rewrite assoc -(comm _ P1') -assoc wand_trans HQ.
     + by rewrite assoc wand_elim_l wand_elim_r HQ.
@@ -514,28 +517,33 @@ Proof.
   apply intuitionistically_intro', HΔ; auto.
 Qed.
 
+(** Our induction support crucially relies on the persistent context,
+and thus does not work for BIs without [BiPersistentlyEmp]. *)
 Lemma tac_revert_ih Δ P Q {φ : Prop} (Hφ : φ) :
+  BiPersistentlyEmp PROP →
   IntoIH φ Δ P →
   env_spatial_is_nil Δ = true →
   envs_entails Δ (<pers> P → Q) →
   envs_entails Δ Q.
 Proof.
-  rewrite /IntoIH envs_entails_unseal. intros HP ? HPQ.
+  rewrite /IntoIH envs_entails_unseal. intros ? HP ? HPQ.
   rewrite (env_spatial_is_nil_intuitionistically Δ) //.
   rewrite -(idemp bi_and (□ (of_envs Δ))%I).
   rewrite -{1}intuitionistically_idemp {1}intuitionistically_into_persistently_1.
   by rewrite {1}HP // intuitionistically_elim HPQ impl_elim_r.
 Qed.
 
-Lemma tac_assert Δ j P Q :
-  match envs_app true (Esnoc Enil j (P -∗ P)%I) Δ with
+Lemma tac_assert p Δ j P Q :
+  TCIf (BiPersistentlyEmp PROP) (TCEq p true) (TCEq p false) →
+  match envs_app p (Esnoc Enil j (P -∗ P)%I) Δ with
   | None => False
   | Some Δ' => envs_entails Δ' Q
   end → envs_entails Δ Q.
 Proof.
-  destruct (envs_app _ _ _) as [Δ'|] eqn:?; last done.
+  intros Hp. destruct (envs_app _ _ _) as [Δ'|] eqn:?; last done.
   rewrite envs_entails_unseal=> ?. rewrite (envs_app_singleton_sound Δ) //; simpl.
-  by rewrite -(entails_wand P) // intuitionistically_emp emp_wand.
+  rewrite -(entails_wand P) //. destruct Hp as [? ->| ->]; simpl;
+    rewrite ?intuitionistically_emp emp_wand //.
 Qed.
 
 Definition IntoEmpValid (φ : Type) (P : PROP) := φ → ⊢ P.
@@ -560,17 +568,18 @@ Proof. intros HP. apply HP. Defined.
 [into_emp_valid_proj]. That call must be transparent to the guardedness
 checker, per https://gitlab.mpi-sws.org/iris/iris/issues/274; hence, it must
 be done _outside_ [tac_pose_proof], so the latter can remain opaque. *)
-Lemma tac_pose_proof Δ j P Q :
+Lemma tac_pose_proof p Δ j P Q :
+  TCIf (BiPersistentlyEmp PROP) (TCEq p true) (TCEq p false) →
   (⊢ P) →
-  match envs_app true (Esnoc Enil j P) Δ with
+  match envs_app p (Esnoc Enil j P) Δ with
   | None => False
   | Some Δ' => envs_entails Δ' Q
   end →
   envs_entails Δ Q.
 Proof.
-  destruct (envs_app _ _ _) as [Δ'|] eqn:?; last done.
-  rewrite envs_entails_unseal => HP <-. rewrite envs_app_singleton_sound //=.
-  by rewrite -HP /= intuitionistically_emp emp_wand.
+  intros Hp. destruct (envs_app _ _ _) as [Δ'|] eqn:?; last done.
+  rewrite envs_entails_unseal => HP <-. rewrite envs_app_singleton_sound //= -HP.
+  destruct Hp as [? Heq| Heq]; rewrite Heq /= ?intuitionistically_emp emp_wand //.
 Qed.
 
 Lemma tac_pose_proof_hyp Δ i j Q :
@@ -655,12 +664,13 @@ Global Arguments combine_seps_as_gives_gives {_} _%I _%I _%I {_}.
 Coq < 8.15 not supporting Global Hint Mode inside a section. Move them back
 once support for Coq < 8.15 is dropped *)
 
-Global Instance combine_seps_as_gives_nil : @CombineSepsAsGives PROP [] emp True.
+Global Instance combine_seps_as_gives_nil `{!BiPersistentlyEmp PROP} :
+  @CombineSepsAsGives PROP [] emp True.
 Proof.
   split; first done. rewrite persistently_True.
   by apply pure_intro.
 Qed.
-Global Instance combine_seps_as_gives_singleton P :
+Global Instance combine_seps_as_gives_singleton `{!BiPersistentlyEmp PROP} P :
   CombineSepsAsGives [P] P True | 1.
 Proof.
   split; first by rewrite /= right_id. rewrite persistently_True.
@@ -718,7 +728,7 @@ To still allow trivial combining with an 'as' clause, we add a trivial
 via [CombineSepsAsGives]. This means we both get consistent output [Q] from
 [CombineSepsAsGives] and [CombineSepsAs], while [iCombine "H1 H2" gives "H"]
 still fails if "H1" and "H2" are unrelated *)
-Global Instance combine_seps_as_from_as_gives Ps Q R :
+Global Instance combine_seps_as_from_as_gives `{!BiPersistentlyEmp PROP} Ps Q R :
   ((∀ P P', CombineSepGives P P' True%I) → CombineSepsAsGives Ps Q R) →
   CombineSepsAs Ps Q.
 Proof.
@@ -829,10 +839,10 @@ Qed.
 
 (** * Framing *)
 Lemma tac_frame_pure Δ (φ : Prop) P Q :
-  φ → Frame true ⌜φ⌝ P Q → envs_entails Δ Q → envs_entails Δ P.
+  φ → Frame false ⌜φ⌝ P Q → envs_entails Δ Q → envs_entails Δ P.
 Proof.
   rewrite envs_entails_unseal => ? Hframe ->. rewrite -Hframe /=.
-  rewrite -persistently_and_intuitionistically_sep_l persistently_pure.
+  rewrite -absorbingly_and_sep_l_1 absorbingly_pure.
   auto using and_intro, pure_intro.
 Qed.
 
@@ -1031,8 +1041,8 @@ Lemma tac_löb Δ i Q :
   end →
   envs_entails Δ Q.
 Proof.
-  destruct (envs_app _ _ _) as [Δ'|] eqn:?; last done.
-  rewrite envs_entails_unseal => ?? HQ.
+  intros ?. destruct (envs_app _ _ _) as [Δ'|] eqn:?; last done.
+  rewrite envs_entails_unseal => ? HQ.
   rewrite (env_spatial_is_nil_intuitionistically Δ) //.
   rewrite envs_app_singleton_sound //; simpl. rewrite HQ.
   apply löb_wand_intuitionistically.

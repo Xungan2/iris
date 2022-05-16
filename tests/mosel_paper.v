@@ -42,7 +42,8 @@ Proof.
   - iExists x. iLeft. iAssumption.
   - iExists x. iRight. Show. iSplitR; [|iSplitR]; iAssumption.
 Qed.
-Lemma example_4 {PROP : bi} {A : Type} (P Q : PROP) : □ P ∧ □ Q -∗ □ (P ∗ Q).
+Lemma example_4 `{!BiPersistentlyEmp PROP} {A : Type} (P Q : PROP) :
+  □ P ∧ □ Q -∗ □ (P ∗ Q).
 Proof. iIntros "[#HP #HQ]". Show. iModIntro. iSplitL; iAssumption. Qed.
 
 Lemma example_monpred {I PROP} (Φ Ψ : monPred I PROP) : Φ ∗ (Φ -∗ Ψ) ⊢ Ψ.

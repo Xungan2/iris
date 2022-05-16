@@ -215,7 +215,8 @@ Section internal_eq_derived.
     apply wand_elim_r', (internal_eq_rewrite' x y (λ y, True -∗ x ≡ y)%I); auto.
     apply wand_intro_l, internal_eq_refl.
   Qed.
-  Lemma persistently_internal_eq {A : ofe} (a b : A) : <pers> (a ≡ b) ⊣⊢ a ≡ b.
+  Lemma persistently_internal_eq `{!BiPersistentlyEmp PROP} {A : ofe} (a b : A) :
+    <pers> (a ≡ b) ⊣⊢ a ≡ b.
   Proof.
     apply (anti_symm (⊢)).
     { by rewrite persistently_into_absorbingly absorbingly_internal_eq. }
@@ -226,7 +227,8 @@ Section internal_eq_derived.
   Global Instance internal_eq_absorbing {A : ofe} (x y : A) :
     Absorbing (PROP:=PROP) (x ≡ y).
   Proof. by rewrite /Absorbing absorbingly_internal_eq. Qed.
-  Global Instance internal_eq_persistent {A : ofe} (a b : A) :
+  Global Instance internal_eq_persistent `{!BiPersistentlyEmp PROP}
+      {A : ofe} (a b : A) :
     Persistent (PROP:=PROP) (a ≡ b).
   Proof. by intros; rewrite /Persistent persistently_internal_eq. Qed.
   Global Hint Cut [persistent_separable internal_eq_persistent] : typeclasses_instances.

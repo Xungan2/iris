@@ -45,11 +45,13 @@ Global Instance from_modal_affinely_embed φ `(sel : A) P Q :
   FromModal φ modality_affinely sel P Q →
   FromModal φ modality_affinely sel ⎡P⎤ ⎡Q⎤ | 100.
 Proof. rewrite /FromModal /= =>HPQ ?. by rewrite -HPQ // embed_affinely_2. Qed.
-Global Instance from_modal_persistently_embed φ `(sel : A) P Q :
+Global Instance from_modal_persistently_embed `{!BiPersistentlyEmp PROP, !BiPersistentlyEmp PROP'}
+    φ `(sel : A) P Q :
   FromModal φ modality_persistently sel P Q →
   FromModal φ modality_persistently sel ⎡P⎤ ⎡Q⎤ | 100.
 Proof. rewrite /FromModal /= =>HPQ ?. by rewrite -HPQ // embed_persistently. Qed.
-Global Instance from_modal_intuitionistically_embed φ `(sel : A) P Q :
+Global Instance from_modal_intuitionistically_embed `{!BiPersistentlyEmp PROP, !BiPersistentlyEmp PROP'}
+    φ `(sel : A) P Q :
   FromModal φ modality_intuitionistically sel P Q →
   FromModal φ modality_intuitionistically sel ⎡P⎤ ⎡Q⎤ | 100.
 Proof. rewrite /FromModal /= =>HPQ ?. by rewrite -HPQ // embed_intuitionistically_2. Qed.

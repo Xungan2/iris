@@ -26,6 +26,7 @@
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   Q : PROP
   ============================
   "H1" : emp
@@ -36,6 +37,7 @@
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   Q : PROP
   ============================
   □ emp ∗ Q -∗ Q
@@ -148,6 +150,7 @@ Tactic failure: iSpecialize: Q not persistent.
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   φ : Prop
   P, Q : PROP
   H : φ
@@ -157,6 +160,7 @@ Tactic failure: iSpecialize: Q not persistent.
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   φ : Prop
   P, Q : PROP
   H : φ
@@ -307,6 +311,7 @@ Tactic failure: iCombine: cannot find 'gives' clause for hypotheses
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   l, t1 : tree
   Φ : tree → PROP
   ============================
@@ -368,6 +373,7 @@ Tactic failure: iSpecialize: cannot instantiate (⌜φ⌝ → P -∗ False)%I wi
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   x, y, z : nat
   ============================
   "H1" : ⌜S (S (S x)) = y⌝
@@ -496,6 +502,7 @@ No applicable tactic.
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   ============================
   "H" : □ True
   --------------------------------------∗
@@ -505,6 +512,7 @@ No applicable tactic.
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   ============================
   "H" : emp
   --------------------------------------□
@@ -514,6 +522,7 @@ No applicable tactic.
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   ============================
   "H" : emp
   --------------------------------------□
@@ -555,9 +564,10 @@ No applicable tactic.
 1 goal
   
   PROP : bi
-  BiAffine0 : BiAffine PROP
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
+  H : BiAffine PROP
   P, Q : PROP
-  H : Laterable Q
+  H0 : Laterable Q
   ============================
   "HP" : ▷ P
   "HQ" : Q
@@ -591,6 +601,7 @@ No applicable tactic.
 1 goal
   
   PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   BiAffine0 : BiAffine PROP
   P : PROP
   ============================
@@ -733,7 +744,7 @@ Tactic failure: iStopProof: proofmode not started.
 "iAlways_spatial_non_empty"
      : string
 The command has indeed failed with message:
-Tactic failure: iModIntro: spatial context is non-empty.
+Tactic failure: iModIntro: the goal is not a modality.
 "iDestruct_bad_name"
      : string
 The command has indeed failed with message:
@@ -996,6 +1007,8 @@ Tactic failure: iSpatial: "H" not fresh.
 1 goal
   
   PROP : bi
+  H : PROP : bi
+  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   P : ntree → PROP
   l : list ntree
   ============================
@@ -1006,9 +1019,4 @@ Tactic failure: iSpatial: "H" not fresh.
 "test_iInduction_Forall_fail"
      : string
 The command has indeed failed with message:
-Tactic failure: iInduction: cannot import IH
-(my_Forall
-   (λ t : ntree,
-      "H" : ∀ l : list ntree, ([∗ list] x ∈ l, P x) -∗ P (Tree l)
-      --------------------------------------□
-      P t) l) into proof mode context (IntoIH instance missing).
+Tactic failure: iInduction: no 'BiPersistentlyEmp' instance found.

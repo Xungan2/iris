@@ -25,7 +25,8 @@ Global Arguments into_laterable_result_laterable {_} P%I Q%I {_}.
 Global Hint Mode IntoLaterable + ! - : typeclass_instances.
 
 Section instances.
-  Context {PROP : bi}.
+  Context `{!BiPersistentlyEmp PROP}.
+  Local Set Default Proof Using "Type*".
   Implicit Types P : PROP.
   Implicit Types Ps : list PROP.
 

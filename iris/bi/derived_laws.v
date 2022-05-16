@@ -1115,15 +1115,15 @@ Proof.
   apply persistently_mono, impl_elim with P; auto.
 Qed.
 
-Lemma persistently_emp_intro P : P ⊢ <pers> emp.
+Lemma persistently_emp_intro `{!BiPersistentlyEmp PROP} P : P ⊢ <pers> emp.
 Proof.
   rewrite -(left_id emp%I bi_sep P).
   by rewrite {1}persistently_emp_2 sep_elim_l.
 Qed.
 
 Lemma persistently_True_emp : <pers> True ⊣⊢ <pers> emp.
-Proof. apply (anti_symm _); auto using persistently_emp_intro. Qed.
-Lemma persistently_True : <pers> True ⊣⊢ True.
+Proof. apply (anti_symm _); auto using persistently_True_emp_1. Qed.
+Lemma persistently_True `{!BiPersistentlyEmp PROP} : <pers> True ⊣⊢ True.
 Proof.
   apply (anti_symm _); auto.
   rewrite persistently_True_emp. apply persistently_emp_intro.
@@ -1133,7 +1133,7 @@ Lemma persistently_and_emp P : <pers> P ⊣⊢ <pers> (emp ∧ P).
 Proof.
   apply (anti_symm (⊢)); last by rewrite and_elim_r.
   rewrite persistently_and. apply and_intro; last done.
-  apply persistently_emp_intro.
+  rewrite -persistently_True_emp_1. auto.
 Qed.
 
 Lemma persistently_and_sep_elim_emp P Q : <pers> P ∧ Q ⊢ (emp ∧ P) ∗ Q.
@@ -1173,7 +1173,13 @@ Qed.
 Lemma persistently_intro' P Q : (<pers> P ⊢ Q) → <pers> P ⊢ <pers> Q.
 Proof. intros <-. apply persistently_idemp_2. Qed.
 
-Lemma persistently_pure φ : <pers> ⌜φ⌝ ⊣⊢ ⌜φ⌝.
+Lemma persistently_False : <pers> False ⊣⊢ False.
+Proof.
+  apply (anti_symm _); last by auto.
+  by rewrite persistently_into_absorbingly absorbingly_pure.
+Qed.
+
+Lemma persistently_pure `{!BiPersistentlyEmp PROP} φ : <pers> ⌜φ⌝ ⊣⊢ ⌜φ⌝.
 Proof.
   apply (anti_symm _).
   { by rewrite persistently_into_absorbingly absorbingly_pure. }
@@ -1190,8 +1196,8 @@ Qed.
 
 Lemma persistently_affinely_elim P : <pers> <affine> P ⊣⊢ <pers> P.
 Proof.
-  by rewrite /bi_affinely persistently_and -persistently_True_emp
-             persistently_pure left_id.
+  rewrite /bi_affinely persistently_and -persistently_True_emp.
+  apply (anti_symm _); auto.
 Qed.
 
 Lemma and_sep_persistently P Q : <pers> P ∧ <pers> Q ⊣⊢ <pers> P ∗ <pers> Q.
@@ -1243,7 +1249,7 @@ Qed.
 Section persistently_affine_bi.
   Context `{!BiAffine PROP}.
 
-  Lemma persistently_emp : <pers> emp ⊣⊢ emp.
+  Lemma persistently_emp `{!BiPersistentlyEmp PROP} : <pers> emp ⊣⊢ emp.
   Proof. by rewrite -!True_emp persistently_pure. Qed.
 
   Lemma persistently_impl_wand P Q : <pers> (P → Q) ⊣⊢ <pers> (P -∗ Q).
@@ -1253,7 +1259,8 @@ Section persistently_affine_bi.
     by rewrite -and_sep_r persistently_elim impl_elim_r.
   Qed.
 
-  Lemma wand_alt P Q : (P -∗ Q) ⊣⊢ ∃ R, R ∗ <pers> (P ∗ R → Q).
+  Lemma wand_alt P Q `{!BiPersistentlyEmp PROP} :
+    (P -∗ Q) ⊣⊢ ∃ R, R ∗ <pers> (P ∗ R → Q).
   Proof.
     apply (anti_symm (⊢)).
     - rewrite -(right_id True%I bi_sep (P -∗ Q)%I) -(exist_intro (P -∗ Q)%I).
@@ -1267,10 +1274,15 @@ Section persistently_affine_bi.
 End persistently_affine_bi.
 
 (* Persistence instances *)
-Global Instance pure_persistent φ : Persistent (PROP:=PROP) ⌜φ⌝.
+Global Instance False_persistent : Persistent (PROP:=PROP) False.
+Proof. by rewrite /Persistent persistently_False. Qed.
+Global Hint Cut [_* persistent_separable False_persistent] : typeclass_instances.
+Global Instance pure_persistent `{!BiPersistentlyEmp PROP} φ :
+  Persistent (PROP:=PROP) ⌜φ⌝.
 Proof. by rewrite /Persistent persistently_pure. Qed.
 Global Hint Cut [_* persistent_separable pure_persistent] : typeclass_instances.
-Global Instance emp_persistent : Persistent (PROP:=PROP) emp.
+Global Instance emp_persistent `{!BiPersistentlyEmp PROP} :
+  Persistent (PROP:=PROP) emp.
 Proof. rewrite /Persistent. apply persistently_emp_intro. Qed.
 Global Hint Cut [_* persistent_separable emp_persistent] : typeclass_instances.
 Global Instance and_persistent P Q :
@@ -1299,10 +1311,16 @@ Global Instance sep_persistent P Q :
   Persistent P → Persistent Q → Persistent (P ∗ Q).
 Proof. intros. by rewrite /Persistent -persistently_sep_2 -!persistent. Qed.
 Global Instance affinely_persistent P : Persistent P → Persistent (<affine> P).
-Proof. rewrite /bi_affinely. apply _. Qed.
+Proof.
+  rewrite /Persistent=> HP. rewrite {1}HP.
+  by rewrite persistently_affinely_elim affinely_elim.
+Qed.
 Global Hint Cut [_* persistent_separable affinely_persistent] : typeclass_instances.
 Global Instance absorbingly_persistent P : Persistent P → Persistent (<absorb> P).
-Proof. rewrite /bi_absorbingly. apply _. Qed.
+Proof.
+  rewrite /Persistent=> HP. rewrite {1}HP.
+  by rewrite absorbingly_elim_persistently -absorbingly_intro.
+Qed.
 Global Hint Cut [_* persistent_separable absorbingly_persistent] : typeclass_instances.
 Global Instance from_option_persistent {A} P (Ψ : A → PROP) (mx : option A) :
   (∀ x, Persistent (Ψ x)) → Persistent P → Persistent (from_option Ψ P mx).
@@ -1339,14 +1357,14 @@ Proof.
   by rewrite persistently_affinely_elim persistently_idemp.
 Qed.
 
-Lemma intuitionistically_emp : □ emp ⊣⊢ emp.
+Lemma intuitionistically_emp `{!BiPersistentlyEmp PROP} : □ emp ⊣⊢ emp.
 Proof.
   by rewrite /bi_intuitionistically -persistently_True_emp persistently_pure
              affinely_True_emp.
 Qed.
 Lemma intuitionistically_False : □ False ⊣⊢ False.
-Proof. by rewrite /bi_intuitionistically persistently_pure affinely_False. Qed.
-Lemma intuitionistically_True_emp : □ True ⊣⊢ emp.
+Proof. by rewrite /bi_intuitionistically persistently_False affinely_False. Qed.
+Lemma intuitionistically_True_emp `{!BiPersistentlyEmp PROP} : □ True ⊣⊢ emp.
 Proof.
   rewrite -intuitionistically_emp /bi_intuitionistically
     persistently_True_emp //.
@@ -1425,7 +1443,8 @@ Qed.
 Lemma intuitionistically_impl_wand_2 P Q : □ (P -∗ Q) ⊢ □ (P → Q).
 Proof. by rewrite /bi_intuitionistically persistently_impl_wand_2. Qed.
 
-Lemma impl_alt P Q : (P → Q) ⊣⊢ ∃ R, R ∧ <pers> (P ∧ R -∗ Q).
+Lemma impl_alt `{!BiPersistentlyEmp PROP} P Q :
+  (P → Q) ⊣⊢ ∃ R, R ∧ <pers> (P ∧ R -∗ Q).
 Proof.
   apply (anti_symm (⊢)).
   - rewrite -(right_id True%I bi_and (P → Q)%I) -(exist_intro (P → Q)%I).
@@ -1583,7 +1602,7 @@ Proof. intros; destruct p; simpl; apply _. Qed.
 Lemma persistently_if_mono p P Q : (P ⊢ Q) → <pers>?p P ⊢ <pers>?p Q.
 Proof. by intros ->. Qed.
 
-Lemma persistently_if_pure p φ : <pers>?p ⌜φ⌝ ⊣⊢ ⌜φ⌝.
+Lemma persistently_if_pure `{!BiPersistentlyEmp PROP} p φ : <pers>?p ⌜φ⌝ ⊣⊢ ⌜φ⌝.
 Proof. destruct p; simpl; auto using persistently_pure. Qed.
 Lemma persistently_if_and p P Q : <pers>?p (P ∧ Q) ⊣⊢ <pers>?p P ∧ <pers>?p Q.
 Proof. destruct p; simpl; auto using persistently_and. Qed.
@@ -1631,7 +1650,7 @@ Proof. destruct p; simpl; auto using intuitionistically_elim. Qed.
 Lemma intuitionistically_if_intro' p P Q : (□?p P ⊢ Q) → □?p P ⊢ □?p Q.
 Proof. destruct p; simpl; auto using intuitionistically_intro'. Qed.
 
-Lemma intuitionistically_if_emp p : □?p emp ⊣⊢ emp.
+Lemma intuitionistically_if_emp `{!BiPersistentlyEmp PROP} p : □?p emp ⊣⊢ emp.
 Proof. destruct p; simpl; auto using intuitionistically_emp. Qed.
 Lemma intuitionistically_if_False p : □?p False ⊣⊢ False.
 Proof. destruct p; simpl; auto using intuitionistically_False. Qed.
@@ -1693,7 +1712,7 @@ Global Instance bi_or_monoid : Monoid (@bi_or PROP) :=
 Global Instance bi_sep_monoid : Monoid (@bi_sep PROP) :=
   {| monoid_unit := emp%I |}.
 
-Global Instance bi_persistently_and_homomorphism :
+Global Instance bi_persistently_and_homomorphism `{!BiPersistentlyEmp PROP} :
   MonoidHomomorphism bi_and bi_and (≡) (@bi_persistently PROP).
 Proof.
   split; [split|]; try apply _.
@@ -1706,14 +1725,15 @@ Global Instance bi_persistently_or_homomorphism :
 Proof.
   split; [split|]; try apply _.
   - apply persistently_or.
-  - apply persistently_pure.
+  - apply persistently_False.
 Qed.
 
 Global Instance bi_persistently_sep_weak_homomorphism `{!BiPositive PROP} :
   WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_persistently PROP).
 Proof. split; [by apply _ ..|]. apply persistently_sep. Qed.
 
-Global Instance bi_persistently_sep_homomorphism `{!BiAffine PROP} :
+Global Instance bi_persistently_sep_homomorphism
+    `{!BiAffine PROP, !BiPersistentlyEmp PROP} :
   MonoidHomomorphism bi_sep bi_sep (≡) (@bi_persistently PROP).
 Proof. split; [by apply _ ..|]. apply persistently_emp. Qed.
 
@@ -1721,7 +1741,8 @@ Global Instance bi_persistently_sep_entails_weak_homomorphism :
   WeakMonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_persistently PROP).
 Proof. split; [by apply _ ..|]. intros P Q; by rewrite persistently_sep_2. Qed.
 
-Global Instance bi_persistently_sep_entails_homomorphism :
+Global Instance bi_persistently_sep_entails_homomorphism
+    `{!BiPersistentlyEmp PROP} :
   MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_persistently PROP).
 Proof. split; [by apply _ ..|]. simpl. apply persistently_emp_intro. Qed.
 

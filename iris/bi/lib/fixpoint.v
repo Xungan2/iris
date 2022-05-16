@@ -40,7 +40,8 @@ Global Instance least_fixpoint_proper {PROP : bi} {A : ofe} :
 Proof. solve_proper. Qed.
 
 Section least.
-  Context {PROP : bi} {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
+  Context `{!BiPersistentlyEmp PROP}.
+  Context {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
 
   Lemma least_fixpoint_unfold_2 x : F (bi_least_fixpoint F) x ⊢ bi_least_fixpoint F x.
   Proof using Type*.
@@ -76,7 +77,7 @@ Section least.
   Lemma least_fixpoint_affine :
     (∀ x, Affine (F (λ _, emp%I) x)) →
     ∀ x, Affine (bi_least_fixpoint F x).
-  Proof.
+  Proof using Type*.
     intros ?. rewrite /Affine. iApply least_fixpoint_iter.
     by iIntros "!> %y HF".
   Qed.
@@ -120,8 +121,8 @@ Section least.
   Qed.
 End least.
 
-Lemma least_fixpoint_strong_mono
-    {PROP : bi} {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}
+Lemma least_fixpoint_strong_mono `{!BiPersistentlyEmp PROP}
+    {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}
     (G : (A → PROP) → (A → PROP)) `{!BiMonoPred G} :
   □ (∀ Φ x, F Φ x -∗ G Φ x) -∗
   ∀ x, bi_least_fixpoint F x -∗ bi_least_fixpoint G x.
@@ -147,7 +148,8 @@ induction principles:
   [least_fixpoint_strong_mono] can be useful to work with the hypothesis. *)
 
 Section least_ind.
-  Context {PROP : bi} {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
+  Context `{!BiPersistentlyEmp PROP}.
+  Context {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
 
   Let wf_pred_mono `{!NonExpansive Φ} :
     BiMonoPred (λ (Ψ : A → PROP) (a : A), Φ a ∧ F Ψ a)%I.
@@ -206,7 +208,8 @@ Global Instance greatest_fixpoint_proper {PROP : bi} {A : ofe} :
 Proof. solve_proper. Qed.
 
 Section greatest.
-  Context {PROP : bi} {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
+  Context `{!BiPersistentlyEmp PROP}.
+  Context {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
 
   Lemma greatest_fixpoint_unfold_1 x :
     bi_greatest_fixpoint F x ⊢ F (bi_greatest_fixpoint F) x.
@@ -252,7 +255,7 @@ Section greatest.
 
 End greatest.
 
-Lemma greatest_fixpoint_strong_mono {PROP : bi} {A : ofe}
+Lemma greatest_fixpoint_strong_mono `{!BiPersistentlyEmp PROP} {A : ofe}
   (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}
   (G : (A → PROP) → (A → PROP)) `{!BiMonoPred G} :
   □ (∀ Φ x, F Φ x -∗ G Φ x) -∗
@@ -302,7 +305,8 @@ steps, before closing the coinduction by establishing the hypothesis [Φ]
 again. *)
 
 Section greatest_coind.
-  Context {PROP : bi} {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
+  Context `{!BiPersistentlyEmp PROP}.
+  Context {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
 
   Let paco_mono `{!NonExpansive Φ} : BiMonoPred (λ (Ψ : A → PROP) (a : A), Φ a ∨ F Ψ a)%I.
   Proof using Type*.

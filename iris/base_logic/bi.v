@@ -51,7 +51,7 @@ Proof.
   - exact: wand_elim_l'.
   - exact: persistently_mono.
   - exact: persistently_idemp_2.
-  - (* emp ⊢ <pers> emp (ADMISSIBLE) *)
+  - (* <pers> True ⊢ <pers> emp (ADMISSIBLE) *)
     trans (uPred_forall (M:=M) (λ _ : False, uPred_persistently uPred_emp)).
     + apply forall_intro=>-[].
     + etrans; first exact: persistently_forall_2.

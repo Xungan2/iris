@@ -180,7 +180,7 @@ Section plainly_derived.
   Lemma plainly_pure φ : ■ ⌜φ⌝ ⊣⊢@{PROP} ⌜φ⌝.
   Proof.
     apply (anti_symm _); auto.
-    - by rewrite plainly_elim_persistently persistently_pure.
+    - by rewrite plainly_elim_persistently persistently_elim.
     - apply pure_elim'=> Hφ.
       trans (∀ x : False, ■ True : PROP)%I; [by apply forall_intro|].
       rewrite plainly_forall_2. by rewrite -(pure_intro φ).

@@ -69,7 +69,8 @@ Proof.
   rewrite /FromModal /MakeMonPredAt /==> HPQ <- ?.
   by rewrite -HPQ // monPred_at_affinely.
 Qed.
-Global Instance from_modal_persistently_monPred_at φ `(sel : A) P Q 𝓠 i :
+Global Instance from_modal_persistently_monPred_at
+    `{!BiPersistentlyEmp PROP} φ `(sel : A) P Q 𝓠 i :
   FromModal φ modality_persistently sel P Q →
   MakeMonPredAt i Q 𝓠 →
   FromModal φ modality_persistently sel (P i) 𝓠 | 0.
@@ -77,7 +78,8 @@ Proof.
   rewrite /FromModal /MakeMonPredAt /==> HPQ <- ?.
   by rewrite -HPQ // monPred_at_persistently.
 Qed.
-Global Instance from_modal_intuitionistically_monPred_at φ `(sel : A) P Q 𝓠 i :
+Global Instance from_modal_intuitionistically_monPred_at
+    `{!BiPersistentlyEmp PROP} φ `(sel : A) P Q 𝓠 i :
   FromModal φ modality_intuitionistically sel P Q →
   MakeMonPredAt i Q 𝓠 →
   FromModal φ modality_intuitionistically sel (P i) 𝓠 | 0.

@@ -199,7 +199,7 @@ Section mixins.
       unseal=> P; split=> σ; done.
     - (* [emp ⊢ <pers> emp] *)
       unseal; split=> σ; done.
-    - (* [(∀ a, <pers> (Ψ a)) ⊢ <pers> (∀ a, Ψ a)] *)
+    - (* [(<pers> P) ∧ (<pers> Q) ⊢ <pers> (P ∧ Q)] *)
       unseal=> A Ψ; split=> σ; done.
     - (* [<pers> (∃ a, Ψ a) ⊢ ∃ a, <pers> (Ψ a)] *)
       unseal=> A Ψ; split=> σ; done.

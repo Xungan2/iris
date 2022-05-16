@@ -36,7 +36,8 @@ Section definition.
       iApply "HP12". iApply "Hclose". done.
   Qed.
 
-  Lemma atomic_acc_mask Eo Ed α P β Φ :
+  (** FIXME: We should not need [BiPersistentlyEmp] here *)
+  Lemma atomic_acc_mask `{!BiPersistentlyEmp PROP} Eo Ed α P β Φ :
     atomic_acc Eo (Eo∖Ed) α P β Φ ⊣⊢ ∀ E, ⌜Eo ⊆ E⌝ → atomic_acc E (E∖Ed) α P β Φ.
   Proof.
     iSplit; last first.
@@ -200,8 +201,9 @@ Notation "'AACC' '<<' α , 'ABORT' P '>>' @ Eo , Ei '<<' β , 'COMM' Φ '>>'" :=
 
 (** Lemmas about AU *)
 Section lemmas.
-  Context `{BiFUpd PROP} {TA TB : tele}.
+  Context `{!BiPersistentlyEmp PROP, !BiFUpd PROP} {TA TB : tele}.
   Implicit Types (α : TA → PROP) (β Φ : TA → TB → PROP) (P : PROP).
+  Local Set Default Proof Using "Type*".
 
   Local Existing Instance atomic_update_pre_mono.
 
@@ -249,7 +251,7 @@ Section lemmas.
   Lemma aupd_aacc Eo Ei α β Φ :
     atomic_update Eo Ei α β Φ -∗
     atomic_acc Eo Ei α (atomic_update Eo Ei α β Φ) β Φ.
-  Proof using Type*. by rewrite {1}aupd_unfold. Qed.
+  Proof. by rewrite {1}aupd_unfold. Qed.
 
   (* This lets you eliminate atomic updates with iMod. *)
   Global Instance elim_mod_aupd φ Eo Ei E α β Φ Q Q' :
@@ -412,13 +414,7 @@ Section lemmas.
     iSplit; first by eauto. iIntros (??) "?". rewrite ->!tele_app_bind. by iLeft.
   Qed.
 
-End lemmas.
-
-(** ProofMode support for atomic updates. *)
-Section proof_mode.
-  Context `{BiFUpd PROP} {TA TB : tele}.
-  Implicit Types (α : TA → PROP) (β Φ : TA → TB → PROP) (P : PROP).
-
+  (** ProofMode support for atomic updates. *)
   Lemma tac_aupd_intro Γp Γs n α β Eo Ei Φ P :
     P = env_to_prop Γs →
     envs_entails (Envs Γp Γs n) (atomic_acc Eo Ei α P β Φ) →
@@ -428,15 +424,16 @@ Section proof_mode.
     setoid_rewrite env_to_prop_sound =>HAU.
     rewrite assoc. apply: aupd_intro. by rewrite -assoc.
   Qed.
-End proof_mode.
+End lemmas.
 
-(** * Now the coq-level tactics *)
+(** * Now the ltac-level tactics *)
 
 Tactic Notation "iAuIntro" :=
   match goal with
   | |- envs_entails (Envs ?Γp ?Γs _) (atomic_update _ _ _ _ ?Φ) =>
-      notypeclasses refine (tac_aupd_intro Γp Γs _ _ _ _ _ Φ _ _ _); [
-        (* P = ...: make the P pretty *) pm_reflexivity
+      notypeclasses refine (tac_aupd_intro Γp Γs _ _ _ _ _ Φ _ _ _);
+      [ tc_solve || fail "iAuIntro: no 'BiPersistentlyEmp' instance found"
+      | (* P = ...: make the P pretty *) pm_reflexivity
       | (* the new proof mode goal *) ]
   end.
 
@@ -446,7 +443,7 @@ Tactic Notation "iAuIntro" :=
 Tactic Notation "iAaccIntro" "with" constr(sel) :=
   iStartProof; lazymatch goal with
   | |- envs_entails _ (@atomic_acc ?PROP ?H ?TA ?TB ?Eo ?Ei ?α ?P ?β ?Φ) =>
-    iApply (@aacc_intro PROP H TA TB Eo Ei α P β Φ with sel);
+    iApply (@aacc_intro PROP _ H TA TB Eo Ei α P β Φ with sel);
     first try solve_ndisj; last iSplit
   | _ => fail "iAAccIntro: Goal is not an atomic accessor"
   end.

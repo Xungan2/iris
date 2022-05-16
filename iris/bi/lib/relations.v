@@ -105,7 +105,7 @@ Proof. apply ne_proper_2. apply _. Qed.
 
 (** * General theorems *)
 Section general.
-  Context {PROP : bi} `{!BiInternalEq PROP}.
+  Context {PROP : bi} `{!BiInternalEq PROP, !BiPersistentlyEmp PROP}.
   Context {A : ofe}.
   Context (R : A → A → PROP) `{!NonExpansive2 R}.
 
@@ -399,7 +399,7 @@ Section general.
 End general.
 
 Section timeless.
-  Context {PROP : bi} `{!BiInternalEq PROP, !BiAffine PROP}.
+  Context `{!BiInternalEq PROP, !BiAffine PROP, !BiPersistentlyEmp PROP}.
   Context `{!OfeDiscrete A}.
   Context (R : A → A → PROP) `{!NonExpansive2 R}.
 

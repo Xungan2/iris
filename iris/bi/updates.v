@@ -438,7 +438,7 @@ Section fupd_derived.
   Lemma big_sepL_fupd {A} E (Φ : nat → A → PROP) l :
     ([∗ list] k↦x ∈ l, |={E}=> Φ k x) ={E}=∗ [∗ list] k↦x ∈ l, Φ k x.
   Proof. by rewrite (big_opL_commute _). Qed.
-  Lemma big_sepL2_fupd {A B} E (Φ : nat → A → B → PROP) l1 l2 :
+  Lemma big_sepL2_fupd `{!BiPersistentlyEmp PROP} {A B} E (Φ : nat → A → B → PROP) l1 l2 :
     ([∗ list] k↦x;y ∈ l1;l2, |={E}=> Φ k x y) ={E}=∗ [∗ list] k↦x;y ∈ l1;l2, Φ k x y.
   Proof.
     rewrite !big_sepL2_alt !and_affinely_sep_l.

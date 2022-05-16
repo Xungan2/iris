@@ -12,6 +12,30 @@ Class BiPositive (PROP : bi) :=
   bi_positive (P Q : PROP) : <affine> (P ∗ Q) ⊢ <affine> P ∗ Q.
 Global Hint Mode BiPositive ! : typeclass_instances.
 
+(** The class [BiPersistentlyEmp] is basically the "intro" rule for [<pers>]; it
+witnesses that the [<pers>] modality is non-degenerate (in particular, it is not
+[const False]). *)
+Class BiPersistentlyEmp (PROP : bi) :=
+  persistently_emp_2 : emp ⊢@{PROP} <pers> emp.
+Global Hint Mode BiPersistentlyEmp ! : typeclass_instances.
+
+(** The class [BiPersistentlyForall] states that universal quantification
+commutes with the persistently modality. The reverse direction of the entailment
+described by this type class is derivable, so it is not included. *)
+Class BiPersistentlyForall (PROP : bi) :=
+  persistently_forall_2 : ∀ {A} (Ψ : A → PROP), (∀ a, <pers> (Ψ a)) ⊢ <pers> (∀ a, Ψ a).
+Global Hint Mode BiPersistentlyForall ! : typeclass_instances.
+
+Global Instance bi_persistently_forall_emp PROP :
+  BiPersistentlyForall PROP → BiPersistentlyEmp PROP.
+Proof.
+  rewrite /BiPersistentlyForall /BiPersistentlyEmp=> Hforall.
+  trans (<pers> (∀ _ : False, True) : PROP)%I.
+  - rewrite -Hforall. by apply bi.forall_intro.
+  - rewrite -bi.persistently_True_emp_1.
+    by apply bi.persistently_mono, bi.pure_intro.
+Qed.
+
 (** The class [BiLöb] is required for the [iLöb] tactic. However, for most BI
 logics [BiLaterContractive] should be used, which gives an instance of [BiLöb]
 automatically (see [derived_laws_later]). A direct instance of [BiLöb] is useful
@@ -28,12 +52,14 @@ Global Arguments löb_weak {_ _} _ _.
 Class BiLaterContractive (PROP : bi) :=
   later_contractive :> Contractive (bi_later (PROP:=PROP)).
 
-(** The class [BiPersistentlyForall] states that universal quantification
-commutes with the persistently modality. The reverse direction of the entailment
-described by this type class is derivable, so it is not included. *)
-Class BiPersistentlyForall (PROP : bi) :=
-  persistently_forall_2 : ∀ {A} (Ψ : A → PROP), (∀ a, <pers> (Ψ a)) ⊢ <pers> (∀ a, Ψ a).
-Global Hint Mode BiPersistentlyForall ! : typeclass_instances.
+Global Instance bi_löb_emp PROP :
+  BiLöb PROP → BiPersistentlyEmp PROP.
+Proof.
+  rewrite /BiLöb /BiPersistentlyEmp=> Hlöb. rewrite -bi.persistently_True_emp_1.
+  trans (True : PROP)%I; [by apply bi.pure_intro|].
+  apply Hlöb. rewrite bi.later_persistently_1.
+  by apply bi.persistently_mono, bi.pure_intro.
+Qed.
 
 (** The class [BiPureForall] states that universal quantification commutes with
 the embedding of pure propositions. The reverse direction of the entailment

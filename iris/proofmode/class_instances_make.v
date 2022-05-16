@@ -126,13 +126,13 @@ Global Instance make_absorbingly_default P : MakeAbsorbingly P (<absorb> P) | 10
 Proof. by rewrite /MakeAbsorbingly. Qed.
 
 (** Persistently *)
-Global Instance make_persistently_emp :
+Global Instance make_persistently_emp `{!BiPersistentlyEmp PROP} :
   @KnownMakePersistently PROP emp True | 0.
 Proof.
   by rewrite /KnownMakePersistently /MakePersistently
      -persistently_True_emp persistently_pure.
 Qed.
-Global Instance make_persistently_True :
+Global Instance make_persistently_True `{!BiPersistentlyEmp PROP} :
   @KnownMakePersistently PROP True True | 0.
 Proof. by rewrite /KnownMakePersistently /MakePersistently persistently_pure. Qed.
 Global Instance make_persistently_default P :
@@ -140,7 +140,7 @@ Global Instance make_persistently_default P :
 Proof. by rewrite /MakePersistently. Qed.
 
 (** Intuitionistically *)
-Global Instance make_intuitionistically_emp :
+Global Instance make_intuitionistically_emp `{!BiPersistentlyEmp PROP} :
   @KnownMakeIntuitionistically PROP emp emp | 0.
 Proof.
   by rewrite /KnownMakeIntuitionistically /MakeIntuitionistically
@@ -148,14 +148,14 @@ Proof.
 Qed.
 (** For affine BIs, we would prefer [□ True] to become [True] rather than [emp],
 so we have this instance with lower cost than the next. *)
-Global Instance make_intuitionistically_True_affine :
-  BiAffine PROP →
+Global Instance make_intuitionistically_True_affine
+    `{!BiAffine PROP, !BiPersistentlyEmp PROP} :
   @KnownMakeIntuitionistically PROP True True | 0.
 Proof.
   intros. rewrite /KnownMakeIntuitionistically /MakeIntuitionistically
     intuitionistically_True_emp True_emp //.
 Qed.
-Global Instance make_intuitionistically_True :
+Global Instance make_intuitionistically_True `{!BiPersistentlyEmp PROP} :
   @KnownMakeIntuitionistically PROP True emp | 1.
 Proof.
   by rewrite /KnownMakeIntuitionistically /MakeIntuitionistically

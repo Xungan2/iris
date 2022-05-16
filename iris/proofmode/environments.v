@@ -221,6 +221,13 @@ Global Arguments env_intuitionistic {_} _.
 Global Arguments env_spatial {_} _.
 Global Arguments env_counter {_} _.
 
+(** [env_and_persistently] is how we interpret the persistent context. *)
+Notation env_and_persistently Γ := ([∧ list] P ∈ env_to_list Γ, <pers> P)%I.
+
+Global Instance env_and_persistently_separable {PROP : bi} {Γ : env PROP} :
+  Separable (env_and_persistently Γ).
+Proof. induction Γ; simpl; apply _. Qed.
+
 (** We now define the judgment [envs_entails Δ Q] for proof mode entailments.
 This judgment expresses that [Q] can be proved under the proof mode environment
 [Δ]. To improve performance and to encapsulate the internals of the proof mode
@@ -247,8 +254,6 @@ Record envs_wf' {PROP : bi} (Γp Γs : env PROP) := {
 }.
 Definition envs_wf {PROP : bi} (Δ : envs PROP) :=
   envs_wf' (env_intuitionistic Δ) (env_spatial Δ).
-
-Notation env_and_persistently Γ := ([∧ list] P ∈ env_to_list Γ, <pers> P)%I.
 
 Definition of_envs' {PROP : bi} (Γp Γs : env PROP) : PROP :=
   (⌜envs_wf' Γp Γs⌝ ∧ env_and_persistently Γp ∧ [∗] Γs)%I.
@@ -308,7 +313,10 @@ Definition envs_lookup_delete {PROP} (remove_intuitionistic : bool)
 Fixpoint envs_lookup_delete_list {PROP} (remove_intuitionistic : bool)
     (js : list ident) (Δ : envs PROP) : option (bool * list PROP * envs PROP) :=
   match js with
-  | [] => Some (true, [], Δ)
+  | [] => Some (false, [], Δ)
+  | [j] =>
+      '(p,P,Δ') ← envs_lookup_delete remove_intuitionistic j Δ;
+      Some (p,[P],Δ')
   | j :: js =>
      '(p,P,Δ') ← envs_lookup_delete remove_intuitionistic j Δ;
      '(q,Ps,Δ'') ← envs_lookup_delete_list remove_intuitionistic js Δ';
@@ -392,17 +400,17 @@ Lemma of_envs_eq Δ :
     [∗] env_spatial Δ)%I.
 Proof. done. Qed.
 
-Lemma of_envs'_alt Γp Γs :
+Lemma of_envs'_alt `{!BiPersistentlyEmp PROP} Γp Γs :
   of_envs' Γp Γs ⊣⊢ ⌜envs_wf' Γp Γs⌝ ∧ □ [∧] Γp ∗ [∗] Γs.
 Proof.
   rewrite /of_envs'. f_equiv.
   rewrite -and_affinely_sep_l. f_equiv.
-  clear. induction Γp as [|Γp IH ? Q]; simpl.
+  induction Γp as [|Γp IH ? Q]; simpl.
   { apply (anti_symm (⊢)); last by apply True_intro.
     by rewrite persistently_True. }
   rewrite IH persistently_and. done.
 Qed.
-Lemma of_envs_alt Δ :
+Lemma of_envs_alt `{!BiPersistentlyEmp PROP} Δ :
   of_envs Δ ⊣⊢ ⌜envs_wf Δ⌝ ∧ □ [∧] env_intuitionistic Δ ∗ [∗] env_spatial Δ.
 Proof. rewrite /of_envs of_envs'_alt //. Qed.
 
@@ -510,8 +518,7 @@ Proof.
     rewrite pure_True ?left_id; last (destruct Hwf; constructor;
       naive_solver eauto using env_delete_wf, env_delete_fresh).
     rewrite (env_lookup_perm Γs) //=.
-    rewrite ![(P ∗ _)%I]comm.
-    rewrite and_sep_assoc. done.
+    rewrite ![(P ∗ _)%I]comm. by rewrite and_sep_assoc.
 Qed.
 Lemma envs_lookup_sound Δ i p P :
   envs_lookup i Δ = Some (p,P) →
@@ -554,24 +561,21 @@ Lemma envs_lookup_delete_list_sound Δ Δ' rp js p Ps :
   of_envs Δ ⊢ □?p [∗] Ps ∗ of_envs Δ'.
 Proof.
   revert Δ Δ' p Ps. induction js as [|j js IH]=> Δ Δ'' p Ps ?; simplify_eq/=.
-  { by rewrite intuitionistically_emp left_id. }
+  { by rewrite left_id. }
+  destruct js as [|j' js].
+  { clear IH.
+    destruct (envs_lookup_delete rp j Δ) as [[[q1 P] Δ']|] eqn:Hj; simplify_eq/=.
+    apply envs_lookup_delete_Some in Hj as [Hj ->].
+    rewrite right_id.
+    rewrite envs_lookup_sound' //. }
+  remember (j' :: js) as js' eqn:Hjs'; clear Hjs'.
   destruct (envs_lookup_delete rp j Δ) as [[[q1 P] Δ']|] eqn:Hj; simplify_eq/=.
   apply envs_lookup_delete_Some in Hj as [Hj ->].
-  destruct (envs_lookup_delete_list _ js _) as [[[q2 Ps'] ?]|] eqn:?; simplify_eq/=.
+  destruct (envs_lookup_delete_list _ _) as [[[q2 Ps'] ?]|] eqn:?; simplify_eq/=.
   rewrite -intuitionistically_if_sep_2 -assoc.
   rewrite envs_lookup_sound' //; rewrite IH //.
   repeat apply sep_mono=>//; apply intuitionistically_if_flag_mono; by destruct q1.
 Qed.
-
-Lemma envs_lookup_delete_list_cons Δ Δ' Δ'' rp j js p1 p2 P Ps :
-  envs_lookup_delete rp j Δ = Some (p1, P, Δ') →
-  envs_lookup_delete_list rp js Δ' = Some (p2, Ps, Δ'') →
-  envs_lookup_delete_list rp (j :: js) Δ = Some (p1 &&& p2, (P :: Ps), Δ'').
-Proof. rewrite //= => -> //= -> //=. Qed.
-
-Lemma envs_lookup_delete_list_nil Δ rp :
-  envs_lookup_delete_list rp [] Δ = Some (true, [], Δ).
-Proof. done. Qed.
 
 Lemma envs_lookup_snoc Δ i p P :
   envs_lookup i Δ = None → envs_lookup i (envs_snoc Δ p i P) = Some (p, P).
@@ -739,23 +743,34 @@ Proof.
   - rewrite -and_sep_assoc left_id. done.
 Qed.
 
-Lemma envs_clear_intuitionistic_sound Δ :
-  of_envs Δ ⊢
-  env_and_persistently (env_intuitionistic Δ) ∗ of_envs (envs_clear_intuitionistic Δ).
-Proof.
-  rewrite !of_envs_eq /envs_clear_spatial /=. apply pure_elim_l=> Hwf.
-  rewrite and_sep_1.
-  rewrite (pure_True); first by rewrite 2!left_id.
-  destruct Hwf. constructor; simpl; auto using Enil_wf.
-Qed.
-
-Lemma env_spatial_is_nil_intuitionistically Δ :
-  env_spatial_is_nil Δ = true → of_envs Δ ⊢ □ of_envs Δ.
+Lemma env_spatial_is_nil_emp Δ :
+  env_spatial_is_nil Δ = true → of_envs Δ ⊢ emp.
 Proof.
   intros. rewrite !of_envs_eq; destruct Δ as [? []]; simplify_eq/=.
-  rewrite /bi_intuitionistically !persistently_and.
-  rewrite persistently_pure persistent_persistently -persistently_emp_2.
-  apply and_intro; last done. rewrite !and_elim_r. done.
+  by rewrite !and_elim_r.
+Qed.
+
+Lemma env_spatial_is_nil_separable Δ :
+  env_spatial_is_nil Δ = true → Separable (of_envs Δ).
+Proof.
+  intros. rewrite !of_envs_eq; destruct Δ as [? []]; simplify_eq/=. apply _.
+Qed.
+Lemma env_spatial_is_nil_sep_intuitionistically Δ P :
+  env_spatial_is_nil Δ = true → of_envs Δ ∗ □ P ⊢ □ (of_envs Δ ∗ P).
+Proof.
+  intros Hnil. rewrite !of_envs_eq; destruct Δ as [Γi [] c]; simplify_eq/=.
+  rewrite sep_and -assoc {1}(and_elim_l _ emp). apply pure_elim_l=>?.
+  rewrite pure_True // left_id. rewrite -and_sep_assoc left_id.
+  apply: affinely_intro. rewrite intuitionistically_into_persistently_1.
+  clear. induction Γi as [|Γi IH i Q]; simpl in *; [by rewrite !left_id|].
+  rewrite -assoc IH. by rewrite !persistently_and persistently_idemp assoc.
+Qed.
+Lemma env_spatial_is_nil_intuitionistically `{!BiPersistentlyEmp PROP} Δ :
+  env_spatial_is_nil Δ = true → of_envs Δ ⊢ □ (of_envs Δ).
+Proof.
+  intros. rewrite -(right_id emp bi_sep (of_envs Δ))%I.
+  rewrite -env_spatial_is_nil_sep_intuitionistically //.
+  rewrite intuitionistically_emp right_id //.
 Qed.
 
 Lemma envs_lookup_envs_delete Δ i p P :
@@ -803,12 +818,11 @@ Qed.
 Lemma envs_split_sound Δ d js Δ1 Δ2 :
   envs_split d js Δ = Some (Δ1,Δ2) → of_envs Δ ⊢ of_envs Δ1 ∗ of_envs Δ2.
 Proof.
-  rewrite /envs_split=> ?. rewrite -(idemp bi_and (of_envs Δ)).
-  rewrite {2}envs_clear_spatial_sound.
-  rewrite (env_spatial_is_nil_intuitionistically (envs_clear_spatial _)) //.
-  rewrite -persistently_and_intuitionistically_sep_l.
-  rewrite (and_elim_l (<pers> _)%I)
-          persistently_and_intuitionistically_sep_r intuitionistically_elim.
+  rewrite /envs_split=> ?. trans (of_envs Δ ∗ of_envs (envs_clear_spatial Δ))%I.
+  { assert (Separable (of_envs (envs_clear_spatial Δ)))
+      by (by apply env_spatial_is_nil_separable).
+    rewrite -absorbingly_and_sep_r_1. apply and_intro; [done|].
+    rewrite envs_clear_spatial_sound comm. apply sep_mono_l, True_intro. }
   destruct (envs_split_go _ _) as [[Δ1' Δ2']|] eqn:HΔ; [|done].
   apply envs_split_go_sound in HΔ as ->; last first.
   { intros j P. by rewrite envs_lookup_envs_clear_spatial=> ->. }

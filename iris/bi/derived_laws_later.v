@@ -152,7 +152,8 @@ Qed.
 
 (** The proof of the right-to-left direction relies on the BI being affine. It
 is unclear how to generalize the lemma or proof to support non-affine BIs. *)
-Lemma löb_alt_wand `{!BiAffine PROP} : BiLöb PROP ↔ ∀ P, □ (▷ P -∗ P) ⊢ P.
+Lemma löb_alt_wand `{!BiAffine PROP, !BiPersistentlyEmp PROP} :
+  BiLöb PROP ↔ ∀ P, □ (▷ P -∗ P) ⊢ P.
 Proof.
   split; intros Hlöb; [by apply löb_wand|].
   apply löb_alt_strong=> P.
@@ -271,7 +272,7 @@ Lemma except_0_sep P Q : ◇ (P ∗ Q) ⊣⊢ ◇ P ∗ ◇ Q.
 Proof.
   rewrite /bi_except_0. apply (anti_symm _).
   - apply or_elim; last by auto using sep_mono.
-    by rewrite -!or_intro_l -persistently_pure -later_sep -sep_dup.
+    by rewrite -!or_intro_l -persistently_False -later_sep -sep_dup.
   - rewrite sep_or_r !sep_or_l {1}(later_intro P) {1}(later_intro Q).
     rewrite -!later_sep !left_absorb right_absorb. auto.
 Qed.
@@ -304,7 +305,7 @@ Lemma except_0_into_later P : ◇ P ⊢ ▷ P.
 Proof. by rewrite -except_0_later -later_intro. Qed.
 Lemma except_0_persistently P : ◇ <pers> P ⊣⊢ <pers> ◇ P.
 Proof.
-  by rewrite /bi_except_0 persistently_or -later_persistently persistently_pure.
+  by rewrite /bi_except_0 persistently_or -later_persistently persistently_False.
 Qed.
 Lemma except_0_affinely_2 P : <affine> ◇ P ⊢ ◇ <affine> P.
 Proof. rewrite /bi_affinely except_0_and. auto using except_0_intro. Qed.

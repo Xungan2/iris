@@ -860,8 +860,9 @@ Ltac iIntoEmpValid :=
 
 Tactic Notation "iPoseProofCoreLem" open_constr(lem) "as" tactic3(tac) :=
   let Hnew := iFresh in
-  notypeclasses refine (tac_pose_proof _ Hnew _ _ (into_emp_valid_proj _ _ _ lem) _);
-    [iIntoEmpValid
+  notypeclasses refine (tac_pose_proof _ _ Hnew _ _ _ (into_emp_valid_proj _ _ _ lem) _);
+    [tc_solve
+    |iIntoEmpValid
     |pm_reduce;
      lazymatch goal with
      | |- False =>
@@ -2371,8 +2372,9 @@ Tactic Notation "iInductionCore" tactic3(tac) "as" constr(IH) :=
   let rec fix_ihs rev_tac :=
     lazymatch goal with
     | H : context [envs_entails _ _] |- _ =>
-       notypeclasses refine (tac_revert_ih _ _ _ H _ _ _);
-         [tc_solve ||
+       notypeclasses refine (tac_revert_ih _ _ _ H _ _ _ _);
+         [tc_solve || fail "iInduction: no 'BiPersistentlyEmp' instance found"
+         |tc_solve ||
           let φ := match goal with |- IntoIH ?φ _ _ => φ end in
           fail "iInduction: cannot import IH" φ
                "into proof mode context (IntoIH instance missing)"
@@ -2918,9 +2920,10 @@ Tactic Notation "iAssertCore" open_constr(Q)
   | _ => fail "iAssert: exactly one specialization pattern should be given"
   end;
   let H := iFresh in
-  eapply tac_assert with H Q;
-  [pm_reduce;
-   iSpecializeCore H with hnil pats as p; [..|tac H]].
+  notypeclasses refine (tac_assert _ _ H Q _ _ _);
+    [tc_solve || fail "iPoseProof internal error: cannot solve tac_assert premise 1"
+    |pm_reduce;
+     iSpecializeCore H with hnil pats as p; [..|tac H]].
 
 Tactic Notation "iAssertCore" open_constr(Q) "as" constr(p) tactic3(tac) :=
   let p := intro_pat_intuitionistic p in
