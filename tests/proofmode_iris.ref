@@ -1,7 +1,8 @@
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   N : namespace
@@ -14,7 +15,8 @@
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   N : namespace
@@ -29,7 +31,8 @@
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   γ : gname
@@ -41,7 +44,8 @@
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   γ : gname
@@ -60,7 +64,8 @@
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   γ : gname
@@ -80,7 +85,8 @@
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   t : na_inv_pool_name
@@ -102,7 +108,8 @@
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   t : na_inv_pool_name
@@ -116,7 +123,8 @@
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   t : na_inv_pool_name
@@ -146,7 +154,8 @@ Tactic failure: iInv: invariant "H2" not found.
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   inG0 : inG Σ fracR
@@ -159,7 +168,8 @@ Tactic failure: iInv: invariant "H2" not found.
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   inG0 : inG Σ fracR
@@ -177,7 +187,8 @@ Tactic failure: iMod: "H" not fresh.
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   I : biIndex
   N : namespace
   E : coPset
@@ -192,7 +203,8 @@ Tactic failure: iMod: "H" not fresh.
 1 goal
   
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   I : biIndex
   N : namespace
   E : coPset

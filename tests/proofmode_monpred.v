@@ -180,7 +180,7 @@ Section tests.
 End tests.
 
 Section tests_iprop.
-  Context {I : biIndex} `{!invGS Σ}.
+  Context {I : biIndex} `{!invGS_gen Σ hlc}.
 
   Local Notation monPred := (monPred I (iPropI Σ)).
   Implicit Types P Q R : monPred.

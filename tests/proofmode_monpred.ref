@@ -58,7 +58,8 @@ Tactic failure: iFrame: cannot frame (P i).
   
   I : biIndex
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   N : namespace
   𝓟 : iProp Σ
   ============================
@@ -70,7 +71,8 @@ Tactic failure: iFrame: cannot frame (P i).
   
   I : biIndex
   Σ : gFunctors
-  invGS0 : invGS Σ
+  hlc : has_lc
+  invGS_gen0 : invGS_gen Σ hlc
   N : namespace
   𝓟 : iProp Σ
   ============================
