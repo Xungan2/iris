@@ -9,16 +9,15 @@ language, you need to also define a corresponding [language] canonical
 structure. Use the coercion [LanguageOfEctx] as defined in the bottom of this
 file for doing that. *)
 
-Section ectx_language_mixin.
-  Context {expr val ectx state observation : Type}.
-  Context (of_val : val → expr).
-  Context (to_val : expr → option val).
-  Context (empty_ectx : ectx).
-  Context (comp_ectx : ectx → ectx → ectx).
-  Context (fill : ectx → expr → expr).
-  Context (head_step : expr → state → list observation → expr → state → list expr → Prop).
-
-  Record EctxLanguageMixin := {
+Record EctxLanguageMixin
+  {expr val ectx state observation : Type}
+  (of_val : val → expr)
+  (to_val : expr → option val)
+  (empty_ectx : ectx)
+  (comp_ectx : ectx → ectx → ectx)
+  (fill : ectx → expr → expr)
+  (head_step : expr → state → list observation → expr → state → list expr → Prop)
+  (head_stuck_allowed : expr → state → Prop) := {
     mixin_to_of_val v : to_val (of_val v) = Some v;
     mixin_of_to_val e v : to_val e = Some v → of_val v = e;
     mixin_val_head_stuck e1 σ1 κ e2 σ2 efs :
@@ -33,7 +32,7 @@ Section ectx_language_mixin.
         decomposition of the same term into [fill K' e1'] such that [e1'] is not
         a value, then the head redex context is [e1']'s context [K'] filled with
         another context [K''].  In particular, this implies [e1 = fill K''
-        e1_redex] by [fill_inj], i.e., [e1]' contains the head redex.)
+        e1_redex] by [fill_inj], i.e., [e1'] contains the head redex.)
 
         This implies there can be only one head redex, see
         [head_redex_unique]. *)
@@ -48,8 +47,7 @@ Section ectx_language_mixin.
         wrapping it in a context does not add new head redex positions. *)
     mixin_head_ctx_step_val K e σ1 κ e2 σ2 efs :
       head_step (fill K e) σ1 κ e2 σ2 efs → is_Some (to_val e) ∨ K = empty_ectx;
-  }.
-End ectx_language_mixin.
+}.
 
 Structure ectxLanguage := EctxLanguage {
   expr : Type;
@@ -64,17 +62,19 @@ Structure ectxLanguage := EctxLanguage {
   comp_ectx : ectx → ectx → ectx;
   fill : ectx → expr → expr;
   head_step : expr → state → list observation → expr → state → list expr → Prop;
+  head_stuck_allowed : expr → state → Prop;
 
   ectx_language_mixin :
-    EctxLanguageMixin of_val to_val empty_ectx comp_ectx fill head_step
+    EctxLanguageMixin of_val to_val empty_ectx comp_ectx fill head_step head_stuck_allowed
 }.
 
 Bind Scope expr_scope with expr.
 Bind Scope val_scope with val.
 
-Global Arguments EctxLanguage {_ _ _ _ _ _ _ _ _ _ _} _.
+Global Arguments EctxLanguage {_ _ _ _ _ _ _ _ _ _ _ _} _.
 Global Arguments of_val {_} _.
 Global Arguments to_val {_} _.
+Global Arguments head_stuck_allowed {_} _ _.
 Global Arguments empty_ectx {_}.
 Global Arguments comp_ectx {_} _ _.
 Global Arguments fill {_} _ _.
@@ -114,13 +114,17 @@ Section ectx_language.
     ∃ e' σ' efs, head_step e σ [] e' σ' efs.
   Definition head_irreducible (e : expr Λ) (σ : state Λ) :=
     ∀ κ e' σ' efs, ¬head_step e σ κ e' σ' efs.
-  Definition head_stuck (e : expr Λ) (σ : state Λ) :=
-    to_val e = None ∧ head_irreducible e σ.
+  Definition stuck_allowed (e : expr Λ) (σ : state Λ) :=
+    ∃ K e', e = fill K e' ∧ head_stuck_allowed e' σ.
 
   (* All non-value redexes are at the root.  In other words, all sub-redexes are
      values. *)
   Definition sub_redexes_are_values (e : expr Λ) :=
     ∀ K e', e = fill K e' → to_val e' = None → K = empty_ectx.
+
+  (* TODO: Is there a better name? *)
+  Definition head_stuck_allowed_or_reducible (e : expr Λ) (σ : state Λ) :=
+    (head_stuck_allowed e σ ∧ sub_redexes_are_values e) ∨ head_reducible e σ.
 
   Inductive prim_step (e1 : expr Λ) (σ1 : state Λ) (κ : list (observation Λ))
       (e2 : expr Λ) (σ2 : state Λ) (efs : list (expr Λ)) : Prop :=
@@ -132,7 +136,7 @@ Section ectx_language.
     head_step e1 σ1 κ e2 σ2 efs → prim_step (fill K e1) σ1 κ (fill K e2) σ2 efs.
   Proof. econstructor; eauto. Qed.
 
-  Definition ectx_lang_mixin : LanguageMixin of_val to_val prim_step.
+  Definition ectx_lang_mixin : LanguageMixin of_val to_val prim_step stuck_allowed.
   Proof.
     split.
     - apply ectx_language_mixin.
@@ -146,11 +150,18 @@ Section ectx_language.
   Definition head_atomic (a : atomicity) (e : expr Λ) : Prop :=
     ∀ σ κ e' σ' efs,
       head_step e σ κ e' σ' efs →
-      if a is WeaklyAtomic then irreducible e' σ' else is_Some (to_val e').
+      if a is WeaklyAtomic then
+        irreducible e' σ' ∧ (stuck_allowed e' σ' → is_Some (to_val e'))
+      else
+        is_Some (to_val e').
 
   (** * Some lemmas about this language *)
   Lemma fill_not_val K e : to_val e = None → to_val (fill K e) = None.
   Proof. rewrite !eq_None_not_Some. eauto using fill_val. Qed.
+
+  Lemma stuck_allowed_head e σ :
+    head_stuck_allowed e σ → stuck_allowed e σ.
+  Proof. intros ?. eexists empty_ectx, _. rewrite fill_empty. naive_solver. Qed.
 
   Lemma head_reducible_no_obs_reducible e σ :
     head_reducible_no_obs e σ → head_reducible e σ.
@@ -229,11 +240,11 @@ Section ectx_language.
     rewrite -not_reducible -not_head_reducible. eauto using prim_head_reducible.
   Qed.
 
-  Lemma head_stuck_stuck e σ :
-    head_stuck e σ → sub_redexes_are_values e → stuck e σ.
+  Lemma head_stuck_allowed_or_reducible_not_stuck e σ :
+    head_stuck_allowed_or_reducible e σ → not_stuck e σ.
   Proof.
-    intros [] ?. split; first done.
-    by apply prim_head_irreducible.
+    rewrite /not_stuck/=.
+    intros [[??]|?]; eauto using head_prim_reducible, stuck_allowed_head.
   Qed.
 
   Lemma ectx_language_atomic a e :
@@ -270,11 +281,31 @@ Section ectx_language.
     by simplify_eq; rewrite fill_empty.
   Qed.
 
+  Lemma sub_redexes_are_values_prim_step e1 σ1 κ e2 σ2 efs :
+    sub_redexes_are_values e1 →
+    prim_step e1 σ1 κ e2 σ2 efs →
+    head_step e1 σ1 κ e2 σ2 efs.
+  Proof.
+    intros Hsub [K' e1' e2' -> -> Hstep].
+    efeed specialize Hsub; [done|by eapply val_head_stuck|]; simplify_eq.
+    by rewrite !fill_empty.
+  Qed.
+
+  Lemma head_stuck_allowed_or_reducible_prim_step e1 σ1 κ e2 σ2 efs :
+    head_stuck_allowed_or_reducible e1 σ1 →
+    prim_step e1 σ1 κ e2 σ2 efs →
+    head_step e1 σ1 κ e2 σ2 efs.
+  Proof.
+    intros [[??]|?]; eauto using head_reducible_prim_step, sub_redexes_are_values_prim_step.
+  Qed.
+
   (* Every evaluation context is a context. *)
   Global Instance ectx_lang_ctx K : LanguageCtx (fill K).
   Proof.
     split; simpl.
     - eauto using fill_not_val.
+    - intros ???; intros [?[?[Heq ?]]]. simplify_eq.
+      rewrite fill_comp. eexists _, _. naive_solver.
     - intros ?????? [K' e1' e2' Heq1 Heq2 Hstep].
       by exists (comp_ectx K K') e1' e2'; rewrite ?Heq1 ?Heq2 ?fill_comp.
     - intros e1 σ1 κ e2 σ2 efs Hnval [K'' e1'' e2'' Heq1 -> Hstep].
@@ -283,6 +314,15 @@ Section ectx_language.
       exists (fill K' e2''); rewrite -fill_comp; split; auto.
       econstructor; eauto.
   Qed.
+
+  Lemma ectx_language_fill_stuck_allowed_inv K :
+    (∀ e e' σ' K',
+        to_val e = None →
+        fill K e = fill K' e' →
+        head_stuck_allowed e' σ' →
+        stuck_allowed e σ') →
+    fill_stuck_allowed_inv (fill K).
+  Proof. intros HK e σ He [?[?[??]]]. naive_solver. Qed.
 
   Record pure_head_step (e1 e2 : expr Λ) := {
     pure_head_step_safe σ1 : head_reducible_no_obs e1 σ1;
@@ -321,8 +361,8 @@ work.
 Note that this trick no longer works when we switch to canonical projections
 because then the pattern match [let '...] will be desugared into projections. *)
 Definition LanguageOfEctx (Λ : ectxLanguage) : language :=
-  let '@EctxLanguage E V C St K of_val to_val empty comp fill head mix := Λ in
-  @Language E V St K of_val to_val _
-    (@ectx_lang_mixin (@EctxLanguage E V C St K of_val to_val empty comp fill head mix)).
+  let '@EctxLanguage E V C St K of_val to_val empty comp fill head head_stuck_allowed mix := Λ in
+  @Language E V St K of_val to_val _ _
+    (@ectx_lang_mixin (@EctxLanguage E V C St K of_val to_val empty comp fill head head_stuck_allowed mix)).
 
 Global Arguments LanguageOfEctx : simpl never.

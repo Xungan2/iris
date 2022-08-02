@@ -76,7 +76,9 @@ Section atomic.
       refine (_ (H σ1 (fill (Ks ++ [_]) e2') _ σ2 efs _)).
       + destruct s; intro Hs; simpl in *.
         * destruct Hs as [v Hs]. apply to_val_fill_some in Hs. by destruct Hs, Ks.
-        * apply irreducible_resolve. by rewrite fill_app in Hs.
+        * destruct Hs as [Hs ?]. split.
+          -- apply irreducible_resolve. by rewrite fill_app in Hs.
+          -- rewrite /stuck_allowed/=/head_stuck_allowed. naive_solver.
       + econstructor; try done. simpl. by rewrite fill_app.
   Qed.
 End atomic.

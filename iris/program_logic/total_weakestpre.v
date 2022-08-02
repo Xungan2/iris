@@ -15,6 +15,7 @@ Definition twp_pre `{!irisGS_gen hlc Λ Σ} (s : stuckness)
   | Some v => |={E}=> Φ v
   | None => ∀ σ1 ns κs nt,
      state_interp σ1 ns κs nt ={E,∅}=∗
+       (* TODO: Should [reducible_no_obs] be changed to something like [not_stuck_no_obs]? *)
        ⌜if s is NotStuck then reducible_no_obs e1 σ1 else True⌝ ∗
        ∀ κ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ ={∅,E}=∗
          ⌜κ = []⌝ ∗
@@ -147,8 +148,9 @@ Proof.
   iMod ("H" with "[//]") as (?) "(Hσ & H & Hefs)". destruct s.
   - rewrite !twp_unfold /twp_pre. destruct (to_val e2) as [v2|] eqn:He2.
     + iDestruct "H" as ">> $". by iFrame.
-    + iMod ("H" with "[$]") as "[H _]". iDestruct "H" as %(? & ? & ? & ?).
-      by edestruct (atomic _ _ _ _ _ Hstep).
+    + iMod ("H" with "[$]") as "[H _]".
+      destruct (atomic _ _ _ _ _ Hstep). unfold irreducible in *.
+      iDestruct "H" as %(? & ? & ? & ?). naive_solver.
   - destruct (atomic _ _ _ _ _ Hstep) as [v <-%of_to_val].
     rewrite twp_value_fupd'. iMod "H" as ">H".
     iModIntro. iSplit; first done. iFrame "Hσ Hefs". by iApply twp_value_fupd'.
@@ -203,7 +205,7 @@ Proof.
   rewrite wp_unfold twp_unfold /wp_pre /twp_pre. destruct (to_val e) as [v|]=>//=.
   iIntros (σ1 ns κ κs nt) "Hσ". iMod ("H" with "Hσ") as "[% H]".
   iIntros "!>". iSplitR.
-  { destruct s; eauto using reducible_no_obs_reducible. }
+  { unfold not_stuck. destruct s; eauto using reducible_no_obs_reducible. }
   iIntros (e2 σ2 efs) "Hstep _". iMod ("H" with "Hstep") as (->) "(Hσ & H & Hfork)".
   iApply fupd_mask_intro; [set_solver+|]. iIntros "Hclose".
   iIntros "!>!>". iApply step_fupdN_intro=>//. iModIntro. iMod "Hclose" as "_".

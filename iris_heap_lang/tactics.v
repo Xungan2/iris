@@ -74,6 +74,7 @@ Ltac inv_head_step :=
 Create HintDb head_step.
 Global Hint Extern 0 (head_reducible _ _) => eexists _, _, _, _; simpl : head_step.
 Global Hint Extern 0 (head_reducible_no_obs _ _) => eexists _, _, _; simpl : head_step.
+Global Hint Extern 0 (head_stuck_allowed_or_reducible _ _) => right : head_step.
 
 (* [simpl apply] is too stupid, so we need extern hints here. *)
 Global Hint Extern 1 (head_step _ _ _ _ _ _) => econstructor : head_step.

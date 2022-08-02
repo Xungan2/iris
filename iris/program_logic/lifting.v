@@ -19,7 +19,7 @@ Local Hint Resolve reducible_no_obs_reducible : core.
 Lemma wp_lift_step_fupdN s E Φ e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E,∅}=∗
-    ⌜if s is NotStuck then reducible e1 σ1 else True⌝ ∗
+    ⌜if s is NotStuck then not_stuck e1 σ1 else True⌝ ∗
     ∀ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ -∗
       £ (S $ num_laters_per_step ns)
       ={∅}▷=∗^(S $ num_laters_per_step ns) |={∅,E}=>
@@ -32,7 +32,7 @@ Proof. by rewrite wp_unfold /wp_pre=>->. Qed.
 Lemma wp_lift_step_fupd s E Φ e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E,∅}=∗
-    ⌜if s is NotStuck then reducible e1 σ1 else True⌝ ∗
+    ⌜if s is NotStuck then not_stuck e1 σ1 else True⌝ ∗
     ∀ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={∅}=∗ ▷ |={∅,E}=>
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       WP e2 @ s; E {{ Φ }} ∗
@@ -48,13 +48,15 @@ Proof.
   iApply step_fupd_intro; done.
 Qed.
 
-Lemma wp_lift_stuck E Φ e :
+Lemma wp_lift_stuck E Φ e s:
   to_val e = None →
-  (∀ σ ns κs nt, state_interp σ ns κs nt ={E,∅}=∗ ⌜stuck e σ⌝)
-  ⊢ WP e @ E ?{{ Φ }}.
+  (∀ σ ns κs nt, state_interp σ ns κs nt ={E,∅}=∗ ⌜irreducible e σ ∧
+                   if s is NotStuck then stuck_allowed e σ else True⌝)
+  ⊢ WP e @ s; E {{ Φ }}.
 Proof.
   rewrite wp_unfold /wp_pre=>->. iIntros "H" (σ1 ns κ κs nt) "Hσ".
-  iMod ("H" with "Hσ") as %[? Hirr]. iModIntro. iSplit; first done.
+  iMod ("H" with "Hσ") as %[Hirr Hs]. iModIntro.
+  iSplit. { iPureIntro. destruct s; [by right; left|done]. }
   iIntros (e2 σ2 efs ?). by case: (Hirr κ e2 σ2 efs).
 Qed.
 
@@ -62,7 +64,7 @@ Qed.
 Lemma wp_lift_step s E Φ e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E,∅}=∗
-    ⌜if s is NotStuck then reducible e1 σ1 else True⌝ ∗
+    ⌜if s is NotStuck then not_stuck e1 σ1 else True⌝ ∗
     ▷ ∀ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={∅,E}=∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       WP e2 @ s; E {{ Φ }} ∗
@@ -83,7 +85,7 @@ Proof.
   { specialize (Hsafe inhabitant). destruct s; eauto using reducible_not_val. }
   iIntros (σ1 ns κ κs nt) "Hσ". iMod "H".
   iApply fupd_mask_intro; first set_solver. iIntros "Hclose". iSplit.
-  { iPureIntro. destruct s; done. }
+  { iPureIntro. destruct s; [by right; right | done]. }
   iNext. iIntros (e2 σ2 efs ?) "Hcred".
   destruct (Hstep κ σ1 e2 σ2 efs) as (-> & <- & ->); auto.
   iMod (state_interp_mono with "Hσ") as "$".
@@ -91,13 +93,13 @@ Proof.
   by iDestruct ("H" with "[//] Hcred") as "$".
 Qed.
 
-Lemma wp_lift_pure_stuck `{!Inhabited (state Λ)} E Φ e :
-  (∀ σ, stuck e σ) →
-  True ⊢ WP e @ E ?{{ Φ }}.
+Lemma wp_lift_pure_stuck E Φ e s:
+  to_val e = None →
+  (∀ σ, irreducible e σ ∧ if s is NotStuck then stuck_allowed e σ else True) →
+  True ⊢ WP e @ s; E {{ Φ }}.
 Proof.
-  iIntros (Hstuck) "_". iApply wp_lift_stuck.
-  - destruct(to_val e) as [v|] eqn:He; last done.
-    rewrite -He. by case: (Hstuck inhabitant).
+  iIntros (? Hstuck) "_". iApply wp_lift_stuck.
+  - done.
   - iIntros (σ ns κs nt) "_". iApply fupd_mask_intro; auto with set_solver.
 Qed.
 
@@ -106,7 +108,7 @@ Qed.
 Lemma wp_lift_atomic_step_fupd {s E1 E2 Φ} e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E1}=∗
-    ⌜if s is NotStuck then reducible e1 σ1 else True⌝ ∗
+    ⌜if s is NotStuck then not_stuck e1 σ1 else True⌝ ∗
     ∀ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={E1}[E2]▷=∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       from_option Φ False (to_val e2) ∗
@@ -128,7 +130,7 @@ Qed.
 Lemma wp_lift_atomic_step {s E Φ} e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E}=∗
-    ⌜if s is NotStuck then reducible e1 σ1 else True⌝ ∗
+    ⌜if s is NotStuck then not_stuck e1 σ1 else True⌝ ∗
     ▷ ∀ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={E}=∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       from_option Φ False (to_val e2) ∗

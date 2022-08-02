@@ -70,7 +70,7 @@ Definition wp_pre `{!irisGS_gen hlc Λ Σ} (s : stuckness)
   | Some v => |={E}=> Φ v
   | None => ∀ σ1 ns κ κs nt,
      state_interp σ1 ns (κ ++ κs) nt ={E,∅}=∗
-       ⌜if s is NotStuck then reducible e1 σ1 else True⌝ ∗
+       ⌜if s is NotStuck then not_stuck e1 σ1 else True⌝ ∗
        ∀ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ -∗
          £ (S (num_laters_per_step ns))
          ={∅}▷=∗^(S $ num_laters_per_step ns) |={∅,E}=>
@@ -187,8 +187,8 @@ Proof.
   iIntros ">(Hσ & H & Hefs)". destruct s.
   - rewrite !wp_unfold /wp_pre. destruct (to_val e2) as [v2|] eqn:He2.
     + iDestruct "H" as ">> $". by iFrame.
-    + iMod ("H" $! _ _ [] with "[$]") as "[H _]". iDestruct "H" as %(? & ? & ? & ? & ?).
-      by edestruct (atomic _ _ _ _ _ Hstep).
+    + iMod ("H" $! _ _ [] with "[$]") as "[% _]".
+      efeed pose proof (atomic_not_not_stuck e); done.
   - destruct (atomic _ _ _ _ _ Hstep) as [v <-%of_to_val].
     rewrite wp_value_fupd'. iMod "H" as ">H".
     iModIntro. iFrame "Hσ Hefs". by iApply wp_value_fupd'.
@@ -283,7 +283,7 @@ Proof.
   rewrite wp_unfold /wp_pre fill_not_val /=; [|done].
   iIntros (σ1 step κ κs n) "Hσ". iMod ("H" with "[$]") as "[% H]".
   iModIntro; iSplit.
-  { destruct s; eauto using reducible_fill. }
+  { destruct s; eauto using not_stuck_fill. }
   iIntros (e2 σ2 efs Hstep) "Hcred".
   destruct (fill_step_inv e σ1 κ e2 σ2 efs) as (e2'&->&?); auto.
   iMod ("H" $! e2' σ2 efs with "[//] Hcred") as "H". iIntros "!>!>".
@@ -292,15 +292,16 @@ Proof.
 Qed.
 
 Lemma wp_bind_inv K `{!LanguageCtx K} s E e Φ :
+  fill_stuck_allowed_inv K →
   WP K e @ s; E {{ Φ }} ⊢ WP e @ s; E {{ v, WP K (of_val v) @ s; E {{ Φ }} }}.
 Proof.
-  iIntros "H". iLöb as "IH" forall (E e Φ). rewrite !wp_unfold /wp_pre /=.
+  iIntros (?) "H". iLöb as "IH" forall (E e Φ). rewrite !wp_unfold /wp_pre /=.
   destruct (to_val e) as [v|] eqn:He.
   { apply of_to_val in He as <-. by rewrite !wp_unfold /wp_pre. }
   rewrite fill_not_val //.
   iIntros (σ1 ns κ κs nt) "Hσ". iMod ("H" with "[$]") as "[% H]".
   iModIntro; iSplit.
-  { destruct s; eauto using reducible_fill_inv. }
+  { destruct s; eauto using not_stuck_fill_inv. }
   iIntros (e2 σ2 efs Hstep) "Hcred".
   iMod ("H" $! _ _ _ with "[] Hcred") as "H"; first eauto using fill_step.
   iIntros "!> !>". iMod "H". iModIntro. iApply (step_fupdN_wand with "H").

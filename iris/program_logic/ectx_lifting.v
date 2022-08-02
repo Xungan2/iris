@@ -10,15 +10,15 @@ Implicit Types P : iProp Σ.
 Implicit Types Φ : val Λ → iProp Σ.
 Implicit Types v : val Λ.
 Implicit Types e : expr Λ.
-Local Hint Resolve head_prim_reducible head_reducible_prim_step : core.
+Local Hint Resolve head_prim_reducible head_reducible_prim_step head_stuck_allowed_or_reducible_prim_step : core.
 Local Definition reducible_not_val_inhabitant e := reducible_not_val e inhabitant.
 Local Hint Resolve reducible_not_val_inhabitant : core.
-Local Hint Resolve head_stuck_stuck : core.
+Local Hint Resolve prim_head_irreducible head_stuck_allowed_or_reducible_not_stuck : core.
 
 Lemma wp_lift_head_step_fupd {s E Φ} e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E,∅}=∗
-    ⌜head_reducible e1 σ1⌝ ∗
+    ⌜head_stuck_allowed_or_reducible e1 σ1⌝ ∗
     ∀ e2 σ2 efs, ⌜head_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={∅}=∗ ▷ |={∅,E}=>
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       WP e2 @ s; E {{ Φ }} ∗
@@ -34,7 +34,7 @@ Qed.
 Lemma wp_lift_head_step {s E Φ} e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E,∅}=∗
-    ⌜head_reducible e1 σ1⌝ ∗
+    ⌜head_stuck_allowed_or_reducible e1 σ1⌝ ∗
     ▷ ∀ e2 σ2 efs, ⌜head_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={∅,E}=∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       WP e2 @ s; E {{ Φ }} ∗
@@ -45,22 +45,24 @@ Proof.
   iMod ("H" with "[$]") as "[$ H]". iIntros "!>" (e2 σ2 efs ?) "Hcred !> !>". by iApply "H".
 Qed.
 
-Lemma wp_lift_head_stuck E Φ e :
+Lemma wp_lift_head_stuck E Φ e s :
   to_val e = None →
   sub_redexes_are_values e →
-  (∀ σ ns κs nt, state_interp σ ns κs nt ={E,∅}=∗ ⌜head_stuck e σ⌝)
-  ⊢ WP e @ E ?{{ Φ }}.
+  (∀ σ ns κs nt, state_interp σ ns κs nt ={E,∅}=∗ ⌜head_irreducible e σ ∧
+                   if s is NotStuck then head_stuck_allowed e σ else True⌝)
+  ⊢ WP e @ s; E {{ Φ }}.
 Proof.
   iIntros (??) "H". iApply wp_lift_stuck; first done.
-  iIntros (σ ns κs nt) "Hσ". iMod ("H" with "Hσ") as "%". by auto.
+  iIntros (σ ns κs nt) "Hσ". iMod ("H" with "Hσ") as "[% %]".
+  iPureIntro. split; [by auto| destruct s; [|done]; by apply stuck_allowed_head].
 Qed.
 
-Lemma wp_lift_pure_head_stuck E Φ e :
+Lemma wp_lift_pure_head_stuck E Φ e s :
   to_val e = None →
   sub_redexes_are_values e →
-  (∀ σ, head_stuck e σ) →
-  ⊢ WP e @ E ?{{ Φ }}.
-Proof using Hinh.
+  (∀ σ, head_irreducible e σ ∧ if s is NotStuck then head_stuck_allowed e σ else True) →
+  ⊢ WP e @ s; E {{ Φ }}.
+Proof.
   iIntros (?? Hstuck). iApply wp_lift_head_stuck; [done|done|].
   iIntros (σ ns κs nt) "_". iApply fupd_mask_intro; by auto with set_solver.
 Qed.
@@ -68,7 +70,7 @@ Qed.
 Lemma wp_lift_atomic_head_step_fupd {s E1 E2 Φ} e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E1}=∗
-    ⌜head_reducible e1 σ1⌝ ∗
+    ⌜head_stuck_allowed_or_reducible e1 σ1⌝ ∗
     ∀ e2 σ2 efs, ⌜head_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={E1}[E2]▷=∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       from_option Φ False (to_val e2) ∗
@@ -84,7 +86,7 @@ Qed.
 Lemma wp_lift_atomic_head_step {s E Φ} e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E}=∗
-    ⌜head_reducible e1 σ1⌝ ∗
+    ⌜head_stuck_allowed_or_reducible e1 σ1⌝ ∗
     ▷ ∀ e2 σ2 efs, ⌜head_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={E}=∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       from_option Φ False (to_val e2) ∗
@@ -100,7 +102,7 @@ Qed.
 Lemma wp_lift_atomic_head_step_no_fork_fupd {s E1 E2 Φ} e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E1}=∗
-    ⌜head_reducible e1 σ1⌝ ∗
+    ⌜head_stuck_allowed_or_reducible e1 σ1⌝ ∗
     ∀ e2 σ2 efs, ⌜head_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={E1}[E2]▷=∗
       ⌜efs = []⌝ ∗ state_interp σ2 (S ns) κs nt ∗ from_option Φ False (to_val e2))
   ⊢ WP e1 @ s; E1 {{ Φ }}.
@@ -115,7 +117,7 @@ Qed.
 Lemma wp_lift_atomic_head_step_no_fork {s E Φ} e1 :
   to_val e1 = None →
   (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt ={E}=∗
-    ⌜head_reducible e1 σ1⌝ ∗
+    ⌜head_stuck_allowed_or_reducible e1 σ1⌝ ∗
     ▷ ∀ e2 σ2 efs, ⌜head_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 ={E}=∗
       ⌜efs = []⌝ ∗ state_interp σ2 (S ns) κs nt ∗ from_option Φ False (to_val e2))
   ⊢ WP e1 @ s; E {{ Φ }}.

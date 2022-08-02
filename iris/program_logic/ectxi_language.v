@@ -26,14 +26,13 @@ Below you can find the relevant parts:
   Canonical Structure heap_lang := LanguageOfEctx heap_ectx_lang.
 *)
 
-Section ectxi_language_mixin.
-  Context {expr val ectx_item state observation : Type}.
-  Context (of_val : val → expr).
-  Context (to_val : expr → option val).
-  Context (fill_item : ectx_item → expr → expr).
-  Context (head_step : expr → state → list observation → expr → state → list expr → Prop).
-
-  Record EctxiLanguageMixin := {
+Record EctxiLanguageMixin
+  {expr val ectx_item state observation : Type}
+  (of_val : val → expr)
+  (to_val : expr → option val)
+  (fill_item : ectx_item → expr → expr)
+  (head_step : expr → state → list observation → expr → state → list expr → Prop)
+  (head_stuck_allowed : expr → state → Prop) := {
     mixin_to_of_val v : to_val (of_val v) = Some v;
     mixin_of_to_val e v : to_val e = Some v → of_val v = e;
     mixin_val_stuck e1 σ1 κ e2 σ2 efs : head_step e1 σ1 κ e2 σ2 efs → to_val e1 = None;
@@ -54,8 +53,7 @@ Section ectxi_language_mixin.
         head redex positions. *)
     mixin_head_ctx_step_val Ki e σ1 κ e2 σ2 efs :
       head_step (fill_item Ki e) σ1 κ e2 σ2 efs → is_Some (to_val e);
-  }.
-End ectxi_language_mixin.
+}.
 
 Structure ectxiLanguage := EctxiLanguage {
   expr : Type;
@@ -68,17 +66,19 @@ Structure ectxiLanguage := EctxiLanguage {
   to_val : expr → option val;
   fill_item : ectx_item → expr → expr;
   head_step : expr → state → list observation → expr → state → list expr → Prop;
+  head_stuck_allowed : expr → state → Prop;
 
   ectxi_language_mixin :
-    EctxiLanguageMixin of_val to_val fill_item head_step
+    EctxiLanguageMixin of_val to_val fill_item head_step head_stuck_allowed
 }.
 
 Bind Scope expr_scope with expr.
 Bind Scope val_scope with val.
 
-Global Arguments EctxiLanguage {_ _ _ _ _ _ _ _ _} _.
+Global Arguments EctxiLanguage {_ _ _ _ _ _ _ _ _ _} _.
 Global Arguments of_val {_} _.
 Global Arguments to_val {_} _.
+Global Arguments head_stuck_allowed {_} _ _.
 Global Arguments fill_item {_} _ _.
 Global Arguments head_step {_} _ _ _ _ _ _.
 
@@ -106,7 +106,7 @@ Section ectxi_language.
   Proof. apply foldl_app. Qed.
 
   Definition ectxi_lang_ectx_mixin :
-    EctxLanguageMixin of_val to_val [] (flip (++)) fill head_step.
+    EctxLanguageMixin of_val to_val [] (flip (++)) fill head_step head_stuck_allowed.
   Proof.
     assert (fill_val : ∀ K e, is_Some (to_val (fill K e)) → is_Some (to_val e)).
     { intros K. induction K as [|Ki K IH]=> e //=. by intros ?%IH%fill_item_val. }
@@ -151,6 +151,28 @@ Section ectxi_language.
     intros []%eq_None_not_Some. eapply fill_val, Hsub. by rewrite /= fill_app.
   Qed.
 
+  (** [ectxi_language_fill_stuck_allowed_inv] is one way to prove
+  [fill_stuck_allowed_inv] but it is not complete (i.e. the conclusion
+  might hold while the premises do not). In particular, it does not
+  cover the case where [head_stuck_allowed] is defined as [True] or
+  [False] in which case [fill_stuck_allowed_inv] holds trivially as
+  [stuck_allowed] is equivalent to [True] resp. [False] *)
+  Lemma ectxi_language_fill_stuck_allowed_inv K :
+    (∀ e σ, head_stuck_allowed e σ → to_val e = None) →
+    (∀ e σ Ki, ¬ head_stuck_allowed (fill_item Ki e) σ) →
+    fill_stuck_allowed_inv (fill K).
+  Proof.
+    intros Hnotval Hnotfill. unfold fill_stuck_allowed_inv; simpl.
+    induction K as [|Ki K IH] using rev_ind; [done|].
+    intros e σ He. rewrite fill_app /=.
+    intros [K2 [e2 [Heq Hhead]]]. simplify_eq/=.
+    destruct K2 as [|Ki2 K2 IH2] using rev_ind; simplify_eq/=.
+    { naive_solver. }
+    rewrite !fill_app /= in Heq.
+    efeed pose proof fill_item_no_val_inj; [| |done|]; [by eauto using fill_not_val..|].
+    simplify_eq. apply IH; [done|]. eexists _, _. naive_solver.
+  Qed.
+
   Global Instance ectxi_lang_ctx_item Ki : LanguageCtx (fill_item Ki).
   Proof. change (LanguageCtx (fill [Ki])). apply _. Qed.
 End ectxi_language.
@@ -161,8 +183,8 @@ Coercion ectxi_lang_ectx : ectxiLanguage >-> ectxLanguage.
 Coercion ectxi_lang : ectxiLanguage >-> language.
 
 Definition EctxLanguageOfEctxi (Λ : ectxiLanguage) : ectxLanguage :=
-  let '@EctxiLanguage E V C St K of_val to_val fill head mix := Λ in
-  @EctxLanguage E V (list C) St K of_val to_val _ _ _ _
-    (@ectxi_lang_ectx_mixin (@EctxiLanguage E V C St K of_val to_val fill head mix)).
+  let '@EctxiLanguage E V C St K of_val to_val fill head head_stuck_allowed mix := Λ in
+  @EctxLanguage E V (list C) St K of_val to_val _ _ _ _ _
+    (@ectxi_lang_ectx_mixin (@EctxiLanguage E V C St K of_val to_val fill head head_stuck_allowed mix)).
 
 Global Arguments EctxLanguageOfEctxi : simpl never.

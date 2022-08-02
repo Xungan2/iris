@@ -2,21 +2,24 @@ From iris.algebra Require Export ofe.
 From iris.bi Require Export weakestpre.
 From iris.prelude Require Import options.
 
-Section language_mixin.
-  Context {expr val state observation : Type}.
-  Context (of_val : val → expr).
-  Context (to_val : expr → option val).
-  (** We annotate the reduction relation with observations [κ], which we will
-     use in the definition of weakest preconditions to predict future
-     observations and assert correctness of the predictions. *)
-  Context (prim_step : expr → state → list observation → expr → state → list expr → Prop).
-
-  Record LanguageMixin := {
+Record LanguageMixin
+  {expr val state observation : Type}
+  (of_val : val → expr)
+  (to_val : expr → option val)
+  (** We annotate the reduction relation with observations [κ], which we
+  will use in the definition of weakest preconditions to predict future
+  observations and assert correctness of the predictions. *)
+  (prim_step : expr → state → list observation → expr → state → list expr → Prop)
+  (** [stuck_allowed] allows weakening the adequacy statement of Iris to
+  declare certain expressions as safe, even if they are not able to take
+  a step. Be careful when instantiating [stuck_allowed] with anything
+  other than [Λ _ _, False] as this might make the result of
+  verification trivial! *)
+  (stuck_allowed : expr → state → Prop) := {
     mixin_to_of_val v : to_val (of_val v) = Some v;
     mixin_of_to_val e v : to_val e = Some v → of_val v = e;
     mixin_val_stuck e σ κ e' σ' efs : prim_step e σ κ e' σ' efs → to_val e = None
-  }.
-End language_mixin.
+}.
 
 Structure language := Language {
   expr : Type;
@@ -26,15 +29,17 @@ Structure language := Language {
   of_val : val → expr;
   to_val : expr → option val;
   prim_step : expr → state → list observation → expr → state → list expr → Prop;
-  language_mixin : LanguageMixin of_val to_val prim_step
+  stuck_allowed : expr → state → Prop;
+  language_mixin : LanguageMixin of_val to_val prim_step stuck_allowed
 }.
 
 Bind Scope expr_scope with expr.
 Bind Scope val_scope with val.
 
-Global Arguments Language {_ _ _ _ _ _ _} _.
+Global Arguments Language {_ _ _ _ _ _ _ _} _.
 Global Arguments of_val {_} _.
 Global Arguments to_val {_} _.
+Global Arguments stuck_allowed {_} _ _.
 Global Arguments prim_step {_} _ _ _ _ _ _.
 
 Canonical Structure stateO Λ := leibnizO (state Λ).
@@ -46,13 +51,22 @@ Definition cfg (Λ : language) := (list (expr Λ) * state Λ)%type.
 Class LanguageCtx {Λ : language} (K : expr Λ → expr Λ) := {
   fill_not_val e :
     to_val e = None → to_val (K e) = None;
+  fill_stuck_allowed e σ :
+    to_val e = None → stuck_allowed e σ → stuck_allowed (K e) σ;
   fill_step e1 σ1 κ e2 σ2 efs :
     prim_step e1 σ1 κ e2 σ2 efs →
     prim_step (K e1) σ1 κ (K e2) σ2 efs;
   fill_step_inv e1' σ1 κ e2 σ2 efs :
     to_val e1' = None → prim_step (K e1') σ1 κ e2 σ2 efs →
-    ∃ e2', e2 = K e2' ∧ prim_step e1' σ1 κ e2' σ2 efs
+    ∃ e2', e2 = K e2' ∧ prim_step e1' σ1 κ e2' σ2 efs;
 }.
+(** Some lemmas that are not commonly used (most importantly
+[not_stuck_fill_inv] and [wp_bind_inv]) require [fill_stuck_allowed]
+in the other direction, so we make it a separate definition that can
+be proven when necessary. *)
+Definition fill_stuck_allowed_inv {Λ : language} (K : expr Λ → expr Λ)
+    `{!@LanguageCtx Λ K} :=
+  ∀ e σ, to_val e = None → stuck_allowed (K e) σ → stuck_allowed e σ.
 
 Global Instance language_ctx_id Λ : LanguageCtx (@id (expr Λ)).
 Proof. constructor; naive_solver. Qed.
@@ -82,9 +96,9 @@ Section language.
   Definition irreducible (e : expr Λ) (σ : state Λ) :=
     ∀ κ e' σ' efs, ¬prim_step e σ κ e' σ' efs.
   Definition stuck (e : expr Λ) (σ : state Λ) :=
-    to_val e = None ∧ irreducible e σ.
+    to_val e = None ∧ ¬ stuck_allowed e σ ∧ irreducible e σ.
   Definition not_stuck (e : expr Λ) (σ : state Λ) :=
-    is_Some (to_val e) ∨ reducible e σ.
+    is_Some (to_val e) ∨ stuck_allowed e σ ∨ reducible e σ.
 
   (* [Atomic WeaklyAtomic]: This (weak) form of atomicity is enough to open
      invariants when WP ensures safety, i.e., programs never can get stuck.  We
@@ -100,7 +114,10 @@ Section language.
   Class Atomic (a : atomicity) (e : expr Λ) : Prop :=
     atomic σ e' κ σ' efs :
       prim_step e σ κ e' σ' efs →
-      if a is WeaklyAtomic then irreducible e' σ' else is_Some (to_val e').
+      if a is WeaklyAtomic then
+        irreducible e' σ' ∧ (stuck_allowed e' σ' → is_Some (to_val e'))
+      else
+        is_Some (to_val e').
 
   Inductive step (ρ1 : cfg Λ) (κ : list (observation Λ)) (ρ2 : cfg Λ) : Prop :=
     | step_atomic e1 σ1 e2 σ2 efs t1 t2 :
@@ -154,6 +171,19 @@ Section language.
   Lemma strongly_atomic_atomic e a :
     Atomic StronglyAtomic e → Atomic a e.
   Proof. unfold Atomic. destruct a; eauto using val_irreducible. Qed.
+  Lemma atomic_weakly_atomic e a :
+    Atomic a e → Atomic WeaklyAtomic e.
+  Proof. unfold Atomic. destruct a; eauto using val_irreducible. Qed.
+  Lemma atomic_not_not_stuck e σ1 κ e2 σ2 efs a :
+    Atomic a e →
+    prim_step e σ1 κ e2 σ2 efs →
+    to_val e2 = None →
+    not_stuck e2 σ2 →
+    False.
+  Proof.
+    intros Hatomic%atomic_weakly_atomic [??]%Hatomic ?%eq_None_not_Some [?|[?|?]];
+      unfold reducible, irreducible in *; naive_solver.
+  Qed.
 
   Lemma reducible_fill `{!@LanguageCtx Λ K} e σ :
     reducible e σ → reducible (K e) σ.
@@ -181,16 +211,34 @@ Section language.
   Proof. rewrite -!not_reducible. naive_solver eauto using reducible_fill. Qed.
 
   Lemma not_stuck_fill_inv K `{!@LanguageCtx Λ K} e σ :
-    not_stuck (K e) σ → not_stuck e σ.
+    fill_stuck_allowed_inv K →
+    not_stuck (K e) σ →
+    not_stuck e σ.
   Proof.
-    rewrite /not_stuck -!not_eq_None_Some. intros [?|?].
+    rewrite /not_stuck -!not_eq_None_Some. intros Hinv [?|[?|?]].
     - auto using fill_not_val.
+    -  destruct (decide (to_val e = None)); eauto.
     - destruct (decide (to_val e = None)); eauto using reducible_fill_inv.
   Qed.
 
   Lemma stuck_fill `{!@LanguageCtx Λ K} e σ :
-    stuck e σ → stuck (K e) σ.
+    fill_stuck_allowed_inv K →
+    stuck e σ →
+    stuck (K e) σ.
   Proof. rewrite -!not_not_stuck. eauto using not_stuck_fill_inv. Qed.
+
+  Lemma not_stuck_fill K `{!@LanguageCtx Λ K} e σ :
+    to_val e = None → not_stuck e σ → not_stuck (K e) σ.
+  Proof.
+    rewrite /not_stuck. intros ? [?|[?|?]].
+    - unfold is_Some in *. naive_solver.
+    - right. left. by apply fill_stuck_allowed.
+    - eauto using reducible_fill.
+  Qed.
+
+  Lemma stuck_fill_inv `{!@LanguageCtx Λ K} e σ:
+    to_val e = None → stuck (K e) σ → stuck e σ.
+  Proof. rewrite -!not_not_stuck. eauto using not_stuck_fill. Qed.
 
   Lemma step_Permutation (t1 t1' t2 : list (expr Λ)) κ σ1 σ2 :
     t1 ≡ₚ t1' → step (t1,σ1) κ (t2,σ2) → ∃ t2', t2 ≡ₚ t2' ∧ step (t1',σ1) κ (t2',σ2).

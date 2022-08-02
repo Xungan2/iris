@@ -842,7 +842,7 @@ Section interpret_ok.
     intros (e' & Hsteps & Hstuck).
     eexists (fill K e'). split.
     - apply fill_erased_steps; auto.
-    - apply stuck_fill; auto.
+    - apply stuck_fill; auto using heap_lang_fill_stuck_allowed_inv.
   Qed.
 
   Local Hint Resolve interpret_sound : core.
@@ -877,10 +877,7 @@ Section interpret_ok.
     (∀ (κs: list observation) (e': expr) (σ': state) (efs: list expr),
         prim_step e σ κs e' σ' efs → False) →
     stuck e σ.
-  Proof.
-    rewrite /stuck /irreducible.
-    intuition.
-  Qed.
+  Proof. rewrite /stuck /irreducible/= stuck_allowed_False. naive_solver. Qed.
 
   Local Hint Resolve val_head_stuck : core.
 

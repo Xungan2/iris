@@ -430,7 +430,7 @@ Proof.
   assert(∀ w K e, Val w = fill K e → is_Some (to_val e)) as Hvfill.
   { intros ? K ? Heq; eapply (fill_val K); rewrite /= -Heq; eauto. }
   apply not_not_stuck.
-  split; first done.
+  split; [done|]. split; [rewrite /=stuck_allowed_False; naive_solver|].
   intros ???? [K e1' e2' Hrs Hhstep]; simplify_eq/=.
   destruct K as [|Ki K _] using rev_ind.
   { simplify_eq/=.
@@ -507,7 +507,9 @@ Proof.
             lazymatch K with
             | [] => fail
             | _ => apply (prim_step_matched_by_erased_steps_ectx K);
-                    apply IH; [done| by eapply (not_stuck_fill_inv (fill K))]
+                    apply IH; [done|
+                      by eapply (not_stuck_fill_inv (fill K));
+                      eauto using heap_lang_fill_stuck_allowed_inv]
             end
         in
         reshape_expr e tac
@@ -564,7 +566,7 @@ Proof.
     rewrite fill_app /= in He1.
     destruct Ki; simplify_eq/=; rewrite fill_app /=.
     + (** e1 is of the form ([Resolve] e10 e11 v0) and e11 takes a prim_step. *)
-      destruct Hsf as [[? ?]| (?&?&?&?&Hrpstp)]; first done; simpl in *.
+      destruct Hsf as [[? ?]| [?%stuck_allowed_False | (?&?&?&?&Hrpstp)]]; [done..|]; simpl in *.
       inversion Hrpstp as [??? Hrs ? Hhstp']; simplify_eq/=.
       repeat
         match goal with
@@ -623,11 +625,13 @@ Proof.
         end.
       apply (prim_step_matched_by_erased_steps_ectx [ResolveMCtx _ _]).
       apply IH; [rewrite !app_length /=; lia|done|
-                 by eapply (not_stuck_fill_inv (fill [ResolveMCtx _ _])); simpl].
+                 by eapply (not_stuck_fill_inv (fill [ResolveMCtx _ _])); simpl;
+                 eauto using heap_lang_fill_stuck_allowed_inv].
   - (** e1 is of the form ([Resolve] e1_ e1_2 e13) and e1_3 takes a prim_step. *)
     apply (prim_step_matched_by_erased_steps_ectx [ResolveRCtx _ _]).
     apply IH; [rewrite !app_length /=; lia|done|
-                 by eapply (not_stuck_fill_inv (fill [ResolveRCtx _ _])); simpl].
+                 by eapply (not_stuck_fill_inv (fill [ResolveRCtx _ _])); simpl;
+                 eauto using heap_lang_fill_stuck_allowed_inv].
 Qed.
 
 Lemma erased_prim_step_prim_step e1 σ1 κ e2 σ2 efs:
@@ -790,9 +794,11 @@ Proof.
   apply elem_of_list_lookup_2, Ht2 in He2.
   clear -Hpr He2.
   inversion Hpr as [|??? [? _]]; simplify_eq.
-  - destruct He2 as [[? ?%of_to_val]|]; simplify_eq/=; first by left; eauto.
-    by right; apply reducible_erased_reducible.
-  - right; eauto using reducible_no_obs_reducible.
+  - destruct He2 as [[? ?%of_to_val]|[?%stuck_allowed_False|?]]; simplify_eq/=.
+    + left. by eexists.
+    + done.
+    + by right; eauto using reducible_erased_reducible.
+  - by right; eauto using reducible_no_obs_reducible.
 Qed.
 
 (** This is the top-level erasure theorem: erasure preserves adequacy. *)

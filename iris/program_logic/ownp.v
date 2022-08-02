@@ -122,24 +122,21 @@ Section lifting.
     - iApply wp_lift_step; [done|]; iIntros (σ1 ns κ κs nt) "Hσκs".
       iMod "H" as (σ1' ?) "[>Hσf H]".
       iDestruct (ownP_eq with "Hσκs Hσf") as %<-.
-      iModIntro; iSplit; [by destruct s|]; iNext; iIntros (e2 σ2 efs Hstep) "Hcred".
+      iModIntro; iSplit; [by unfold not_stuck; destruct s; eauto|]; iNext; iIntros (e2 σ2 efs Hstep) "Hcred".
       iDestruct "Hσκs" as "Hσ". rewrite /ownP.
       iMod (own_update_2 with "Hσ Hσf") as "[Hσ Hσf]".
       { apply excl_auth_update. }
       iFrame "Hσ". iApply ("H" with "[]"); eauto with iFrame.
   Qed.
 
-  Lemma ownP_lift_stuck E Φ e :
-    (|={E,∅}=> ∃ σ, ⌜stuck e σ⌝ ∗ ▷ (ownP σ))
-    ⊢ WP e @ E ?{{ Φ }}.
+  Lemma ownP_lift_stuck E Φ e s :
+    to_val e = None →
+    (|={E,∅}=> ∃ σ, ⌜irreducible e σ ∧ if s is NotStuck then stuck_allowed e σ else True⌝ ∗ ▷ (ownP σ))
+    ⊢ WP e @ s; E {{ Φ }}.
   Proof.
-    iIntros "H". destruct (to_val e) as [v|] eqn:EQe.
-    - apply of_to_val in EQe as <-. iApply fupd_wp.
-      iMod "H" as (σ1) "[H _]". iDestruct "H" as %[Hnv _]. exfalso.
-      by rewrite to_of_val in Hnv.
-    - iApply wp_lift_stuck; [done|]. iIntros (σ1 ns κs nt) "Hσ".
-      iMod "H" as (σ1') "(% & >Hσf)".
-      by iDestruct (ownP_eq with "Hσ Hσf") as %->.
+    iIntros (?) "H". iApply wp_lift_stuck; [done|]. iIntros (σ1 ns κs nt) "Hσ".
+    iMod "H" as (σ1') "(% & >Hσf)".
+    by iDestruct (ownP_eq with "Hσ Hσf") as %->.
   Qed.
 
   Lemma ownP_lift_pure_step `{!Inhabited (state Λ)} s E Φ e1 :
@@ -153,7 +150,7 @@ Section lifting.
     { specialize (Hsafe inhabitant). destruct s; last done.
       by eapply reducible_not_val. }
     iIntros (σ1 ns κ κs nt) "Hσ". iApply fupd_mask_intro; first set_solver.
-    iIntros "Hclose". iSplit; [by destruct s|]; iNext; iIntros (e2 σ2 efs ?) "Hcred".
+    iIntros "Hclose". iSplit; [unfold not_stuck; destruct s; by eauto|]; iNext; iIntros (e2 σ2 efs ?) "Hcred".
     destruct (Hstep σ1 κ e2 σ2 efs); auto; subst.
     by iMod "Hclose"; iModIntro; iFrame; iApply "H".
   Qed.
@@ -220,7 +217,7 @@ Section ectx_lifting.
   Local Hint Resolve head_prim_reducible head_reducible_prim_step : core.
   Local Definition reducible_not_val_inhabitant e := reducible_not_val e inhabitant.
   Local Hint Resolve reducible_not_val_inhabitant : core.
-  Local Hint Resolve head_stuck_stuck : core.
+  Local Hint Resolve prim_head_irreducible : core.
 
   Lemma ownP_lift_head_step s E Φ e1 :
     (|={E,∅}=> ∃ σ1, ⌜head_reducible e1 σ1⌝ ∗ ▷ (ownP σ1) ∗
@@ -236,12 +233,13 @@ Section ectx_lifting.
     iApply ("Hwp" with "[] Hσ2"); eauto.
   Qed.
 
-  Lemma ownP_lift_head_stuck E Φ e :
+  Lemma ownP_lift_head_stuck E Φ e s :
+    to_val e = None →
     sub_redexes_are_values e →
-    (|={E,∅}=> ∃ σ, ⌜head_stuck e σ⌝ ∗ ▷ (ownP σ))
-    ⊢ WP e @ E ?{{ Φ }}.
+    (|={E,∅}=> ∃ σ, ⌜head_irreducible e σ ∧ if s is NotStuck then stuck_allowed e σ else True⌝ ∗ ▷ (ownP σ))
+    ⊢ WP e @ s; E {{ Φ }}.
   Proof.
-    iIntros (?) "H". iApply ownP_lift_stuck. iMod "H" as (σ) "[% >Hσ]".
+    iIntros (??) "H". iApply ownP_lift_stuck; [done|]. iMod "H" as (σ) "[[% %] >Hσ]".
     iExists σ. iModIntro. by auto with iFrame.
   Qed.
 

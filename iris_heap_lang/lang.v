@@ -723,6 +723,8 @@ Inductive head_step : expr → state → list observation → expr → state →
      head_step (Resolve e (Val $ LitV $ LitProphecy p) (Val w)) σ
                (κs ++ [(p, (v, w))]) (Val v) σ' ts.
 
+Definition head_stuck_allowed (e : expr) (σ : state) := False.
+
 (** Basic properties about the language *)
 Global Instance fill_item_inj Ki : Inj (=) (=) (fill_item Ki).
 Proof. induction Ki; intros ???; simplify_eq/=; auto with f_equal. Qed.
@@ -762,11 +764,12 @@ Lemma new_proph_id_fresh σ :
   head_step NewProph σ [] (Val $ LitV $ LitProphecy p) (state_upd_used_proph_id ({[ p ]} ∪.) σ) [].
 Proof. constructor. apply is_fresh. Qed.
 
-Lemma heap_lang_mixin : EctxiLanguageMixin of_val to_val fill_item head_step.
+Lemma heap_lang_mixin : EctxiLanguageMixin of_val to_val fill_item head_step head_stuck_allowed.
 Proof.
   split; apply _ || eauto using to_of_val, of_to_val, val_head_stuck,
     fill_item_val, fill_item_no_val_inj, head_ctx_step_val.
 Qed.
+
 End heap_lang.
 
 (** Language *)
@@ -776,6 +779,14 @@ Canonical Structure heap_lang := LanguageOfEctx heap_ectx_lang.
 
 (* Prefer heap_lang names over ectx_language names. *)
 Export heap_lang.
+
+Lemma stuck_allowed_False (e : expr) σ:
+  stuck_allowed e σ ↔ False.
+Proof. rewrite /stuck_allowed/=/head_stuck_allowed. naive_solver. Qed.
+
+Lemma heap_lang_fill_stuck_allowed_inv (K : list ectx_item) :
+  fill_stuck_allowed_inv (fill K).
+Proof. intros ??. rewrite /fill_stuck_allowed_inv/= !stuck_allowed_False. done. Qed.
 
 (** The following lemma is not provable using the axioms of [ectxi_language].
 The proof requires a case analysis over context items ([destruct i] on the

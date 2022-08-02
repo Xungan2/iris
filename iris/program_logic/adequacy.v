@@ -269,17 +269,19 @@ Proof.
   - constructor; naive_solver.
 Qed.
 
-Theorem adequate_tp_safe {Λ} (e1 : expr Λ) t2 σ1 σ2 φ :
+Theorem adequate_tp_safe {Λ} (e1 : expr Λ) t2 σ1 σ2 φ
+  `{!∀ (e : expr Λ) σ, Decision (stuck_allowed e σ)} :
   adequate NotStuck e1 σ1 φ →
   rtc erased_step ([e1], σ1) (t2, σ2) →
-  Forall (λ e, is_Some (to_val e)) t2 ∨ ∃ t3 σ3, erased_step (t2, σ2) (t3, σ3).
+  Forall (λ e, is_Some (to_val e) ∨ stuck_allowed e σ2) t2 ∨
+    ∃ t3 σ3, erased_step (t2, σ2) (t3, σ3).
 Proof.
   intros Had ?.
-  destruct (decide (Forall (λ e, is_Some (to_val e)) t2)) as [|Ht2]; [by left|].
+  destruct (decide (Forall (λ e, is_Some (to_val e) ∨ stuck_allowed e σ2) t2)) as [|Ht2]; [by left|].
   apply (not_Forall_Exists _), Exists_exists in Ht2; destruct Ht2 as (e2&?&He2).
-  destruct (adequate_not_stuck NotStuck e1 σ1 φ Had t2 σ2 e2) as [?|(κ&e3&σ3&efs&?)];
+  destruct (adequate_not_stuck NotStuck e1 σ1 φ Had t2 σ2 e2) as [?|[?|(κ&e3&σ3&efs&?)]];
     rewrite ?eq_None_not_Some; auto.
-  { exfalso. eauto. }
+  { exfalso. eauto. } { exfalso. eauto. }
   destruct (elem_of_list_split t2 e2) as (t2'&t2''&->); auto.
   right; exists (t2' ++ e3 :: t2'' ++ efs), σ3, κ; econstructor; eauto.
 Qed.

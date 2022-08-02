@@ -538,6 +538,15 @@ Proof.
   simpl. constructor. by apply prim_step_to_val_is_head_step.
 Qed.
 
+Lemma resolve_not_stuck e σ (p : proph_id) v :
+  Atomic StronglyAtomic e → not_stuck e σ → to_val e = None →
+  not_stuck (Resolve e (Val (LitV (LitProphecy p))) (Val v)) σ.
+Proof.
+  intros ? [[??]|[Hstuck |?]] ?; simplify_eq/=.
+  - rewrite /stuck_allowed/=/head_stuck_allowed in Hstuck. naive_solver.
+  - right. right. by apply resolve_reducible.
+Qed.
+
 Lemma step_resolve e vp vt σ1 κ e2 σ2 efs :
   Atomic StronglyAtomic e →
   prim_step (Resolve e (Val vp) (Val vt)) σ1 κ e2 σ2 efs →
@@ -578,12 +587,12 @@ Proof.
   destruct κ as [|[p' [w' v']] κ' _] using rev_ind.
   - iMod ("WPe" $! σ1 ns [] κs nt with "[$Hσ $Hκ $Hsteps]") as "[Hs WPe]".
     iModIntro. iSplit.
-    { iDestruct "Hs" as "%". iPureIntro. destruct s; [ by apply resolve_reducible | done]. }
+    { iDestruct "Hs" as "%". iPureIntro. destruct s; [ by apply resolve_not_stuck | done]. }
     iIntros (e2 σ2 efs step). exfalso. apply step_resolve in step; last done.
     inv_head_step. match goal with H: ?κs ++ [_] = [] |- _ => by destruct κs end.
   - rewrite -assoc.
     iMod ("WPe" $! σ1 ns _ _ nt with "[$Hσ $Hκ $Hsteps]") as "[Hs WPe]". iModIntro. iSplit.
-    { iDestruct "Hs" as %?. iPureIntro. destruct s; [ by apply resolve_reducible | done]. }
+    { iDestruct "Hs" as %?. iPureIntro. destruct s; [ by apply resolve_not_stuck | done]. }
     iIntros (e2 σ2 efs step) "Hcred". apply step_resolve in step; last done.
     inv_head_step; simplify_list_eq.
     iMod ("WPe" $! (Val w') σ2 efs with "[%] Hcred") as "WPe".
