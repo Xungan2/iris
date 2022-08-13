@@ -135,6 +135,11 @@ Qed.
 Global Instance make_persistently_True :
   @KnownMakePersistently PROP True True | 0.
 Proof. by rewrite /KnownMakePersistently /MakePersistently persistently_pure. Qed.
+Global Instance make_persistently_persistently P :
+  @KnownMakePersistently PROP (<pers> P) (<pers> P) | 0.
+Proof.
+  rewrite /KnownMakePersistently /MakePersistently persistently_idemp //.
+Qed.
 Global Instance make_persistently_default P :
   MakePersistently P (<pers> P) | 100.
 Proof. by rewrite /MakePersistently. Qed.
@@ -145,6 +150,11 @@ Global Instance make_intuitionistically_emp :
 Proof.
   by rewrite /KnownMakeIntuitionistically /MakeIntuitionistically
     intuitionistically_emp.
+Qed.
+Global Instance make_intuitionistically_intuitionistically P :
+  @KnownMakeIntuitionistically PROP (□ P) (□ P) | 0.
+Proof.
+  rewrite /KnownMakeIntuitionistically /MakeIntuitionistically intuitionistically_idemp //.
 Qed.
 (** For affine BIs, we would prefer [□ True] to become [True] rather than [emp],
 so we have this instance with lower cost than the next. *)
