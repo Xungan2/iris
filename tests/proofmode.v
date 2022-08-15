@@ -1291,6 +1291,25 @@ Lemma test_iFrame_not_add_emp_for_intuitionistically `{!BiAffine PROP} (P : PROP
   □ P -∗ ∃ _ : nat, □ P.
 Proof. iIntros "#H". iFrame "H". Show. by iExists 0. Qed.
 
+(* This does not necessarily reflect intended behavior, but it documents the
+current behavior and ensures it is consistent for the various modalities. *)
+Check "test_iFrame_double_affinely".
+Lemma test_iFrame_double_affinely (P Q : PROP) :
+  <affine> P -∗ <affine> <affine> (P ∗ Q).
+Proof. iIntros "H". iFrame "H". Show. Abort.
+(* Check "test_iFrame_double_absorbingly".
+Lemma test_iFrame_double_absorbingly (P Q : PROP) :
+  <absorb> P -∗ <absorb> <absorb> (P ∗ Q).
+Proof. iIntros "H". iFrame "H". Show. Abort. *)
+(*Check "test_iFrame_double_persistently".
+Lemma test_iFrame_double_persistently (P Q : PROP) :
+  <pers> P -∗ <pers> <pers> (P ∗ Q).
+Proof. iIntros "H". iFrame "H". Show. Abort. *)
+Check "test_iFrame_double_intuitionistically".
+Lemma test_iFrame_double_intuitionistically (P Q : PROP) :
+  □ P -∗ □ □ (P ∗ Q).
+Proof. iIntros "#H". iFrame "H". Show. Abort.
+
 End tests.
 
 Section parsing_tests.

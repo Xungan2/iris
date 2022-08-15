@@ -42,13 +42,22 @@ and most specialized instances should use [KnownMakeX]. *)
 From iris.bi Require Export bi.
 From iris.prelude Require Import options.
 
-(** Aliases for [Affine] and [Absorbing], but the instances are severely
-restricted. They only inspect the top-level symbol or check if the whole BI
-is affine. *)
+(** Aliases for [Affine] and [Absorbing], but the
+instances are severely restricted. They only inspect the top-level symbol or
+check if the whole BI is affine.
+For [QuickPersistent] this is not quite an alias, since we want to ensure that
+[P ⊣⊢ <pers> P], and the right-to-left direction is not trivial (but it is
+trivial for [Affine] and [Absorbing].
+For [QuickIntuitionistic], we do not even have an [Intuitionistic] class, since
+we usually just require both [Affine] and [Persistent]. *)
 Class QuickAffine {PROP : bi} (P : PROP) := quick_affine : Affine P.
 Global Hint Mode QuickAffine + ! : typeclass_instances.
 Class QuickAbsorbing {PROP : bi} (P : PROP) := quick_absorbing : Absorbing P.
 Global Hint Mode QuickAbsorbing + ! : typeclass_instances.
+Class QuickPersistent {PROP : bi} (P : PROP) := quick_persistent : P ⊣⊢ <pers> P.
+Global Hint Mode QuickPersistent + ! : typeclass_instances.
+Class QuickIntuitionistic {PROP : bi} (P : PROP) := quick_intuitionistic : P ⊣⊢ □ P.
+Global Hint Mode QuickIntuitionistic + ! : typeclass_instances.
 
 Class MakeEmbed {PROP PROP' : bi} `{BiEmbed PROP PROP'} (P : PROP) (Q : PROP') :=
   make_embed : ⎡P⎤ ⊣⊢ Q.

@@ -8,27 +8,48 @@ Section class_instances_make.
 Context {PROP : bi}.
 Implicit Types P Q R : PROP.
 
-(** Affine *)
+(** QuickAffine *)
 Global Instance bi_affine_quick_affine P : BiAffine PROP → QuickAffine P.
 Proof. rewrite /QuickAffine. apply _. Qed.
-Global Instance False_quick_affine : @QuickAffine PROP False.
+Global Instance False_quick_affine : QuickAffine (PROP:=PROP) False.
 Proof. rewrite /QuickAffine. apply _. Qed.
-Global Instance emp_quick_affine : @QuickAffine PROP emp.
+Global Instance emp_quick_affine : QuickAffine (PROP:=PROP) emp.
 Proof. rewrite /QuickAffine. apply _. Qed.
 Global Instance affinely_quick_affine P : QuickAffine (<affine> P).
 Proof. rewrite /QuickAffine. apply _. Qed.
 Global Instance intuitionistically_quick_affine P : QuickAffine (□ P).
 Proof. rewrite /QuickAffine. apply _. Qed.
 
-(** Absorbing *)
+(** QuickAbsorbing *)
 Global Instance bi_affine_quick_absorbing P : BiAffine PROP → QuickAbsorbing P.
 Proof. rewrite /QuickAbsorbing. apply _. Qed.
-Global Instance pure_quick_absorbing φ : @QuickAbsorbing PROP ⌜ φ ⌝.
+Global Instance pure_quick_absorbing φ : QuickAbsorbing (PROP:=PROP) ⌜φ⌝.
 Proof. rewrite /QuickAbsorbing. apply _. Qed.
 Global Instance absorbingly_quick_absorbing P : QuickAbsorbing (<absorb> P).
 Proof. rewrite /QuickAbsorbing. apply _. Qed.
 Global Instance persistently_quick_absorbing P : QuickAbsorbing (<pers> P).
 Proof. rewrite /QuickAbsorbing. apply _. Qed.
+
+(** QuickPersistent *)
+Global Instance persistently_quick_persistent P : QuickPersistent (<pers> P).
+Proof. rewrite /QuickPersistent persistently_idemp //. Qed.
+Global Instance pure_quick_persistent φ : QuickPersistent (PROP:=PROP) ⌜φ⌝.
+Proof. rewrite /QuickPersistent persistently_pure //. Qed.
+
+(** QuickIntuitionistic *)
+Global Instance intuitionistically_quick_intuitionistic P :
+  QuickIntuitionistic (□ P).
+Proof. rewrite /QuickIntuitionistic intuitionistically_idemp //. Qed.
+Global Instance emp_quick_intuitionistic :
+  QuickIntuitionistic (PROP:=PROP) emp.
+Proof. rewrite /QuickIntuitionistic intuitionistically_emp //. Qed.
+(* We carefully ensure that this does not lead to overlapping instances. *)
+Global Instance quick_persistent_quick_intuitionistic P :
+  BiAffine PROP → QuickPersistent P → QuickIntuitionistic P.
+Proof.
+  rewrite /QuickIntuitionistic /QuickPersistent =>?.
+  rewrite intuitionistically_into_persistently. done.
+Qed.
 
 (** Embed *)
 Global Instance make_embed_pure `{BiEmbed PROP PROP'} φ :
@@ -126,45 +147,31 @@ Global Instance make_absorbingly_default P : MakeAbsorbingly P (<absorb> P) | 10
 Proof. by rewrite /MakeAbsorbingly. Qed.
 
 (** Persistently *)
+Global Instance make_persistently_persistent P :
+  QuickPersistent P →
+  @KnownMakePersistently PROP P P | 0.
+Proof.
+  rewrite /KnownMakePersistently /MakePersistently /QuickPersistent =><- //.
+Qed.
 Global Instance make_persistently_emp :
-  @KnownMakePersistently PROP emp True | 0.
+  @KnownMakePersistently PROP emp True | 1.
 Proof.
   by rewrite /KnownMakePersistently /MakePersistently
      -persistently_True_emp persistently_pure.
-Qed.
-Global Instance make_persistently_True :
-  @KnownMakePersistently PROP True True | 0.
-Proof. by rewrite /KnownMakePersistently /MakePersistently persistently_pure. Qed.
-Global Instance make_persistently_persistently P :
-  @KnownMakePersistently PROP (<pers> P) (<pers> P) | 0.
-Proof.
-  rewrite /KnownMakePersistently /MakePersistently persistently_idemp //.
 Qed.
 Global Instance make_persistently_default P :
   MakePersistently P (<pers> P) | 100.
 Proof. by rewrite /MakePersistently. Qed.
 
 (** Intuitionistically *)
-Global Instance make_intuitionistically_emp :
-  @KnownMakeIntuitionistically PROP emp emp | 0.
+Global Instance make_intuitionistically_intuitionistic P :
+  QuickIntuitionistic P →
+  @KnownMakeIntuitionistically PROP P P | 0.
 Proof.
-  by rewrite /KnownMakeIntuitionistically /MakeIntuitionistically
-    intuitionistically_emp.
-Qed.
-Global Instance make_intuitionistically_intuitionistically P :
-  @KnownMakeIntuitionistically PROP (□ P) (□ P) | 0.
-Proof.
-  rewrite /KnownMakeIntuitionistically /MakeIntuitionistically intuitionistically_idemp //.
+  rewrite /KnownMakeIntuitionistically /MakeIntuitionistically /QuickIntuitionistic =><- //.
 Qed.
 (** For affine BIs, we would prefer [□ True] to become [True] rather than [emp],
-so we have this instance with lower cost than the next. *)
-Global Instance make_intuitionistically_True_affine :
-  BiAffine PROP →
-  @KnownMakeIntuitionistically PROP True True | 0.
-Proof.
-  intros. rewrite /KnownMakeIntuitionistically /MakeIntuitionistically
-    intuitionistically_True_emp True_emp //.
-Qed.
+so we have this instance with higher cost than the previous. *)
 Global Instance make_intuitionistically_True :
   @KnownMakeIntuitionistically PROP True emp | 1.
 Proof.

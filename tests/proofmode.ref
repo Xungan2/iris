@@ -545,6 +545,25 @@ No applicable tactic.
   "H" : P
   --------------------------------------□
   ∃ _ : nat, True
+"test_iFrame_double_affinely"
+     : string
+1 goal
+  
+  PROP : bi
+  P, Q : PROP
+  ============================
+  --------------------------------------∗
+  <affine> Q
+"test_iFrame_double_intuitionistically"
+     : string
+1 goal
+  
+  PROP : bi
+  P, Q : PROP
+  ============================
+  "H" : P
+  --------------------------------------□
+  □ Q
 "elim_mod_accessor"
      : string
 1 goal
