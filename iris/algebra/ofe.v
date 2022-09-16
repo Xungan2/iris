@@ -37,14 +37,14 @@ Notation NonExpansive4 f :=
 Tactic Notation "ofe_subst" ident(x) :=
   repeat match goal with
   | _ => progress simplify_eq/=
-  | H:@dist ?SI ?A ?d ?n x _ |- _ => setoid_subst_aux (@dist A d n) x
-  | H:@dist ?SI ?A ?d ?n _ x |- _ => symmetry in H;setoid_subst_aux (@dist A d n) x
+  | H:@dist ?SI ?A ?d ?n x _ |- _ => setoid_subst_aux (@dist SI A d n) x
+  | H:@dist ?SI ?A ?d ?n _ x |- _ => symmetry in H;setoid_subst_aux (@dist SI A d n) x
   end.
 Tactic Notation "ofe_subst" :=
   repeat match goal with
   | _ => progress simplify_eq/=
-  | H:@dist ?SI ?A ?d ?n ?x _ |- _ => setoid_subst_aux (@dist A d n) x
-  | H:@dist ?SI ?A ?d ?n _ ?x |- _ => symmetry in H;setoid_subst_aux (@dist A d n) x
+  | H:@dist ?SI ?A ?d ?n ?x _ |- _ => setoid_subst_aux (@dist SI A d n) x
+  | H:@dist ?SI ?A ?d ?n _ ?x |- _ => symmetry in H;setoid_subst_aux (@dist SI A d n) x
   end.
 
 Record OfeMixin `{SI: indexT} A `{Equiv A, !Dist A} := {
