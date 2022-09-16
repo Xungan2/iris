@@ -344,10 +344,15 @@ Qed.
 Global Instance Timeless_proper : Proper ((≡) ==> iff) (@Timeless SI PROP).
 Proof. solve_proper. Qed.
 
-Global Instance true_timeless : Timeless (PROP := PROP) True.
+Global Instance True_timeless : Timeless (PROP := PROP) True.
 Proof.
   rewrite /Timeless /bi_except_0 -or_intro_r.
   by eapply pure_intro.
+Qed.
+
+Global Instance False_timeless : Timeless (PROP := PROP) False.
+Proof.
+  rewrite /Timeless /bi_except_0 -or_intro_l //.
 Qed.
 
 Global Instance pure_timeless `{!BiTimeless PROP} φ : Timeless (PROP:=PROP) ⌜φ⌝.
