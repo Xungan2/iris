@@ -725,7 +725,7 @@ Section cmra_total.
   Context (core_ne : NonExpansive (@core A _)).
   Context (validN_ne : ∀ n, Proper (dist n ==> impl) (@validN SI A _ n)).
   Context (valid_validN : ∀ (x : A), ✓ x ↔ ∀ n, ✓{n} x).
-  Context (validN_downward : ∀ α β (x : A), ✓{α} x → β ⪯ α → ✓{β} x).
+  Context (validN_downward : ∀ n m (x : A), ✓{n} x → m ⪯ n → ✓{m} x).
   Context (op_assoc : Assoc (≡) (@op A _)).
   Context (op_comm : Comm (≡) (@op A _)).
   Context (core_l : ∀ x : A, core x ⋅ x ≡ x).
@@ -1156,7 +1156,7 @@ Section prod.
     - intros x; split.
       + intros [??] n; split; by apply cmra_valid_validN.
       + intros Hxy; split; apply cmra_valid_validN=> n; apply Hxy.
-    - intros α β x [??]; split; eapply cmra_validN_downward; eauto.
+    - intros n m x [??]; split; eapply cmra_validN_downward; eauto.
     - by split; rewrite /= assoc.
     - by split; rewrite /= comm.
     - intros x y [??]%prod_pcore_Some;
@@ -1275,7 +1275,7 @@ Global Instance prod_map_cmra_morphism `{SI: indexT} {A A' B B' : cmra} (f : A �
   CmraMorphism f → CmraMorphism g → CmraMorphism (prod_map f g).
 Proof.
   split; first apply _.
-  - by intros α x [??]; split; simpl; apply cmra_morphism_validN.
+  - by intros n x [??]; split; simpl; apply cmra_morphism_validN.
   - intros x. transitivity (c1 ← pcore (f x.1); c2 ← pcore (g x.2); Some (c1, c2)); [|reflexivity].
     transitivity (prod_map f g <$> (c1 ← pcore (x.1); c2 ← pcore (x.2); Some (c1, c2))); [reflexivity|].
     assert (Hf := cmra_morphism_pcore f (x.1)).
@@ -1408,7 +1408,7 @@ Section option.
     - destruct 1; by ofe_subst.
     - by destruct 1; rewrite /validN /option_validN_instance //=; ofe_subst.
     - intros [a|]; [apply cmra_valid_validN|done].
-    - intros α β [a|]; unfold validN, option_validN_instance; eauto using cmra_validN_downward.
+    - intros n m [a|]; unfold validN, option_validN_instance; eauto using cmra_validN_downward.
     - intros [a|] [b|] [c|]; constructor; rewrite ?assoc; auto.
     - intros [a|] [b|]; constructor; rewrite 1?comm; auto.
     - intros [a|]; simpl; auto.
@@ -1421,12 +1421,12 @@ Section option.
         destruct (cmra_pcore_proper a b ca) as (?&?&?); eauto 10.
       + destruct (pcore a) as [ca|] eqn:?; eauto.
         destruct (cmra_pcore_mono a b ca) as (?&?&?); eauto 10.
-    - intros α [a|] [b|]; rewrite /validN /option_validN_instance /=;
+    - intros n [a|] [b|]; rewrite /validN /option_validN_instance /=;
         eauto using cmra_validN_op_l.
-    - intros α ma mb1 mb2.
+    - intros n ma mb1 mb2.
       destruct ma as [a|], mb1 as [b1|], mb2 as [b2|]; intros Hx Hx';
         (try by exfalso; inversion Hx'); (try (apply (inj Some) in Hx')).
-      + destruct (cmra_extend α a b1 b2) as (c1&c2&?&?&?); auto.
+      + destruct (cmra_extend n a b1 b2) as (c1&c2&?&?&?); auto.
         by exists (Some c1), (Some c2); repeat constructor.
       + by exists (Some a), None; repeat constructor.
       + by exists None, (Some a); repeat constructor.
@@ -1625,13 +1625,13 @@ Section discrete_fun_cmra.
   Proof.
     apply cmra_total_mixin.
     - eauto.
-    - by intros α f1 f2 f3 Hf x; rewrite discrete_fun_lookup_op (Hf x).
-    - by intros α f1 f2 Hf x; rewrite discrete_fun_lookup_core (Hf x).
-    - by intros α f1 f2 Hf ? x; rewrite -(Hf x).
+    - by intros n f1 f2 f3 Hf x; rewrite discrete_fun_lookup_op (Hf x).
+    - by intros n f1 f2 Hf x; rewrite discrete_fun_lookup_core (Hf x).
+    - by intros n f1 f2 Hf ? x; rewrite -(Hf x).
     - intros g; split.
-      + intros Hg α i; apply cmra_valid_validN, Hg.
+      + intros Hg n i; apply cmra_valid_validN, Hg.
       + intros Hg i; apply cmra_valid_validN=> n; apply Hg.
-    - intros α f Hf x ??; eapply cmra_validN_le; eauto.
+    - intros n f Hf x ??; eapply cmra_validN_le; eauto.
     - by intros f1 f2 f3 x; rewrite discrete_fun_lookup_op assoc.
     - by intros f1 f2 x; rewrite discrete_fun_lookup_op comm.
     - by intros f x; rewrite discrete_fun_lookup_op discrete_fun_lookup_core cmra_core_l.
@@ -1640,9 +1640,9 @@ Section discrete_fun_cmra.
       apply (discrete_fun_included_spec_1 _ _ x), (cmra_core_mono (f1 x)) in Hf12.
       rewrite !discrete_fun_lookup_core. destruct Hf12 as [? ->].
       rewrite assoc -cmra_core_dup //.
-    - intros α f1 f2 Hf x; apply cmra_validN_op_l with (f2 x), Hf.
-    - intros α f f1 f2 Hf Hf12.
-      assert (FUN := λ x, cmra_extend α (f x) (f1 x) (f2 x) (Hf x) (Hf12 x)).
+    - intros n f1 f2 Hf x; apply cmra_validN_op_l with (f2 x), Hf.
+    - intros n f f1 f2 Hf Hf12.
+      assert (FUN := λ x, cmra_extend n (f x) (f1 x) (f2 x) (Hf x) (Hf12 x)).
       exists (λ x, projT1 (FUN x)), (λ x, proj1_sig (projT2 (FUN x))).
       split; [|split]=>x; [rewrite discrete_fun_lookup_op| |];
       by destruct (FUN x) as (?&?&?&?&?).
