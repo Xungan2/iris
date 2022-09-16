@@ -139,6 +139,7 @@ Section bi_mixin.
 
     bi_mixin_later_forall_2 {A} (Φ : A → PROP) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a;
     bi_mixin_later_sep_2 P Q : ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q);
+    bi_mixin_later_sep_pure (φ: Prop) (P: PROP): ▷ (⌜φ⌝ ∗ P) ⊢ ▷ ⌜φ⌝ ∗ ▷ P;
     bi_mixin_later_or_1 (P Q : PROP) : ▷ (P ∨ Q) ⊢ ▷ P ∨ ▷ Q;
     bi_mixin_later_persistently_1 P : ▷ <pers> P ⊢ <pers> ▷ P;
     bi_mixin_later_persistently_2 P : <pers> ▷ P ⊢ ▷ <pers> P;
@@ -402,6 +403,8 @@ Proof. eapply bi_mixin_later_intro, bi_bi_later_mixin. Qed.
 
 Lemma later_forall_2 {A} (Φ : A → PROP) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a.
 Proof. eapply bi_mixin_later_forall_2, bi_bi_later_mixin. Qed.
+Lemma later_sep_pure (φ: Prop) (P: PROP): ▷ (⌜φ⌝ ∗ P) ⊢ ▷ ⌜φ⌝ ∗ ▷ P.
+Proof. eapply bi_mixin_later_sep_pure, bi_bi_later_mixin. Qed.
 Lemma later_sep_2 P Q : ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q).
 Proof. eapply bi_mixin_later_sep_2, bi_bi_later_mixin. Qed.
 Lemma later_or_1 P Q : ▷ (P ∨ Q) ⊢ ▷ P ∨ ▷ Q.

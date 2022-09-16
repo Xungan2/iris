@@ -7,7 +7,7 @@ Import interface.bi.
 Import derived_laws.bi.
 
 Section later_derived.
-Context {PROP : bi}.
+Context `{SI: indexT} {PROP : bi}.
 Implicit Types φ : Prop.
 Implicit Types P Q R : PROP.
 Implicit Types Ps : list PROP.
@@ -21,14 +21,14 @@ Local Hint Resolve or_elim or_intro_l' or_intro_r' True_intro False_elim : core.
 Local Hint Resolve and_elim_l' and_elim_r' and_intro forall_intro : core.
 
 Global Instance later_proper :
-  Proper ((⊣⊢) ==> (⊣⊢)) (@bi_later PROP) := ne_proper _.
+  Proper ((⊣⊢) ==> (⊣⊢)) (@bi_later SI PROP) := ne_proper _.
 
 (* Later derived *)
 Local Hint Resolve later_mono : core.
-Global Instance later_mono' : Proper ((⊢) ==> (⊢)) (@bi_later PROP).
+Global Instance later_mono' : Proper ((⊢) ==> (⊢)) (@bi_later SI PROP).
 Proof. intros P Q; apply later_mono. Qed.
 Global Instance later_flip_mono' :
-  Proper (flip (⊢) ==> flip (⊢)) (@bi_later PROP).
+  Proper (flip (⊢) ==> flip (⊢)) (@bi_later SI PROP).
 Proof. intros P Q; apply later_mono. Qed.
 
 Lemma later_True : ▷ True ⊣⊢ True.
@@ -42,9 +42,9 @@ Proof.
 Qed.
 Lemma later_exist_2 {A} (Φ : A → PROP) : (∃ a, ▷ Φ a) ⊢ ▷ (∃ a, Φ a).
 Proof. apply exist_elim; eauto using exist_intro. Qed.
-Lemma later_exist_except_0 {A} (Φ : A → PROP) : ▷ (∃ a, Φ a) ⊢ ◇ (∃ a, ▷ Φ a).
+Lemma later_exist_except_0 `{!BiFinite PROP} {A} (Φ : A → PROP) : ▷ (∃ a, Φ a) ⊢ ◇ (∃ a, ▷ Φ a).
 Proof. apply later_exist_false. Qed.
-Lemma later_exist `{Inhabited A} (Φ : A → PROP) : ▷ (∃ a, Φ a) ⊣⊢ (∃ a, ▷ Φ a).
+Lemma later_exist `{!BiFinite PROP} `{Inhabited A} (Φ : A → PROP) : ▷ (∃ a, Φ a) ⊣⊢ (∃ a, ▷ Φ a).
 Proof.
   apply: anti_symm; [|apply later_exist_2].
   rewrite later_exist_false. apply or_elim; last done.
@@ -53,13 +53,15 @@ Qed.
 Lemma later_and P Q : ▷ (P ∧ Q) ⊣⊢ ▷ P ∧ ▷ Q.
 Proof. rewrite !and_alt later_forall. by apply forall_proper=> -[]. Qed.
 Lemma later_or P Q : ▷ (P ∨ Q) ⊣⊢ ▷ P ∨ ▷ Q.
-Proof. rewrite !or_alt later_exist. by apply exist_proper=> -[]. Qed.
+Proof.
+  apply (anti_symm _); eauto using later_or_1, or_elim, later_mono, or_intro_l, or_intro_r.
+Qed.
 Lemma later_impl P Q : ▷ (P → Q) ⊢ ▷ P → ▷ Q.
 Proof. apply impl_intro_l. by rewrite -later_and impl_elim_r. Qed.
-Lemma later_sep P Q : ▷ (P ∗ Q) ⊣⊢ ▷ P ∗ ▷ Q.
+Lemma later_sep `{!BiFinite PROP} P Q : ▷ (P ∗ Q) ⊣⊢ ▷ P ∗ ▷ Q.
 Proof. apply (anti_symm _); auto using later_sep_1, later_sep_2. Qed.
 Lemma later_wand P Q : ▷ (P -∗ Q) ⊢ ▷ P -∗ ▷ Q.
-Proof. apply wand_intro_l. by rewrite -later_sep wand_elim_r. Qed.
+Proof. apply wand_intro_l. by rewrite later_sep_2 wand_elim_r. Qed.
 Lemma later_iff P Q : ▷ (P ↔ Q) ⊢ ▷ P ↔ ▷ Q.
 Proof. by rewrite /bi_iff later_and !later_impl. Qed.
 Lemma later_persistently P : ▷ <pers> P ⊣⊢ <pers> ▷ P.
@@ -71,7 +73,10 @@ Proof. by rewrite /bi_intuitionistically -later_persistently later_affinely_2. Q
 Lemma later_intuitionistically_if_2 p P : □?p ▷ P ⊢ ▷ □?p P.
 Proof. destruct p; simpl; auto using later_intuitionistically_2. Qed.
 Lemma later_absorbingly P : ▷ <absorb> P ⊣⊢ <absorb> ▷ P.
-Proof. by rewrite /bi_absorbingly later_sep later_True. Qed.
+Proof.
+  rewrite /bi_absorbingly -{2}later_True.
+  apply (anti_symm _); eauto using later_sep_2, later_sep_pure.
+Qed.
 
 Lemma later_affinely `{!BiAffine PROP} P : ▷ <affine> P ⊣⊢ <affine> ▷ P.
 Proof. by rewrite !affine_affinely. Qed.
@@ -172,10 +177,10 @@ Lemma not_not_later_False `{!BiLöb PROP} : ⊢@{PROP} ¬ ¬ ▷ False.
 Proof. apply entails_impl, löb. Qed.
 
 (* Iterated later modality *)
-Global Instance laterN_ne m : NonExpansive (@bi_laterN PROP m).
+Global Instance laterN_ne m : NonExpansive (@bi_laterN SI PROP m).
 Proof. induction m; simpl; [by intros ???|]. solve_proper. Qed.
 Global Instance laterN_proper m :
-  Proper ((⊣⊢) ==> (⊣⊢)) (@bi_laterN PROP m) := ne_proper _.
+  Proper ((⊣⊢) ==> (⊣⊢)) (@bi_laterN SI PROP m) := ne_proper _.
 
 Lemma laterN_0 P : ▷^0 P ⊣⊢ P.
 Proof. done. Qed.
@@ -193,10 +198,10 @@ Proof. induction n; f_equal/=; auto. Qed.
 
 Lemma laterN_mono n P Q : (P ⊢ Q) → ▷^n P ⊢ ▷^n Q.
 Proof. induction n; simpl; auto. Qed.
-Global Instance laterN_mono' n : Proper ((⊢) ==> (⊢)) (@bi_laterN PROP n).
+Global Instance laterN_mono' n : Proper ((⊢) ==> (⊢)) (@bi_laterN SI PROP n).
 Proof. intros P Q; apply laterN_mono. Qed.
 Global Instance laterN_flip_mono' n :
-  Proper (flip (⊢) ==> flip (⊢)) (@bi_laterN PROP n).
+  Proper (flip (⊢) ==> flip (⊢)) (@bi_laterN SI PROP n).
 Proof. intros P Q; apply laterN_mono. Qed.
 
 Lemma laterN_intro n P : P ⊢ ▷^n P.
@@ -210,7 +215,7 @@ Lemma laterN_forall {A} n (Φ : A → PROP) : (▷^n ∀ a, Φ a) ⊣⊢ (∀ a,
 Proof. induction n as [|n IH]; simpl; rewrite -?later_forall ?IH; auto. Qed.
 Lemma laterN_exist_2 {A} n (Φ : A → PROP) : (∃ a, ▷^n Φ a) ⊢ ▷^n (∃ a, Φ a).
 Proof. apply exist_elim; eauto using exist_intro, laterN_mono. Qed.
-Lemma laterN_exist `{Inhabited A} n (Φ : A → PROP) :
+Lemma laterN_exist `{!BiFinite PROP} `{Inhabited A} n (Φ : A → PROP) :
   (▷^n ∃ a, Φ a) ⊣⊢ ∃ a, ▷^n Φ a.
 Proof. induction n as [|n IH]; simpl; rewrite -?later_exist ?IH; auto. Qed.
 Lemma laterN_and n P Q : ▷^n (P ∧ Q) ⊣⊢ ▷^n P ∧ ▷^n Q.
@@ -219,10 +224,12 @@ Lemma laterN_or n P Q : ▷^n (P ∨ Q) ⊣⊢ ▷^n P ∨ ▷^n Q.
 Proof. induction n as [|n IH]; simpl; rewrite -?later_or ?IH; auto. Qed.
 Lemma laterN_impl n P Q : ▷^n (P → Q) ⊢ ▷^n P → ▷^n Q.
 Proof. apply impl_intro_l. by rewrite -laterN_and impl_elim_r. Qed.
-Lemma laterN_sep n P Q : ▷^n (P ∗ Q) ⊣⊢ ▷^n P ∗ ▷^n Q.
+Lemma laterN_sep_2 n P Q :▷^n P ∗ ▷^n Q ⊢ ▷^n (P ∗ Q).
+Proof. induction n as [|n IH]; simpl; rewrite ?later_sep_2 ?IH; auto. Qed.
+Lemma laterN_sep `{!BiFinite PROP} n P Q : ▷^n (P ∗ Q) ⊣⊢ ▷^n P ∗ ▷^n Q.
 Proof. induction n as [|n IH]; simpl; rewrite -?later_sep ?IH; auto. Qed.
 Lemma laterN_wand n P Q : ▷^n (P -∗ Q) ⊢ ▷^n P -∗ ▷^n Q.
-Proof. apply wand_intro_l. by rewrite -laterN_sep wand_elim_r. Qed.
+Proof. induction n as [|n IH]; simpl; eauto. by rewrite IH later_wand. Qed.
 Lemma laterN_iff n P Q : ▷^n (P ↔ Q) ⊢ ▷^n P ↔ ▷^n Q.
 Proof. by rewrite /bi_iff laterN_and !laterN_impl. Qed.
 Lemma laterN_persistently n P : ▷^n <pers> P ⊣⊢ <pers> ▷^n P.
@@ -234,7 +241,7 @@ Proof. by rewrite /bi_intuitionistically -laterN_persistently laterN_affinely_2.
 Lemma laterN_intuitionistically_if_2 n p P : □?p ▷^n P ⊢ ▷^n □?p P.
 Proof. destruct p; simpl; auto using laterN_intuitionistically_2. Qed.
 Lemma laterN_absorbingly n P : ▷^n <absorb> P ⊣⊢ <absorb> ▷^n P.
-Proof. by rewrite /bi_absorbingly laterN_sep laterN_True. Qed.
+Proof. induction n as [|n IH]; simpl; eauto. by rewrite IH later_absorbingly. Qed.
 
 Global Instance laterN_persistent n P : Persistent P → Persistent (▷^n P).
 Proof. induction n; apply _. Qed.
@@ -242,14 +249,14 @@ Global Instance laterN_absorbing n P : Absorbing P → Absorbing (▷^n P).
 Proof. induction n; apply _. Qed.
 
 (* Except-0 *)
-Global Instance except_0_ne : NonExpansive (@bi_except_0 PROP).
+Global Instance except_0_ne : NonExpansive (@bi_except_0 SI PROP).
 Proof. solve_proper. Qed.
-Global Instance except_0_proper : Proper ((⊣⊢) ==> (⊣⊢)) (@bi_except_0 PROP).
+Global Instance except_0_proper : Proper ((⊣⊢) ==> (⊣⊢)) (@bi_except_0 SI PROP).
 Proof. solve_proper. Qed.
-Global Instance except_0_mono' : Proper ((⊢) ==> (⊢)) (@bi_except_0 PROP).
+Global Instance except_0_mono' : Proper ((⊢) ==> (⊢)) (@bi_except_0 SI PROP).
 Proof. solve_proper. Qed.
 Global Instance except_0_flip_mono' :
-  Proper (flip (⊢) ==> flip (⊢)) (@bi_except_0 PROP).
+  Proper (flip (⊢) ==> flip (⊢)) (@bi_except_0 SI PROP).
 Proof. solve_proper. Qed.
 
 Lemma except_0_intro P : P ⊢ ◇ P.
@@ -271,9 +278,9 @@ Lemma except_0_sep P Q : ◇ (P ∗ Q) ⊣⊢ ◇ P ∗ ◇ Q.
 Proof.
   rewrite /bi_except_0. apply (anti_symm _).
   - apply or_elim; last by auto using sep_mono.
-    by rewrite -!or_intro_l -persistently_pure -later_sep -persistently_sep_dup.
+    by rewrite -!or_intro_l -persistently_pure !later_persistently -persistently_sep_dup.
   - rewrite sep_or_r !sep_or_l {1}(later_intro P) {1}(later_intro Q).
-    rewrite -!later_sep !left_absorb right_absorb. auto.
+    rewrite !later_sep_2 !left_absorb right_absorb. auto.
 Qed.
 Lemma except_0_forall {A} (Φ : A → PROP) : ◇ (∀ a, Φ a) ⊣⊢ ∀ a, ◇ Φ a.
 Proof.
@@ -297,7 +304,7 @@ Proof.
   - apply exist_mono=> a. apply except_0_intro.
 Qed.
 Lemma except_0_later P : ◇ ▷ P ⊢ ▷ P.
-Proof. by rewrite /bi_except_0 -later_or False_or. Qed.
+Proof. rewrite /bi_except_0; eauto using or_elim. Qed.
 Lemma except_0_laterN n P : ◇ ▷^n P ⊢ ▷^n ◇ P.
 Proof. by destruct n as [|n]; rewrite //= ?except_0_later -except_0_intro. Qed.
 Lemma except_0_into_later P : ◇ P ⊢ ▷ P.
@@ -329,18 +336,27 @@ Qed.
 Global Instance except_0_persistent P : Persistent P → Persistent (◇ P).
 Proof. rewrite /bi_except_0; apply _. Qed.
 Global Instance except_0_absorbing P : Absorbing P → Absorbing (◇ P).
-Proof. rewrite /bi_except_0; apply _. Qed.
+Proof.
+  rewrite /Absorbing -except_0_absorbingly. by intros ->.
+Qed.
 
 (* Timeless instances *)
-Global Instance Timeless_proper : Proper ((≡) ==> iff) (@Timeless PROP).
+Global Instance Timeless_proper : Proper ((≡) ==> iff) (@Timeless SI PROP).
 Proof. solve_proper. Qed.
 
-Global Instance pure_timeless φ : Timeless (PROP:=PROP) ⌜φ⌝.
+Global Instance true_timeless : Timeless (PROP := PROP) True.
 Proof.
-  rewrite /Timeless /bi_except_0 pure_alt later_exist_false.
+  rewrite /Timeless /bi_except_0 -or_intro_r.
+  by eapply pure_intro.
+Qed.
+
+Global Instance pure_timeless `{!BiTimeless PROP} φ : Timeless (PROP:=PROP) ⌜φ⌝.
+Proof.
+  rewrite /Timeless /bi_except_0 pure_alt.
+  rewrite later_exist_timeless.
   apply or_elim, exist_elim; [auto|]=> Hφ. rewrite -(exist_intro Hφ). auto.
 Qed.
-Global Instance emp_timeless `{BiAffine PROP} : Timeless (PROP:=PROP) emp.
+Global Instance emp_timeless `{!BiAffine PROP} : Timeless (PROP:=PROP) emp.
 Proof. rewrite -True_emp. apply _. Qed.
 
 Global Instance and_timeless P Q : Timeless P → Timeless Q → Timeless (P ∧ Q).
@@ -356,9 +372,9 @@ Proof.
   rewrite HQ /bi_except_0 !and_or_r. apply or_elim; last auto.
   by rewrite assoc (comm _ _ P) -assoc !impl_elim_r.
 Qed.
-Global Instance sep_timeless P Q: Timeless P → Timeless Q → Timeless (P ∗ Q).
+Global Instance sep_timeless `{!BiTimeless PROP} P Q: Timeless P → Timeless Q → Timeless (P ∗ Q).
 Proof.
-  intros; rewrite /Timeless except_0_sep later_sep; auto using sep_mono.
+  intros TP TQ; by rewrite /Timeless later_sep_timeless TP TQ except_0_sep.
 Qed.
 
 Global Instance wand_timeless `{!BiLöb PROP} P Q : Timeless Q → Timeless (P -∗ Q).
@@ -375,12 +391,12 @@ Proof.
   rewrite /Timeless=> HQ. rewrite except_0_forall later_forall.
   apply forall_mono; auto.
 Qed.
-Global Instance exist_timeless {A} (Ψ : A → PROP) :
+Global Instance exist_timeless `{!BiTimeless PROP} {A} (Ψ : A → PROP) :
   (∀ x, Timeless (Ψ x)) → Timeless (∃ x, Ψ x).
 Proof.
-  rewrite /Timeless=> ?. rewrite later_exist_false. apply or_elim.
+  intros HΨ. rewrite /Timeless later_exist_timeless. apply or_elim.
   - rewrite /bi_except_0; auto.
-  - apply exist_elim=> x. rewrite -(exist_intro x); auto.
+  - apply exist_elim=> x. rewrite HΨ -(exist_intro x); auto.
 Qed.
 Global Instance persistently_timeless P : Timeless P → Timeless (<pers> P).
 Proof.
@@ -392,7 +408,7 @@ Global Instance affinely_timeless P :
   Timeless (PROP:=PROP) emp → Timeless P → Timeless (<affine> P).
 Proof. rewrite /bi_affinely; apply _. Qed.
 Global Instance absorbingly_timeless P : Timeless P → Timeless (<absorb> P).
-Proof. rewrite /bi_absorbingly; apply _. Qed.
+Proof. rewrite /Timeless except_0_absorbingly later_absorbingly. by intros ->. Qed.
 
 Global Instance intuitionistically_timeless P :
   Timeless (PROP:=PROP) emp → Timeless P → Timeless (□ P).
@@ -404,21 +420,21 @@ Proof. destruct mx; apply _. Qed.
 
 (* Big op stuff *)
 Global Instance bi_later_monoid_and_homomorphism :
-  MonoidHomomorphism bi_and bi_and (≡) (@bi_later PROP).
+  MonoidHomomorphism bi_and bi_and (≡) (@bi_later SI PROP).
 Proof.
   split; [split|]; try apply _.
   - apply later_and.
   - apply later_True.
 Qed.
 Global Instance bi_laterN_and_homomorphism n :
-  MonoidHomomorphism bi_and bi_and (≡) (@bi_laterN PROP n).
+  MonoidHomomorphism bi_and bi_and (≡) (@bi_laterN SI PROP n).
 Proof.
   split; [split|]; try apply _.
   - apply laterN_and.
   - apply laterN_True.
 Qed.
 Global Instance bi_except_0_and_homomorphism :
-  MonoidHomomorphism bi_and bi_and (≡) (@bi_except_0 PROP).
+  MonoidHomomorphism bi_and bi_and (≡) (@bi_except_0 SI PROP).
 Proof.
   split; [split|]; try apply _.
   - apply except_0_and.
@@ -426,53 +442,61 @@ Proof.
 Qed.
 
 Global Instance bi_later_monoid_or_homomorphism :
-  WeakMonoidHomomorphism bi_or bi_or (≡) (@bi_later PROP).
+  WeakMonoidHomomorphism bi_or bi_or (≡) (@bi_later SI PROP).
 Proof. split; try apply _. apply later_or. Qed.
 Global Instance bi_laterN_or_homomorphism n :
-  WeakMonoidHomomorphism bi_or bi_or (≡) (@bi_laterN PROP n).
+  WeakMonoidHomomorphism bi_or bi_or (≡) (@bi_laterN SI PROP n).
 Proof. split; try apply _. apply laterN_or. Qed.
 Global Instance bi_except_0_or_homomorphism :
-  WeakMonoidHomomorphism bi_or bi_or (≡) (@bi_except_0 PROP).
+  WeakMonoidHomomorphism bi_or bi_or (≡) (@bi_except_0 SI PROP).
 Proof. split; try apply _. apply except_0_or. Qed.
 
-Global Instance bi_later_monoid_sep_weak_homomorphism :
-  WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_later PROP).
+Global Instance bi_later_monoid_sep_weak_homomorphism `{!BiFinite PROP} :
+  WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_later SI PROP).
 Proof. split; try apply _. apply later_sep. Qed.
-Global Instance bi_laterN_sep_weak_homomorphism n :
-  WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_laterN PROP n).
+Global Instance bi_laterN_sep_weak_homomorphism `{!BiFinite PROP} n :
+  WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_laterN SI PROP n).
 Proof. split; try apply _. apply laterN_sep. Qed.
 Global Instance bi_except_0_sep_weak_homomorphism :
-  WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_except_0 PROP).
-Proof. split; try apply _. apply except_0_sep. Qed.
+  WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_except_0 SI PROP).
+Proof. split; try apply _. intros; by apply except_0_sep. Qed.
 
-Global Instance bi_later_monoid_sep_homomorphism `{!BiAffine PROP} :
-  MonoidHomomorphism bi_sep bi_sep (≡) (@bi_later PROP).
+Global Instance bi_later_monoid_sep_homomorphism `{!BiFinite PROP} `{!BiAffine PROP} :
+  MonoidHomomorphism bi_sep bi_sep (≡) (@bi_later SI PROP).
 Proof. split; try apply _. apply later_emp. Qed.
-Global Instance bi_laterN_sep_homomorphism `{!BiAffine PROP} n :
-  MonoidHomomorphism bi_sep bi_sep (≡) (@bi_laterN PROP n).
+Global Instance bi_laterN_sep_homomorphism `{!BiFinite PROP} `{!BiAffine PROP} n :
+  MonoidHomomorphism bi_sep bi_sep (≡) (@bi_laterN SI PROP n).
 Proof. split; try apply _. apply laterN_emp. Qed.
 Global Instance bi_except_0_sep_homomorphism `{!BiAffine PROP} :
-  MonoidHomomorphism bi_sep bi_sep (≡) (@bi_except_0 PROP).
+  MonoidHomomorphism bi_sep bi_sep (≡) (@bi_except_0 SI PROP).
 Proof. split; try apply _. apply except_0_emp. Qed.
 
 Global Instance bi_later_monoid_sep_entails_weak_homomorphism :
-  WeakMonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_later PROP).
-Proof. split; try apply _. intros P Q. by rewrite later_sep. Qed.
+  WeakMonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_later SI PROP).
+Proof. split; try apply _. intros P Q. by rewrite later_sep_2. Qed.
 Global Instance bi_laterN_sep_entails_weak_homomorphism n :
-  WeakMonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_laterN PROP n).
-Proof. split; try apply _. intros P Q. by rewrite laterN_sep. Qed.
+  WeakMonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_laterN SI PROP n).
+Proof. split; try apply _. intros P Q. by rewrite laterN_sep_2. Qed.
 Global Instance bi_except_0_sep_entails_weak_homomorphism :
-  WeakMonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_except_0 PROP).
+  WeakMonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_except_0 SI PROP).
 Proof. split; try apply _. intros P Q. by rewrite except_0_sep. Qed.
 
 Global Instance bi_later_monoid_sep_entails_homomorphism :
-  MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_later PROP).
+  MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_later SI PROP).
 Proof. split; try apply _. apply later_intro. Qed.
 Global Instance bi_laterN_sep_entails_homomorphism n :
-  MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_laterN PROP n).
+  MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_laterN SI PROP n).
 Proof. split; try apply _. apply laterN_intro. Qed.
 Global Instance bi_except_0_sep_entails_homomorphism :
-  MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_except_0 PROP).
+  MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (@bi_except_0 SI PROP).
 Proof. split; try apply _. apply except_0_intro. Qed.
+
+
+Global Instance bi_finite_bi_timeless `{!BiFinite PROP}: BiTimeless PROP.
+Proof.
+  split.
+  - intros P Q ? ?; by rewrite later_sep.
+  - intros X Ψ ?; by rewrite later_exist_false.
+Qed.
 End later_derived.
 End bi.
