@@ -6,11 +6,11 @@ Import interface.bi derived_laws.bi derived_laws_later.bi.
 Internal equality is not part of the [bi] canonical structure as [internal_eq]
 can only be given a definition that satisfies [NonExpansive2 internal_eq] _and_
 [▷ (x ≡ y) ⊢ Next x ≡ Next y] if the BI is step-indexed. *)
-Class InternalEq (PROP : Type) :=
+Class InternalEq `{SI: indexT} (PROP : bi) :=
   internal_eq : ∀ {A : ofe}, A → A → PROP.
-Global Arguments internal_eq {_ _ _} _ _ : simpl never.
-Global Hint Mode InternalEq ! : typeclass_instances.
-Global Instance: Params (@internal_eq) 3 := {}.
+Global Arguments internal_eq {_ _ _ _} _ _ : simpl never.
+Global Hint Mode InternalEq - ! : typeclass_instances.
+Global Instance: Params (@internal_eq) 4 := {}.
 Infix "≡" := internal_eq : bi_scope.
 Infix "≡@{ A }" := (internal_eq (A := A)) (only parsing) : bi_scope.
 
@@ -19,8 +19,8 @@ Notation "(.≡ X )" := (λ Y, Y ≡ X)%I (only parsing) : bi_scope.
 Notation "(≡@{ A } )" := (internal_eq (A:=A)) (only parsing) : bi_scope.
 
 (* Mixins allow us to create instances easily without having to use Program *)
-Record BiInternalEqMixin (PROP : bi) `(InternalEq PROP) := {
-  bi_internal_eq_mixin_internal_eq_ne (A : ofe) : NonExpansive2 (@internal_eq PROP _ A);
+Record BiInternalEqMixin `{SI: indexT} (PROP : bi) `(!InternalEq PROP) := {
+  bi_internal_eq_mixin_internal_eq_ne (A : ofe) : NonExpansive2 (@internal_eq SI PROP _ A);
   bi_internal_eq_mixin_internal_eq_refl {A : ofe} (P : PROP) (a : A) : P ⊢ a ≡ a;
   bi_internal_eq_mixin_internal_eq_rewrite {A : ofe} a b (Ψ : A → PROP) :
     NonExpansive Ψ → a ≡ b ⊢ Ψ a → Ψ b;
@@ -36,18 +36,18 @@ Record BiInternalEqMixin (PROP : bi) `(InternalEq PROP) := {
     ▷ (x ≡ y) ⊢@{PROP} Next x ≡ Next y;
 }.
 
-Class BiInternalEq (PROP : bi) := {
+Class BiInternalEq `{SI: indexT} (PROP : bi) := {
   bi_internal_eq_internal_eq :> InternalEq PROP;
   bi_internal_eq_mixin : BiInternalEqMixin PROP bi_internal_eq_internal_eq;
 }.
-Global Hint Mode BiInternalEq ! : typeclass_instances.
+Global Hint Mode BiInternalEq - ! : typeclass_instances.
 Global Arguments bi_internal_eq_internal_eq : simpl never.
 
 Section internal_eq_laws.
-  Context `{BiInternalEq PROP}.
+  Context `{SI: indexT} {PROP: bi} `{!BiInternalEq PROP}.
   Implicit Types P Q : PROP.
 
-  Global Instance internal_eq_ne (A : ofe) : NonExpansive2 (@internal_eq PROP _ A).
+  Global Instance internal_eq_ne (A : ofe) : NonExpansive2 (@internal_eq SI PROP _ A).
   Proof. eapply bi_internal_eq_mixin_internal_eq_ne, (bi_internal_eq_mixin). Qed.
 
   Lemma internal_eq_refl {A : ofe} P (a : A) : P ⊢ a ≡ a.
@@ -74,7 +74,7 @@ End internal_eq_laws.
 
 (* Derived laws *)
 Section internal_eq_derived.
-Context `{BiInternalEq PROP}.
+Context `{SI: indexT} {PROP: bi} `{!BiInternalEq PROP}.
 Implicit Types P : PROP.
 
 (* Force implicit argument PROP *)
@@ -82,7 +82,7 @@ Notation "P ⊢ Q" := (P ⊢@{PROP} Q).
 Notation "P ⊣⊢ Q" := (P ⊣⊢@{PROP} Q).
 
 Global Instance internal_eq_proper (A : ofe) :
-  Proper ((≡) ==> (≡) ==> (⊣⊢)) (@internal_eq PROP _ A) := ne_proper_2 _.
+  Proper ((≡) ==> (≡) ==> (⊣⊢)) (@internal_eq SI PROP _ A) := ne_proper_2 _.
 
 (* Equality *)
 Local Hint Resolve or_elim or_intro_l' or_intro_r' True_intro False_elim : core.
@@ -189,7 +189,7 @@ Proof.
     set (h1 (f : A -n> B) :=
       exist (λ f : A -d> B, NonExpansive (f : A → B)) f (ofe_mor_ne A B f)).
     set (h2 (f : sigO (λ f : A -d> B, NonExpansive (f : A → B))) :=
-      @OfeMor A B (`f) (proj2_sig f)).
+      @OfeMor SI A B (`f) (proj2_sig f)).
     assert (∀ f, h2 (h1 f) = f) as Hh by (by intros []).
     assert (NonExpansive h2) by (intros ??? EQ; apply EQ).
     by rewrite -{2}[f]Hh -{2}[g]Hh -f_equivI -sig_equivI.
@@ -242,7 +242,7 @@ Lemma later_equivI_prop_2 `{!Contractive (bi_later (PROP:=PROP))} P Q :
   ▷ (P ≡ Q) ⊢ (▷ P) ≡ (▷ Q).
 Proof. apply (f_equivI_contractive _). Qed.
 
-Global Instance eq_timeless {A : ofe} (a b : A) :
+Global Instance eq_timeless `{!BiTimeless PROP} {A : ofe} (a b : A) :
   Discrete a → Timeless (PROP:=PROP) (a ≡ b).
 Proof. intros. rewrite /Discrete !discrete_eq. apply (timeless _). Qed.
 End internal_eq_derived.

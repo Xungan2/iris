@@ -59,7 +59,7 @@ Notation "P ={ E }▷=∗^ n Q" := (P ={E}[E]▷=∗^n Q) (only parsing) : stdpp
 
 (** Bundled versions  *)
 (* Mixins allow us to create instances easily without having to use Program *)
-Record BiBUpdMixin (PROP : bi) `(BUpd PROP) := {
+Record BiBUpdMixin `{SI: indexT} (PROP : bi) `(BUpd PROP) := {
   bi_bupd_mixin_bupd_ne : NonExpansive (bupd (PROP:=PROP));
   bi_bupd_mixin_bupd_intro (P : PROP) : P ==∗ P;
   bi_bupd_mixin_bupd_mono (P Q : PROP) : (P ⊢ Q) → (|==> P) ==∗ Q;
@@ -67,7 +67,7 @@ Record BiBUpdMixin (PROP : bi) `(BUpd PROP) := {
   bi_bupd_mixin_bupd_frame_r (P R : PROP) : (|==> P) ∗ R ==∗ P ∗ R;
 }.
 
-Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
+Record BiFUpdMixin `{SI: indexT} (PROP : bi) `(FUpd PROP) := {
   bi_fupd_mixin_fupd_ne E1 E2 :
     NonExpansive (fupd (PROP:=PROP) E1 E2);
   bi_fupd_mixin_fupd_mask_subseteq E1 E2 :
@@ -84,33 +84,33 @@ Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
     (|={E1,E2}=> P) ∗ R ={E1,E2}=∗ P ∗ R;
 }.
 
-Class BiBUpd (PROP : bi) := {
+Class BiBUpd `{SI: indexT} (PROP : bi) := {
   bi_bupd_bupd :> BUpd PROP;
   bi_bupd_mixin : BiBUpdMixin PROP bi_bupd_bupd;
 }.
-Global Hint Mode BiBUpd ! : typeclass_instances.
+Global Hint Mode BiBUpd - ! : typeclass_instances.
 Global Arguments bi_bupd_bupd : simpl never.
 
-Class BiFUpd (PROP : bi) := {
+Class BiFUpd `{SI: indexT} (PROP : bi) := {
   bi_fupd_fupd :> FUpd PROP;
   bi_fupd_mixin : BiFUpdMixin PROP bi_fupd_fupd;
 }.
-Global Hint Mode BiFUpd ! : typeclass_instances.
+Global Hint Mode BiFUpd - ! : typeclass_instances.
 Global Arguments bi_fupd_fupd : simpl never.
 
-Class BiBUpdFUpd (PROP : bi) `{BiBUpd PROP, BiFUpd PROP} :=
+Class BiBUpdFUpd `{SI: indexT} (PROP : bi) `{!BiBUpd PROP, !BiFUpd PROP} :=
   bupd_fupd E (P : PROP) : (|==> P) ={E}=∗ P.
-Global Hint Mode BiBUpdFUpd ! - - : typeclass_instances.
+Global Hint Mode BiBUpdFUpd - ! - - : typeclass_instances.
 
-Class BiBUpdPlainly (PROP : bi) `{!BiBUpd PROP, !BiPlainly PROP} :=
+Class BiBUpdPlainly `{SI: indexT} (PROP : bi) `{!BiBUpd PROP, !BiPlainly PROP} :=
   bupd_plainly (P : PROP) : (|==> ■ P) -∗ P.
-Global Hint Mode BiBUpdPlainly ! - - : typeclass_instances.
+Global Hint Mode BiBUpdPlainly - ! - - : typeclass_instances.
 
 (** These rules for the interaction between the [■] and [|={E1,E2=>] modalities
 only make sense for affine logics. From the axioms below, one could derive
 [■ P ={E}=∗ P] (see the lemma [fupd_plainly_elim]), which in turn gives
 [True ={E}=∗ emp]. *)
-Class BiFUpdPlainly (PROP : bi) `{!BiFUpd PROP, !BiPlainly PROP} := {
+Class BiFUpdPlainly `{SI: indexT} (PROP : bi) `{!BiFUpd PROP, !BiPlainly PROP} := {
   (** When proving a fancy update of a plain proposition, you can also prove it
   while being allowed to open all invariants. *)
   fupd_plainly_mask_empty E (P : PROP) :
@@ -129,10 +129,10 @@ Class BiFUpdPlainly (PROP : bi) `{!BiFUpd PROP, !BiPlainly PROP} := {
   fupd_plainly_forall_2 E {A} (Φ : A → PROP) :
     (∀ x, |={E}=> ■ Φ x) ⊢ |={E}=> ∀ x, Φ x
 }.
-Global Hint Mode BiBUpdFUpd ! - - : typeclass_instances.
+Global Hint Mode BiBUpdFUpd - ! - - : typeclass_instances.
 
 Section bupd_laws.
-  Context `{BiBUpd PROP}.
+  Context `{SI: indexT} `{BiBUpd PROP}.
   Implicit Types P : PROP.
 
   Global Instance bupd_ne : NonExpansive (@bupd PROP _).
@@ -148,7 +148,7 @@ Section bupd_laws.
 End bupd_laws.
 
 Section fupd_laws.
-  Context `{BiFUpd PROP}.
+  Context `{SI: indexT} {PROP: bi} `{!BiFUpd PROP}.
   Implicit Types P : PROP.
 
   Global Instance fupd_ne E1 E2 : NonExpansive (@fupd PROP _ E1 E2).
@@ -173,7 +173,7 @@ Section fupd_laws.
 End fupd_laws.
 
 Section bupd_derived.
-  Context `{BiBUpd PROP}.
+  Context `{SI: indexT} {PROP: bi} `{!BiBUpd PROP}.
   Implicit Types P Q R : PROP.
 
   (* FIXME: Removing the `PROP:=` diverges. *)
@@ -262,7 +262,7 @@ Section bupd_derived.
 End bupd_derived.
 
 Section fupd_derived.
-  Context `{BiFUpd PROP}.
+  Context `{SI: indexT} {PROP: bi} `{!BiFUpd PROP}.
   Implicit Types P Q R : PROP.
 
   Global Instance fupd_proper E1 E2 :
@@ -452,7 +452,7 @@ Section fupd_derived.
   Lemma step_fupd_wand Eo Ei P Q : (|={Eo}[Ei]▷=> P) -∗ (P -∗ Q) -∗ |={Eo}[Ei]▷=> Q.
   Proof.
     apply wand_intro_l.
-    by rewrite (later_intro (P -∗ Q)) fupd_frame_l -later_sep fupd_frame_l
+    by rewrite (later_intro (P -∗ Q)%I) fupd_frame_l later_sep_2 fupd_frame_l
                wand_elim_l.
   Qed.
 
@@ -471,7 +471,7 @@ Section fupd_derived.
     rewrite fupd_frame_l -(fupd_trans Eo1 Ei1 Ei2). f_equiv.
     rewrite (fupd_mask_intro_subseteq Ei1 Ei2 (|={_,_}=> emp)) //.
     rewrite fupd_frame_r. f_equiv.
-    rewrite [X in (X ∗ _)%I]later_intro -later_sep. f_equiv.
+    rewrite [X in (X ∗ _)%I]later_intro later_sep_2. f_equiv.
     rewrite fupd_frame_r -(fupd_trans Ei2 Ei1 Eo2). f_equiv.
     rewrite fupd_frame_l -(fupd_trans Ei1 Eo1 Eo2). f_equiv.
     by rewrite fupd_frame_r left_id.
@@ -485,7 +485,7 @@ Section fupd_derived.
   Proof.
     rewrite fupd_frame_l.
     apply fupd_mono.
-    rewrite [P in P ∗ _ ⊢ _](later_intro R) -later_sep fupd_frame_l.
+    rewrite [P in P ∗ _ ⊢ _](later_intro R) later_sep_2 fupd_frame_l.
     by apply later_mono, fupd_mono.
   Qed.
 
@@ -507,7 +507,7 @@ Section fupd_derived.
   Proof.
     apply wand_intro_l. induction n as [|n IH]=> /=.
     { by rewrite wand_elim_l. }
-    rewrite -IH -fupd_frame_l later_sep -fupd_frame_l.
+    rewrite -IH -fupd_frame_l -later_sep_2 -fupd_frame_l.
     by apply sep_mono; first apply later_intro.
   Qed.
 
