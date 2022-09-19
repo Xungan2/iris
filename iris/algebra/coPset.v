@@ -7,6 +7,7 @@ generalize the construction without breaking canonical structures. *)
 
 (* The union CMRA *)
 Section coPset.
+  Context `{SI: indexT}.
   Implicit Types X Y : coPset.
 
   Canonical Structure coPsetO := discreteO coPset.
@@ -66,6 +67,7 @@ Inductive coPset_disj :=
   | CoPsetBot : coPset_disj.
 
 Section coPset_disj.
+  Context `{SI: indexT}.
   Local Arguments op _ _ !_ !_ /.
   Canonical Structure coPset_disjO := leibnizO coPset_disj.
 
