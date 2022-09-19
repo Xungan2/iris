@@ -7,9 +7,11 @@ Inductive rc {A} (R: A → A → Prop) (x: A) (y: A):  Prop :=
 | rc_subrel: R x y → rc R x y.
 Global Hint Constructors rc : core.
 
-Global Instance rc_reflexive {A} (R : A → A → Prop) : Reflexive (rc R).
+Global Instance rc_reflexive {A} (R : A → A → Prop) :
+  Reflexive (rc R) | 10.
 Proof. intros ?; by apply rc_refl. Qed.
-Global Instance rc_subrelation {A} (R : A → A → Prop): subrelation R (rc R).
+Global Instance rc_subrelation {A} (R : A → A → Prop):
+  subrelation R (rc R) | 10.
 Proof. intros ? ? ?; by apply rc_subrel. Qed.
 
 Lemma rc_iff {A} (R: A → A → Prop) x y: rc R x y ↔ R x y ∨ x = y.
@@ -17,7 +19,8 @@ Proof.
   split; destruct 1; eauto.
 Qed.
 
-Global Instance rc_transitive {A} (R: A → A → Prop) `{!Transitive R}: Transitive (rc R).
+Global Instance rc_transitive {A} (R: A → A → Prop) `{!Transitive R}:
+  Transitive (rc R) | 10.
 Proof.
   intros x y z [] []; subst; eauto.
 Qed.
