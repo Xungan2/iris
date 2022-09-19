@@ -47,12 +47,14 @@ Section finite_ofes.
     - intros Hdist. apply Hdist. auto using index_succ_greater.
   Qed.
 
-  Lemma dist_mono_S {A: ofe} n (x y: A) : x ≡{S n}≡ y → x ≡{n}≡ y.
+  Lemma dist_S {A: ofe} n (x y: A) : x ≡{S n}≡ y → x ≡{n}≡ y.
   Proof. intros H. eapply dist_mono_le; eauto using index_succ_greater. Qed.
 
   Lemma dist_later_dist {A : ofe} n (x y : A) : dist_later (S n) x y → dist n x y.
   Proof. apply dist_later_S. Qed.
 
+  Lemma dist_le {A : ofe} (n m: nat) (x y : A) : x ≡{n}≡ y → m ≤ n → x ≡{m}≡ y.
+  Proof. intros ??; eapply dist_le; first done. by apply le_rc_lt. Qed.
 
   Lemma contractive_0 {A B: ofe} (f : A → B) `{!Contractive f} x y : f x ≡{0}≡ f y.
   Proof. apply (_ : Contractive f), dist_later_0. Qed.
@@ -167,6 +169,15 @@ Section finite_cmras.
   Lemma cmra_includedN_S n (x y : A): x ≼{S n} y → x ≼{n} y.
   Proof.
     intros ?. eapply cmra_includedN_le; eauto using index_succ_greater.
+  Qed.
+
+  Lemma cmra_includedN_le (n m: nat) (x y : A) : x ≼{n} y → m ≤ n → x ≼{m} y.
+  Proof. by intros [z Hz] H; exists z; eapply dist_le. Qed.
+
+  Lemma cmra_validN_le (n n': nat) (x: A) : ✓{n} x → n' ≤ n → ✓{n'} x.
+  Proof.
+    intros ??; eapply cmra.cmra_validN_le; first done.
+    by eapply le_rc_lt.
   Qed.
 
 End finite_cmras.
