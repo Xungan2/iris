@@ -1,4 +1,4 @@
-From iris.algebra Require Export ofe.
+From iris.algebra Require Export ofe finite_stepindex.
 From iris.bi Require Import notation.
 From iris.prelude Require Import options.
 
@@ -22,7 +22,7 @@ Section cofe.
   Inductive siProp_dist' (n : nat) (P Q : siProp) : Prop :=
     { siProp_in_dist : ∀ n', n' ≤ n → P n' ↔ Q n' }.
   Local Instance siProp_dist : Dist siProp := siProp_dist'.
-  Definition siProp_ofe_mixin : OfeMixin siProp.
+  Definition siProp_ofe_mixin : FiniteOfeMixin siProp.
   Proof.
     split.
     - intros P Q; split.
@@ -35,17 +35,19 @@ Section cofe.
         by trans (Q i);[apply HP|apply HQ].
     - intros n P Q HPQ; split=> i ?; apply HPQ; auto.
   Qed.
-  Canonical Structure siPropO : ofe := Ofe siProp siProp_ofe_mixin.
+  Canonical Structure siPropO : ofe := FiniteOfe siProp siProp_ofe_mixin.
 
   Program Definition siProp_compl : Compl siPropO := λ c,
     {| siProp_holds n := c n n |}.
   Next Obligation.
     intros c n1 n2 ??; simpl in *.
     apply (chain_cauchy c n2 n1); eauto using siProp_closed.
+    by apply le_rc_lt.
   Qed.
-  Global Program Instance siProp_cofe : Cofe siPropO := {| compl := siProp_compl |}.
+  Global Program Instance siProp_cofe : FiniteCofe siPropO := {| fcompl := siProp_compl |}.
   Next Obligation.
     intros n c; split=>i ?; symmetry; apply (chain_cauchy c i n); auto.
+    by apply le_rc_lt.
   Qed.
 End cofe.
 
@@ -199,7 +201,7 @@ Qed.
 Lemma later_contractive : Contractive siProp_later.
 Proof.
   unseal; intros [|n] P Q HPQ; split=> -[|n'] ? //=; try lia.
-  apply HPQ; lia.
+  eapply HPQ; eauto using cmra_validN_S. simpl. lia.
 Qed.
 Lemma internal_eq_ne (A : ofe) : NonExpansive2 (@siProp_internal_eq A).
 Proof.
@@ -271,7 +273,7 @@ Proof. by unseal. Qed.
 Lemma sig_eq {A : ofe} (P : A → Prop) (x y : sig P) : `x ≡ `y ⊢ x ≡ y.
 Proof. by unseal. Qed.
 Lemma discrete_eq_1 {A : ofe} (a b : A) : Discrete a → a ≡ b ⊢ ⌜a ≡ b⌝.
-Proof. unseal=> ?. split=> n. by apply (discrete_iff n). Qed.
+Proof. unseal=> ?. split=> n. by apply (discrete_iff (n: @index natI)). Qed.
 
 Lemma prop_ext_2 P Q : ((P → Q) ∧ (Q → P)) ⊢ P ≡ Q.
 Proof.
@@ -281,9 +283,16 @@ Qed.
 
 (** Later *)
 Lemma later_eq_1 {A : ofe} (x y : A) : Next x ≡ Next y ⊢ ▷ (x ≡ y).
-Proof. by unseal. Qed.
+Proof.
+  unseal. split. intros [|n]; simpl; first done.
+  intros Heq; apply Heq; auto using index_succ_greater.
+Qed.
 Lemma later_eq_2 {A : ofe} (x y : A) : ▷ (x ≡ y) ⊢ Next x ≡ Next y.
-Proof. by unseal. Qed.
+Proof.
+  unseal. split. intros n Hn m Hlt; simpl in *.
+  destruct n as [|n]; first lia.
+  eapply dist_le; first done. lia.
+Qed.
 
 Lemma later_mono P Q : (P ⊢ Q) → ▷ P ⊢ ▷ Q.
 Proof. unseal=> HP; split=>-[|n]; [done|apply HP; eauto using cmra_validN_S]. Qed.
