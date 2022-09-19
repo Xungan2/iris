@@ -4,15 +4,15 @@ From iris.prelude Require Import options.
 Import bi.
 
 Section class_instances_internal_eq.
-Context `{!BiInternalEq PROP}.
+Context `{SI: indexT} {PROP: bi} `{!BiInternalEq PROP}.
 Implicit Types P Q R : PROP.
 
 Global Instance from_pure_internal_eq {A : ofe} (a b : A) :
-  @FromPure PROP false (a ≡ b) (a ≡ b).
+  @FromPure SI PROP false (a ≡ b) (a ≡ b).
 Proof. by rewrite /FromPure pure_internal_eq. Qed.
 
 Global Instance into_pure_eq {A : ofe} (a b : A) :
-  Discrete a → @IntoPure PROP (a ≡ b) (a ≡ b).
+  Discrete a → @IntoPure SI PROP (a ≡ b) (a ≡ b).
 Proof. intros. by rewrite /IntoPure discrete_eq. Qed.
 
 Global Instance from_modal_Next {A : ofe} (x y : A) :
@@ -29,7 +29,7 @@ Proof.
 Qed.
 
 Global Instance into_internal_eq_internal_eq {A : ofe} (x y : A) :
-  @IntoInternalEq PROP _ A (x ≡ y) x y.
+  @IntoInternalEq SI PROP _ A (x ≡ y) x y.
 Proof. by rewrite /IntoInternalEq. Qed.
 Global Instance into_internal_eq_affinely {A : ofe} (x y : A) P :
   IntoInternalEq P x y → IntoInternalEq (<affine> P) x y.
@@ -40,7 +40,7 @@ Proof. rewrite /IntoInternalEq=> ->. by rewrite intuitionistically_elim. Qed.
 Global Instance into_internal_eq_absorbingly {A : ofe} (x y : A) P :
   IntoInternalEq P x y → IntoInternalEq (<absorb> P) x y.
 Proof. rewrite /IntoInternalEq=> ->. by rewrite absorbingly_internal_eq. Qed.
-Global Instance into_internal_eq_plainly `{BiPlainly PROP} {A : ofe} (x y : A) P :
+Global Instance into_internal_eq_plainly `{!BiPlainly PROP} {A : ofe} (x y : A) P :
   IntoInternalEq P x y → IntoInternalEq (■ P) x y.
 Proof. rewrite /IntoInternalEq=> ->. by rewrite plainly_elim. Qed.
 Global Instance into_internal_eq_persistently {A : ofe} (x y : A) P :
