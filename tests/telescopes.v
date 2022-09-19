@@ -1,11 +1,13 @@
 From stdpp Require Import coPset namespaces.
 From iris.proofmode Require Import tactics.
 From iris.prelude Require Import options.
+From iris.algebra Require Import finite_stepindex.
 
+Local Set Default Proof Using "Type*".
 Unset Mangle Names.
 
 Section basic_tests.
-  Context {PROP : bi}.
+  Context {PROP : bi} `{!BiFinite PROP}.
   Implicit Types P Q R : PROP.
 
   Lemma test_iIntros_tforall {TT : tele} (Φ : TT → PROP) :
@@ -101,7 +103,7 @@ Qed.
 End tests.
 
 Section printing_tests.
-Context `{!BiFUpd PROP}.
+Context {PROP: bi} `{!BiFUpd PROP}.
 
 (* Working with concrete telescopes: Testing the reduction into normal quantifiers. *)
 Lemma acc_elim_test_1 E1 E2 :
@@ -155,7 +157,7 @@ Restart.
 Abort.
 
 Check "test2_test".
-Lemma test2_test {PROP : bi}  :
+Lemma test2_test {PROP : bi} `{!BiFinite PROP} :
   TEST2 {{ ∃ a b : nat, <affine> ⌜a = b⌝ }} ⊢@{PROP} ▷ False.
 Proof.
   iIntros "H". iModIntro. Show.
