@@ -1,4 +1,5 @@
 From iris.algebra Require Export cmra updates.
+From iris.algebra Require Export finite_stepindex.
 From iris.bi Require Import notation.
 From iris.prelude Require Import options.
 
@@ -127,7 +128,7 @@ Section cofe.
   Inductive uPred_dist' (n : nat) (P Q : uPred M) : Prop :=
     { uPred_in_dist : ∀ n' x, n' ≤ n → ✓{n'} x → P n' x ↔ Q n' x }.
   Local Instance uPred_dist : Dist (uPred M) := uPred_dist'.
-  Definition uPred_ofe_mixin : OfeMixin (uPred M).
+  Definition uPred_ofe_mixin : FiniteOfeMixin (uPred M).
   Proof.
     split.
     - intros P Q; split.
@@ -140,21 +141,23 @@ Section cofe.
         by trans (Q i x);[apply HP|apply HQ].
     - intros n P Q HPQ; split=> i x ??; apply HPQ; auto.
   Qed.
-  Canonical Structure uPredO : ofe := Ofe (uPred M) uPred_ofe_mixin.
+  Canonical Structure uPredO : ofe := FiniteOfe (uPred M) uPred_ofe_mixin.
 
   Program Definition uPred_compl : Compl uPredO := λ c,
     {| uPred_holds n x := ∀ n', n' ≤ n → ✓{n'} x → c n' n' x |}.
   Next Obligation.
     move=> /= c n1 n2 x1 x2 HP Hx12 Hn12 n3 Hn23 Hv. eapply uPred_mono.
-    - eapply HP, cmra_validN_includedN, cmra_includedN_le=>//; lia.
+    - eapply HP, cmra_validN_includedN, cmra_includedN_le=>//. lia.
     - eapply cmra_includedN_le=>//; lia.
     - done.
   Qed.
-  Global Program Instance uPred_cofe : Cofe uPredO := {| compl := uPred_compl |}.
+  Global Program Instance uPred_cofe : FiniteCofe uPredO := {| fcompl := uPred_compl |}.
   Next Obligation.
     intros n c; split=>i x Hin Hv.
-    etrans; [|by symmetry; apply (chain_cauchy c i n)]. split=>H; [by apply H|].
-    repeat intro. apply (chain_cauchy c _ i)=>//. by eapply uPred_mono.
+    etrans; [|symmetry; apply (chain_cauchy c i n); auto; by apply le_rc_lt].
+    split=>H; [by apply H|].
+    repeat intro. apply (chain_cauchy c _ i)=>//; first by apply le_rc_lt.
+    by eapply uPred_mono.
   Qed.
 End cofe.
 Global Arguments uPredO : clear implicits.
@@ -551,7 +554,7 @@ Qed.
 Lemma later_contractive : Contractive (@uPred_later M).
 Proof.
   unseal; intros [|n] P Q HPQ; split=> -[|n'] x ?? //=; try lia.
-  apply HPQ; eauto using cmra_validN_S.
+  eapply HPQ; eauto using cmra_validN_S. simpl. lia.
 Qed.
 
 Lemma plainly_ne : NonExpansive (@uPred_plainly M).
@@ -746,7 +749,7 @@ Proof.
   unseal; split=> n x ?.
   destruct n as [|n]; simpl.
   { by exists x, (core x); rewrite cmra_core_r. }
-  intros (x1&x2&Hx&?&?); destruct (cmra_extend n x x1 x2)
+  intros (x1&x2&Hx&?&?); destruct (cmra_extend (n: @index natI) x x1 x2)
     as (y1&y2&Hx'&Hy1&Hy2); eauto using cmra_validN_S; simpl in *.
   exists y1, y2; split; [by rewrite Hx'|by rewrite Hy1 Hy2].
 Qed.
@@ -755,6 +758,12 @@ Proof.
   unseal; split=> n x ?.
   destruct n as [|n]; simpl; [done|intros (x1&x2&Hx&?&?)].
   exists x1, x2; eauto using dist_S.
+Qed.
+
+Lemma later_or P Q: ▷ (P ∨ Q) ⊢ ▷ P ∨ ▷ Q.
+Proof.
+  unseal; split=> n x ?.
+  destruct n as [|n]; simpl; auto.
 Qed.
 
 Lemma later_false_em P : ▷ P ⊢ ▷ False ∨ (▷ False → P).
@@ -787,9 +796,16 @@ Lemma sig_eq {A : ofe} (P : A → Prop) (x y : sigO P) :
 Proof. by unseal. Qed.
 
 Lemma later_eq_1 {A : ofe} (x y : A) : Next x ≡ Next y ⊢ ▷ (x ≡ y).
-Proof. by unseal. Qed.
+Proof.
+  unseal. split. intros [|n] r Hv; simpl; first done.
+  intros Heq; apply Heq; auto using index_succ_greater.
+Qed.
 Lemma later_eq_2 {A : ofe} (x y : A) : ▷ (x ≡ y) ⊢ Next x ≡ Next y.
-Proof. by unseal. Qed.
+Proof.
+  unseal. split. intros n r Hv Hn m Hlt; simpl in *.
+  destruct n as [|n]; first lia.
+  eapply dist_le; first done. lia.
+Qed.
 
 Lemma discrete_eq_1 {A : ofe} (a b : A) : Discrete a → a ≡ b ⊢ ⌜a ≡ b⌝.
 Proof.
@@ -856,7 +872,7 @@ Lemma later_ownM a : ▷ uPred_ownM a ⊢ ∃ b, uPred_ownM b ∧ ▷ (a ≡ b).
 Proof.
   unseal; split=> -[|n] x /= ? Hax; first by eauto using ucmra_unit_leastN.
   destruct Hax as [y ?].
-  destruct (cmra_extend n x a y) as (a'&y'&Hx&?&?); auto using cmra_validN_S.
+  destruct (cmra_extend (n: @index natI) x a y) as (a'&y'&Hx&?&?); auto using cmra_validN_S.
   exists a'. rewrite Hx. eauto using cmra_includedN_l.
 Qed.
 

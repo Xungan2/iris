@@ -167,7 +167,9 @@ Module le_upd.
     Proof.
       intros n; induction (lt_wf n) as [n _ IH].
       intros P1 P2 HP. rewrite (le_upd_unfold P1) (le_upd_unfold P2).
-      do 9 (done || f_equiv). f_contractive. eapply IH, dist_S; [lia|done].
+      do 9 (done || f_equiv).
+      f_contractive. simpl in *; eapply IH; [lia|].
+      eauto using dist_le.
     Qed.
 
     Lemma bupd_le_upd P : (|==> P) -∗ (|==£> P).
