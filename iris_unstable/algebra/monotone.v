@@ -8,9 +8,9 @@ From iris.prelude Require Import options.
 
 Local Arguments pcore _ _ !_ /.
 Local Arguments cmra_pcore _ !_ /.
-Local Arguments validN _ _ _ !_ /.
+Local Arguments validN _ _ _ _ !_ /.
 Local Arguments valid _ _  !_ /.
-Local Arguments cmra_validN _ _ !_ /.
+Local Arguments cmra_validN _ _ _ !_ /.
 Local Arguments cmra_valid _  !_ /.
 
 (* Given a preorder relation R on a type A we construct a resource algebra mra R
@@ -32,7 +32,7 @@ Definition principal {A : Type} (R : relation A) (a : A) : mra R := [a].
 
 (* OFE *)
 Section ofe.
-  Context {A : Type} {R : relation A}.
+  Context `{SI: indexT} {A : Type} {R : relation A}.
   Implicit Types a b : A.
   Implicit Types x y : mra R.
 
@@ -65,11 +65,11 @@ Section ofe.
   Canonical Structure mraO := discreteO (mra R).
 End ofe.
 
-Global Arguments mraO [_] _.
+Global Arguments mraO {_} [_] _.
 
 (* CMRA *)
 Section cmra.
-  Context {A : Type} {R : relation A}.
+  Context `{SI: indexT} {A : Type} {R : relation A}.
   Implicit Types a b : A.
   Implicit Types x y : mra R.
 
@@ -80,7 +80,8 @@ Section cmra.
 
   Lemma mra_cmra_mixin : CmraMixin (mra R).
   Proof.
-    apply discrete_cmra_mixin; first apply _.
+    (* FIXME: why is this instance no longer inferred? *)
+    apply discrete_cmra_mixin; first apply mra_equiv_equiv.
     apply ra_total_mixin.
     - eauto.
     - intros ??? Heq a; specialize (Heq a); rewrite !below_app; firstorder.
@@ -136,7 +137,7 @@ Section cmra.
 
   Lemma principal_R_op `{!Transitive R} a b :
     R a b → principal R a ⋅ principal R b ≡ principal R b.
-  Proof. by intros ? ?; apply (principal_R_opN 0). Qed.
+  Proof. by intros ? ?; apply (principal_R_opN zero). Qed.
 
   Lemma principal_op_RN n a b x :
     R a a → principal R a ⋅ x ≡{n}≡ principal R b → R a b.
@@ -149,7 +150,7 @@ Section cmra.
 
   Lemma principal_op_R' a b x :
     R a a → principal R a ⋅ x ≡ principal R b → R a b.
-  Proof. intros ? ?; eapply (principal_op_RN 0); eauto. Qed.
+  Proof. intros ? ?; eapply (principal_op_RN zero); eauto. Qed.
 
   Lemma principal_op_R `{!Reflexive R} a b x :
     principal R a ⋅ x ≡ principal R b → R a b.
@@ -165,7 +166,7 @@ Section cmra.
 
   Lemma principal_included `{!PreOrder R} a b :
     principal R a ≼ principal R b ↔ R a b.
-  Proof. apply (principal_includedN 0). Qed.
+  Proof. apply (principal_includedN zero). Qed.
 
   Lemma mra_local_update_grow `{!Transitive R} a x b:
     R a b →
@@ -199,13 +200,13 @@ Section cmra.
 
 End cmra.
 
-Global Arguments mraR {_} _.
-Global Arguments mraUR {_} _.
+Global Arguments mraR {_ _} _.
+Global Arguments mraUR {_ _} _.
 
 
 (* Might be useful if the type of elements is an OFE. *)
 Section mra_over_ofe.
-  Context {A : ofe} {R : relation A}.
+  Context `{SI: indexT} {A : ofe} {R : relation A}.
   Implicit Types a b : A.
   Implicit Types x y : mra R.
 
