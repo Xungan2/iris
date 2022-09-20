@@ -1,3 +1,4 @@
+From iris.algebra Require Import finite_stepindex.
 From stdpp Require Import coPset.
 From iris.bi Require Import bi.
 From iris.prelude Require Import options.
@@ -19,7 +20,7 @@ Class BiIndexBottom {I : biIndex} (bot : I) :=
   bi_index_bot i : bot ⊑ i.
 
 Section Ofe_Cofe.
-Context {I : biIndex} {PROP : bi}.
+Context {I : biIndex} {PROP : bi} `{!BiFinite PROP}.
 Implicit Types i : I.
 
 Record monPred :=
@@ -65,11 +66,11 @@ Section Ofe_Cofe_def.
 
   Canonical Structure monPredO := Ofe monPred monPred_ofe_mixin.
 
-  Global Instance monPred_cofe `{Cofe PROP} : Cofe monPredO.
+  Global Instance monPred_cofe `{!Cofe PROP} : Cofe monPredO.
   Proof.
-    unshelve refine (iso_cofe_subtype (A:=I-d>PROP) _ MonPred monPred_at _ _ _);
-      [apply _|by apply monPred_sig_dist|done|].
-    intros c i j Hij. apply @limit_preserving;
+    unshelve refine (iso_finite_cofe_subtype' (A:=I-d>PROP) _ MonPred monPred_at _ _ _ _);
+      [done|done| ].
+    - intros c Hc i j Hij. apply @limit_preserving;
       [by apply bi.limit_preserving_entails; intros ??|]=>n. by rewrite Hij.
   Qed.
 End Ofe_Cofe_def.
@@ -328,7 +329,7 @@ Qed.
 
 Lemma monPred_bi_later_mixin :
   BiLaterMixin (PROP:=monPred I PROP) monPred_entails monPred_pure
-               monPred_or monPred_impl monPred_forall monPred_exist
+               monPred_or monPred_impl monPred_forall
                monPred_sep monPred_persistently monPred_later.
 Proof.
   split; unseal.
@@ -336,9 +337,9 @@ Proof.
   - intros P Q [?]. split=> i. by apply bi.later_mono.
   - intros P. split=> i /=. by apply bi.later_intro.
   - intros A Ψ. split=> i. by apply bi.later_forall_2.
-  - intros A Ψ. split=> i. by apply bi.later_exist_false.
-  - intros P Q. split=> i. by apply bi.later_sep_1.
   - intros P Q. split=> i. by apply bi.later_sep_2.
+  - intros P Q. split=> i. by apply bi.later_sep_pure.
+  - intros P Q. split=> i /=. by rewrite -bi.later_or.
   - intros P. split=> i. by apply bi.later_persistently_1.
   - intros P. split=> i. by apply bi.later_persistently_2.
   - intros P. split=> i /=. rewrite -bi.forall_intro.
@@ -361,7 +362,7 @@ Global Instance: Params (@Objective) 2 := {}.
 (** Primitive facts that cannot be deduced from the BI structure. *)
 
 Section bi_facts.
-Context {I : biIndex} {PROP : bi}.
+Context {I : biIndex} {PROP : bi} `{BiFin: !BiFinite PROP}.
 Local Notation monPred := (monPred I PROP).
 Local Notation monPredI := (monPredI I PROP).
 Local Notation monPred_at := (@monPred_at I PROP).
@@ -435,6 +436,14 @@ Global Instance monPred_in_mono : Proper (flip (⊑) ==> (⊢)) (@monPred_in I P
 Proof. unseal. split. solve_proper. Qed.
 Global Instance monPred_in_flip_mono : Proper ((⊑) ==> flip (⊢)) (@monPred_in I PROP).
 Proof. solve_proper. Qed.
+
+
+Global Instance monPred_bi_finite: BiFinite monPredI.
+Proof using BiFin.
+  split.
+  - unseal. intros A Φ. split. intros i; simpl; by apply later_exist_false.
+  - unseal. intros P Q. split. intros i; simpl; by apply later_sep_1.
+Qed.
 
 Global Instance monPred_persistently_forall :
   BiPersistentlyForall PROP → BiPersistentlyForall monPredI.
@@ -836,17 +845,17 @@ Proof.
 Qed.
 
 (** BUpd *)
-Local Program Definition monPred_bupd_def `{BiBUpd PROP} (P : monPred) : monPred :=
+Local Program Definition monPred_bupd_def `{!BiBUpd PROP} (P : monPred) : monPred :=
   MonPred (λ i, |==> P i)%I _.
 Next Obligation. solve_proper. Qed.
 Local Definition monPred_bupd_aux : seal (@monPred_bupd_def). Proof. by eexists. Qed.
 Definition monPred_bupd := monPred_bupd_aux.(unseal).
 Local Arguments monPred_bupd {_}.
-Local Lemma monPred_bupd_unseal `{BiBUpd PROP} :
+Local Lemma monPred_bupd_unseal `{!BiBUpd PROP} :
   @bupd _ monPred_bupd = monPred_bupd_def.
 Proof. rewrite -monPred_bupd_aux.(seal_eq) //. Qed.
 
-Lemma monPred_bupd_mixin `{BiBUpd PROP} : BiBUpdMixin monPredI monPred_bupd.
+Lemma monPred_bupd_mixin `{!BiBUpd PROP} : BiBUpdMixin monPredI monPred_bupd.
 Proof.
   split; rewrite monPred_bupd_unseal.
   - split=>/= i. solve_proper.
@@ -855,17 +864,17 @@ Proof.
   - intros P. split=>/= i. apply bupd_trans.
   - intros P Q. split=>/= i. rewrite !monPred_at_sep /=. apply bupd_frame_r.
 Qed.
-Global Instance monPred_bi_bupd `{BiBUpd PROP} : BiBUpd monPredI :=
+Global Instance monPred_bi_bupd `{!BiBUpd PROP} : BiBUpd monPredI :=
   {| bi_bupd_mixin := monPred_bupd_mixin |}.
 
-Lemma monPred_at_bupd `{BiBUpd PROP} i P : (|==> P) i ⊣⊢ |==> P i.
+Lemma monPred_at_bupd `{!BiBUpd PROP} i P : (|==> P) i ⊣⊢ |==> P i.
 Proof. by rewrite monPred_bupd_unseal. Qed.
 
-Global Instance bupd_objective `{BiBUpd PROP} P `{!Objective P} :
+Global Instance bupd_objective `{!BiBUpd PROP} P `{!Objective P} :
   Objective (|==> P).
 Proof. intros ??. by rewrite !monPred_at_bupd objective_at. Qed.
 
-Global Instance monPred_bi_embed_bupd `{BiBUpd PROP} :
+Global Instance monPred_bi_embed_bupd `{!BiBUpd PROP} :
   BiEmbedBUpd PROP monPredI.
 Proof. split=>i /=. by rewrite monPred_at_bupd !monPred_at_embed. Qed.
 
@@ -876,14 +885,14 @@ Proof. split; by unseal. Qed.
 Global Instance monPred_at_timeless P i : Timeless P → Timeless (P i).
 Proof. move => [] /(_ i). unfold Timeless. by unseal. Qed.
 Global Instance monPred_in_timeless i0 : Timeless (@monPred_in I PROP i0).
-Proof. split => ? /=. unseal. apply timeless, _. Qed.
+Proof using BiFin. split => ? /=. unseal. apply timeless, _. Qed.
 Global Instance monPred_objectively_timeless P : Timeless P → Timeless (<obj> P).
 Proof.
   move=>[]. unfold Timeless. unseal=>Hti. split=> ? /=.
   by apply timeless, bi.forall_timeless.
 Qed.
 Global Instance monPred_subjectively_timeless P : Timeless P → Timeless (<subj> P).
-Proof.
+Proof using BiFin.
   move=>[]. unfold Timeless. unseal=>Hti. split=> ? /=.
   by apply timeless, bi.exist_timeless.
 Qed.
@@ -910,7 +919,7 @@ Proof. by eexists. Qed.
 Definition monPred_internal_eq := monPred_internal_eq_aux.(unseal).
 Local Arguments monPred_internal_eq {_}.
 Local Lemma monPred_internal_eq_unseal `{!BiInternalEq PROP} :
-  @internal_eq _ (@monPred_internal_eq _) = monPred_internal_eq_def.
+  @internal_eq _ _ (@monPred_internal_eq _) = monPred_internal_eq_def.
 Proof. rewrite -monPred_internal_eq_aux.(seal_eq) //. Qed.
 
 Lemma monPred_internal_eq_mixin `{!BiInternalEq PROP} :
@@ -928,15 +937,15 @@ Proof.
   - intros A x y. split=> i /=. unseal. by apply later_equivI_1.
   - intros A x y. split=> i /=. unseal. by apply later_equivI_2.
 Qed.
-Global Instance monPred_bi_internal_eq `{BiInternalEq PROP} : BiInternalEq monPredI :=
+Global Instance monPred_bi_internal_eq `{!BiInternalEq PROP} : BiInternalEq monPredI :=
   {| bi_internal_eq_mixin := monPred_internal_eq_mixin |}.
 
-Global Instance monPred_bi_embed_internal_eq `{BiInternalEq PROP} :
+Global Instance monPred_bi_embed_internal_eq `{!BiInternalEq PROP} :
   BiEmbedInternalEq PROP monPredI.
 Proof. split=> i. rewrite monPred_internal_eq_unseal. by unseal. Qed.
 
 Lemma monPred_internal_eq_unfold `{!BiInternalEq PROP} :
-  @internal_eq monPredI _ = λ A x y, ⎡ x ≡ y ⎤%I.
+  @internal_eq _ monPredI _ = λ A x y, ⎡ x ≡ y ⎤%I.
 Proof. rewrite monPred_internal_eq_unseal. by unseal. Qed.
 
 Lemma monPred_at_internal_eq `{!BiInternalEq PROP} {A : ofe} i (a b : A) :
@@ -957,7 +966,7 @@ Global Instance internal_eq_objective `{!BiInternalEq PROP} {A : ofe} (x y : A) 
 Proof. intros ??. rewrite monPred_internal_eq_unfold. by unseal. Qed.
 
 (** FUpd  *)
-Local Program Definition monPred_fupd_def `{BiFUpd PROP} (E1 E2 : coPset)
+Local Program Definition monPred_fupd_def `{!BiFUpd PROP} (E1 E2 : coPset)
         (P : monPred) : monPred :=
   MonPred (λ i, |={E1,E2}=> P i)%I _.
 Next Obligation. solve_proper. Qed.
@@ -965,11 +974,11 @@ Local Definition monPred_fupd_aux : seal (@monPred_fupd_def).
 Proof. by eexists. Qed.
 Definition monPred_fupd := monPred_fupd_aux.(unseal).
 Local Arguments monPred_fupd {_}.
-Local Lemma monPred_fupd_unseal `{BiFUpd PROP} :
+Local Lemma monPred_fupd_unseal `{!BiFUpd PROP} :
   @fupd _ monPred_fupd = monPred_fupd_def.
 Proof. rewrite -monPred_fupd_aux.(seal_eq) //. Qed.
 
-Lemma monPred_fupd_mixin `{BiFUpd PROP} : BiFUpdMixin monPredI monPred_fupd.
+Lemma monPred_fupd_mixin `{!BiFUpd PROP} : BiFUpdMixin monPredI monPred_fupd.
 Proof.
   split; rewrite monPred_fupd_unseal.
   - split=>/= i. solve_proper.
@@ -981,36 +990,36 @@ Proof.
     rewrite monPred_impl_force monPred_at_pure -fupd_mask_frame_r' //.
   - intros E1 E2 P Q. split=>/= i. by rewrite !monPred_at_sep /= fupd_frame_r.
 Qed.
-Global Instance monPred_bi_fupd `{BiFUpd PROP} : BiFUpd monPredI :=
+Global Instance monPred_bi_fupd `{!BiFUpd PROP} : BiFUpd monPredI :=
   {| bi_fupd_mixin := monPred_fupd_mixin |}.
-Global Instance monPred_bi_bupd_fupd `{BiBUpdFUpd PROP} : BiBUpdFUpd monPredI.
+Global Instance monPred_bi_bupd_fupd `{!BiBUpd PROP} `{!BiFUpd PROP} `{!BiBUpdFUpd PROP} : BiBUpdFUpd monPredI.
 Proof.
   intros E P. split=>/= i.
   rewrite monPred_at_bupd monPred_fupd_unseal bupd_fupd //=.
 Qed.
-Global Instance monPred_bi_embed_fupd `{BiFUpd PROP} : BiEmbedFUpd PROP monPredI.
+Global Instance monPred_bi_embed_fupd `{!BiFUpd PROP} : BiEmbedFUpd PROP monPredI.
 Proof. split=>i /=. by rewrite monPred_fupd_unseal /= !monPred_at_embed. Qed.
 
-Lemma monPred_at_fupd `{BiFUpd PROP} i E1 E2 P :
+Lemma monPred_at_fupd `{!BiFUpd PROP} i E1 E2 P :
   (|={E1,E2}=> P) i ⊣⊢ |={E1,E2}=> P i.
 Proof. by rewrite monPred_fupd_unseal. Qed.
 
-Global Instance fupd_objective E1 E2 P `{!Objective P} `{BiFUpd PROP} :
+Global Instance fupd_objective E1 E2 P `{!Objective P} `{!BiFUpd PROP} :
   Objective (|={E1,E2}=> P).
 Proof. intros ??. by rewrite !monPred_at_fupd objective_at. Qed.
 
 (** Plainly *)
-Local Definition monPred_plainly_def `{BiPlainly PROP} P : monPred :=
+Local Definition monPred_plainly_def `{!BiPlainly PROP} P : monPred :=
   MonPred (λ _, ∀ i, ■ (P i))%I _.
 Local Definition monPred_plainly_aux : seal (@monPred_plainly_def).
 Proof. by eexists. Qed.
 Definition monPred_plainly := monPred_plainly_aux.(unseal).
 Local Arguments monPred_plainly {_}.
-Local Lemma monPred_plainly_unseal `{BiPlainly PROP} :
+Local Lemma monPred_plainly_unseal `{!BiPlainly PROP} :
   @plainly _ monPred_plainly = monPred_plainly_def.
 Proof. rewrite -monPred_plainly_aux.(seal_eq) //. Qed.
 
-Lemma monPred_plainly_mixin `{BiPlainly PROP} :
+Lemma monPred_plainly_mixin `{!BiPlainly PROP} :
   BiPlainlyMixin monPredI monPred_plainly.
 Proof.
   split; rewrite monPred_plainly_unseal; try unseal.
@@ -1033,7 +1042,7 @@ Proof.
   - intros P. split=> i /=.
     rewrite bi.later_forall. f_equiv=> j. by rewrite -later_plainly_2.
 Qed.
-Global Instance monPred_bi_plainly `{BiPlainly PROP} : BiPlainly monPredI :=
+Global Instance monPred_bi_plainly `{!BiPlainly PROP} : BiPlainly monPredI :=
   {| bi_plainly_mixin := monPred_plainly_mixin |}.
 
 Global Instance minPred_bi_persistently_impl_plainly
@@ -1065,7 +1074,7 @@ Proof.
   apply bi.forall_intro=>?. by do 2 f_equiv.
 Qed.
 
-Global Instance monPred_bi_embed_plainly `{BiPlainly PROP} :
+Global Instance monPred_bi_embed_plainly `{!BiPlainly PROP} :
   BiEmbedPlainly PROP monPredI.
 Proof.
   split=> i. rewrite monPred_plainly_unseal; unseal. apply (anti_symm _).
@@ -1073,7 +1082,7 @@ Proof.
   - by rewrite (bi.forall_elim inhabitant).
 Qed.
 
-Global Instance monPred_bi_bupd_plainly `{BiBUpdPlainly PROP} :
+Global Instance monPred_bi_bupd_plainly `{!BiBUpd PROP} `{!BiPlainly PROP} `{!BiBUpdPlainly PROP} :
   BiBUpdPlainly monPredI.
 Proof.
   intros P. split=> /= i.
@@ -1081,15 +1090,15 @@ Proof.
   apply bupd_plainly.
 Qed.
 
-Lemma monPred_plainly_unfold `{BiPlainly PROP} : plainly = λ P, ⎡ ∀ i, ■ (P i) ⎤%I.
+Lemma monPred_plainly_unfold `{!BiPlainly PROP} : plainly = λ P, ⎡ ∀ i, ■ (P i) ⎤%I.
 Proof. by rewrite monPred_plainly_unseal monPred_embed_unseal. Qed.
-Lemma monPred_at_plainly `{BiPlainly PROP} i P : (■ P) i ⊣⊢ ∀ j, ■ (P j).
+Lemma monPred_at_plainly `{!BiPlainly PROP} i P : (■ P) i ⊣⊢ ∀ j, ■ (P j).
 Proof. by rewrite monPred_plainly_unseal. Qed.
 
-Global Instance monPred_at_plain `{BiPlainly PROP} P i : Plain P → Plain (P i).
+Global Instance monPred_at_plain `{!BiPlainly PROP} P i : Plain P → Plain (P i).
 Proof. move => [] /(_ i). rewrite /Plain monPred_at_plainly bi.forall_elim //. Qed.
 
-Global Instance monPred_bi_fupd_plainly `{BiFUpdPlainly PROP} :
+Global Instance monPred_bi_fupd_plainly `{!BiFUpd PROP} `{!BiPlainly PROP} `{!BiFUpdPlainly PROP} :
   BiFUpdPlainly monPredI.
 Proof.
   split; rewrite !monPred_fupd_unseal; try unseal.
@@ -1105,16 +1114,16 @@ Proof.
     by rewrite monPred_at_plainly (bi.forall_elim i).
 Qed.
 
-Global Instance plainly_objective `{BiPlainly PROP} P : Objective (■ P).
+Global Instance plainly_objective `{!BiPlainly PROP} P : Objective (■ P).
 Proof. rewrite monPred_plainly_unfold. apply _. Qed.
-Global Instance plainly_if_objective `{BiPlainly PROP} P p `{!Objective P} :
+Global Instance plainly_if_objective `{!BiPlainly PROP} P p `{!Objective P} :
   Objective (■?p P).
 Proof. rewrite /plainly_if. destruct p; apply _. Qed.
 
-Global Instance monPred_objectively_plain `{BiPlainly PROP} P :
+Global Instance monPred_objectively_plain `{!BiPlainly PROP} P :
   Plain P → Plain (<obj> P).
 Proof. rewrite monPred_objectively_unfold. apply _. Qed.
-Global Instance monPred_subjectively_plain `{BiPlainly PROP} P :
+Global Instance monPred_subjectively_plain `{!BiPlainly PROP} P :
   Plain P → Plain (<subj> P).
 Proof. rewrite monPred_subjectively_unfold. apply _. Qed.
 End bi_facts.
