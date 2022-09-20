@@ -3,33 +3,33 @@ From iris.proofmode Require Import proofmode.
 From iris.prelude Require Import options.
 
 (** The class of laterable assertions *)
-Class Laterable {PROP : bi} (P : PROP) := laterable :
+Class Laterable `{SI: indexT} {PROP : bi} (P : PROP) := laterable :
   P -∗ ∃ Q, ▷ Q ∗ □ (▷ Q -∗ ◇ P).
-Global Arguments Laterable {_} _%I : simpl never.
-Global Arguments laterable {_} _%I {_}.
-Global Hint Mode Laterable + ! : typeclass_instances.
+Global Arguments Laterable {_ _} _%I : simpl never.
+Global Arguments laterable {_ _} _%I {_}.
+Global Hint Mode Laterable - + ! : typeclass_instances.
 
 (** Proofmode class for turning [P] into a laterable [Q].
     Will be the identity if [P] already is laterable, and add
     [▷] otherwise. *)
-Class IntoLaterable {PROP : bi} (P Q : PROP) : Prop := {
+Class IntoLaterable `{SI: indexT} {PROP : bi} (P Q : PROP) : Prop := {
   (** This is non-standard; usually we would just demand
       [P ⊢ make_laterable Q]. However, we need these stronger properties for
       the [make_laterable_id] hack in [atomic.v]. *)
   into_laterable : P ⊢ Q;
   into_laterable_result_laterable : Laterable Q;
 }.
-Global Arguments IntoLaterable {_} P%I Q%I.
-Global Arguments into_laterable {_} P%I Q%I {_}.
-Global Arguments into_laterable_result_laterable {_} P%I Q%I {_}.
-Global Hint Mode IntoLaterable + ! - : typeclass_instances.
+Global Arguments IntoLaterable {_ _} P%I Q%I.
+Global Arguments into_laterable {_ _} P%I Q%I {_}.
+Global Arguments into_laterable_result_laterable {_ _} P%I Q%I {_}.
+Global Hint Mode IntoLaterable - + ! - : typeclass_instances.
 
 Section instances.
-  Context {PROP : bi}.
+  Context `{SI: indexT} {PROP : bi} `{!BiFinite PROP}.
   Implicit Types P : PROP.
   Implicit Types Ps : list PROP.
 
-  Global Instance laterable_proper : Proper ((⊣⊢) ==> (↔)) (@Laterable PROP).
+  Global Instance laterable_proper : Proper ((⊣⊢) ==> (↔)) (@Laterable SI PROP).
   Proof. solve_proper. Qed.
 
   Global Instance later_laterable P : Laterable (▷ P).
@@ -70,7 +70,7 @@ Section instances.
 
   Global Instance sep_laterable P Q :
     Laterable P → Laterable Q → Laterable (P ∗ Q).
-  Proof.
+  Proof using Type*.
     rewrite /Laterable. iIntros (LP LQ) "[HP HQ]".
     iDestruct (LP with "HP") as (P') "[HP' #HP]".
     iDestruct (LQ with "HQ") as (Q') "[HQ' #HQ]".
@@ -92,7 +92,7 @@ Section instances.
     Laterable Q →
     TCForall Laterable Ps →
     Laterable (Q ∗ [∗] Ps).
-  Proof.
+  Proof using Type*.
     intros HQ HPs. revert Q HQ. induction HPs as [|P Ps ?? IH]; intros Q HQ.
     { simpl. rewrite right_id. done. }
     simpl. rewrite assoc. apply IH; by apply _.
@@ -102,7 +102,7 @@ Section instances.
     Laterable (PROP:=PROP) emp →
     TCForall Laterable Ps →
     Laterable ([∗] Ps).
-  Proof.
+  Proof using Type*.
     intros. assert (Laterable (emp ∗ [∗] Ps)) as Hlater.
     { apply big_sep_sepL_laterable; done. }
     rewrite ->left_id in Hlater; last by apply _. done.
@@ -137,7 +137,7 @@ Section instances.
 
   Lemma make_laterable_sep Q1 Q2 :
     make_laterable Q1 ∗ make_laterable Q2 -∗ make_laterable (Q1 ∗ Q2).
-  Proof.
+  Proof using Type*.
     iIntros "[HQ1 HQ2]".
     iDestruct "HQ1" as (P1) "[HP1 #HQ1]".
     iDestruct "HQ2" as (P2) "[HP2 #HQ2]".
@@ -152,7 +152,7 @@ Section instances.
   in" non-laterable things. *)
   Lemma make_laterable_wand Q1 Q2 :
     make_laterable (Q1 -∗ Q2) -∗ (make_laterable Q1 -∗ make_laterable Q2).
-  Proof.
+  Proof using Type*.
     iIntros "HQ HQ1".
     iDestruct (make_laterable_sep with "[$HQ $HQ1 //]") as "HQ".
     iApply make_laterable_mono; last done.
@@ -236,7 +236,7 @@ Section instances.
 
   Lemma modality_make_laterable_mixin `{!Timeless (PROP:=PROP) emp} :
     modality_mixin make_laterable MIEnvId (MIEnvTransform IntoLaterable).
-  Proof.
+  Proof using Type*.
     split; simpl; eauto using make_laterable_intro', make_laterable_mono,
       make_laterable_sep, intuitionistic_laterable with typeclass_instances; [].
     intros P Q ?. rewrite (into_laterable P).

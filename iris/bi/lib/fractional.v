@@ -2,32 +2,32 @@ From iris.bi Require Export bi.
 From iris.proofmode Require Import classes classes_make.
 From iris.prelude Require Import options.
 
-Class Fractional {PROP : bi} (Φ : Qp → PROP) :=
+Class Fractional `{SI: indexT} {PROP : bi} (Φ : Qp → PROP) :=
   fractional p q : Φ (p + q)%Qp ⊣⊢ Φ p ∗ Φ q.
-Global Arguments Fractional {_} _%I : simpl never.
+Global Arguments Fractional {_ _} _%I : simpl never.
 
-Class AsFractional {PROP : bi} (P : PROP) (Φ : Qp → PROP) (q : Qp) := {
+Class AsFractional `{SI: indexT} {PROP : bi} (P : PROP) (Φ : Qp → PROP) (q : Qp) := {
   as_fractional : P ⊣⊢ Φ q;
   as_fractional_fractional :> Fractional Φ
 }.
-Global Arguments AsFractional {_} _%I _%I _%Qp.
+Global Arguments AsFractional {_ _} _%I _%I _%Qp.
 
-Global Arguments fractional {_ _ _} _ _.
+Global Arguments fractional {_ _ _ _} _ _.
 
-Global Hint Mode AsFractional - ! - - : typeclass_instances.
+Global Hint Mode AsFractional - - ! - - : typeclass_instances.
 (* To make [as_fractional_fractional] a useful instance, we have to
 allow [q] to be an evar. The head of [Φ] will always be a λ so ! is
 not a useful mode there. *)
-Global Hint Mode AsFractional - - + - : typeclass_instances.
+Global Hint Mode AsFractional - - - + - : typeclass_instances.
 
 Section fractional.
-  Context {PROP : bi}.
+  Context `{SI: indexT} {PROP : bi}.
   Implicit Types P Q : PROP.
   Implicit Types Φ : Qp → PROP.
   Implicit Types q : Qp.
 
   Global Instance Fractional_proper :
-    Proper (pointwise_relation _ (≡) ==> iff) (@Fractional PROP).
+    Proper (pointwise_relation _ (≡) ==> iff) (@Fractional SI PROP).
   Proof.
     rewrite /Fractional.
     intros Φ1 Φ2 Hequiv.
