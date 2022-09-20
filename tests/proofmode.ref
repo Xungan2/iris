@@ -2,6 +2,7 @@
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiPersistentlyForall0 : BiPersistentlyForall PROP
   P, Q : PROP
@@ -13,6 +14,7 @@
   Q ∨ P
 1 goal
   
+  SI : indexT
   PROP : bi
   BiPersistentlyForall0 : BiPersistentlyForall PROP
   P, Q : PROP
@@ -25,6 +27,7 @@
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   Q : PROP
   ============================
@@ -35,6 +38,7 @@
   Q
 1 goal
   
+  SI : indexT
   PROP : bi
   Q : PROP
   ============================
@@ -43,6 +47,7 @@
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P, Q : PROP
   Persistent0 : Persistent P
@@ -56,6 +61,7 @@
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   Q : PROP
   ============================
@@ -66,6 +72,7 @@
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   Q : PROP
   Affine0 : Affine Q
@@ -81,6 +88,7 @@ Tactic failure: iExistDestruct: cannot destruct P.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P : PROP
   Φ : nat → PROP
@@ -93,6 +101,7 @@ Tactic failure: iExistDestruct: cannot destruct P.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P : PROP
   Φ : nat → PROP
@@ -105,6 +114,7 @@ Tactic failure: iExistDestruct: cannot destruct P.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   Ψ : nat → PROP
   x : nat
@@ -115,6 +125,7 @@ Tactic failure: iExistDestruct: cannot destruct P.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   H : True
   P : PROP
@@ -147,6 +158,7 @@ Tactic failure: iSpecialize: Q not persistent.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   φ : Prop
   P, Q : PROP
@@ -156,6 +168,7 @@ Tactic failure: iSpecialize: Q not persistent.
   <affine> ⌜φ⌝
 1 goal
   
+  SI : indexT
   PROP : bi
   φ : Prop
   P, Q : PROP
@@ -168,6 +181,7 @@ Tactic failure: iSpecialize: Q not persistent.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiAffine0 : BiAffine PROP
   φ : Prop
@@ -178,6 +192,7 @@ Tactic failure: iSpecialize: Q not persistent.
   ⌜φ⌝
 1 goal
   
+  SI : indexT
   PROP : bi
   BiAffine0 : BiAffine PROP
   φ : Prop
@@ -195,6 +210,7 @@ Tactic failure: iSpecialize: (|==> P)%I not persistent.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P : PROP
   ============================
@@ -205,6 +221,7 @@ Tactic failure: iSpecialize: (|==> P)%I not persistent.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiAffine0 : BiAffine PROP
   P : PROP
@@ -216,6 +233,7 @@ Tactic failure: iSpecialize: (|==> P)%I not persistent.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P1, P2, P3 : PROP
   ============================
@@ -225,6 +243,7 @@ Tactic failure: iSpecialize: (|==> P)%I not persistent.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P1, P2, P3 : PROP
   ============================
@@ -234,6 +253,7 @@ Tactic failure: iSpecialize: (|==> P)%I not persistent.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiAffine0 : BiAffine PROP
   P1, P2, P3 : PROP
@@ -244,6 +264,7 @@ Tactic failure: iSpecialize: (|==> P)%I not persistent.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiAffine0 : BiAffine PROP
   P1, P2, P3 : PROP
@@ -254,6 +275,7 @@ Tactic failure: iSpecialize: (|==> P)%I not persistent.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   l, t1 : tree
   Φ : tree → PROP
@@ -273,6 +295,7 @@ Tactic failure: iSpecialize: cannot instantiate (⌜φ⌝ → P -∗ False)%I wi
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P, Q : PROP
   n, m, k : nat
@@ -283,6 +306,7 @@ Tactic failure: iSpecialize: cannot instantiate (⌜φ⌝ → P -∗ False)%I wi
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   φ : Prop
   P, P2, Q, R1, R2 : PROP
@@ -298,6 +322,7 @@ Tactic failure: iSpecialize: cannot instantiate (⌜φ⌝ → P -∗ False)%I wi
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   x, y : nat
   ============================
@@ -306,6 +331,7 @@ Tactic failure: iSpecialize: cannot instantiate (⌜φ⌝ → P -∗ False)%I wi
   ⌜S (S (S x)) = y⌝
 1 goal
   
+  SI : indexT
   PROP : bi
   x, y, z : nat
   ============================
@@ -315,6 +341,7 @@ Tactic failure: iSpecialize: cannot instantiate (⌜φ⌝ → P -∗ False)%I wi
   ⌜S (S (S x)) = y⌝
 1 goal
   
+  SI : indexT
   PROP : bi
   x, y, z : nat
   ============================
@@ -331,6 +358,7 @@ Tactic failure: iEval: %: unsupported selection pattern.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P : PROP
   ============================
@@ -341,6 +369,7 @@ Tactic failure: iEval: %: unsupported selection pattern.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P, Q : PROP
   ============================
@@ -350,6 +379,7 @@ Tactic failure: iEval: %: unsupported selection pattern.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P, Q : PROP
   ============================
@@ -365,6 +395,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiAffine0 : BiAffine PROP
   P, Q : PROP
@@ -377,6 +408,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   x : nat
   l : list nat
@@ -389,6 +421,7 @@ No applicable tactic.
   P
 1 goal
   
+  SI : indexT
   PROP : bi
   x : nat
   l : list nat
@@ -403,6 +436,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   x1, x2 : nat
   l1, l2 : list nat
@@ -415,6 +449,7 @@ No applicable tactic.
   P ∨ ([∗ list] _;_ ∈ (x1 :: l1);(x2 :: l2), True)
 1 goal
   
+  SI : indexT
   PROP : bi
   x1, x2 : nat
   l1, l2 : list nat
@@ -430,6 +465,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   Φ : nat → nat → PROP
   x1, x2 : nat
@@ -443,6 +479,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   ============================
   "H" : □ True
@@ -452,6 +489,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   ============================
   "H" : emp
@@ -461,6 +499,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   ============================
   "H" : emp
@@ -470,6 +509,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   mP : option PROP
   Q, R : PROP
@@ -481,6 +521,7 @@ No applicable tactic.
   R
 1 goal
   
+  SI : indexT
   PROP : bi
   mP : option PROP
   Q, R : PROP
@@ -492,6 +533,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   Ψ, Φ : nat → PROP
   HP : ∀ (f : nat → nat) (y : nat),
@@ -502,7 +544,9 @@ No applicable tactic.
   Ψ (1 + 10)
 1 goal
   
+  SI : indexT
   PROP : bi
+  BiFinite0 : BiFinite PROP
   BiAffine0 : BiAffine PROP
   P, Q : PROP
   H : Laterable Q
@@ -515,6 +559,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   φ : Prop
   P : PROP
@@ -526,6 +571,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiAffine0 : BiAffine PROP
   φ : Prop
@@ -538,6 +584,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiAffine0 : BiAffine PROP
   P : PROP
@@ -549,6 +596,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   X : Type
@@ -563,6 +611,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P : PROP
@@ -573,6 +622,7 @@ No applicable tactic.
   True
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P : PROP
@@ -585,6 +635,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P : PROP
@@ -595,6 +646,7 @@ No applicable tactic.
   True
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P_P : PROP
@@ -607,6 +659,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   PPPPPPPPPPPPPPPPP, QQQQQQQQQQQQQQQQQQ : PROP
@@ -618,6 +671,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   PPPPPPPPPPPPPPPPP, QQQQQQQQQQQQQQQQQQ : PROP
@@ -630,6 +684,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   PPPPPPPPPPPPPPPPP, QQQQQQQQQQQQQQQQQQ : PROP
@@ -641,6 +696,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   PPPPPPPPPPPPPPPPP, QQQQQQQQQQQQQQQQQQ : PROP
@@ -653,6 +709,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   E : coPset.coPset
@@ -665,6 +722,7 @@ No applicable tactic.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   BiFUpd0 : BiFUpd PROP
   E1, E2 : coPset.coPset
@@ -758,6 +816,7 @@ Tactic failure: iClear: "HP" : P not affine and the goal not absorbing.
      : string
 The command has indeed failed with message:
 In environment
+SI : indexT
 PROP : bi
 P : PROP
 The term "true" has type "bool" while it is expected to have type "nat".
@@ -906,6 +965,7 @@ but has unexpected type nat.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P : PROP
   φ1, φ2 : Prop
@@ -943,6 +1003,7 @@ Tactic failure: iSpatial: "H" not fresh.
      : string
 1 goal
   
+  SI : indexT
   PROP : bi
   P : ntree → PROP
   l : list ntree

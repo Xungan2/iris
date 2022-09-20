@@ -6,7 +6,7 @@ From iris.prelude Require Import options.
 Unset Mangle Names.
 
 Section tests.
-Context {PROP : bi}.
+Context `{SI: indexT} {PROP : bi}.
 Implicit Types P Q R : PROP.
 
 Lemma test_eauto_emp_isplit_biwand P : emp ⊢ P ∗-∗ P.
@@ -761,7 +761,7 @@ Proof.
   iIntros "#H HP". iDestruct ("H" with "HP") as (x) "#H2". eauto with iFrame.
 Qed.
 
-Lemma test_iLöb `{!BiLöb PROP} P : ⊢ ∃ n, ▷^n P.
+Lemma test_iLöb `{!BiFinite PROP} `{!BiLöb PROP} P : ⊢ ∃ n, ▷^n P.
 Proof.
   iLöb as "IH". iDestruct "IH" as (n) "IH".
   by iExists (S n).
@@ -1237,31 +1237,31 @@ Proof.
   iIntros "HP HQR". iDestruct "HQR" as "{HP} [HQ HR]". done.
 Qed.
 
-Lemma test_iSpecialize_bupd `{BiBUpd PROP} A (a : A) (P : A -> PROP) :
+Lemma test_iSpecialize_bupd `{!BiBUpd PROP} A (a : A) (P : A -> PROP) :
   (|==> ∀ x, P x) ⊢ |==> P a.
 Proof.
   iIntros "H". iSpecialize ("H" $! a). done.
 Qed.
 
-Lemma test_iSpecialize_fupd `{BiFUpd PROP} A (a : A) (P : A -> PROP) E1 E2 :
+Lemma test_iSpecialize_fupd `{!BiFUpd PROP} A (a : A) (P : A -> PROP) E1 E2 :
   (|={E1, E2}=> ∀ x, P x) ⊢ |={E1, E2}=> P a.
 Proof.
   iIntros "H". iSpecialize ("H" $! a). done.
 Qed.
 
-Lemma test_iDestruct_and_bupd `{BiBUpd PROP} (P Q : PROP) :
+Lemma test_iDestruct_and_bupd `{!BiBUpd PROP} (P Q : PROP) :
   (|==> P ∧ Q) ⊢ |==> P.
 Proof.
   iIntros "[P _]". done.
 Qed.
 
-Lemma test_iDestruct_and_fupd `{BiFUpd PROP} (P Q : PROP) E1 E2 :
+Lemma test_iDestruct_and_fupd `{!BiFUpd PROP} (P Q : PROP) E1 E2 :
   (|={E1, E2}=> P ∧ Q) ⊢ |={E1, E2}=> P.
 Proof.
   iIntros "[P _]". done.
 Qed.
 
-Lemma test_iModIntro_make_laterable `{!BiAffine PROP} (P Q : PROP) :
+Lemma test_iModIntro_make_laterable `{!BiFinite PROP} `{!BiAffine PROP} (P Q : PROP) :
   Laterable Q →
   P -∗ Q -∗ make_laterable (▷ P ∗ Q).
 Proof.
@@ -1294,7 +1294,7 @@ Proof. iIntros "#H". iFrame "H". Show. by iExists 0. Qed.
 End tests.
 
 Section parsing_tests.
-Context {PROP : bi}.
+Context `{SI: indexT} {PROP : bi}.
 Implicit Types P : PROP.
 
 (** Test notations for (bi)entailment and internal equality. These tests are
@@ -1342,7 +1342,7 @@ Proof. naive_solver. Qed.
 End parsing_tests.
 
 Section printing_tests.
-Context {PROP : bi} `{!BiFUpd PROP}.
+Context `{SI: indexT} {PROP : bi} `{!BiFUpd PROP}.
 Implicit Types P Q R : PROP.
 
 Check "elim_mod_accessor".
@@ -1416,7 +1416,7 @@ End printing_tests.
 
 (** Test error messages *)
 Section error_tests.
-Context {PROP : bi}.
+Context `{SI: indexT} {PROP : bi}.
 Implicit Types P Q R : PROP.
 
 Check "iStopProof_not_proofmode".
@@ -1680,7 +1680,7 @@ Abort.
 End error_tests.
 
 Section pure_name_tests.
-Context {PROP : bi}.
+Context `{SI: indexT} {PROP : bi}.
 Implicit Types P Q R : PROP.
 
 Check "test_pure_name".
@@ -1716,7 +1716,7 @@ Qed.
 End pure_name_tests.
 
 Section tactic_tests.
-Context {PROP : bi}.
+Context `{SI: indexT} {PROP : bi}.
 Implicit Types P Q R : PROP.
 Implicit Types φ : nat → PROP.
 Implicit Types Ψ : nat → nat → PROP.
@@ -1859,7 +1859,7 @@ Abort.
 End tactic_tests.
 
 Section mutual_induction.
-  Context {PROP : bi}.
+  Context `{SI: indexT} {PROP : bi}.
   Implicit Types P Q R : PROP.
   Implicit Types φ : nat → PROP.
   Implicit Types Ψ : nat → nat → PROP.
