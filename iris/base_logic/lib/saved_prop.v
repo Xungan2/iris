@@ -198,10 +198,12 @@ Section saved_pred.
   Definition saved_pred_own (γ : gname) (dq : dfrac) (Φ : A → iProp Σ) :=
     saved_anything_own (F := A -d> ▶ ∙) γ dq (Next ∘ Φ).
 
+  (* FIXME: solve_contractive should work here *)
   Global Instance saved_pred_own_contractive `{!savedPredG Σ A} γ dq :
     Contractive (saved_pred_own γ dq : (A -d> iPropO Σ) → iProp Σ).
   Proof.
-    solve_proper_core ltac:(fun _ => first [ intros ?; progress simpl | by auto | f_contractive | f_equiv ]).
+    intros n F G Hdist. rewrite /saved_pred_own. f_equiv.
+    intros ?; simpl. f_contractive. apply Hdist.
   Qed.
 
   Global Instance saved_pred_discarded_persistent γ Φ :
