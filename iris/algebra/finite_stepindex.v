@@ -37,6 +37,10 @@ Proof. intros [|n]; eauto. Qed.
 Section finite_ofes.
   Local Set Default Proof Using "Type*".
 
+
+  Definition dist_later_fin {A: ofe} (n: nat) (a b: A) :=
+    match n with 0 => True | S n => dist n a b end.
+
   Lemma dist_later_0 {A: ofe} (a b: A): dist_later 0 a b.
   Proof. apply (@dist_later_zero natI). Qed.
 
@@ -45,6 +49,13 @@ Section finite_ofes.
     split.
     - intros Hn m Hm. eapply dist_le; first done. auto.
     - intros Hdist. apply Hdist. auto using index_succ_greater.
+  Qed.
+
+  Lemma dist_later_fin_iff {A: ofe} (n: nat) (a b: A):
+    dist_later n a b ↔ dist_later_fin n a b.
+  Proof.
+    destruct n; unfold dist_later_fin; first by split; eauto using dist_later_0.
+    by rewrite dist_later_S.
   Qed.
 
   Lemma dist_S {A: ofe} n (x y: A) : x ≡{S n}≡ y → x ≡{n}≡ y.
@@ -75,7 +86,7 @@ Section finite_ofes.
     eapply index_succ_not_limit, Hlim.
   Qed.
 
-  Global Instance bounded_limit_preserving (P: nat → Prop): BoundedLimitPreserving P.
+  Global Instance bounded_limit_preserving {A: ofe} `{!Cofe A} (P: A → Prop): BoundedLimitPreserving P.
   Proof.
     intros n Hlim. exfalso. by eapply finite_index_no_limit.
   Qed.

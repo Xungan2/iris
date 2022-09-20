@@ -1304,8 +1304,10 @@ Notation discrete_ofe_equivalence_of A := ltac:(
   | discrete_ofe_mixin ?H => exact H
   end) (only parsing).
 
-Global Instance leibnizO_leibniz A `{SI: indexT} : LeibnizEquiv (leibnizO A).
+Lemma leibnizO_leibniz `{SI: indexT} A  : LeibnizEquiv (leibnizO A).
 Proof. by intros x y. Qed.
+
+Global Hint Extern 0 (LeibnizEquiv _) => refine (leibnizO_leibniz _); shelve : typeclass_instances.
 
 (** * Basic Coq types *)
 Canonical Structure boolO `{SI: indexT} : ofe := leibnizO bool.
