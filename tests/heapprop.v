@@ -1,4 +1,5 @@
 From stdpp Require Import gmap.
+From iris.algebra Require Import finite_stepindex.
 From iris.bi Require Import interface.
 From iris.proofmode Require Import tactics.
 From iris.prelude Require Import options.
@@ -213,7 +214,7 @@ Section mixins.
   Lemma heapProp_bi_later_mixin :
     BiLaterMixin
       heapProp_entails heapProp_pure heapProp_or heapProp_impl
-      (@heapProp_forall) (@heapProp_exist)
+      (@heapProp_forall)
       heapProp_sep heapProp_persistently heapProp_later.
   Proof. eapply bi_later_mixin_id; [done|apply heapProp_bi_mixin]. Qed.
 End mixins.
