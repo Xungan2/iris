@@ -87,19 +87,13 @@ Qed.
 Lemma siProp_bi_later_mixin :
   BiLaterMixin
     siProp_entails siProp_pure siProp_or siProp_impl
-    (@siProp_forall) (@siProp_exist) siProp_sep siProp_persistently siProp_later.
+    (@siProp_forall) siProp_sep siProp_persistently siProp_later.
 Proof.
   split.
   - apply contractive_ne, later_contractive.
   - exact: later_mono.
   - exact: later_intro.
   - exact: @later_forall_2.
-  - exact: @later_exist_false.
-  - (* ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q *)
-    intros P Q.
-    apply and_intro; apply later_mono.
-    + apply and_elim_l.
-    + apply and_elim_r.
   - (* ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q) *)
     intros P Q.
     trans (siProp_forall (λ b : bool, siProp_later (if b then P else Q))).
@@ -110,6 +104,11 @@ Proof.
     apply and_intro.
     + refine (forall_elim true).
     + refine (forall_elim false).
+  - intros φ P.
+    apply and_intro; apply later_mono.
+    + apply and_elim_l.
+    + apply and_elim_r.
+  - exact: later_or.
   - (* ▷ <pers> P ⊢ <pers> ▷ P *)
     done.
   - (* <pers> ▷ P ⊢ ▷ <pers> P *)
@@ -120,6 +119,17 @@ Qed.
 Canonical Structure siPropI : bi :=
   {| bi_ofe_mixin := ofe_mixin_of siProp;
      bi_bi_mixin := siProp_bi_mixin; bi_bi_later_mixin := siProp_bi_later_mixin |}.
+
+Global Instance siProp_finite: BiFinite siPropI.
+Proof.
+  split.
+  - exact: @later_exist_false.
+  - (* ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q *)
+    intros P Q.
+    apply and_intro; apply later_mono.
+    + apply and_elim_l.
+    + apply and_elim_r.
+Qed.
 
 Global Instance siProp_pure_forall : BiPureForall siPropI.
 Proof. exact: @pure_forall_2. Qed.

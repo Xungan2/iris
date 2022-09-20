@@ -310,6 +310,11 @@ Proof.
   intros [|n'] ?; eauto using siProp_closed with lia.
 Qed.
 
+Lemma later_or P Q: ▷ (P ∨ Q) ⊢ ▷ P ∨ ▷ Q.
+Proof.
+  unseal; split=> -[|n] /= HP; [by left|done].
+Qed.
+
 (** Consistency/soundness statement *)
 Lemma pure_soundness φ : (True ⊢ ⌜ φ ⌝) → φ.
 Proof. unseal=> -[H]. by apply (H 0). Qed.
