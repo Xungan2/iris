@@ -555,7 +555,7 @@ Qed.
 Lemma later_contractive : Contractive (@uPred_later M).
 Proof.
   unseal; intros [|n] P Q HPQ; split=> -[|n'] x ?? //=; try lia.
-  eapply HPQ; eauto using cmra_validN_S. simpl. lia.
+  eapply HPQ; eauto using cmra_validN_S.
 Qed.
 
 Lemma plainly_ne : NonExpansive (@uPred_plainly M).
@@ -750,7 +750,7 @@ Proof.
   unseal; split=> n x ?.
   destruct n as [|n]; simpl.
   { by exists x, (core x); rewrite cmra_core_r. }
-  intros (x1&x2&Hx&?&?); destruct (cmra_extend (n: @index natI) x x1 x2)
+  intros (x1&x2&Hx&?&?); destruct (cmra_extend n x x1 x2)
     as (y1&y2&Hx'&Hy1&Hy2); eauto using cmra_validN_S; simpl in *.
   exists y1, y2; split; [by rewrite Hx'|by rewrite Hy1 Hy2].
 Qed.
@@ -873,7 +873,7 @@ Lemma later_ownM a : ▷ uPred_ownM a ⊢ ∃ b, uPred_ownM b ∧ ▷ (a ≡ b).
 Proof.
   unseal; split=> -[|n] x /= ? Hax; first by eauto using ucmra_unit_leastN.
   destruct Hax as [y ?].
-  destruct (cmra_extend (n: @index natI) x a y) as (a'&y'&Hx&?&?); auto using cmra_validN_S.
+  destruct (cmra_extend n x a y) as (a'&y'&Hx&?&?); auto using cmra_validN_S.
   exists a'. rewrite Hx. eauto using cmra_includedN_l.
 Qed.
 

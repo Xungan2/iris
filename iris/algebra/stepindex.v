@@ -26,7 +26,7 @@ Proof.
 Qed.
 
 
-Structure IndexMixin {A} {R: A → A → Prop} {zero: A} {succ: A → A} :=
+Record IndexMixin {A} {R: A → A → Prop} {zero: A} {succ: A → A} :=
   {
     index_mixin_lt_trans: Transitive R;
     index_mixin_lt_wf: wf R;
@@ -39,7 +39,7 @@ Structure IndexMixin {A} {R: A → A → Prop} {zero: A} {succ: A → A} :=
   }.
 Global Arguments IndexMixin : clear implicits.
 
-Class indexT :=
+Structure indexT :=
   IndexT {
     index : Type;
     index_lt : relation index;
@@ -47,6 +47,13 @@ Class indexT :=
     index_succ : index → index;
     index_mixin : IndexMixin index index_lt index_zero index_succ;
   }.
+
+Existing Class indexT.
+Global Arguments index {_}.
+Global Arguments index_lt {_}.
+Global Arguments index_zero {_}.
+Global Arguments index_succ {_} _.
+
 
 Notation "(≺)" := (index_lt).
 Notation "(≻)" := (flip (index_lt)).

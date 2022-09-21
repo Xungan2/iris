@@ -27,7 +27,8 @@ Section nat_index.
 
 End nat_index.
 
-Global Instance natI : indexT | 0 := IndexT nat lt 0 S nat_index_mixin.
+Canonical Structure natI : indexT := IndexT nat lt 0 S nat_index_mixin.
+Global Existing Instance natI | 0.
 
 Global Instance nat_finite_index: FiniteIndex natI.
 Proof. intros [|n]; eauto. Qed.
