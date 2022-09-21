@@ -275,21 +275,19 @@ Section ofe.
 End ofe.
 
 (** Contractive functions *)
-Definition dist_later `{SI: indexT} `{!Dist A} n  (x y : A) : Prop :=
-  ∀ m, m ≺ n → x ≡{m}≡ y.
-
-Global Arguments dist_later _ _ _ !_ _ _ /.
+Record dist_later `{SI: indexT} `{!Dist A} n  (x y : A) : Prop :=
+  { dist_later_lt: ∀ m, m ≺ n → x ≡{m}≡ y }.
 
 Global Instance dist_later_equivalence `{SI: indexT} (A : ofe) n : Equivalence (@dist_later SI A _ n).
 Proof.
   split.
-  - now intros ???.
-  - unfold dist_later; intros ?? H ??; now rewrite H.
-  - unfold dist_later; intros ??? H1 H2 ??; now rewrite H1 ?H2.
+  - intros ?; by split.
+  - intros ?? [H]; split; intros ??; now rewrite H.
+  - intros ??? [H1] [H2]; split; intros ??; now rewrite H1 ?H2.
 Qed.
 
 Lemma dist_dist_later `{SI: indexT} {A : ofe} n (x y : A) : dist n x y → dist_later n x y.
-Proof. intros Heq ??; eapply dist_mono; eauto. Qed.
+Proof. intros Heq; split; intros ??; eapply dist_mono; eauto. Qed.
 
 Lemma dist_later_dist_lt `{SI: indexT} {A : ofe} n m (x y : A) : m ≺ n → dist_later n x y → dist m x y.
 Proof. intros ? H; by apply H. Qed.
@@ -301,10 +299,10 @@ Proof. intros ? H; by apply H. Qed.
    preserves contractivity. *)
 Lemma ne_dist_later `{SI: indexT} {A B : ofe} (f : A → B) :
   NonExpansive f → ∀ n, Proper (dist_later n ==> dist_later n) f.
-Proof. intros Hf ??????; by eapply Hf, H. Qed.
+Proof. intros Hf ??? [H]; split; intros ??; by eapply Hf, H. Qed.
 
 Lemma dist_later_zero `{SI: indexT} {A : ofe} (x y : A): dist_later zero x y.
-Proof. intros ? [] % index_lt_zero_is_normal. Qed.
+Proof. split; intros ? [] % index_lt_zero_is_normal. Qed.
 
 Notation Contractive f := (∀ n, Proper (dist_later n ==> dist n) f).
 
@@ -324,7 +322,7 @@ Section contractive.
   Global Instance contractive_ne : NonExpansive f | 100.
   Proof.
     intros n x y ?; eapply (dist_mono (succ n)), index_succ_greater.
-    eapply contractive_mono.
+    eapply contractive_mono. split.
     intros ??. eapply dist_le; eauto.
   Qed.
 
@@ -347,9 +345,9 @@ Ltac f_contractive' idxName ltName :=
   end;
   try match goal with
   | |- @dist_later _ ?A _ ?n ?x ?y =>
-      intros idxName ltName;
+      split; intros idxName ltName;
         repeat match goal with
-        | H: dist_later n _ _ |- _ => specialize (H idxName ltName) as H
+        | H: dist_later n _ _ |- _ => destruct H as [H]; specialize (H idxName ltName) as H
         | H: pointwise_relation _ (dist_later n) _ _ |- _ => apply (dist_pointwise_lt _ idxName _ _ ltName) in H
         end
   end;
@@ -495,7 +493,7 @@ Section fixpoint.
     specialize (bchain_cauchy n c); eauto.
   Qed.
   Next Obligation.
-    intros n c m Hm Hn p Hp; simpl. unshelve rewrite !conv_bcompl; simpl; eauto.
+    intros n c m Hm Hn. split; intros p Hp; simpl. unshelve rewrite !conv_bcompl; simpl; eauto.
     specialize (@conv_bcompl SI A _ n ltac:(eauto using index_lt_le_trans) c) as Hx.
     cbn in Hx. rewrite -Hx.
     eapply is_fp. eauto using index_lt_le_trans.
@@ -504,7 +502,7 @@ Section fixpoint.
   Lemma cast_chain n (Hn: zero ≺ n) m (Hm: zero ≺ m) (Hmn: m ⪯ n) (c: bounded_fixpoint_chain n):
       dist_later m (bcompl Hm (cast c m Hmn)) (bcompl Hn c).
   Proof.
-    intros p Hp. unshelve rewrite !conv_bcompl; eauto using index_lt_le_trans.
+    split. intros p Hp. unshelve rewrite !conv_bcompl; eauto using index_lt_le_trans.
     simpl. specialize (bchain_cauchy n c); eauto.
   Qed.
 
@@ -516,8 +514,10 @@ Section fixpoint.
   Lemma bounded_fixpoint_chain_unique n (Hn: zero ≺ n) (c: bounded_fixpoint_chain n) m (Hm: zero ≺ m) (Hmn: m ⪯ n) (d: bounded_fixpoint_chain m) :
     dist_later m (bcompl Hn c) (bcompl Hm d).
   Proof using A C SI f.
-  revert Hmn d. induction (index_lt_wf m) as [m _ IH]. intros Hmn d p Hp.
-  rewrite -(fp_chain_is_fp _ d Hm p Hp). rewrite -(fp_chain_is_fp _ c Hn p _); eauto using index_lt_le_trans.
+  revert Hmn d. induction (index_lt_wf m) as [m _ IH]. intros Hmn d; split; intros p Hp.
+  destruct (fp_chain_is_fp _ d Hm) as [Hd]. rewrite -(Hd p Hp).
+  destruct (fp_chain_is_fp _ c Hn) as [Hc].
+  rewrite -(Hc p _); eauto using index_lt_le_trans.
   destruct (index_is_zero p) as [->|NT].
   - by apply contractive_0.
   - eapply contractive_mono; eauto.
@@ -543,7 +543,7 @@ Section fixpoint.
         (fun n IH => f (patch_base_case (fun NT => bcompl NT (get_chain n IH)))) _.
     Next Obligation.
       intros n G. cbn in *. unshelve econstructor; first last.
-      - intros Hn m Hm; simpl. unshelve rewrite conv_bcompl; simpl; eauto.
+      - intros Hn. split; intros m Hm; simpl. unshelve rewrite conv_bcompl; simpl; eauto.
         unfold patch_base_case. destruct index_is_zero; subst.
         + by eapply contractive_0.
         + apply contractive_mono; eauto. by eapply is_fp.
@@ -587,7 +587,7 @@ Section fixpoint.
   Lemma fixpoint_unique (x : A) : x ≡ f x → x ≡ fixpoint f.
   Proof.
     rewrite !equiv_dist=> Hx n. induction (index_lt_wf n) as [n _ IH].
-    rewrite Hx fixpoint_unfold. eapply contractive_mono; eauto.
+    rewrite Hx fixpoint_unfold. f_contractive; eauto.
   Qed.
 
   Lemma fixpoint_ne (g : A → A) `{!Contractive g} n :
@@ -595,8 +595,7 @@ Section fixpoint.
   Proof.
     intros Hfg. induction (index_lt_wf n) as [n _ IH].
     do 2 (rewrite fixpoint_unfold; symmetry). etransitivity; last by eapply Hfg.
-    eapply contractive_mono; eauto.
-    intros ??; eapply IH; eauto.
+    f_contractive. eapply IH; eauto.
     intros; eapply dist_le', Hfg; eauto.
   Qed.
   Lemma fixpoint_proper (g : A → A) `{!Contractive g} :
@@ -1130,8 +1129,9 @@ Global Instance ofe_morOF_contractive `{SI: indexT} F1 F2 :
   oFunctorContractive (ofe_morOF F1 F2).
 Proof.
   intros ?? A1 ? A2 ? B1 ? B2 ? n [f g] [f' g'] Hfg; simpl in *.
-  apply ofe_morO_map_ne; apply oFunctor_map_contractive;  unfold dist_later; intros; split; simpl; eauto.
-  all: destruct (Hfg m); auto.
+  apply ofe_morO_map_ne; apply oFunctor_map_contractive;
+    split; intros m Hlt; split; simpl.
+  all: destruct Hfg as [Hfg]; destruct (Hfg m); auto.
 Qed.
 
 (** * Sum type *)
@@ -1480,13 +1480,13 @@ Section later.
   Proof.
     split.
     - intros x y; unfold equiv, later_equiv; rewrite !equiv_dist.
-      split; first by intros Hxy n m Hm.
+      split; first by intros Hxy n; split; intros m Hm.
       intros H n; eapply (H (succ n)). by eapply index_succ_iff.
     - split; rewrite /dist /later_dist.
       + by intros [x].
       + by intros [x] [y].
       + by intros [x] [y] [z] ??; trans y.
-    - intros n m [x] [y] H ? p Hp. eapply H; by transitivity m.
+    - intros n m [x] [y] H ?; split; intros p Hp. eapply H; by transitivity m.
   Qed.
   Canonical Structure laterO : ofe := Ofe (later A) later_ofe_mixin.
 
@@ -1511,17 +1511,17 @@ Section later.
       lbcompl n Hn c := Next (lbcompl Hn (later_limit_bchain c (proper_limit_is_limit Hn)))
     }.
   Next Obligation.
-    intros ? n c m Hm; simpl. rewrite conv_compl /=.
+    intros ? n c; split; intros m Hm; simpl. rewrite conv_compl /=.
     symmetry; apply (chain_cauchy c (succ m) n); eauto with index.
   Qed.
   Next Obligation.
-    intros ? n Hn c m Hm; simpl. intros p Hp; simpl.
+    intros ? n Hn c m Hm; simpl; split; intros p Hp; simpl.
     unshelve rewrite conv_lbcompl; simpl; first by eauto using index_lt_le_trans.
     symmetry; eapply (bchain_cauchy n c (succ p)); eauto with index.
   Qed.
   Next Obligation.
     intros ? n Hn c d m H; simpl.
-    intros p Hp; simpl; eapply lbcompl_ne; intros q Hq; simpl; by eapply H.
+    split; intros p Hp; simpl; eapply lbcompl_ne; intros q Hq; simpl; by eapply H.
   Qed.
 
   Global Instance Next_inj n : Inj (dist_later n) (dist n) (@Next A).
@@ -1554,12 +1554,12 @@ Global Instance later_map_ne `{SI: indexT} {A B : ofe} (f : A → B) n :
   Proper (dist n ==> dist n) (later_map f) | 0.
 Proof.
   intros P [x] [y] H; rewrite /later_map //=.
-  intros m Hm; apply P, Hm. apply H.
+  split; intros m Hm; apply P, Hm. apply H.
 Qed.
 
 Global Instance later_map_ne' `{SI: indexT} {A B : ofe} (f : A → B) `{NonExpansive  f} : NonExpansive  (later_map f).
 Proof. intros ?[x][y]H. unfold later_map; simpl.
-       intros ??; simpl. f_equiv. by eapply H.
+       split; intros ??; simpl. f_equiv. by eapply H.
 Qed.
 
 Global Instance later_map_proper `{SI: indexT} {A B : ofe} (f : A → B) :
@@ -1577,7 +1577,7 @@ Proof. destruct x; intros Hf; apply Hf. Qed.
 Definition laterO_map `{SI: indexT} {A B: ofe} (f : A -n> B) : laterO A -n> laterO B :=
   OfeMor (later_map f).
 Global Instance laterO_map_contractive `{SI: indexT} (A B : ofe) : Contractive (@laterO_map SI A B).
-Proof. intros n f g ? [x] ??; simpl. by apply H. Qed.
+Proof. intros n f g ? [x]; split; intros ??; simpl. by apply H. Qed.
 
 Program Definition laterOF `{SI: indexT} (F : oFunctor) : oFunctor := {|
   oFunctor_car A _ B _ := laterO (oFunctor_car F A B);
@@ -1600,7 +1600,7 @@ Notation "▶ F"  := (laterOF F%OF) (at level 20, right associativity) : oFuncto
 Global Instance laterOF_contractive `{SI: indexT} F : oFunctorContractive (laterOF F).
 Proof.
   intros A1 ? A2 ? B1 ? B2 ? n fg fg' Hfg. apply laterO_map_contractive.
-  intros ???; simpl.  by eapply oFunctor_map_ne, Hfg.
+  split; intros ???; simpl.  by eapply oFunctor_map_ne, Hfg.
 Qed.
 
 (** * Dependently-typed functions over a discrete domain *)

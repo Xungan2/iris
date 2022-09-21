@@ -245,7 +245,8 @@ Global Instance uPredOF_contractive F :
   urFunctorContractive F → oFunctorContractive (uPredOF F).
 Proof.
   intros ? A1 ? A2 ? B1 ? B2 ? n P Q HPQ.
-  apply uPredO_map_ne, urFunctor_map_contractive. destruct n; split; by apply HPQ.
+  apply uPredO_map_ne, urFunctor_map_contractive.
+  destruct HPQ as [HPQ]; split; intros ??; split; simpl; by eapply HPQ.
 Qed.
 
 (** logical entailement *)
@@ -802,7 +803,7 @@ Proof.
 Qed.
 Lemma later_eq_2 {A : ofe} (x y : A) : ▷ (x ≡ y) ⊢ Next x ≡ Next y.
 Proof.
-  unseal. split. intros n r Hv Hn m Hlt; simpl in *.
+  unseal. split. intros n r Hv Hn; split; intros m Hlt; simpl in *.
   destruct n as [|n]; first lia.
   eapply dist_le; first done. lia.
 Qed.

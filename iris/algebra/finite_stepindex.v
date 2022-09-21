@@ -47,7 +47,7 @@ Section finite_ofes.
   Lemma dist_later_S {A: ofe} (n: nat) (a b: A): a ≡{n}≡ b ↔ dist_later (S n) a b.
   Proof.
     split.
-    - intros Hn m Hm. eapply dist_le; first done. auto.
+    - intros Hn; split; intros m Hm. eapply dist_le; first done. auto.
     - intros Hdist. apply Hdist. auto using index_succ_greater.
   Qed.
 
