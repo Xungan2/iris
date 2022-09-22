@@ -201,7 +201,7 @@ Qed.
 Lemma later_contractive : Contractive siProp_later.
 Proof.
   unseal; intros [|n] P Q HPQ; split=> -[|n'] ? //=; try lia.
-  eapply HPQ; eauto using cmra_validN_S. simpl. lia.
+  eapply HPQ; eauto using cmra_validN_S.
 Qed.
 Lemma internal_eq_ne (A : ofe) : NonExpansive2 (@siProp_internal_eq A).
 Proof.

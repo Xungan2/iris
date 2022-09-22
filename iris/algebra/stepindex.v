@@ -1,6 +1,8 @@
 From iris.prelude Require Export prelude.
 From iris.prelude Require Import options.
 
+Set Primitive Projections.
+
 (* TODO: upstream to stdpp *)
 Inductive rc {A} (R: A → A → Prop) (x: A) (y: A):  Prop :=
 | rc_refl: x = y → rc R x y
