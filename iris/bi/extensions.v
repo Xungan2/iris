@@ -4,6 +4,8 @@ typeclasses that BIs can optionally implement. *)
 From iris.bi Require Export derived_connectives.
 From iris.prelude Require Import options.
 
+Set Primitive Projections.
+
 Class BiAffine `{SI: indexT} (PROP : bi) := absorbing_bi (Q : PROP) : Affine Q.
 Global Hint Mode BiAffine - ! : typeclass_instances.
 Global Existing Instance absorbing_bi | 0.

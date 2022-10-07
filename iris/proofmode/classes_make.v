@@ -42,6 +42,8 @@ and most specialized instances should use [KnownMakeX]. *)
 From iris.bi Require Export bi.
 From iris.prelude Require Import options.
 
+Set Primitive Projections.
+
 (** Aliases for [Affine] and [Absorbing], but the instances are severely
 restricted. They only inspect the top-level symbol or check if the whole BI
 is affine. *)

@@ -5,6 +5,8 @@ From iris.proofmode Require Export ident_name modalities.
 From iris.prelude Require Import options.
 Import bi.
 
+Set Primitive Projections.
+
 (** Use this as precondition on "failing" instances of typeclasses that have
 pure preconditions (such as [ElimModal]), if you want a nice error to be shown
 when this instances is picked as part of some proof mode tactic. *)

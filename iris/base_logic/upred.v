@@ -2,6 +2,7 @@ From iris.algebra Require Export cmra updates.
 From iris.algebra Require Export finite_stepindex.
 From iris.bi Require Import notation.
 From iris.prelude Require Import options.
+Set Primitive Projections.
 
 Local Hint Extern 1 (_ ≼ _) => etrans; [eassumption|] : core.
 Local Hint Extern 1 (_ ≼ _) => etrans; [|eassumption] : core.
@@ -213,15 +214,18 @@ Proof. by split=> n x Hx. Qed.
 Lemma uPred_map_ext {M1 M2 : ucmra} (f g : M1 -n> M2)
       `{!CmraMorphism f} `{!CmraMorphism g}:
   (∀ x, f x ≡ g x) → ∀ x, uPred_map f x ≡ uPred_map g x.
-Proof. intros Hf P; split=> n x Hx /=; by rewrite /uPred_holds /= Hf. Qed.
+Proof.
+  intros Hf P; split=> n x Hx /=. rewrite /uPred_map.
+  unfold uPred_holds; rewrite /= Hf //.
+Qed.
 Definition uPredO_map {M1 M2 : ucmra} (f : M2 -n> M1) `{!CmraMorphism f} :
   uPredO M1 -n> uPredO M2 := OfeMor (uPred_map f : uPredO M1 → uPredO M2).
 Lemma uPredO_map_ne {M1 M2 : ucmra} (f g : M2 -n> M1)
     `{!CmraMorphism f, !CmraMorphism g} n :
   f ≡{n}≡ g → uPredO_map f ≡{n}≡ uPredO_map g.
 Proof.
-  by intros Hfg P; split=> n' y ??;
-    rewrite /uPred_holds /= (dist_le _ _ _ _(Hfg y)); last lia.
+  intros Hfg P; split=> n' y ??. unfold uPredO_map, uPred_holds.
+  by rewrite /= (dist_le _ _ _ _(Hfg y)); last lia.
 Qed.
 
 Program Definition uPredOF (F : urFunctor) : oFunctor := {|
@@ -490,7 +494,7 @@ Lemma entails_lim (cP cQ : chain (uPredO M)) :
   (∀ n, cP n ⊢ cQ n) → compl cP ⊢ compl cQ.
 Proof.
   intros Hlim; split=> n m ? HP.
-  eapply uPred_holds_ne, Hlim, HP; rewrite ?conv_compl; eauto.
+  eapply uPred_holds_ne, Hlim, (HP _); rewrite ?conv_compl; eauto.
 Qed.
 
 (** Non-expansiveness and setoid morphisms *)
@@ -916,17 +920,17 @@ Proof. unseal=> Hval. split=>n x ?. apply Hval. Qed.
 (** The lemmas [pure_soundness] and [internal_eq_soundness] should become an
 instance of [siProp] soundness in the future. *)
 Lemma pure_soundness φ : (True ⊢ ⌜ φ ⌝) → φ.
-Proof. unseal=> -[H]. by apply (H 0 ε); eauto using ucmra_unit_validN. Qed.
+Proof. unseal. intros [H]. by apply (H 0 ε); eauto using ucmra_unit_validN. Qed.
 
 Lemma internal_eq_soundness {A : ofe} (x y : A) : (True ⊢ x ≡ y) → x ≡ y.
 Proof.
-  unseal=> -[H]. apply equiv_dist=> n.
+  unseal. intros [H]. apply equiv_dist=> n.
   by apply (H n ε); eauto using ucmra_unit_validN.
 Qed.
 
 Lemma later_soundness P : (True ⊢ ▷ P) → (True ⊢ P).
 Proof.
-  unseal=> -[HP]; split=> n x Hx _.
+  unseal. intros [HP]; split=> n x Hx _.
   apply uPred_mono with n ε; eauto using ucmra_unit_leastN.
   by apply (HP (S n)); eauto using ucmra_unit_validN.
 Qed.

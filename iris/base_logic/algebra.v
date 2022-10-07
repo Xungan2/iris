@@ -158,14 +158,16 @@ Section view.
     ✓ (●V{dq} a ⋅ ◯V b : view rel) ⊢ ⌜✓dq⌝ ∧ relI.
   Proof.
     intros Hrel. uPred.unseal. split=> n x _ /=.
-    rewrite /uPred_holds /= view_both_dfrac_validN. by move=> [? /Hrel].
+    unfold uPred_holds.
+    rewrite /= view_both_dfrac_validN. by move=> [? /Hrel].
   Qed.
   Lemma view_both_dfrac_validI_2 (relI : uPred M) dq a b :
     (∀ n (x : M), relI n x → rel n a b) →
     ⌜✓dq⌝ ∧ relI ⊢ ✓ (●V{dq} a ⋅ ◯V b : view rel).
   Proof.
     intros Hrel. uPred.unseal. split=> n x _ /=.
-    rewrite /uPred_holds /= view_both_dfrac_validN. by move=> [? /Hrel].
+    unfold uPred_holds.
+    rewrite /= view_both_dfrac_validN. by move=> [? /Hrel].
   Qed.
   Lemma view_both_dfrac_validI (relI : uPred M) dq a b :
     (∀ n (x : M), rel n a b ↔ relI n x) →
