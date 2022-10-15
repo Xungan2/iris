@@ -265,6 +265,11 @@ Proof.
 Qed.
 Canonical Structure gmapUR := Ucmra (gmap K A) gmap_ucmra_mixin.
 
+Global Instance gmap_op_empty_l_L : LeftId (=@{gmap K A}) ∅ op.
+Proof. apply _. Qed.
+Global Instance gmap_op_empty_r : RightId (=@{gmap K A}) ∅ op.
+Proof. apply _. Qed.
+
 End cmra.
 
 Global Arguments gmapR {_} _ {_ _} _.
