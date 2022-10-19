@@ -65,7 +65,6 @@ Section mixin.
   }.
 End mixin.
 
-
 (** Bundled version *)
 Structure cmra `{SI: indexT} := Cmra' {
   cmra_car :> Type;

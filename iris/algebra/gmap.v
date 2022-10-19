@@ -524,9 +524,7 @@ Lemma alloc_unit_singleton_updateP (P : A → Prop) (Q : gmap K A → Prop) u i 
 Proof.
   intros ?? Hx HQ. apply cmra_total_updateP=> n gf Hg.
   destruct (Hx n (gf !! i)) as (y&?&Hy).
-  { move:(Hg i).
-    (* FIXME: the typeclass instance should be inferred here *)
-    rewrite !(@left_id _ equiv).
+  { move:(Hg i). rewrite !left_id.
     case: (gf !! i)=>[x|]; rewrite /= ?left_id //.
     intros; by apply cmra_valid_validN. }
   exists {[ i := y ]}; split; first by auto.

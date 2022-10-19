@@ -65,6 +65,7 @@ Section proofs.
   Lemma na_own_union p E1 E2 :
     E1 ## E2 → na_own p (E1 ∪ E2) ⊣⊢ na_own p E1 ∗ na_own p E2.
   Proof.
+    (* FIXME: left_id: this instance should be inferred automatically *)
     intros ?. by rewrite /na_own -own_op -pair_op (left_id (GSet ∅ : gset_disjUR positive)) coPset_disj_union.
   Qed.
 

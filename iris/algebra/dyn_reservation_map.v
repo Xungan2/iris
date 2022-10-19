@@ -305,6 +305,7 @@ Section cmra.
   Proof.
     intros ??. apply cmra_total_update=> n [mf [Ef|]] //.
     rewrite dyn_reservation_map_validN_eq /= {1}/op /cmra_op /=. case_decide; last done.
+    (* FIXME: left_id: the type class inference should work here *)
     rewrite left_id_L {1}(left_id (ε: coPset_disjUR)). intros [Hmf [Hinf Hdisj]]; split; last split.
     - destruct (Hdisj k) as [Hmfi|]; last set_solver.
       intros j. rewrite lookup_op.

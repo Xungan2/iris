@@ -72,7 +72,7 @@ Proof.
         destruct (H2 b) as (c&?&?); eauto. by exists c; split; last etrans.
       * intros a ?. destruct (H2' a) as (b&?&?); auto.
         destruct (H1' b) as (c&?&?); eauto. by exists c; split; last etrans.
-  - intros α β x y [??]; split; naive_solver eauto using dist_le.
+  - intros n m x y [??]; split; naive_solver eauto using dist_le.
 Qed.
 Canonical Structure agreeO := Ofe (agree A) agree_ofe_mixin.
 

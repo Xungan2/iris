@@ -260,7 +260,7 @@ Section cmra.
     intros ??. apply cmra_total_update=> n [mf [Ef|]] //.
     rewrite reservation_map_validN_eq /= {1}/op /cmra_op /=.
     case_decide; last done.
-    (* FIXME: should find the instance here *)
+    (* FIXME: left_id: should find the instance here *)
     rewrite left_id_L {1}(left_id (ε: coPset_disjUR)). intros [Hmf Hdisj]; split.
     - destruct (Hdisj k) as [Hmfi|]; last set_solver.
       intros j. rewrite lookup_op.
