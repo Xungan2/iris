@@ -7,7 +7,7 @@ Set Default Proof Using "Type*".
 
 (** This file contains an alternative version of basic updates, that is
 expression in terms of just the plain modality [■]. *)
-Definition bupd_alt `{SI: indexT} {PROP: bi} `{!BiPlainly PROP} (P : PROP) : PROP :=
+Definition bupd_alt `{SI: indexT} {PROP : bi} `{!BiPlainly PROP} (P : PROP) : PROP :=
   ∀ R, (P -∗ ■ R) -∗ ■ R.
 
 (** This definition is stated for any BI with a plain modality. The above
@@ -28,7 +28,7 @@ The first two points are shown for any BI with a plain modality. *)
 Local Coercion uPred_holds : uPred >-> Funclass.
 
 Section bupd_alt.
-  Context `{SI: indexT} {PROP: bi} `{!BiPlainly PROP}.
+  Context `{SI: indexT} {PROP : bi} `{!BiPlainly PROP}.
   Implicit Types P Q R : PROP.
   Notation bupd_alt := (@bupd_alt SI PROP _).
 

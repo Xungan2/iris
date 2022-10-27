@@ -55,7 +55,6 @@ Global Hint Mode BiPersistentlyImplPlainly - ! - : typeclass_instances.
 
 
 
-
 Class BiPlainlyExist `{SI: indexT} {PROP: bi} `{!BiPlainly PROP} :=
   plainly_exist_1 A (Ψ : A → PROP) :
     ■ (∃ a, Ψ a) ⊢ ∃ a, ■ (Ψ a).
@@ -101,13 +100,13 @@ Section plainly_laws.
 End plainly_laws.
 
 (* Derived properties and connectives *)
-Class Plain `{SI: indexT} {PROP: bi} `{!BiPlainly PROP} (P : PROP) := plain : P ⊢ ■ P.
+Class Plain `{SI: indexT} {PROP : bi} `{!BiPlainly PROP} (P : PROP) := plain : P ⊢ ■ P.
 Global Arguments Plain {_ _ _} _%I : simpl never.
 Global Arguments plain {_ _ _} _%I {_}.
 Global Hint Mode Plain - + - ! : typeclass_instances.
 Global Instance: Params (@Plain) 2 := {}.
 
-Definition plainly_if `{SI: indexT} {PROP: bi} `{!BiPlainly PROP} (p : bool) (P : PROP) : PROP :=
+Definition plainly_if `{SI: indexT} {PROP : bi} `{!BiPlainly PROP} (p : bool) (P : PROP) : PROP :=
   (if p then ■ P else P)%I.
 Global Arguments plainly_if {_ _ _} !_ _%I /.
 Global Instance: Params (@plainly_if) 3 := {}.
@@ -117,7 +116,7 @@ Notation "■? p P" := (plainly_if p P) : bi_scope.
 
 (* Derived laws *)
 Section plainly_derived.
-Context `{SI: indexT} {PROP: bi} `{!BiPlainly PROP}.
+Context `{SI: indexT} {PROP : bi} `{!BiPlainly PROP}.
 Implicit Types P : PROP.
 
 Local Hint Resolve pure_intro forall_intro : core.
@@ -391,7 +390,7 @@ Proof.
   - apply persistently_mono, wand_intro_l. by rewrite sep_and impl_elim_r.
 Qed.
 
-Global Instance limit_preserving_Plain {A:ofe} `{!Cofe A} (Φ : A → PROP) :
+Global Instance limit_preserving_Plain {A : ofe} `{!Cofe A} (Φ : A → PROP) :
   NonExpansive Φ → LimitPreserving (λ x, Plain (Φ x)).
 Proof. intros. apply limit_preserving_entails; solve_proper. Qed.
 

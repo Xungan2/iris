@@ -13,7 +13,7 @@ Definition discrete_fun_singleton `{SI: indexT} {A: Type} `{!EqDecision A} {B : 
 Global Instance: Params (@discrete_fun_singleton) 6 := {}.
 
 Section ofe.
-  Context `{SI: indexT} {A: Type} `{Heqdec: !EqDecision A} {B : A → ofe}.
+  Context `{SI: indexT} {A : Type} `{Heqdec : !EqDecision A} {B : A → ofe}.
   Implicit Types x : A.
   Implicit Types f g : discrete_fun B.
 
@@ -52,7 +52,7 @@ Section ofe.
 End ofe.
 
 Section cmra.
-  Context `{SI: indexT} {A: Type} `{Heqdec: !EqDecision A} {B : A → ucmra}.
+  Context `{SI: indexT} {A : Type} `{Heqdec : !EqDecision A} {B : A → ucmra}.
   Implicit Types x : A.
   Implicit Types f g : discrete_fun B.
 

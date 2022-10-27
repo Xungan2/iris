@@ -24,9 +24,9 @@ Class Monoid `{SI: indexT} {M : ofe} (o : M → M → M) := {
   monoid_comm : Comm (≡) o;
   monoid_left_id : LeftId (≡) monoid_unit o;
 }.
-Lemma monoid_proper `{SI: indexT} `{Monoid M o} : Proper ((≡) ==> (≡) ==> (≡)) o.
+Lemma monoid_proper `{SI: indexT} {M : ofe} {o : M → M → M} `{!Monoid o} : Proper ((≡) ==> (≡) ==> (≡)) o.
 Proof. apply ne_proper_2, monoid_ne. Qed.
-Lemma monoid_right_id `{SI: indexT} `{Monoid M o} : RightId (≡) monoid_unit o.
+Lemma monoid_right_id `{SI: indexT} {M : ofe} {o : M → M → M} `{!Monoid o} : RightId (≡) monoid_unit o.
 Proof. intros x. etrans; [apply monoid_comm|apply monoid_left_id]. Qed.
 
 (** The [Homomorphism] classes give rise to generic lemmas about big operators

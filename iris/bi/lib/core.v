@@ -15,7 +15,7 @@ Global Instance: Params (@coreP) 2 := {}.
 Typeclasses Opaque coreP.
 
 Section core.
-  Context `{SI: indexT} {PROP: bi} `{!BiPlainly PROP}.
+  Context `{SI: indexT} {PROP : bi} `{!BiPlainly PROP}.
   Implicit Types P Q : PROP.
 
   Lemma coreP_intro P : P -∗ coreP P.

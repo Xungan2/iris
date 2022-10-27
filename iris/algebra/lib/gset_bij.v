@@ -110,6 +110,7 @@ Definition gset_bij_auth {A B} `{!EqDecision A, !EqDecision B} `{!Countable A, !
 Definition gset_bij_elem {A B} `{!EqDecision A, !EqDecision B} `{!Countable A, !Countable B} `{SI: indexT}
   (a : A) (b : B) : gset_bij A B := ◯V {[ (a, b) ]}.
 
+
 Section gset_bij.
   Context A B `{!EqDecision A, !EqDecision B} `{!Countable A, !Countable B} `{SI: indexT}.
   Implicit Types (a:A) (b:B).

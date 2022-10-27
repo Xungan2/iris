@@ -17,7 +17,7 @@ Notation "(⋅)" := op (only parsing) : stdpp_scope.
    hold:
      x ≼ y ↔ x.1 ≼ y.1 ∧ x.2 ≼ y.2
 *)
-Definition included `{Equiv A, Op A} (x y : A) := ∃ z, y ≡ x ⋅ z.
+Definition included {A} `{!Equiv A, !Op A} (x y : A) := ∃ z, y ≡ x ⋅ z.
 Infix "≼" := included (at level 70) : stdpp_scope.
 Notation "(≼)" := included (only parsing) : stdpp_scope.
 Global Hint Extern 0 (_ ≼ _) => reflexivity : core.
@@ -34,7 +34,7 @@ Global Hint Mode Valid ! : typeclass_instances.
 Global Instance: Params (@valid) 2 := {}.
 Notation "✓ x" := (valid x) (at level 20) : stdpp_scope.
 
-Definition includedN `{SI: indexT} `{!Dist A, Op A} (n : index) (x y : A) := ∃ z, y ≡{n}≡ x ⋅ z.
+Definition includedN `{SI: indexT} `{!Dist A, !Op A} (n : index) (x y : A) := ∃ z, y ≡{n}≡ x ⋅ z.
 Notation "x ≼{ n } y" := (includedN n x y)
   (at level 70, n at next level, format "x  ≼{ n }  y") : stdpp_scope.
 Global Instance: Params (@includedN) 5 := {}.
@@ -42,7 +42,7 @@ Global Hint Extern 0 (_ ≼{_} _) => reflexivity : core.
 
 Section mixin.
   Local Set Primitive Projections.
-  Record CmraMixin `{SI: indexT} A `{Dist A, Equiv A, PCore A, Op A, Valid A, !ValidN A} := {
+  Record CmraMixin `{SI: indexT} A `{!Dist A, !Equiv A, !PCore A, !Op A, !Valid A, !ValidN A} := {
     (* setoids *)
     mixin_cmra_op_ne (x : A) : NonExpansive (op x);
     mixin_cmra_pcore_ne n (x y : A) cx :
@@ -176,7 +176,7 @@ Global Hint Mode CmraTotal - ! : typeclass_instances.
 (** The function [core] returns a dummy when used on CMRAs without total
 core. We only ever use this for [CmraTotal] CMRAs, but it is more convenient
 to not require that proof to be able to call this function. *)
-Definition core `{PCore A} (x : A) : A := default x (pcore x).
+Definition core {A} `{!PCore A} (x : A) : A := default x (pcore x).
 Global Instance: Params (@core) 2 := {}.
 
 (** * CMRAs with a unit element *)
@@ -184,7 +184,7 @@ Class Unit (A : Type) := ε : A.
 Global Hint Mode Unit ! : typeclass_instances.
 Global Arguments ε {_ _}.
 
-Record UcmraMixin `{SI: indexT} A `{!Dist A, Equiv A, PCore A, Op A, Valid A, Unit A} := {
+Record UcmraMixin `{SI: indexT} A `{!Dist A, !Equiv A, !PCore A, !Op A, !Valid A, !Unit A} := {
   mixin_ucmra_unit_valid : ✓ (ε : A);
   mixin_ucmra_unit_left_id : LeftId (≡@{A}) ε (⋅);
   mixin_ucmra_pcore_unit : pcore ε ≡@{option A} Some ε
@@ -718,7 +718,7 @@ End ucmra_leibniz.
 
 (** * Constructing a CMRA with total core *)
 Section cmra_total.
-  Context `{SI: indexT} A `{!Dist A, Equiv A, PCore A, Op A, Valid A, !ValidN A}.
+  Context `{SI: indexT} A `{!Dist A, !Equiv A, !PCore A, !Op A, !Valid A, !ValidN A}.
   Context (total : ∀ x : A, is_Some (pcore x)).
   Context (op_ne : ∀ x : A, NonExpansive (op x)).
   Context (core_ne : NonExpansive (@core A _)).
@@ -1018,7 +1018,7 @@ Record RAMixin A `{Equiv A, PCore A, Op A, Valid A} := {
 
 Section discrete.
   Local Set Default Proof Using "Type*".
-  Context `{SI: indexT} `{Equiv A, PCore A, Op A, Valid A} (Heq : @Equivalence A (≡)).
+  Context `{SI: indexT} `{!Equiv A, !PCore A, !Op A, !Valid A} (Heq : @Equivalence A (≡)).
   Context (ra_mix : RAMixin A).
   Existing Instances discrete_dist.
 
@@ -1615,7 +1615,7 @@ Proof. apply optionURF_contractive. Qed.
 
 (* Dependently-typed functions over a discrete domain *)
 Section discrete_fun_cmra.
-  Context `{SI: indexT} `{A: Type} {B : A → ucmra}.
+  Context `{SI: indexT} {A : Type} {B : A → ucmra}.
   Implicit Types f g : discrete_fun B.
 
   Local Instance discrete_fun_op_instance : Op (discrete_fun B) := λ f g x,

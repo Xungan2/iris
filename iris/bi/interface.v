@@ -4,7 +4,7 @@ From iris.prelude Require Import options.
 Set Primitive Projections.
 
 Section bi_mixin.
-  Context `{SI: indexT} {PROP : Type} `{!Dist PROP, Equiv PROP}.
+  Context `{SI: indexT} {PROP : Type} `{!Dist PROP, !Equiv PROP}.
   Context (bi_entails : PROP → PROP → Prop).
   Context (bi_emp : PROP).
   Context (bi_pure : Prop → PROP).

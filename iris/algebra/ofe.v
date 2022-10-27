@@ -191,7 +191,7 @@ Section bcompl.
   Qed.
 End bcompl.
 
-Lemma compl_chain_map `{SI: indexT} `{!Cofe A, !Cofe B} (f : A → B) c `(NonExpansive f) :
+Lemma compl_chain_map `{SI: indexT} `{!Cofe A, !Cofe B} (f : A → B) c `(!NonExpansive f) :
   compl (chain_map f c) ≡ f (compl c).
 Proof. apply equiv_dist=>n. by rewrite !conv_compl. Qed.
 
@@ -467,8 +467,7 @@ End bounded_limit_preserving.
 
 (** Fixpoint *)
 Section fixpoint.
-
-  Context {SI: indexT} `{!Cofe A} (f: A → A) `{C: Contractive f} `{In: Inhabited A}.
+  Context {SI: indexT} `{!Cofe A, !Inhabited A} (f: A → A) `{C: Contractive f}.
 
   Record is_bounded_fixpoint_chain n (ch : ∀ m, m ≺ n → A) := mk_is_bounded_fixpoint_chain
     {
@@ -612,7 +611,7 @@ Section fixpoint.
   Proof.
     intros Pr [x Hx] Hincr Hlim Hblim.
     eapply Pr.
-    { eapply fixpoint_unique, (@fixpoint_unfold SI A _ f _ {| inhabitant := x |}). }
+    { eapply fixpoint_unique, (@fixpoint_unfold SI A _ {| inhabitant := x |} f _). }
     rewrite fixpoint_eq /fixpoint_def.
     eapply Hlim. intros m; simpl.
     apply Hincr.
@@ -624,16 +623,16 @@ Section fixpoint.
       intros. rewrite index_cumulative_rec_dep_step; cbn. apply Hincr, H1.
   Qed.
 End fixpoint.
-Global Arguments fixpoint {_ A _} f {_ _}.
+Global Arguments fixpoint {_ A _ _} f {_}.
 
 
 (** Fixpoint of f when f^k is contractive. **)
-Definition fixpointK `{SI: indexT} {A: ofe} `{!Cofe A, Inhabited A} k (f : A → A)
+Definition fixpointK `{SI: indexT} {A : ofe} `{!Cofe A, !Inhabited A} k (f : A → A)
   `{!Contractive (Nat.iter k f)} := fixpoint (Nat.iter k f).
 
 Section fixpointK.
   Local Set Default Proof Using "Type*".
-  Context `{SI: indexT} {A: ofe} `{!Cofe A, Inhabited A} (f : A → A) (k : nat).
+  Context `{SI: indexT} {A : ofe} `{!Cofe A, !Inhabited A} (f : A → A) (k : nat).
   Context {f_contractive : Contractive (Nat.iter k f)} {f_ne : NonExpansive f}.
   (* Note than f_ne is crucial here:  there are functions f such that f^2 is contractive,
      but f is not non-expansive.
@@ -702,7 +701,7 @@ End fixpointK.
 
 (** Mutual fixpoints *)
 Section fixpointAB.
-  Context `{SI: indexT} {A B: ofe} `{!Cofe A, !Cofe B, !Inhabited A, !Inhabited B}.
+  Context `{SI: indexT} {A B : ofe} `{!Cofe A, !Cofe B, !Inhabited A, !Inhabited B}.
   Context (fA : A → B → A).
   Context (fB : A → B → B).
   Context {fA_contractive : ∀ n, Proper (dist_later n ==> dist n ==> dist n) fA}.
@@ -1252,7 +1251,7 @@ Qed.
 
 (** * Discrete OFEs *)
 Section discrete_ofe.
-  Context `{SI: indexT} {A: Type} `{Equiv A} (Heq : @Equivalence A (≡)).
+  Context `{SI: indexT} {A : Type} `{!Equiv A} (Heq : @Equivalence A (≡)).
 
   Local Instance discrete_dist : Dist A := λ n x y, x ≡ y.
   Definition discrete_ofe_mixin : OfeMixin A.

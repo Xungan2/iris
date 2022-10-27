@@ -94,7 +94,7 @@ Next Obligation. intros α c a β γ Hle Hβ Hγ. cbn. by destruct (bchain_cauch
 Program Definition csum_bchain_r {α} (c : bchain csumO α) (b : B) : bchain B α :=
   {| bchain_car β Hβ := match c β Hβ return _ with Cinr b' => b' | _ => b end |}.
 Next Obligation. intros α c b β γ Hle Hβ Hγ. cbn. by destruct (bchain_cauchy _ c β γ Hle Hβ Hγ). Qed.
-Definition csum_lbcompl {HA: Cofe A} {HB: Cofe B} (α : index):= λ (Hl : index_is_proper_limit α) (c : bchain csumO α),
+Definition csum_lbcompl `{HA: !Cofe A} `{HB: !Cofe B} (α : index):= λ (Hl : index_is_proper_limit α) (c : bchain csumO α),
   match c zero (proper_limit_not_zero Hl) with
   | Cinl a => Cinl (lbcompl Hl (csum_bchain_l c a))
   | Cinr b => Cinr (lbcompl Hl (csum_bchain_r c b))
