@@ -73,3 +73,19 @@ environment:
 PROP : bi
 BiPlainly0 : BiPlainly PROP
 P : PROP
+The command has indeed failed with message:
+Unable to satisfy the following constraints:
+In environment:
+PROP : bi
+P : PROP
+
+?p : "Persistent (|==> P)"
+
+The command has indeed failed with message:
+Unable to satisfy the following constraints:
+In environment:
+PROP : bi
+P : PROP
+
+?p : "Persistent (■ P)"
+
