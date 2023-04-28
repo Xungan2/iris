@@ -42,7 +42,7 @@ Proof.
   - iExists x. iLeft. iAssumption.
   - iExists x. iRight. Show. iSplitR; [|iSplitR]; iAssumption.
 Qed.
-Lemma example_4 `{!BiPersistentlyEmp PROP} {A : Type} (P Q : PROP) :
+Lemma example_4 `{!BiPersistentlyTrue PROP} {A : Type} (P Q : PROP) :
   □ P ∧ □ Q -∗ □ (P ∗ Q).
 Proof. iIntros "[#HP #HQ]". Show. iModIntro. iSplitL; iAssumption. Qed.
 

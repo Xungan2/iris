@@ -560,9 +560,9 @@ Section instances.
   Global Instance monPred_bi_affine : BiAffine PROP → BiAffine monPredI.
   Proof. split => ?. unseal. by apply affine. Qed.
 
-  Global Instance monPred_bi_persistently_emp :
-    BiPersistentlyEmp PROP → BiPersistentlyEmp monPredI.
-  Proof. intros ?. split=> /= i. unseal. by apply persistently_emp_2. Qed.
+  Global Instance monPred_bi_persistently_true :
+    BiPersistentlyTrue PROP → BiPersistentlyTrue monPredI.
+  Proof. intros ?. split=> /= i. unseal. by apply persistently_True_2. Qed.
 
   Global Instance monPred_bi_persistently_forall :
     BiPersistentlyForall PROP → BiPersistentlyForall monPredI.
@@ -757,7 +757,7 @@ Section bi_facts.
   Proof. move => [] /(_ i). unfold Affine. by unseal. Qed.
 
   (** Note that [monPred_in] is *not* [Plain], because it depends on the index. *)
-  Global Instance monPred_in_persistent `{!BiPersistentlyEmp PROP} i :
+  Global Instance monPred_in_persistent `{!BiPersistentlyTrue PROP} i :
     Persistent (@monPred_in I PROP i).
   Proof. apply monPred_persistent=> j. rewrite monPred_at_in. apply _. Qed.
   Global Instance monPred_in_absorbing i : Absorbing (@monPred_in I PROP i).

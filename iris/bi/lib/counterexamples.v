@@ -51,7 +51,7 @@ End löb_em. End löb_em.
 (** This proves that we need the ▷ in a "Saved Proposition" construction with
 name-dependent allocation. *)
 Module savedprop. Section savedprop.
-  Context `{!BiAffine PROP, !BiPersistentlyEmp PROP}.
+  Context `{!BiAffine PROP, !BiPersistentlyTrue PROP}.
   Implicit Types P : PROP.
 
   Context (bupd : PROP → PROP).
@@ -112,7 +112,7 @@ End savedprop. End savedprop.
 
 (** This proves that we need the ▷ when opening invariants. *)
 Module inv. Section inv.
-  Context {PROP : bi} `{!BiAffine PROP, !BiPersistentlyEmp PROP}.
+  Context {PROP : bi} `{!BiAffine PROP, !BiPersistentlyTrue PROP}.
   Implicit Types P : PROP.
 
   (** Assumptions *)

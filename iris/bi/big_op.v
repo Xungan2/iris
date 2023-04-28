@@ -135,13 +135,13 @@ Section sep_list.
     Proper (Forall2 (⊢) ==> (⊢)) (big_opL (@bi_sep PROP) (λ _ P, P)).
   Proof. by induction 1 as [|P Q Ps Qs HPQ ? IH]; rewrite /= ?HPQ ?IH. Qed.
 
-  Global Instance big_sepL_nil_persistent `{!BiPersistentlyEmp PROP} Φ :
+  Global Instance big_sepL_nil_persistent `{!BiPersistentlyTrue PROP} Φ :
     Persistent ([∗ list] k↦x ∈ [], Φ k x).
   Proof. simpl; apply _. Qed.
-  Global Instance big_sepL_persistent `{!BiPersistentlyEmp PROP} Φ l :
+  Global Instance big_sepL_persistent `{!BiPersistentlyTrue PROP} Φ l :
     (∀ k x, Persistent (Φ k x)) → Persistent ([∗ list] k↦x ∈ l, Φ k x).
   Proof. revert Φ. induction l as [|x l IH]=> Φ ? /=; apply _. Qed.
-  Global Instance big_sepL_persistent_id `{!BiPersistentlyEmp PROP} Ps :
+  Global Instance big_sepL_persistent_id `{!BiPersistentlyTrue PROP} Ps :
     TCForall Persistent Ps → Persistent ([∗] Ps).
   Proof. induction 1; simpl; apply _. Qed.
 
@@ -266,7 +266,7 @@ Section sep_list.
     rewrite big_sepL_affinely_pure_2. by setoid_rewrite affinely_elim.
   Qed.
 
-  Lemma big_sepL_persistently `{!BiAffine PROP, !BiPersistentlyEmp PROP} Φ l :
+  Lemma big_sepL_persistently `{!BiAffine PROP, !BiPersistentlyTrue PROP} Φ l :
     <pers> ([∗ list] k↦x ∈ l, Φ k x) ⊣⊢ [∗ list] k↦x ∈ l, <pers> (Φ k x).
   Proof. apply (big_opL_commute _). Qed.
 
@@ -600,10 +600,10 @@ Section sep_list2.
            (big_sepL2 (PROP:=PROP) (A:=A) (B:=B)).
   Proof. intros f g Hf l1 ? <- l2 ? <-. apply big_sepL2_proper; intros; apply Hf. Qed.
 
-  Global Instance big_sepL2_nil_persistent `{!BiPersistentlyEmp PROP} Φ :
+  Global Instance big_sepL2_nil_persistent `{!BiPersistentlyTrue PROP} Φ :
     Persistent ([∗ list] k↦y1;y2 ∈ []; [], Φ k y1 y2).
   Proof. simpl; apply _. Qed.
-  Global Instance big_sepL2_persistent `{!BiPersistentlyEmp PROP} Φ l1 l2 :
+  Global Instance big_sepL2_persistent `{!BiPersistentlyTrue PROP} Φ l1 l2 :
     (∀ k x1 x2, Persistent (Φ k x1 x2)) →
     Persistent ([∗ list] k↦y1;y2 ∈ l1;l2, Φ k y1 y2).
   Proof. rewrite big_sepL2_alt. apply _. Qed.
@@ -752,7 +752,7 @@ Section sep_list2.
     rewrite big_sepL2_affinely_pure_2 //. by setoid_rewrite affinely_elim.
   Qed.
 
-  Lemma big_sepL2_persistently `{!BiAffine PROP, !BiPersistentlyEmp PROP} Φ l1 l2 :
+  Lemma big_sepL2_persistently `{!BiAffine PROP, !BiPersistentlyTrue PROP} Φ l1 l2 :
     <pers> ([∗ list] k↦y1;y2 ∈ l1;l2, Φ k y1 y2)
     ⊣⊢ [∗ list] k↦y1;y2 ∈ l1;l2, <pers> (Φ k y1 y2).
   Proof.
@@ -1030,10 +1030,10 @@ Section and_list.
     (∀ k x, Absorbing (Φ k x)) → Absorbing ([∧ list] k↦x ∈ l, Φ k x).
   Proof. revert Φ. induction l as [|x l IH]=> Φ ? /=; apply _. Qed.
 
-  Global Instance big_andL_nil_persistent `{!BiPersistentlyEmp PROP} Φ :
+  Global Instance big_andL_nil_persistent `{!BiPersistentlyTrue PROP} Φ :
     Persistent ([∧ list] k↦x ∈ [], Φ k x).
   Proof. simpl; apply _. Qed.
-  Global Instance big_andL_persistent `{!BiPersistentlyEmp PROP} Φ l :
+  Global Instance big_andL_persistent `{!BiPersistentlyTrue PROP} Φ l :
     (∀ k x, Persistent (Φ k x)) → Persistent ([∧ list] k↦x ∈ l, Φ k x).
   Proof. revert Φ. induction l as [|x l IH]=> Φ ? /=; apply _. Qed.
 
@@ -1071,7 +1071,7 @@ Section and_list.
     ⊣⊢ ([∧ list] k↦x ∈ l, Φ k x) ∧ ([∧ list] k↦x ∈ l, Ψ k x).
   Proof. by rewrite big_opL_op. Qed.
 
-  Lemma big_andL_persistently `{!BiPersistentlyEmp PROP} Φ l :
+  Lemma big_andL_persistently `{!BiPersistentlyTrue PROP} Φ l :
     <pers> ([∧ list] k↦x ∈ l, Φ k x) ⊣⊢ [∧ list] k↦x ∈ l, <pers> (Φ k x).
   Proof. apply (big_opL_commute _). Qed.
 
@@ -1298,10 +1298,10 @@ Section sep_map.
            (big_opM (@bi_sep PROP) (K:=K) (A:=A)).
   Proof. intros f g Hf m ? <-. apply big_sepM_mono; intros; apply Hf. Qed.
 
-  Global Instance big_sepM_empty_persistent `{!BiPersistentlyEmp PROP} Φ :
+  Global Instance big_sepM_empty_persistent `{!BiPersistentlyTrue PROP} Φ :
     Persistent ([∗ map] k↦x ∈ ∅, Φ k x).
   Proof. rewrite big_opM_empty. apply _. Qed.
-  Global Instance big_sepM_persistent `{!BiPersistentlyEmp PROP} Φ m :
+  Global Instance big_sepM_persistent `{!BiPersistentlyTrue PROP} Φ m :
     (∀ k x, Persistent (Φ k x)) → Persistent ([∗ map] k↦x ∈ m, Φ k x).
   Proof.
     induction m using map_ind;
@@ -1510,7 +1510,7 @@ Section sep_map.
     rewrite big_sepM_affinely_pure_2. by setoid_rewrite affinely_elim.
   Qed.
 
-  Lemma big_sepM_persistently `{!BiAffine PROP, !BiPersistentlyEmp PROP} Φ m :
+  Lemma big_sepM_persistently `{!BiAffine PROP, !BiPersistentlyTrue PROP} Φ m :
     (<pers> ([∗ map] k↦x ∈ m, Φ k x)) ⊣⊢ ([∗ map] k↦x ∈ m, <pers> (Φ k x)).
   Proof. apply (big_opM_commute _). Qed.
 
@@ -1725,10 +1725,10 @@ Section and_map.
            (big_opM (@bi_and PROP) (K:=K) (A:=A)).
   Proof. intros f g Hf m ? <-. apply big_andM_mono; intros; apply Hf. Qed.
 
-  Global Instance big_andM_empty_persistent `{!BiPersistentlyEmp PROP} Φ :
+  Global Instance big_andM_empty_persistent `{!BiPersistentlyTrue PROP} Φ :
     Persistent ([∧ map] k↦x ∈ ∅, Φ k x).
   Proof. rewrite big_opM_empty. apply _. Qed.
-  Global Instance big_andM_persistent `{!BiPersistentlyEmp PROP} Φ m :
+  Global Instance big_andM_persistent `{!BiPersistentlyTrue PROP} Φ m :
     (∀ k x, Persistent (Φ k x)) → Persistent ([∧ map] k↦x ∈ m, Φ k x).
   Proof.
     induction m using map_ind;
@@ -1833,7 +1833,7 @@ Section and_map.
     ⊣⊢ ([∧ map] k↦x ∈ m, Φ k x) ∧ ([∧ map] k↦x ∈ m, Ψ k x).
   Proof. apply big_opM_op. Qed.
 
-  Lemma big_andM_persistently `{!BiPersistentlyEmp PROP} Φ m :
+  Lemma big_andM_persistently `{!BiPersistentlyTrue PROP} Φ m :
     <pers> ([∧ map] k↦x ∈ m, Φ k x) ⊣⊢ ([∧ map] k↦x ∈ m, <pers> (Φ k x)).
   Proof. apply (big_opM_commute _). Qed.
 
@@ -2004,10 +2004,10 @@ Section map2.
       ==> (=) ==> (=) ==> (⊣⊢)) (big_sepM2 (PROP:=PROP) (K:=K) (A:=A) (B:=B)).
   Proof. intros f g Hf m1 ? <- m2 ? <-. apply big_sepM2_proper; intros; apply Hf. Qed.
 
-  Global Instance big_sepM2_empty_persistent `{!BiPersistentlyEmp PROP} Φ :
+  Global Instance big_sepM2_empty_persistent `{!BiPersistentlyTrue PROP} Φ :
     Persistent ([∗ map] k↦y1;y2 ∈ ∅; ∅, Φ k y1 y2).
   Proof. rewrite big_sepM2_empty. apply _. Qed.
-  Global Instance big_sepM2_persistent `{!BiPersistentlyEmp PROP} Φ m1 m2 :
+  Global Instance big_sepM2_persistent `{!BiPersistentlyTrue PROP} Φ m1 m2 :
     (∀ k x1 x2, Persistent (Φ k x1 x2)) →
     Persistent ([∗ map] k↦y1;y2 ∈ m1;m2, Φ k y1 y2).
   Proof. rewrite big_sepM2_alt. apply _. Qed.
@@ -2305,7 +2305,7 @@ Section map2.
     rewrite big_sepM2_affinely_pure_2 //. by setoid_rewrite affinely_elim.
   Qed.
 
-  Lemma big_sepM2_persistently `{!BiAffine PROP, !BiPersistentlyEmp PROP} Φ m1 m2 :
+  Lemma big_sepM2_persistently `{!BiAffine PROP, !BiPersistentlyTrue PROP} Φ m1 m2 :
     <pers> ([∗ map] k↦y1;y2 ∈ m1;m2, Φ k y1 y2)
     ⊣⊢ [∗ map] k↦y1;y2 ∈ m1;m2, <pers> (Φ k y1 y2).
   Proof.
@@ -2527,10 +2527,10 @@ Section gset.
     Proper (pointwise_relation _ (⊢) ==> (=) ==> (⊢)) (big_opS (@bi_sep PROP) (A:=A)).
   Proof. intros f g Hf m ? <-. by apply big_sepS_mono. Qed.
 
-  Global Instance big_sepS_empty_persistent `{!BiPersistentlyEmp PROP} Φ :
+  Global Instance big_sepS_empty_persistent `{!BiPersistentlyTrue PROP} Φ :
     Persistent ([∗ set] x ∈ ∅, Φ x).
   Proof. rewrite big_opS_empty. apply _. Qed.
-  Global Instance big_sepS_persistent `{!BiPersistentlyEmp PROP} Φ X :
+  Global Instance big_sepS_persistent `{!BiPersistentlyTrue PROP} Φ X :
     (∀ x, Persistent (Φ x)) → Persistent ([∗ set] x ∈ X, Φ x).
   Proof.
     induction X using set_ind_L;
@@ -2737,7 +2737,7 @@ Section gset.
     rewrite big_sepS_affinely_pure_2. by setoid_rewrite affinely_elim.
   Qed.
 
-  Lemma big_sepS_persistently `{!BiAffine PROP, !BiPersistentlyEmp PROP} Φ X :
+  Lemma big_sepS_persistently `{!BiAffine PROP, !BiPersistentlyTrue PROP} Φ X :
     <pers> ([∗ set] y ∈ X, Φ y) ⊣⊢ [∗ set] y ∈ X, <pers> (Φ y).
   Proof. apply (big_opS_commute _). Qed.
 
@@ -2866,10 +2866,10 @@ Section gmultiset.
      Proper (pointwise_relation _ (⊢) ==> (=) ==> (⊢)) (big_opMS (@bi_sep PROP) (A:=A)).
   Proof. intros f g Hf m ? <-. by apply big_sepMS_mono. Qed.
 
-  Global Instance big_sepMS_empty_persistent `{!BiPersistentlyEmp PROP} Φ :
+  Global Instance big_sepMS_empty_persistent `{!BiPersistentlyTrue PROP} Φ :
     Persistent ([∗ mset] x ∈ ∅, Φ x).
   Proof. rewrite big_opMS_empty. apply _. Qed.
-  Global Instance big_sepMS_persistent `{!BiPersistentlyEmp PROP} Φ X :
+  Global Instance big_sepMS_persistent `{!BiPersistentlyTrue PROP} Φ X :
     (∀ x, Persistent (Φ x)) → Persistent ([∗ mset] x ∈ X, Φ x).
   Proof.
     induction X using gmultiset_ind;
@@ -2997,7 +2997,7 @@ Section gmultiset.
     rewrite big_sepMS_affinely_pure_2. by setoid_rewrite affinely_elim.
   Qed.
 
-  Lemma big_sepMS_persistently `{!BiAffine PROP, !BiPersistentlyEmp PROP} Φ X :
+  Lemma big_sepMS_persistently `{!BiAffine PROP, !BiPersistentlyTrue PROP} Φ X :
     <pers> ([∗ mset] y ∈ X, Φ y) ⊣⊢ [∗ mset] y ∈ X, <pers> (Φ y).
   Proof. apply (big_opMS_commute _). Qed.
 

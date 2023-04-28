@@ -400,7 +400,7 @@ Lemma of_envs_eq Δ :
     [∗] env_spatial Δ)%I.
 Proof. done. Qed.
 
-Lemma of_envs'_alt `{!BiPersistentlyEmp PROP} Γp Γs :
+Lemma of_envs'_alt `{!BiPersistentlyTrue PROP} Γp Γs :
   of_envs' Γp Γs ⊣⊢ ⌜envs_wf' Γp Γs⌝ ∧ □ [∧] Γp ∗ [∗] Γs.
 Proof.
   rewrite /of_envs'. f_equiv.
@@ -410,7 +410,7 @@ Proof.
     by rewrite persistently_True. }
   rewrite IH persistently_and. done.
 Qed.
-Lemma of_envs_alt `{!BiPersistentlyEmp PROP} Δ :
+Lemma of_envs_alt `{!BiPersistentlyTrue PROP} Δ :
   of_envs Δ ⊣⊢ ⌜envs_wf Δ⌝ ∧ □ [∧] env_intuitionistic Δ ∗ [∗] env_spatial Δ.
 Proof. rewrite /of_envs of_envs'_alt //. Qed.
 
@@ -765,7 +765,7 @@ Proof.
   clear. induction Γi as [|Γi IH i Q]; simpl in *; [by rewrite !left_id|].
   rewrite -assoc IH. by rewrite !persistently_and persistently_idemp assoc.
 Qed.
-Lemma env_spatial_is_nil_intuitionistically `{!BiPersistentlyEmp PROP} Δ :
+Lemma env_spatial_is_nil_intuitionistically `{!BiPersistentlyTrue PROP} Δ :
   env_spatial_is_nil Δ = true → of_envs Δ ⊢ □ (of_envs Δ).
 Proof.
   intros. rewrite -(right_id emp bi_sep (of_envs Δ))%I.

@@ -152,7 +152,7 @@ Qed.
 
 (** The proof of the right-to-left direction relies on the BI being affine. It
 is unclear how to generalize the lemma or proof to support non-affine BIs. *)
-Lemma löb_alt_wand `{!BiAffine PROP, !BiPersistentlyEmp PROP} :
+Lemma löb_alt_wand `{!BiAffine PROP, !BiPersistentlyTrue PROP} :
   BiLöb PROP ↔ ∀ P, □ (▷ P -∗ P) ⊢ P.
 Proof.
   split; intros Hlöb; [by apply löb_wand|].

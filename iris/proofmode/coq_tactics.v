@@ -518,9 +518,9 @@ Proof.
 Qed.
 
 (** Our induction support crucially relies on the persistent context,
-and thus does not work for BIs without [BiPersistentlyEmp]. *)
+and thus does not work for BIs without [BiPersistentlyTrue]. *)
 Lemma tac_revert_ih Δ P Q {φ : Prop} (Hφ : φ) :
-  BiPersistentlyEmp PROP →
+  BiPersistentlyTrue PROP →
   IntoIH φ Δ P →
   env_spatial_is_nil Δ = true →
   envs_entails Δ (<pers> P → Q) →
@@ -534,7 +534,7 @@ Proof.
 Qed.
 
 Lemma tac_assert p Δ j P Q :
-  TCIf (BiPersistentlyEmp PROP) (TCEq p true) (TCEq p false) →
+  TCIf (BiPersistentlyTrue PROP) (TCEq p true) (TCEq p false) →
   match envs_app p (Esnoc Enil j (P -∗ P)%I) Δ with
   | None => False
   | Some Δ' => envs_entails Δ' Q
@@ -569,7 +569,7 @@ Proof. intros HP. apply HP. Defined.
 checker, per https://gitlab.mpi-sws.org/iris/iris/issues/274; hence, it must
 be done _outside_ [tac_pose_proof], so the latter can remain opaque. *)
 Lemma tac_pose_proof p Δ j P Q :
-  TCIf (BiPersistentlyEmp PROP) (TCEq p true) (TCEq p false) →
+  TCIf (BiPersistentlyTrue PROP) (TCEq p true) (TCEq p false) →
   (⊢ P) →
   match envs_app p (Esnoc Enil j P) Δ with
   | None => False
@@ -674,7 +674,7 @@ Proof. by rewrite /CombineSepsAs /CombineSepAs /= => ->. Qed.
 
 Class CombineSepsAsGives {PROP : bi} (Ps : list PROP) (Q R : PROP) := {
   combine_seps_as_gives_as : CombineSepsAs Ps Q;
-  combine_seps_as_gives_gives `{!BiPersistentlyEmp PROP} : [∗] Ps ⊢ <pers> R;
+  combine_seps_as_gives_gives `{!BiPersistentlyTrue PROP} : [∗] Ps ⊢ <pers> R;
 }.
 Global Arguments CombineSepsAsGives {_} _%I _%I _%I.
 Global Arguments combine_seps_as_gives_as {_} _%I _%I _%I {_}.
@@ -734,7 +734,7 @@ Proof.
   by rewrite wand_elim_r.
 Qed.
 
-Lemma combine_seps_gives_of_envs `{!BiPersistentlyEmp PROP} Δ1 Δ2 js p Ps P R :
+Lemma combine_seps_gives_of_envs `{!BiPersistentlyTrue PROP} Δ1 Δ2 js p Ps P R :
   envs_lookup_delete_list false js Δ1 = Some (p, Ps, Δ2) →
   CombineSepsAsGives Ps P R →
   of_envs Δ1 ⊢ of_envs Δ1 ∗ □ R.
@@ -749,7 +749,7 @@ Proof.
 Qed.
 
 Lemma tac_combine_gives Δ1 Δ2 Δ3 js p Ps j P Q R :
-  BiPersistentlyEmp PROP →
+  BiPersistentlyTrue PROP →
   envs_lookup_delete_list false js Δ1 = Some (p, Ps, Δ2) →
   CombineSepsAsGives Ps P R →
   envs_app true (Esnoc Enil j R) Δ1 = Some Δ3 →
@@ -762,7 +762,7 @@ Proof.
 Qed.
 
 Lemma tac_combine_as_gives Δ1 Δ2 Δ3 js p Ps j k P R Q :
-  BiPersistentlyEmp PROP →
+  BiPersistentlyTrue PROP →
   envs_lookup_delete_list false js Δ1 = Some (p, Ps, Δ2) →
   CombineSepsAsGives Ps P R →
     (* this □ is okay, since we will call iDestructHyp anyway *)

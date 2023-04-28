@@ -200,7 +200,7 @@ Notation "'AACC' '<<' α , 'ABORT' P '>>' @ Eo , Ei '<<' β , 'COMM' Φ '>>'" :=
 
 (** Lemmas about AU *)
 Section lemmas.
-  Context `{!BiPersistentlyEmp PROP, !BiFUpd PROP} {TA TB : tele}.
+  Context `{!BiPersistentlyTrue PROP, !BiFUpd PROP} {TA TB : tele}.
   Implicit Types (α : TA → PROP) (β Φ : TA → TB → PROP) (P : PROP).
   Local Set Default Proof Using "Type*".
 
@@ -431,7 +431,7 @@ Tactic Notation "iAuIntro" :=
   match goal with
   | |- envs_entails (Envs ?Γp ?Γs _) (atomic_update _ _ _ _ ?Φ) =>
       notypeclasses refine (tac_aupd_intro Γp Γs _ _ _ _ _ Φ _ _ _);
-      [ tc_solve || fail "iAuIntro: no 'BiPersistentlyEmp' instance found"
+      [ tc_solve || fail "iAuIntro: no 'BiPersistentlyTrue' instance found"
       | (* P = ...: make the P pretty *) pm_reflexivity
       | (* the new proof mode goal *) ]
   end.

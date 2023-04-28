@@ -106,7 +106,7 @@
 1 goal
   
   PROP : bi
-  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
+  BiPersistentlyTrue0 : BiPersistentlyTrue PROP
   A : Type
   P, Q : PROP
   ============================

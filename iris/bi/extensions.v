@@ -12,12 +12,12 @@ Class BiPositive (PROP : bi) :=
   bi_positive (P Q : PROP) : <affine> (P ∗ Q) ⊢ <affine> P ∗ Q.
 Global Hint Mode BiPositive ! : typeclass_instances.
 
-(** The class [BiPersistentlyEmp] is basically the "intro" rule for [<pers>]; it
+(** The class [BiPersistentlyTrue] is basically the "intro" rule for [<pers>]; it
 witnesses that the [<pers>] modality is non-degenerate (in particular, it is not
 [const False]). *)
-Class BiPersistentlyEmp (PROP : bi) :=
-  persistently_emp_2 : emp ⊢@{PROP} <pers> emp.
-Global Hint Mode BiPersistentlyEmp ! : typeclass_instances.
+Class BiPersistentlyTrue (PROP : bi) :=
+  persistently_True_2 : True ⊢@{PROP} <pers> True.
+Global Hint Mode BiPersistentlyTrue ! : typeclass_instances.
 
 (** The class [BiPersistentlyForall] states that universal quantification
 commutes with the persistently modality. The reverse direction of the entailment
@@ -26,14 +26,13 @@ Class BiPersistentlyForall (PROP : bi) :=
   persistently_forall_2 : ∀ {A} (Ψ : A → PROP), (∀ a, <pers> (Ψ a)) ⊢ <pers> (∀ a, Ψ a).
 Global Hint Mode BiPersistentlyForall ! : typeclass_instances.
 
-Global Instance bi_persistently_forall_emp PROP :
-  BiPersistentlyForall PROP → BiPersistentlyEmp PROP.
+Global Instance bi_persistently_forall_true PROP :
+  BiPersistentlyForall PROP → BiPersistentlyTrue PROP.
 Proof.
-  rewrite /BiPersistentlyForall /BiPersistentlyEmp=> Hforall.
+  rewrite /BiPersistentlyForall /BiPersistentlyTrue=> Hforall.
   trans (<pers> (∀ _ : False, True) : PROP)%I.
   - rewrite -Hforall. by apply bi.forall_intro.
-  - rewrite -bi.persistently_True_emp_1.
-    by apply bi.persistently_mono, bi.pure_intro.
+  - by apply bi.persistently_mono, bi.pure_intro.
 Qed.
 
 (** The class [BiLöb] is required for the [iLöb] tactic. However, for most BI
@@ -52,11 +51,10 @@ Global Arguments löb_weak {_ _} _ _.
 Class BiLaterContractive (PROP : bi) :=
   later_contractive :> Contractive (bi_later (PROP:=PROP)).
 
-Global Instance bi_löb_emp PROP :
-  BiLöb PROP → BiPersistentlyEmp PROP.
+Global Instance bi_löb_true PROP :
+  BiLöb PROP → BiPersistentlyTrue PROP.
 Proof.
-  rewrite /BiLöb /BiPersistentlyEmp=> Hlöb. rewrite -bi.persistently_True_emp_1.
-  trans (True : PROP)%I; [by apply bi.pure_intro|].
+  rewrite /BiLöb /BiPersistentlyTrue=> Hlöb.
   apply Hlöb. rewrite bi.later_persistently_1.
   by apply bi.persistently_mono, bi.pure_intro.
 Qed.

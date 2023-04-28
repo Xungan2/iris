@@ -66,10 +66,10 @@ Lemma test_unfold_constants : ⊢ bar.
 Proof. iIntros (P) "HP //". Qed.
 
 Check "test_iStopProof".
-Lemma test_iStopProof `{!BiPersistentlyEmp PROP} Q : emp -∗ Q -∗ Q.
+Lemma test_iStopProof `{!BiPersistentlyTrue PROP} Q : emp -∗ Q -∗ Q.
 Proof. iIntros "#H1 H2". Show. iStopProof. Show. by rewrite bi.sep_elim_r. Qed.
 
-Lemma test_iRewrite `{!BiInternalEq PROP, !BiPersistentlyEmp PROP}
+Lemma test_iRewrite `{!BiInternalEq PROP, !BiPersistentlyTrue PROP}
     {A : ofe} (x y : A) P :
   □ (∀ z, P -∗ <affine> (z ≡ y)) -∗ (P -∗ P ∧ (x,x) ≡ (y,x)).
 Proof.
@@ -279,7 +279,7 @@ Qed.
 Lemma test_iIntros_pure_not `{!BiPureForall PROP} : ⊢@{PROP} ⌜ ¬False ⌝.
 Proof. by iIntros (?). Qed.
 
-Lemma test_fast_iIntros `{!BiInternalEq PROP, !BiPersistentlyEmp PROP} P Q :
+Lemma test_fast_iIntros `{!BiInternalEq PROP, !BiPersistentlyTrue PROP} P Q :
   ⊢ ∀ x y z : nat,
     ⌜x = plus 0 x⌝ → ⌜y = 0⌝ → ⌜z = 0⌝ → P → □ Q → foo (x ≡ x).
 Proof.
@@ -359,7 +359,7 @@ Proof. eexists. iIntros "H". Fail done. iAssumption. Qed.
 Lemma test_iDestruct_spatial_and P Q1 Q2 : P ∗ (Q1 ∧ Q2) -∗ P ∗ Q1.
 Proof. iIntros "[H [? _]]". by iFrame. Qed.
 
-Lemma test_iAssert_persistent `{!BiPersistentlyEmp PROP} P Q : P -∗ Q -∗ True.
+Lemma test_iAssert_persistent `{!BiPersistentlyTrue PROP} P Q : P -∗ Q -∗ True.
 Proof.
   iIntros "HP HQ".
   iAssert True%I as "#_". { by iClear "HP HQ". }
@@ -522,7 +522,7 @@ Restart.
 Abort.
 
 Check "test_iAssert_intuitionistic".
-Lemma test_iAssert_intuitionistic `{!BiPersistentlyEmp PROP, !BiBUpd PROP} P :
+Lemma test_iAssert_intuitionistic `{!BiPersistentlyTrue PROP, !BiBUpd PROP} P :
   □ P -∗ □ |==> P.
 Proof.
   iIntros "#HP".
@@ -623,7 +623,7 @@ Proof.
   unshelve iSpecialize ("H" $! ∅ {[ 1%positive ]} ∅); try apply _. done.
 Qed.
 
-Lemma test_iFrame_pure `{!BiPersistentlyEmp PROP, !BiInternalEq PROP}
+Lemma test_iFrame_pure `{!BiPersistentlyTrue PROP, !BiInternalEq PROP}
     {A : ofe} (φ : Prop) (y z : A) :
   φ → <affine> ⌜y ≡ z⌝ -∗ (⌜ φ ⌝ ∧ ⌜ φ ⌝ ∧ y ≡ z : PROP).
 Proof. iIntros (Hv) "#Hxy". iFrame (Hv) "Hxy". Qed.
@@ -761,7 +761,7 @@ Lemma test_iCombine_frame P Q R `{!Persistent R} :
 Proof. iIntros "HP HQ #HR". iCombine "HQ HP HR" as "$". by iFrame. Qed.
 
 Check "test_iCombine_nested_no_gives".
-Lemma test_iCombine_nested_no_gives `{!BiPersistentlyEmp PROP} P Q :
+Lemma test_iCombine_nested_no_gives `{!BiPersistentlyTrue PROP} P Q :
   <absorb><affine> P -∗ <absorb><affine> Q -∗ <absorb><affine> (P ∗ Q).
 Proof.
   iIntros "HP HQ".
@@ -771,7 +771,7 @@ Proof.
   iExact "HPQ".
 Qed.
 
-Lemma test_iCombine_nested_gives1 `{!BiPersistentlyEmp PROP} P Q R :
+Lemma test_iCombine_nested_gives1 `{!BiPersistentlyTrue PROP} P Q R :
   CombineSepGives P Q R →
   <absorb><affine> P -∗ <absorb><affine> Q -∗ <pers> R.
 Proof.
@@ -780,7 +780,7 @@ Proof.
   iExact "HR".
 Qed.
 
-Lemma test_iCombine_nested_gives2 `{!BiPersistentlyEmp PROP} n P Q R :
+Lemma test_iCombine_nested_gives2 `{!BiPersistentlyTrue PROP} n P Q R :
   CombineSepGives P Q R →
   ▷^n ◇ P -∗ ▷^n ◇ Q -∗ ▷^n ◇ (P ∗ Q) ∗ <pers> ▷^n ◇ R.
 Proof.
@@ -839,7 +839,7 @@ Proof.
   by iExists (S n).
 Qed.
 
-Lemma test_iInduction_wf `{!BiPersistentlyEmp PROP} (x : nat) P Q :
+Lemma test_iInduction_wf `{!BiPersistentlyTrue PROP} (x : nat) P Q :
   □ P -∗ Q -∗ ⌜ (x + 0 = x)%nat ⌝.
 Proof.
   iIntros "#HP HQ".
@@ -847,7 +847,7 @@ Proof.
   rewrite (inj_iff S). by iApply ("IH" with "[%]"); first lia.
 Qed.
 
-Lemma test_iInduction_using `{!BiPersistentlyEmp PROP}
+Lemma test_iInduction_using `{!BiPersistentlyTrue PROP}
     (m : gmap nat nat) (Φ : nat → nat → PROP) y :
   ([∗ map] x ↦ i ∈ m, Φ y x) -∗ ([∗ map] x ↦ i ∈ m, emp ∗ Φ y x).
 Proof.
@@ -860,7 +860,7 @@ Qed.
 Inductive tree := leaf | node (l r: tree).
 
 Check "test_iInduction_multiple_IHs".
-Lemma test_iInduction_multiple_IHs `{!BiPersistentlyEmp PROP}
+Lemma test_iInduction_multiple_IHs `{!BiPersistentlyTrue PROP}
   (t : tree) (Φ : tree → PROP) :
   □ Φ leaf -∗ □ (∀ l r, Φ l -∗ Φ r -∗ Φ (node l r)) -∗ Φ t.
 Proof.
@@ -894,7 +894,7 @@ Lemma test_iIntros_let P :
   ∀ Q, let R := emp%I in P -∗ R -∗ Q -∗ P ∗ Q.
 Proof. iIntros (Q R) "$ _ $". Qed.
 
-Lemma test_iNext_iRewrite `{!BiPersistentlyEmp PROP, !BiInternalEq PROP} P Q :
+Lemma test_iNext_iRewrite `{!BiPersistentlyTrue PROP, !BiInternalEq PROP} P Q :
   <affine> ▷ (Q ≡ P) -∗ <affine> ▷ Q -∗ <affine> ▷ P.
 Proof.
   iIntros "#HPQ HQ !>". iNext. by iRewrite "HPQ" in "HQ".
@@ -912,9 +912,9 @@ Lemma test_iIntros_rewrite P (x1 x2 x3 x4 : nat) :
   x1 = x2 → (⌜ x2 = x3 ⌝ ∗ ⌜ x3 ≡ x4 ⌝ ∗ P) -∗ ⌜ x1 = x4 ⌝ ∗ P.
 Proof. iIntros (?) "(-> & -> & $)"; auto. Qed.
 
-(** This could work without [BiPersistentlyEmp], but it is not clear how to
+(** This could work without [BiPersistentlyTrue], but it is not clear how to
 do that. *)
-Lemma test_iDestruct_rewrite_not_consume `{!BiPersistentlyEmp PROP}
+Lemma test_iDestruct_rewrite_not_consume `{!BiPersistentlyTrue PROP}
     P (x1 x2 : nat) :
   (P -∗ ⌜ x1 = x2 ⌝) →
   P -∗ ⌜ x1 = x2 ⌝ ∗ P.
@@ -924,11 +924,11 @@ Proof.
   otherwise. *)
 Qed.
 
-Lemma test_iNext_affine `{!BiPersistentlyEmp PROP, !BiInternalEq PROP} P Q :
+Lemma test_iNext_affine `{!BiPersistentlyTrue PROP, !BiInternalEq PROP} P Q :
   <affine> ▷ (Q ≡ P) -∗ <affine> ▷ Q -∗ <affine> ▷ P.
 Proof. iIntros "#HPQ HQ !>". iNext. by iRewrite "HPQ" in "HQ". Qed.
 
-Lemma test_iAlways `{!BiPersistentlyEmp PROP} P Q R :
+Lemma test_iAlways `{!BiPersistentlyTrue PROP} P Q R :
   □ P -∗ <pers> Q → R -∗ <pers> <affine> <affine> P ∗ □ Q.
 Proof.
   iIntros "#HP #HQ HR". iSplitL.
@@ -1085,7 +1085,7 @@ Lemma test_iSimpl_in_2 x y z :
   ⌜ S (S (S x)) = y ⌝.
 Proof. iIntros "H1 H2". iSimpl in "H1 H2". Show. done. Qed.
 
-Lemma test_iSimpl_in3 `{!BiPersistentlyEmp PROP} x y z :
+Lemma test_iSimpl_in3 `{!BiPersistentlyTrue PROP} x y z :
   ⌜ (3 + x)%nat = y ⌝ ⊢@{PROP} ⌜ (1 + y)%nat = z ⌝ -∗
   ⌜ S (S (S x)) = y ⌝.
 Proof. iIntros "#H1 H2". iSimpl in "#". Show. done. Qed.
@@ -1247,11 +1247,11 @@ Lemma test_big_sepL2_iFrame (Φ : nat → nat → PROP) (l1 l2 : list nat) P :
   ([∗ list] y1;y2 ∈ (0 :: l1);(10 :: l2), Φ y1 y2).
 Proof. iIntros "$ ?". iFrame. Qed.
 
-Lemma test_lemma_1 `{!BiPersistentlyEmp PROP} (b : bool) :
+Lemma test_lemma_1 `{!BiPersistentlyTrue PROP} (b : bool) :
   emp ⊢@{PROP} □?b True.
 Proof. destruct b; simpl; eauto. Qed.
 Check "test_reducing_after_iDestruct".
-Lemma test_reducing_after_iDestruct `{!BiPersistentlyEmp PROP} :
+Lemma test_reducing_after_iDestruct `{!BiPersistentlyTrue PROP} :
   emp ⊢@{PROP} True.
 Proof.
   iIntros "H". iDestruct (test_lemma_1 true with "H") as "H". Show. done.
@@ -1261,7 +1261,7 @@ Lemma test_lemma_2 (b : bool) :
   □?b emp ⊢@{PROP} emp.
 Proof. destruct b; simpl; eauto. Qed.
 Check "test_reducing_after_iApply".
-Lemma test_reducing_after_iApply `{!BiPersistentlyEmp PROP} :
+Lemma test_reducing_after_iApply `{!BiPersistentlyTrue PROP} :
   emp ⊢@{PROP} emp.
 Proof.
   iIntros "#H". iApply (test_lemma_2 true). Show. auto.
@@ -1271,7 +1271,7 @@ Lemma test_lemma_3 (b : bool) :
   □?b emp ⊢@{PROP} ⌜b = b⌝.
 Proof. destruct b; simpl; eauto. Qed.
 Check "test_reducing_after_iApply_late_evar".
-Lemma test_reducing_after_iApply_late_evar `{!BiPersistentlyEmp PROP} :
+Lemma test_reducing_after_iApply_late_evar `{!BiPersistentlyTrue PROP} :
   emp ⊢@{PROP} ⌜true = true⌝.
 Proof.
   iIntros "#H". iApply (test_lemma_3). Show. auto.
@@ -1351,7 +1351,7 @@ Proof.
   iIntros "[P _]". done.
 Qed.
 
-Lemma test_iModIntro_make_laterable `{!BiPersistentlyEmp PROP, BiAffine PROP}
+Lemma test_iModIntro_make_laterable `{!BiPersistentlyTrue PROP, BiAffine PROP}
     (P Q : PROP) :
   Laterable Q →
   P -∗ Q -∗ make_laterable (▷ P ∗ Q).
@@ -1974,7 +1974,7 @@ Section mutual_induction.
   the form [∀ x, ⌜ x ∈ l ⌝ → ...]. This is most interesting, since the proof
   mode generates a version with [[∗ list]]. *)
   Check "test_iInduction_Forall".
-  Lemma test_iInduction_Forall `{!BiPersistentlyEmp PROP} (P : ntree → PROP) :
+  Lemma test_iInduction_Forall `{!BiPersistentlyTrue PROP} (P : ntree → PROP) :
     □ (∀ l, (∀ x, ⌜ x ∈ l ⌝ → P x) -∗ P (Tree l)) -∗
     ∀ t, P t.
   Proof.

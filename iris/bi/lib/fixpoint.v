@@ -40,7 +40,7 @@ Global Instance least_fixpoint_proper {PROP : bi} {A : ofe} :
 Proof. solve_proper. Qed.
 
 Section least.
-  Context `{!BiPersistentlyEmp PROP}.
+  Context `{!BiPersistentlyTrue PROP}.
   Context {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
 
   Lemma least_fixpoint_unfold_2 x : F (bi_least_fixpoint F) x ⊢ bi_least_fixpoint F x.
@@ -121,7 +121,7 @@ Section least.
   Qed.
 End least.
 
-Lemma least_fixpoint_strong_mono `{!BiPersistentlyEmp PROP}
+Lemma least_fixpoint_strong_mono `{!BiPersistentlyTrue PROP}
     {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}
     (G : (A → PROP) → (A → PROP)) `{!BiMonoPred G} :
   □ (∀ Φ x, F Φ x -∗ G Φ x) -∗
@@ -148,7 +148,7 @@ induction principles:
   [least_fixpoint_strong_mono] can be useful to work with the hypothesis. *)
 
 Section least_ind.
-  Context `{!BiPersistentlyEmp PROP}.
+  Context `{!BiPersistentlyTrue PROP}.
   Context {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
 
   Let wf_pred_mono `{!NonExpansive Φ} :
@@ -208,7 +208,7 @@ Global Instance greatest_fixpoint_proper {PROP : bi} {A : ofe} :
 Proof. solve_proper. Qed.
 
 Section greatest.
-  Context `{!BiPersistentlyEmp PROP}.
+  Context `{!BiPersistentlyTrue PROP}.
   Context {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
 
   Lemma greatest_fixpoint_unfold_1 x :
@@ -255,7 +255,7 @@ Section greatest.
 
 End greatest.
 
-Lemma greatest_fixpoint_strong_mono `{!BiPersistentlyEmp PROP} {A : ofe}
+Lemma greatest_fixpoint_strong_mono `{!BiPersistentlyTrue PROP} {A : ofe}
   (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}
   (G : (A → PROP) → (A → PROP)) `{!BiMonoPred G} :
   □ (∀ Φ x, F Φ x -∗ G Φ x) -∗
@@ -305,7 +305,7 @@ steps, before closing the coinduction by establishing the hypothesis [Φ]
 again. *)
 
 Section greatest_coind.
-  Context `{!BiPersistentlyEmp PROP}.
+  Context `{!BiPersistentlyTrue PROP}.
   Context {A : ofe} (F : (A → PROP) → (A → PROP)) `{!BiMonoPred F}.
 
   Let paco_mono `{!NonExpansive Φ} : BiMonoPred (λ (Ψ : A → PROP) (a : A), Φ a ∨ F Ψ a)%I.

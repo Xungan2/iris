@@ -1652,7 +1652,7 @@ Tactic Notation "iCombineGivesCore" constr(Hs) "gives" tactic3(tac) :=
   let H := iFresh in
   let Δ := iGetCtx in
   notypeclasses refine (tac_combine_gives _ _ _ Hs _ _ H _ _ _ _ _ _ _ _);
-    [tc_solve || fail "iCombine: no 'BiPersistentlyEmp' instance found"
+    [tc_solve || fail "iCombine: no 'BiPersistentlyTrue' instance found"
     |pm_reflexivity ||
      let Hs := iMissingHypsCore Δ Hs in
      fail "iCombine: hypotheses" Hs "not found"
@@ -1686,7 +1686,7 @@ Tactic Notation "iCombineAsGivesCore" constr(Hs) "as" constr(pat1)
   let H2 := iFresh in
   let Δ := iGetCtx in
   notypeclasses refine (tac_combine_as_gives _ _ _ Hs _ _ H1 H2 _ _ _ _ _ _ _ _);
-    [tc_solve || fail "iCombine: no 'BiPersistentlyEmp' instance found"
+    [tc_solve || fail "iCombine: no 'BiPersistentlyTrue' instance found"
     |pm_reflexivity ||
      let Hs := iMissingHypsCore Δ Hs in
      fail "iCombine: hypotheses" Hs "not found"
@@ -2375,7 +2375,7 @@ Tactic Notation "iInductionCore" tactic3(tac) "as" constr(IH) :=
     lazymatch goal with
     | H : context [envs_entails _ _] |- _ =>
        notypeclasses refine (tac_revert_ih _ _ _ H _ _ _ _);
-         [tc_solve || fail "iInduction: no 'BiPersistentlyEmp' instance found"
+         [tc_solve || fail "iInduction: no 'BiPersistentlyTrue' instance found"
          |tc_solve ||
           let φ := match goal with |- IntoIH ?φ _ _ => φ end in
           fail "iInduction: cannot import IH" φ

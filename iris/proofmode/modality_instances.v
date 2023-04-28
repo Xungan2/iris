@@ -6,13 +6,14 @@ Import bi.
 Section modalities.
   Context {PROP : bi}.
 
-  Lemma modality_persistently_mixin `{!BiPersistentlyEmp PROP} :
+  Lemma modality_persistently_mixin `{!BiPersistentlyTrue PROP} :
     modality_mixin (@bi_persistently PROP) MIEnvId MIEnvClear.
   Proof.
-    split; simpl; eauto using equiv_entails_1_2, persistently_intro,
+    split; simpl; eauto using equiv_entails_1_2, persistently_emp_2,
+      persistently_intro,
       persistently_mono, persistently_sep_2 with typeclass_instances.
   Qed.
-  Definition modality_persistently `{!BiPersistentlyEmp PROP} :=
+  Definition modality_persistently `{!BiPersistentlyTrue PROP} :=
     Modality _ modality_persistently_mixin.
 
   Lemma modality_affinely_mixin :
@@ -24,14 +25,14 @@ Section modalities.
   Definition modality_affinely :=
     Modality _ modality_affinely_mixin.
 
-  Lemma modality_intuitionistically_mixin `{!BiPersistentlyEmp PROP} :
+  Lemma modality_intuitionistically_mixin `{!BiPersistentlyTrue PROP} :
     modality_mixin (@bi_intuitionistically PROP) MIEnvId MIEnvIsEmpty.
   Proof.
     split; simpl; eauto using equiv_entails_1_2, intuitionistically_emp,
       affinely_mono, persistently_mono, intuitionistically_idemp,
       intuitionistically_sep_2 with typeclass_instances.
   Qed.
-  Definition modality_intuitionistically `{!BiPersistentlyEmp PROP} :=
+  Definition modality_intuitionistically `{!BiPersistentlyTrue PROP} :=
     Modality _ modality_intuitionistically_mixin.
 
   Lemma modality_embed_mixin `{!BiEmbed PROP PROP'} :
