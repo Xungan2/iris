@@ -36,8 +36,7 @@ Section definition.
       iApply "HP12". iApply "Hclose". done.
   Qed.
 
-  (** FIXME: We should not need [BiPersistentlyEmp] here *)
-  Lemma atomic_acc_mask `{!BiPersistentlyEmp PROP} Eo Ed α P β Φ :
+  Lemma atomic_acc_mask Eo Ed α P β Φ :
     atomic_acc Eo (Eo∖Ed) α P β Φ ⊣⊢ ∀ E, ⌜Eo ⊆ E⌝ → atomic_acc E (E∖Ed) α P β Φ.
   Proof.
     iSplit; last first.

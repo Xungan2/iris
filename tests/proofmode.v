@@ -458,12 +458,11 @@ Proof.
 Qed.
 
 Check "test_iSpecialize_impl_pure".
-Lemma test_iSpecialize_impl_pure `{!BiPersistentlyEmp PROP} (φ : Prop) P Q :
+Lemma test_iSpecialize_impl_pure (φ : Prop) P Q :
   φ → □ (⌜φ⌝ → P) -∗ (⌜φ⌝ → Q) -∗ P ∗ Q.
 Proof.
   iIntros (?) "#H1 H2".
   (* Adds an affine modality *)
-  (* FIXME: We should not need BiPersistentlyEmp here *)
   iSpecialize ("H1" with "[]"). { Show. done. }
   iSpecialize ("H2" with "[]"). { Show. done. }
 Restart.
@@ -955,11 +954,10 @@ Lemma test_forall_nondep_4 (φ : Prop) :
   φ → (∀ _ : φ, False : PROP) -∗ False.
 Proof. iIntros (Hφ) "Hφ". iSpecialize ("Hφ" $! Hφ); done. Qed.
 
-(** FIXME: Why do we need [BiPersistentlyEmp] here? *)
-Lemma test_pure_impl_1 `{!BiPersistentlyEmp PROP} (φ : Prop) :
+Lemma test_pure_impl_1 (φ : Prop) :
   φ → (⌜φ⌝ → False : PROP) -∗ False.
 Proof. iIntros (Hφ) "Hφ". by iApply "Hφ". Qed.
-Lemma test_pure_impl_2 `{!BiPersistentlyEmp PROP} (φ : Prop) :
+Lemma test_pure_impl_2 (φ : Prop) :
   φ → (⌜φ⌝ → False : PROP) -∗ False.
 Proof. iIntros (Hφ) "Hφ". iSpecialize ("Hφ" with "[% //]"). done. Qed.
 Lemma test_pure_impl_3 (φ : Prop) :
@@ -977,7 +975,7 @@ Proof.
   iSpecialize ("Hφ" with "[% //] HP"). done.
 Qed.
 
-Lemma test_pure_impl2 `{!BiPersistentlyEmp PROP} (φ : Prop) P :
+Lemma test_pure_impl2 (φ : Prop) P :
   φ → P -∗ (⌜φ⌝ → P -∗ False : PROP) -∗ False.
 Proof.
   iIntros (Hφ) "HP Hφ".
@@ -1873,8 +1871,7 @@ Proof.
   by iExists n.
 Qed.
 
-(** FIXME: We should not need [BiPersistentlyEmp] here. *)
-Lemma test_iDestruct_select5 `{!BiPersistentlyEmp PROP} (φ : nat → Prop) P :
+Lemma test_iDestruct_select5 (φ : nat → Prop) P :
   P -∗ ⌜∃ n, φ n⌝ -∗ ∃ n, P ∗ ⌜φ n⌝ ∗ ⌜φ n⌝.
 Proof.
   iIntros "??".

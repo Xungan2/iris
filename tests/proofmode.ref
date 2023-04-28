@@ -150,7 +150,6 @@ Tactic failure: iSpecialize: Q not persistent.
 1 goal
   
   PROP : bi
-  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   φ : Prop
   P, Q : PROP
   H : φ
@@ -160,7 +159,6 @@ Tactic failure: iSpecialize: Q not persistent.
 1 goal
   
   PROP : bi
-  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   φ : Prop
   P, Q : PROP
   H : φ

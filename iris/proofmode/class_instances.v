@@ -442,7 +442,7 @@ Qed.
 Global Instance into_wand_impl_false_false P Q P' P'' :
   Absorbing P →
   (* Cheap check comes first *)
-  TCOr (BiAffine PROP) (Persistent P) →
+  TCOr (BiAffine PROP) (Separable P) →
   MakeAffinely P P' →
   FromAssumption false P'' P' →
   IntoWand false false (P → Q) P'' Q.
@@ -571,18 +571,14 @@ Proof. by rewrite /FromImpl. Qed.
 Global Instance from_and_and P1 P2 : FromAnd (P1 ∧ P2) P1 P2 | 100.
 Proof. by rewrite /FromAnd. Qed.
 Global Instance from_and_sep_persistent_l P1 P1' P2 :
-  Persistent P1 → IntoAbsorbingly P1' P1 → FromAnd (P1 ∗ P2) P1' P2 | 9.
+  Separable P1 → IntoAbsorbingly P1' P1 → FromAnd (P1 ∗ P2) P1' P2 | 9.
 Proof.
-  rewrite /IntoAbsorbingly /FromAnd=> ? ->.
-  rewrite and_affinely_sep_l_1 {1}(persistent_persistently_2 P1).
-  by rewrite absorbingly_elim_persistently -{2}(intuitionistically_elim P1).
+  rewrite /IntoAbsorbingly /FromAnd=> ? ->. apply: absorbingly_and_sep_l_1.
 Qed.
 Global Instance from_and_sep_persistent_r P1 P2 P2' :
-  Persistent P2 → IntoAbsorbingly P2' P2 → FromAnd (P1 ∗ P2) P1 P2' | 10.
+  Separable P2 → IntoAbsorbingly P2' P2 → FromAnd (P1 ∗ P2) P1 P2' | 10.
 Proof.
-  rewrite /IntoAbsorbingly /FromAnd=> ? ->.
-  rewrite and_affinely_sep_r_1 {1}(persistent_persistently_2 P2).
-  by rewrite absorbingly_elim_persistently -{2}(intuitionistically_elim P2).
+  rewrite /IntoAbsorbingly /FromAnd=> ? ->. apply: absorbingly_and_sep_r_1.
 Qed.
 
 Global Instance from_and_pure φ ψ : @FromAnd PROP ⌜φ ∧ ψ⌝ ⌜φ⌝ ⌜ψ⌝.
@@ -802,7 +798,7 @@ Global Existing Instance and_into_sep_affine | 0.
 Global Existing Instance and_into_sep | 2.
 
 Global Instance into_sep_and_persistent_l P P' Q Q' :
-  Persistent P → AndIntoSep P P' Q Q' → IntoSep (P ∧ Q) P' Q'.
+  Separable P → AndIntoSep P P' Q Q' → IntoSep (P ∧ Q) P' Q'.
 Proof.
   destruct 2 as [P Q Q'|P Q]; rewrite /IntoSep.
   - rewrite -(from_affinely Q' Q) -(affine_affinely P) affinely_and_lr.
@@ -810,7 +806,7 @@ Proof.
   - by rewrite and_affinely_sep_l_1.
 Qed.
 Global Instance into_sep_and_persistent_r P P' Q Q' :
-  Persistent Q → AndIntoSep Q Q' P P' → IntoSep (P ∧ Q) P' Q'.
+  Separable Q → AndIntoSep Q Q' P P' → IntoSep (P ∧ Q) P' Q'.
 Proof.
   destruct 2 as [Q P P'|Q P]; rewrite /IntoSep.
   - rewrite -(from_affinely P' P) -(affine_affinely Q) -affinely_and_lr.
