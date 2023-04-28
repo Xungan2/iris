@@ -103,8 +103,9 @@ Class KnownMakeAffinely {PROP : bi} (P Q : PROP) :=
 Global Arguments KnownMakeAffinely {_} _%I _%I.
 Global Hint Mode KnownMakeAffinely + ! - : typeclass_instances.
 
+(** We add [□ True] to avoid needless [BiPersistentlyEmp] conditions *)
 Class MakeIntuitionistically {PROP : bi} (P Q : PROP) :=
-  make_intuitionistically : □ P ⊣⊢ Q.
+  make_intuitionistically : □ P ⊣⊢ Q ∗ □ True.
 Global Arguments MakeIntuitionistically {_} _%I _%I.
 Global Hint Mode MakeIntuitionistically + - - : typeclass_instances.
 Class KnownMakeIntuitionistically {PROP : bi} (P Q : PROP) :=
@@ -121,8 +122,9 @@ Class KnownMakeAbsorbingly {PROP : bi} (P Q : PROP) :=
 Global Arguments KnownMakeAbsorbingly {_} _%I _%I.
 Global Hint Mode KnownMakeAbsorbingly + ! - : typeclass_instances.
 
+(** We add [<pers> True] to avoid needless [BiPersistentlyEmp] conditions *)
 Class MakePersistently {PROP : bi} (P Q : PROP) :=
-  make_persistently : <pers> P ⊣⊢ Q.
+  make_persistently : <pers> P ⊣⊢ Q ∧ <pers> True.
 Global Arguments MakePersistently {_} _%I _%I.
 Global Hint Mode MakePersistently + - - : typeclass_instances.
 Class KnownMakePersistently {PROP : bi} (P Q : PROP) :=

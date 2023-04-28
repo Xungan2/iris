@@ -166,8 +166,10 @@ Global Instance frame_intuitionistically R P Q Q' :
   Frame true R P Q → MakeIntuitionistically Q Q' →
   Frame true R (□ P) Q' | 2. (* Same cost as default. *)
 Proof.
-  rewrite /Frame /MakeIntuitionistically=> <- <- /=.
-  rewrite -intuitionistically_sep_2 intuitionistically_idemp //.
+  rewrite /Frame /MakeIntuitionistically=> <- HQ /=.
+  rewrite -intuitionistically_sep_2 HQ.
+  rewrite (comm _ Q') assoc -and_sep_intuitionistically.
+  by rewrite -intuitionistically_and right_id intuitionistically_idemp.
 Qed.
 
 Global Instance frame_absorbingly p R P Q Q' :
@@ -181,10 +183,10 @@ Global Instance frame_persistently R P Q Q' :
   Frame true R P Q → MakePersistently Q Q' →
   Frame true R (<pers> P) Q' | 2. (* Same cost as default. *)
 Proof.
-  rewrite /Frame /MakePersistently=> <- <- /=.
-  rewrite -persistently_and_intuitionistically_sep_l.
-  by rewrite -persistently_sep_2 -and_sep_l_1
-    persistently_affinely_elim persistently_idemp.
+  rewrite /Frame /MakePersistently=> <- HQ /=.
+  rewrite -persistently_and_sep persistently_and HQ.
+  rewrite (comm _ Q') assoc -persistently_and right_id.
+  by rewrite persistently_and_intuitionistically_sep_l intuitionistically_idemp.
 Qed.
 
 Global Instance frame_exist {A} p R (Φ Ψ : A → PROP) :

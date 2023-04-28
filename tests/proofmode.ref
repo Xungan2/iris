@@ -599,7 +599,6 @@ No applicable tactic.
 1 goal
   
   PROP : bi
-  BiPersistentlyEmp0 : BiPersistentlyEmp PROP
   BiAffine0 : BiAffine PROP
   P : PROP
   ============================

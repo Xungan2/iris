@@ -126,44 +126,46 @@ Global Instance make_absorbingly_default P : MakeAbsorbingly P (<absorb> P) | 10
 Proof. by rewrite /MakeAbsorbingly. Qed.
 
 (** Persistently *)
-Global Instance make_persistently_emp `{!BiPersistentlyEmp PROP} :
+Global Instance make_persistently_emp :
   @KnownMakePersistently PROP emp True | 0.
 Proof.
-  by rewrite /KnownMakePersistently /MakePersistently
-     -persistently_True_emp persistently_pure.
+  rewrite /KnownMakePersistently /MakePersistently.
+  by rewrite left_id persistently_True_emp.
 Qed.
-Global Instance make_persistently_True `{!BiPersistentlyEmp PROP} :
+Global Instance make_persistently_True :
   @KnownMakePersistently PROP True True | 0.
-Proof. by rewrite /KnownMakePersistently /MakePersistently persistently_pure. Qed.
+Proof. rewrite /KnownMakePersistently /MakePersistently. by rewrite left_id. Qed.
 Global Instance make_persistently_default P :
   MakePersistently P (<pers> P) | 100.
-Proof. by rewrite /MakePersistently. Qed.
+Proof. rewrite /MakePersistently. by rewrite -persistently_and right_id. Qed.
 
 (** Intuitionistically *)
-Global Instance make_intuitionistically_emp `{!BiPersistentlyEmp PROP} :
+Global Instance make_intuitionistically_emp :
   @KnownMakeIntuitionistically PROP emp emp | 0.
 Proof.
-  by rewrite /KnownMakeIntuitionistically /MakeIntuitionistically
-    intuitionistically_emp.
+  rewrite /KnownMakeIntuitionistically /MakeIntuitionistically.
+  rewrite left_id. by rewrite /bi_intuitionistically persistently_True_emp.
 Qed.
 (** For affine BIs, we would prefer [□ True] to become [True] rather than [emp],
 so we have this instance with lower cost than the next. *)
-Global Instance make_intuitionistically_True_affine
-    `{!BiAffine PROP, !BiPersistentlyEmp PROP} :
+Global Instance make_intuitionistically_True_affine `{!BiAffine PROP} :
   @KnownMakeIntuitionistically PROP True True | 0.
 Proof.
-  intros. rewrite /KnownMakeIntuitionistically /MakeIntuitionistically
-    intuitionistically_True_emp True_emp //.
+  rewrite /KnownMakeIntuitionistically /MakeIntuitionistically.
+  by rewrite left_id.
 Qed.
-Global Instance make_intuitionistically_True `{!BiPersistentlyEmp PROP} :
+Global Instance make_intuitionistically_True :
   @KnownMakeIntuitionistically PROP True emp | 1.
 Proof.
-  by rewrite /KnownMakeIntuitionistically /MakeIntuitionistically
-    intuitionistically_True_emp.
+  rewrite /KnownMakeIntuitionistically /MakeIntuitionistically.
+  by rewrite left_id.
 Qed.
 Global Instance make_intuitionistically_default P :
   MakeIntuitionistically P (□ P) | 100.
-Proof. by rewrite /MakeIntuitionistically. Qed.
+Proof.
+  rewrite /MakeIntuitionistically.
+  by rewrite -and_sep_intuitionistically -intuitionistically_and right_id.
+Qed.
 
 (** Later *)
 Global Instance make_laterN_true n : @KnownMakeLaterN PROP n True True | 0.

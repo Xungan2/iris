@@ -413,7 +413,7 @@ Lemma test_iSpecialize_Coq_entailment P Q R :
   (⊢ P) → (P -∗ Q) → (⊢ Q).
 Proof. iIntros (HP HPQ). iDestruct (HPQ $! HP) as "?". done. Qed.
 
-Lemma test_iSpecialize_intuitionistic `{!BiPersistentlyEmp PROP} P Q R :
+Lemma test_iSpecialize_intuitionistic P Q R :
   □ P -∗ □ (P -∗ P -∗ P -∗ P -∗ □ P -∗ P -∗ Q) -∗ R -∗ R ∗ □ (P ∗ Q).
 Proof.
   iIntros "#HP #H HR".
@@ -425,10 +425,10 @@ Proof.
   iSpecialize ("H" with "[#]"); first done.
   iFrame "HR".
   iSpecialize ("H" with "[-]"); first done.
-  by iFrame "#". (* FIXME: We should not need BiPersistentlyEmp here *)
+  iFrame "#".
 Qed.
 
-Lemma test_iSpecialize_intuitionistic_2 `{!BiPersistentlyEmp PROP} P Q R :
+Lemma test_iSpecialize_intuitionistic_2 P Q R :
   □ P -∗ □ (P -∗ P -∗ P -∗ P -∗ □ P -∗ P -∗ Q) -∗ R -∗ R ∗ □ (P ∗ Q).
 Proof.
   iIntros "#HP #H HR".
@@ -440,10 +440,10 @@ Proof.
   iSpecialize ("H" with "[#]") as #; first done.
   iFrame "HR".
   iSpecialize ("H" with "[-]") as #; first done.
-  by iFrame "#". (* FIXME: We should not need BiPersistentlyEmp here *)
+  by iFrame "#".
 Qed.
 
-Lemma test_iSpecialize_intuitionistic_3 `{!BiPersistentlyEmp PROP} P Q R :
+Lemma test_iSpecialize_intuitionistic_3 P Q R :
   P -∗ □ (P -∗ Q) -∗ □ (P -∗ <pers> Q) -∗ □ (Q -∗ R) -∗ P ∗ □ (Q ∗ R).
 Proof.
   iIntros "HP #H1 #H2 #H3".
@@ -454,7 +454,7 @@ Proof.
   (* Should succeed, despite [R] not being persistent, no spatial premises are
   needed to prove [Q] *)
   iSpecialize ("H3" with "H2") as #.
-  by iFrame "#". (* FIXME: We should not need BiPersistentlyEmp here *)
+  by iFrame "#".
 Qed.
 
 Check "test_iSpecialize_impl_pure".
@@ -818,8 +818,7 @@ Lemma text_iNext_Next `{!BiInternalEq PROP} {A B : ofe} (f : A -n> A) x y :
   Next x ≡ Next y -∗ (Next (f x) ≡ Next (f y) : PROP).
 Proof. iIntros "H". iNext. by iRewrite "H". Qed.
 
-(** FIXME: We should not need [BiPersistentlyEmp] here *)
-Lemma test_iFrame_persistent `{!BiPersistentlyEmp PROP} (P Q : PROP) :
+Lemma test_iFrame_persistent (P Q : PROP) :
   □ P -∗ Q -∗ <pers> (P ∗ P) ∗ (P ∗ Q ∨ Q).
 Proof. iIntros "#HP". iFrame "HP". iIntros "$". Qed.
 
@@ -1199,7 +1198,7 @@ Lemma test_apply_affine_wand `{!BiPlainly PROP} (P : PROP) :
   P -∗ (∀ Q : PROP, <affine> ■ (Q -∗ <pers> Q) -∗ <affine> ■ (P -∗ Q) -∗ Q).
 Proof. iIntros "HP" (Q) "_ #HPQ". by iApply "HPQ". Qed.
 
-Lemma test_and_sep `{!BiPersistentlyEmp PROP} P Q R :
+Lemma test_and_sep P Q R :
   P ∧ (Q ∗ □ R) ⊢ (P ∧ Q) ∗ □ R.
 Proof.
   iIntros "H". repeat iSplit.
@@ -1381,8 +1380,7 @@ Qed.
 (* Check that when framing things under the □ modality, we do not add [emp] in
 affine BIs. *)
 Check "test_iFrame_not_add_emp_for_intuitionistically".
-Lemma test_iFrame_not_add_emp_for_intuitionistically
-    `{!BiPersistentlyEmp PROP, !BiAffine PROP} (P : PROP) :
+Lemma test_iFrame_not_add_emp_for_intuitionistically `{!BiAffine PROP} P :
   □ P -∗ ∃ _ : nat, □ P.
 Proof. iIntros "#H". iFrame "H". Show. by iExists 0. Qed.
 
@@ -1817,7 +1815,7 @@ Implicit Types φ : nat → PROP.
 Implicit Types Ψ : nat → nat → PROP.
 
 Check "test_iRename_select1".
-Lemma test_iRename_select1 `{!BiPersistentlyEmp PROP} P Q :
+Lemma test_iRename_select1 P Q :
   □ (P -∗ Q) -∗ □ P -∗ □ Q.
 Proof.
   iIntros "#? #?".
