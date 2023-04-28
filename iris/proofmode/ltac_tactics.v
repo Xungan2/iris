@@ -1651,8 +1651,9 @@ Tactic Notation "iCombineGivesCore" constr(Hs) "gives" tactic3(tac) :=
   let Hs := eval vm_compute in (INamed <$> Hs) in
   let H := iFresh in
   let Δ := iGetCtx in
-  notypeclasses refine (tac_combine_gives _ _ _ Hs _ _ H _ _ _ _ _ _ _);
-    [pm_reflexivity ||
+  notypeclasses refine (tac_combine_gives _ _ _ Hs _ _ H _ _ _ _ _ _ _ _);
+    [tc_solve || fail "iCombine: no 'BiPersistentlyEmp' instance found"
+    |pm_reflexivity ||
      let Hs := iMissingHypsCore Δ Hs in
      fail "iCombine: hypotheses" Hs "not found"
     |tc_solve || fail "iCombine: cannot find 'gives' clause for hypotheses" Hs
@@ -1684,8 +1685,9 @@ Tactic Notation "iCombineAsGivesCore" constr(Hs) "as" constr(pat1)
   let H1 := iFresh in
   let H2 := iFresh in
   let Δ := iGetCtx in
-  notypeclasses refine (tac_combine_as_gives _ _ _ Hs _ _ H1 H2 _ _ _ _ _ _ _);
-    [pm_reflexivity ||
+  notypeclasses refine (tac_combine_as_gives _ _ _ Hs _ _ H1 H2 _ _ _ _ _ _ _ _);
+    [tc_solve || fail "iCombine: no 'BiPersistentlyEmp' instance found"
+    |pm_reflexivity ||
      let Hs := iMissingHypsCore Δ Hs in
      fail "iCombine: hypotheses" Hs "not found"
     |tc_solve || fail "iCombine: cannot find 'gives' clause for hypotheses" Hs

@@ -653,9 +653,28 @@ head of the list with every element in the tail, and [∧]-ing that with the
 'gives' clause of the tail. In the example above, this would result in
 [✓ (a ⋅ b) ∧ ✓ (a ⋅ c) ∧ ✓ (b ⋅ c)]. This approach is not strong enough:
 it does not allow us to conclude [✓ (a ⋅ b ⋅ c)]. *)
+Class CombineSepsAs {PROP : bi} (Ps : list PROP) (Q : PROP) :=
+  combine_seps_as : [∗] Ps ⊢ Q.
+Global Arguments CombineSepsAs {_} _%I _%I.
+Global Arguments combine_seps_as {_} _%I _%I {_}.
+(* FIXME: Hint Modes for this class are located after section closure due to
+Coq < 8.15 not supporting Global Hint Mode inside a section. Move them back
+once support for Coq < 8.15 is dropped *)
+
+(** Computing the 'as' clause for a list of hypotheses is straightforward:
+we give base cases, and use [MaybeCombineSepAs] for the recursive case. *)
+Global Instance combine_seps_as_nil : @CombineSepsAs PROP [] emp.
+Proof. by rewrite /CombineSepsAs. Qed.
+Global Instance combine_seps_as_singleton P : CombineSepsAs [P] P | 1.
+Proof. by rewrite /CombineSepsAs /= right_id. Qed.
+Global Instance combine_seps_as_cons progress Ps P Q PQ :
+  CombineSepsAs Ps Q → MaybeCombineSepAs P Q PQ progress →
+  CombineSepsAs (P :: Ps) PQ | 2.
+Proof. by rewrite /CombineSepsAs /CombineSepAs /= => ->. Qed.
+
 Class CombineSepsAsGives {PROP : bi} (Ps : list PROP) (Q R : PROP) := {
-  combine_seps_as_gives_as : [∗] Ps ⊢ Q;
-  combine_seps_as_gives_gives : [∗] Ps ⊢ <pers> R;
+  combine_seps_as_gives_as : CombineSepsAs Ps Q;
+  combine_seps_as_gives_gives `{!BiPersistentlyEmp PROP} : [∗] Ps ⊢ <pers> R;
 }.
 Global Arguments CombineSepsAsGives {_} _%I _%I _%I.
 Global Arguments combine_seps_as_gives_as {_} _%I _%I _%I {_}.
@@ -664,17 +683,17 @@ Global Arguments combine_seps_as_gives_gives {_} _%I _%I _%I {_}.
 Coq < 8.15 not supporting Global Hint Mode inside a section. Move them back
 once support for Coq < 8.15 is dropped *)
 
-Global Instance combine_seps_as_gives_nil `{!BiPersistentlyEmp PROP} :
+Global Instance combine_seps_as_gives_nil :
   @CombineSepsAsGives PROP [] emp True.
 Proof.
-  split; first done. rewrite persistently_True.
-  by apply pure_intro.
+  split; first tc_solve.
+  intros. rewrite /= persistently_True. by apply pure_intro.
 Qed.
-Global Instance combine_seps_as_gives_singleton `{!BiPersistentlyEmp PROP} P :
+Global Instance combine_seps_as_gives_singleton P :
   CombineSepsAsGives [P] P True | 1.
 Proof.
-  split; first by rewrite /= right_id. rewrite persistently_True.
-  by apply pure_intro.
+  split; first by tc_solve.
+  intros. rewrite /= persistently_True. by apply pure_intro.
 Qed.
 Global Instance combine_seps_gives_cons P Ps Q R Q' progress R' R'':
   CombineSepsAsGives Ps Q R → (* [Q] and [R] are result from combining tail *)
@@ -696,44 +715,12 @@ the first conjunct does not follow from the second conjunct. Similarly for
 [Ps = [l ↦{q1} v1; l ↦{q2} v2; l ↦ {q3} v3]], where
 [R'' = (v1 = v2) ∧ (v2 = v3) ∧ {..other info about qs..}]. *)
 Proof.
-  case => HPsQ.
-  rewrite /CombineSepGives /MakeAnd => HPsR HQ' HR' HR''.
-  split; first by rewrite /= HPsQ HQ'.
-  rewrite -HR'' /=.
+  rewrite /CombineSepGives /MakeAnd => -[HPsQ HPsR] HQ' HR' HR''.
+  split; first tc_solve.
+  intros. rewrite -HR'' /=.
   rewrite persistently_and. apply and_intro.
   - by rewrite HPsR sep_elim_r.
-  - by rewrite HPsQ.
-Qed.
-
-(** If just the 'as' clause is needed, we will instead look for instances of
-the following [CombineSepsAs] typeclass. *)
-Class CombineSepsAs {PROP : bi} (Ps : list PROP) (Q : PROP) :=
-  combine_seps_as : [∗] Ps ⊢ Q.
-Global Arguments CombineSepsAs {_} _%I _%I.
-Global Arguments combine_seps_as {_} _%I _%I {_}.
-(* FIXME: Hint Modes for this class are located after section closure due to
-Coq < 8.15 not supporting Global Hint Mode inside a section. Move them back
-once support for Coq < 8.15 is dropped *)
-
-(** To ensure consistency of the output [Q] with that of [CombineSepsAsGives],
-the only instance of [CombineSepsAs] is constructed with an instance of
-[CombineSepsAsGives]. The one thing we need to keep in mind here is that
-instances of [CombineSepsAsGives] can only be found if [CombineSepGives]
-instances exist. Unlike for the 'as' clause, there is no trivial 'gives'
-combination --- if the user writes a 'gives' clause, they intend to receive
-non-trivial information, and should receive an error if this cannot be found.
-
-To still allow trivial combining with an 'as' clause, we add a trivial
-[CombineSepGives] instance _only_ during the typeclass search of [CombineSepsAs]
-via [CombineSepsAsGives]. This means we both get consistent output [Q] from
-[CombineSepsAsGives] and [CombineSepsAs], while [iCombine "H1 H2" gives "H"]
-still fails if "H1" and "H2" are unrelated *)
-Global Instance combine_seps_as_from_as_gives `{!BiPersistentlyEmp PROP} Ps Q R :
-  ((∀ P P', CombineSepGives P P' True%I) → CombineSepsAsGives Ps Q R) →
-  CombineSepsAs Ps Q.
-Proof.
-  move => HPsQ. apply HPsQ. move => P P'. rewrite /CombineSepGives.
-  rewrite persistently_True. by apply pure_intro.
+  - by rewrite HPsQ HR'.
 Qed.
 
 Lemma tac_combine_as Δ1 Δ2 Δ3 js p Ps j P Q :
@@ -747,7 +734,7 @@ Proof.
   by rewrite wand_elim_r.
 Qed.
 
-Lemma combine_seps_gives_of_envs Δ1 Δ2 js p Ps P R :
+Lemma combine_seps_gives_of_envs `{!BiPersistentlyEmp PROP} Δ1 Δ2 js p Ps P R :
   envs_lookup_delete_list false js Δ1 = Some (p, Ps, Δ2) →
   CombineSepsAsGives Ps P R →
   of_envs Δ1 ⊢ of_envs Δ1 ∗ □ R.
@@ -762,25 +749,27 @@ Proof.
 Qed.
 
 Lemma tac_combine_gives Δ1 Δ2 Δ3 js p Ps j P Q R :
+  BiPersistentlyEmp PROP →
   envs_lookup_delete_list false js Δ1 = Some (p, Ps, Δ2) →
   CombineSepsAsGives Ps P R →
   envs_app true (Esnoc Enil j R) Δ1 = Some Δ3 →
   envs_entails Δ3 Q → envs_entails Δ1 Q.
 Proof.
-  rewrite envs_entails_unseal => ??? <-.
+  rewrite envs_entails_unseal => ???? <-.
   erewrite combine_seps_gives_of_envs => //.
   rewrite envs_app_singleton_sound //=.
   by apply wand_elim_l'.
 Qed.
 
 Lemma tac_combine_as_gives Δ1 Δ2 Δ3 js p Ps j k P R Q :
+  BiPersistentlyEmp PROP →
   envs_lookup_delete_list false js Δ1 = Some (p, Ps, Δ2) →
   CombineSepsAsGives Ps P R →
     (* this □ is okay, since we will call iDestructHyp anyway *)
   envs_app p (Esnoc (Esnoc Enil j P) k (□ R)%I) Δ2 = Some Δ3 →
   envs_entails Δ3 Q → envs_entails Δ1 Q.
 Proof.
-  rewrite envs_entails_unseal => ??? <-.
+  rewrite envs_entails_unseal => ???? <-.
   rewrite combine_seps_gives_of_envs //.
   rewrite envs_lookup_delete_list_sound //.
   rewrite combine_seps_as_gives_as envs_app_sound //.
