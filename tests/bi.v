@@ -60,3 +60,12 @@ Section big_sepM_implicit_type.
   Definition big_sepM_implicit_type {PROP : bi} (m : gmap nat nat) : PROP :=
     [∗ map] x ∈ m, ⌜ 10%Z = x ⌝.
 End big_sepM_implicit_type.
+
+(** Without the right [Hint Cut] declarations, this will backtrack on trying to
+establish that each conjunction is [Separable], [Persistent], and [Plain], i.e.,
+taking [100^3] steps. *)
+Lemma separable_big `{!BiPlainly PROP} (P : PROP) :
+  Separable (Nat.iter 100 (λ rec, True ∧ rec)%I P).
+Proof.
+  simpl. Fail apply _.
+Abort.

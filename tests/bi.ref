@@ -4,3 +4,72 @@ PROP : bi
 m : gmap nat nat
 The term "m" has type "gmap nat nat" while it is expected to have type
  "gmap nat Z" (cannot unify "nat" and "Z").
+The command has indeed failed with message:
+Cannot infer this placeholder of type
+"Separable
+   (True
+    ∧ True
+      ∧ True
+        ∧ True
+          ∧ True
+            ∧ True
+              ∧ True
+                ∧ True
+                  ∧ True
+                    ∧ True
+                      ∧ True
+                        ∧ True
+                          ∧ True
+                            ∧ True
+                              ∧ True
+                                ∧ True
+                                  ∧ True
+                                    ∧ True
+                                      ∧ True
+                                        ∧ True
+                                          ∧ True
+                                            ∧ True
+                                              ∧ True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True
+                                                ∧ 
+                                                True ∧ True ∧ True ∧ ...)"
+(no type class instance found) in
+environment:
+PROP : bi
+BiPlainly0 : BiPlainly PROP
+P : PROP
