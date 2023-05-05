@@ -134,15 +134,10 @@ Section plainly_derived.
     Proper (flip (⊢) ==> flip (⊢)) (@plainly PROP _).
   Proof. intros P Q; apply plainly_mono. Qed.
 
-  (* Not an instance; registered as [Hint Immediate] at the bottom of this file *)
-  Lemma plain_persistent P : Plain P → Persistent P.
-  Proof. intros. by rewrite /Persistent -plainly_elim_persistently. Qed.
-
-  (** High cost, should only be used if no other [Separable] instances can be
+  (** High cost, should only be used if no other [Persistent] instances can be
   applied *)
-  (** FIXME: Remove once [plain_persistent] is no longer [Hint Immediate]. *)
-  Global Instance plain_separable P : Plain P → Separable P | 100.
-  Proof. intros. by apply persistent_separable, plain_persistent. Qed.
+  Global Instance plain_persistent P : Plain P → Persistent P | 200.
+  Proof. intros. by rewrite /Persistent -plainly_elim_persistently. Qed.
 
   Global Instance plainly_absorbing P : Absorbing (■ P).
   Proof. by rewrite /Absorbing /bi_absorbingly comm plainly_absorb. Qed.
@@ -412,35 +407,35 @@ Section plainly_derived.
   (* Plainness instances *)
   Global Instance pure_plain φ : Plain (PROP:=PROP) ⌜φ⌝.
   Proof. by rewrite /Plain plainly_pure. Qed.
-  Global Hint Cut [_* plain_separable pure_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent pure_plain] : typeclass_instances.
   Global Instance emp_plain : Plain (PROP:=PROP) emp.
   Proof. apply plainly_emp_intro. Qed.
-  Global Hint Cut [_* plain_separable emp_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent emp_plain] : typeclass_instances.
   Global Instance and_plain P Q : Plain P → Plain Q → Plain (P ∧ Q).
   Proof. intros. by rewrite /Plain plainly_and -!plain. Qed.
-  Global Hint Cut [_* plain_separable and_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent and_plain] : typeclass_instances.
   Global Instance or_plain P Q : Plain P → Plain Q → Plain (P ∨ Q).
   Proof. intros. by rewrite /Plain -plainly_or_2 -!plain. Qed.
-  Global Hint Cut [_* plain_separable or_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent or_plain] : typeclass_instances.
   Global Instance forall_plain {A} (Ψ : A → PROP) :
     (∀ x, Plain (Ψ x)) → Plain (∀ x, Ψ x).
   Proof.
     intros. rewrite /Plain plainly_forall. apply forall_mono=> x. by rewrite -plain.
   Qed.
-  (** No [Hint Cut] because [Separable] is not closed under ∀. *)
+  Global Hint Cut [_* plain_persistent forall_plain] : typeclass_instances.
   Global Instance exist_plain {A} (Ψ : A → PROP) :
     (∀ x, Plain (Ψ x)) → Plain (∃ x, Ψ x).
   Proof.
     intros. rewrite /Plain -plainly_exist_2. apply exist_mono=> x. by rewrite -plain.
   Qed.
-  Global Hint Cut [_* plain_separable exist_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent exist_plain] : typeclass_instances.
 
   Global Instance impl_plain P Q : Absorbing P → Plain P → Plain Q → Plain (P → Q).
   Proof.
     intros. by rewrite /Plain {2}(plain P) -plainly_impl_plainly -(plain Q)
                        (plainly_into_absorbingly P) absorbing.
   Qed.
-  (** No [Hint Cut] because [Separable] is not closed under [→]. *)
+  Global Hint Cut [_* plain_persistent impl_plain] : typeclass_instances.
   Global Instance wand_plain P Q :
     Plain P → Plain Q → Absorbing Q → Plain (P -∗ Q).
   Proof.
@@ -449,95 +444,114 @@ Section plainly_derived.
       by rewrite affinely_plainly_elim.
     - apply plainly_mono, wand_intro_l. by rewrite sep_and impl_elim_r.
   Qed.
-  (** No [Hint Cut] because [Separable] is not closed under [-∗]. *)
+  Global Hint Cut [_* plain_persistent wand_plain] : typeclass_instances.
   Global Instance sep_plain P Q : Plain P → Plain Q → Plain (P ∗ Q).
   Proof. intros. by rewrite /Plain -plainly_sep_2 -!plain. Qed.
-  Global Hint Cut [_* plain_separable sep_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent sep_plain] : typeclass_instances.
 
   Global Instance persistently_plain P : Plain P → Plain (<pers> P).
   Proof.
     rewrite /Plain=> HP. rewrite {1}HP plainly_persistently_elim persistently_elim_plainly //.
   Qed.
-  Global Hint Cut [_* plain_separable persistently_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent persistently_plain] : typeclass_instances.
   Global Instance affinely_plain P : Plain P → Plain (<affine> P).
   Proof. rewrite /bi_affinely. apply _. Qed.
-  Global Hint Cut [_* plain_separable affinely_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent affinely_plain] : typeclass_instances.
   Global Instance intuitionistically_plain P : Plain P → Plain (□ P).
   Proof. rewrite /bi_intuitionistically. apply _. Qed.
-  Global Hint Cut [_* plain_separable intuitionistically_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent intuitionistically_plain] : typeclass_instances.
   Global Instance absorbingly_plain P : Plain P → Plain (<absorb> P).
   Proof. rewrite /bi_absorbingly. apply _. Qed.
-  Global Hint Cut [_* plain_separable absorbingly_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent absorbingly_plain] : typeclass_instances.
   Global Instance from_option_plain {A} P (Ψ : A → PROP) (mx : option A) :
     (∀ x, Plain (Ψ x)) → Plain P → Plain (from_option Ψ P mx).
   Proof. destruct mx; apply _. Qed.
-  Global Hint Cut [_* plain_separable from_option_plain] : typeclass_instances.
+  Global Hint Cut [_* plain_persistent from_option_plain] : typeclass_instances.
 
   Global Instance big_sepL_nil_plain `{!BiAffine PROP} {A} (Φ : nat → A → PROP) :
     Plain ([∗ list] k↦x ∈ [], Φ k x).
   Proof. simpl; apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_sepL_nil_plain] : typeclass_instances.
   Global Instance big_sepL_plain `{!BiAffine PROP} {A} (Φ : nat → A → PROP) l :
     (∀ k x, Plain (Φ k x)) → Plain ([∗ list] k↦x ∈ l, Φ k x).
   Proof. revert Φ. induction l as [|x l IH]=> Φ ? /=; apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_sepL_plain] : typeclass_instances.
+
   Global Instance big_andL_nil_plain {A} (Φ : nat → A → PROP) :
     Plain ([∧ list] k↦x ∈ [], Φ k x).
   Proof. simpl; apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_andL_nil_plain] : typeclass_instances.
   Global Instance big_andL_plain {A} (Φ : nat → A → PROP) l :
     (∀ k x, Plain (Φ k x)) → Plain ([∧ list] k↦x ∈ l, Φ k x).
   Proof. revert Φ. induction l as [|x l IH]=> Φ ? /=; apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_andL_plain] : typeclass_instances.
+
   Global Instance big_orL_nil_plain {A} (Φ : nat → A → PROP) :
     Plain ([∨ list] k↦x ∈ [], Φ k x).
   Proof. simpl; apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_orL_nil_plain] : typeclass_instances.
   Global Instance big_orL_plain {A} (Φ : nat → A → PROP) l :
     (∀ k x, Plain (Φ k x)) → Plain ([∨ list] k↦x ∈ l, Φ k x).
   Proof. revert Φ. induction l as [|x l IH]=> Φ ? /=; apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_orL_plain] : typeclass_instances.
 
   Global Instance big_sepL2_nil_plain `{!BiAffine PROP} {A B} (Φ : nat → A → B → PROP) :
     Plain ([∗ list] k↦y1;y2 ∈ []; [], Φ k y1 y2).
   Proof. simpl; apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_sepL2_nil_plain] : typeclass_instances.
   Global Instance big_sepL2_plain `{!BiAffine PROP} {A B} (Φ : nat → A → B → PROP) l1 l2 :
     (∀ k x1 x2, Plain (Φ k x1 x2)) →
     Plain ([∗ list] k↦y1;y2 ∈ l1;l2, Φ k y1 y2).
   Proof. rewrite big_sepL2_alt. apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_sepL2_plain] : typeclass_instances.
 
   Global Instance big_sepM_empty_plain `{!BiAffine PROP, Countable K} {A} (Φ : K → A → PROP) :
     Plain ([∗ map] k↦x ∈ ∅, Φ k x).
   Proof. rewrite big_opM_empty. apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_sepM_empty_plain] : typeclass_instances.
   Global Instance big_sepM_plain `{!BiAffine PROP, Countable K} {A} (Φ : K → A → PROP) m :
     (∀ k x, Plain (Φ k x)) → Plain ([∗ map] k↦x ∈ m, Φ k x).
   Proof.
     induction m using map_ind;
       [rewrite big_opM_empty|rewrite big_opM_insert //]; apply _.
   Qed.
+  Global Hint Cut [_* plain_persistent big_sepM_plain] : typeclass_instances.
 
   Global Instance big_sepM2_empty_plain `{!BiAffine PROP, Countable K}
       {A B} (Φ : K → A → B → PROP) :
     Plain ([∗ map] k↦x1;x2 ∈ ∅;∅, Φ k x1 x2).
   Proof. rewrite big_sepM2_empty. apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_sepM2_empty_plain] : typeclass_instances.
   Global Instance big_sepM2_plain `{!BiAffine PROP, Countable K}
       {A B} (Φ : K → A → B → PROP) m1 m2 :
     (∀ k x1 x2, Plain (Φ k x1 x2)) →
     Plain ([∗ map] k↦x1;x2 ∈ m1;m2, Φ k x1 x2).
   Proof. intros. rewrite big_sepM2_alt. apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_sepM2_plain] : typeclass_instances.
 
   Global Instance big_sepS_empty_plain `{!BiAffine PROP, Countable A} (Φ : A → PROP) :
     Plain ([∗ set] x ∈ ∅, Φ x).
   Proof. rewrite big_opS_empty. apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_sepS_empty_plain] : typeclass_instances.
   Global Instance big_sepS_plain `{!BiAffine PROP, Countable A} (Φ : A → PROP) X :
     (∀ x, Plain (Φ x)) → Plain ([∗ set] x ∈ X, Φ x).
   Proof.
     induction X using set_ind_L;
       [rewrite big_opS_empty|rewrite big_opS_insert //]; apply _.
   Qed.
+  Global Hint Cut [_* plain_persistent big_sepS_plain] : typeclass_instances.
+
   Global Instance big_sepMS_empty_plain `{!BiAffine PROP, Countable A} (Φ : A → PROP) :
     Plain ([∗ mset] x ∈ ∅, Φ x).
   Proof. rewrite big_opMS_empty. apply _. Qed.
+  Global Hint Cut [_* plain_persistent big_sepMS_empty_plain] : typeclass_instances.
   Global Instance big_sepMS_plain `{!BiAffine PROP, Countable A} (Φ : A → PROP) X :
     (∀ x, Plain (Φ x)) → Plain ([∗ mset] x ∈ X, Φ x).
   Proof.
     induction X using gmultiset_ind;
       [rewrite big_opMS_empty|rewrite big_opMS_insert]; apply _.
   Qed.
+  Global Hint Cut [_* plain_persistent big_sepMS_plain] : typeclass_instances.
 
   Global Instance plainly_timeless P  `{!BiPlainlyExist PROP} :
     Timeless P → Timeless (■ P).
@@ -561,7 +575,7 @@ Section plainly_derived.
     Global Instance internal_eq_plain {A : ofe} (a b : A) :
       Plain (PROP:=PROP) (a ≡ b).
     Proof. by intros; rewrite /Plain plainly_internal_eq. Qed.
-    Global Hint Cut [plain_separable internal_eq_plain] : typeclass_instances.
+    Global Hint Cut [plain_persistent internal_eq_plain] : typeclass_instances.
   End internal_eq.
 
   Section prop_ext.
@@ -636,12 +650,3 @@ Section plainly_derived.
   Proof. rewrite /bi_except_0; apply _. Qed.
 
 End plainly_derived.
-
-(* When declared as an actual instance, [plain_persistent] will cause
-failing proof searches to take exponential time, as Coq will try to
-apply it the instance at any node in the proof search tree.
-
-To avoid that, we declare it using a [Hint Immediate], so that it will
-only be used at the leaves of the proof search tree, i.e. when the
-premise of the hint can be derived from just the current context. *)
-Global Hint Immediate plain_persistent : typeclass_instances.
