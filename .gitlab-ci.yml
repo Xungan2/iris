@@ -45,10 +45,10 @@ variables:
 ## Build jobs
 
 # The newest version runs with timing.
-build-coq.8.18.0:
+build-coq.dev:
   <<: *template
   variables:
-    OPAM_PINS: "coq version 8.18.0"
+    OPAM_PINS: "coq version dev"
     DENY_WARNINGS: "1"
     MANGLE_NAMES: "1"
     OPAM_PKG: "1"
@@ -57,39 +57,3 @@ build-coq.8.18.0:
   tags:
   - fp-timing
   interruptible: false
-
-# The newest version also runs in MRs, without timing.
-build-coq.8.18.0-mr:
-  <<: *template
-  <<: *only_mr
-  variables:
-    OPAM_PINS: "coq version 8.18.0"
-    DENY_WARNINGS: "1"
-    MANGLE_NAMES: "1"
-
-build-coq.8.17.1:
-  <<: *template
-  variables:
-    OPAM_PINS: "coq version 8.17.1"
-    DENY_WARNINGS: "1"
-    MANGLE_NAMES: "1"
-
-# The oldest version runs in MRs, without name mangling.
-build-coq.8.16.1:
-  <<: *template
-  <<: *branches_and_mr
-  variables:
-    OPAM_PINS: "coq version 8.16.1"
-    DENY_WARNINGS: "1"
-
-trigger-stdpp.dev:
-  <<: *template
-  variables:
-    STDPP_REPO: "iris/stdpp"
-    OPAM_PINS: "coq version $NIGHTLY_COQ   git+https://gitlab.mpi-sws.org/$STDPP_REPO#$STDPP_REV"
-    CI_COQCHK: "1"
-  except:
-  only:
-  - triggers
-  - schedules
-  - api
