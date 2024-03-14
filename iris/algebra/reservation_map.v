@@ -253,6 +253,12 @@ Section cmra.
     - by rewrite left_id.
     - intros i. rewrite lookup_op lookup_empty. auto.
   Qed.
+  Lemma reservation_map_token_data_valid E k a :
+    k ∈ E → ✓ (reservation_map_token E ⋅ reservation_map_data k a) → False.
+  Proof.
+    rewrite reservation_map_valid_eq /= right_id_L left_id_L.
+    move=> ? [_] /(_ k). rewrite lookup_singleton. set_solver.
+  Qed.
 
   Lemma reservation_map_alloc E k a :
     k ∈ E → ✓ a → reservation_map_token E ~~> reservation_map_data k a.

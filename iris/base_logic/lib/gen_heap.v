@@ -260,6 +260,18 @@ Section gen_heap.
     rewrite namespaces.nclose_unseal. apply elem_coPset_suffixes.
     exists 1%positive. by rewrite left_id_L.
   Qed.
+  Lemma meta_token_meta `{Countable A} E l (x : A) N :
+    ↑ N ⊆ E → meta_token l E -∗ meta l N x -∗ False.
+  Proof.
+    rewrite meta_token_unseal meta_unseal /meta_token_def /meta_def.
+    iIntros (?) "(%γm & Hγm & Hm) (%γm' & Hγm' & Hm')".
+    iCombine "Hγm Hγm'" gives %[_ <-].
+    iCombine "Hm Hm'" gives %[]%reservation_map_token_data_valid.
+    (* Same as what's proven above, at line 258; factor into lemma *)
+    cut (positives_flatten N ∈@{coPset} ↑N); first by set_solver.
+    rewrite namespaces.nclose_unseal. apply elem_coPset_suffixes.
+    exists 1%positive. by rewrite left_id_L.
+  Qed.
 
   (** Update lemmas *)
   Lemma gen_heap_alloc σ l v :
