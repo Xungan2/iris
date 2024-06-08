@@ -1,4 +1,4 @@
-From iris.bi Require Export derived_connectives extensions updates internal_eq plainly.
+From iris.bi Require Export derived_connectives extensions updates internal_eq plainly cmra.
 From iris.base_logic Require Export upred.
 From iris.prelude Require Import options.
 Import uPred_primitive.
@@ -218,6 +218,9 @@ Section restate.
   Lemma bupd_ownM_updateP x (Φ : M → Prop) :
     x ~~>: Φ → uPred_ownM x ⊢ |==> ∃ y, ⌜Φ y⌝ ∧ uPred_ownM y.
   Proof. exact: uPred_primitive.bupd_ownM_updateP. Qed.
+  Lemma ownM_and (x y : M) :
+    uPred_ownM x ∧ uPred_ownM y ⊢ ∃ z, uPred_ownM z ∧ x ≼ z ∧ y ≼ z.
+  Proof. exact: uPred_primitive.ownM_and. Qed.
 
   (** This is really just a special case of an entailment
   between two [siProp], but we do not have the infrastructure

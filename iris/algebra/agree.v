@@ -224,6 +224,14 @@ Proof.
   split; last by intros ->.
   intros. by apply (inj to_agree), agree_valid_included.
 Qed.
+Lemma to_agree_included2_equiv a b x :
+  ✓ x → to_agree a ≼ x → to_agree b ≼ x → a ≡ b.
+Proof.
+  intros Hv Ha Hb. rewrite agree_included in Ha. rewrite agree_included in Hb.
+  assert (to_agree a ≡ x) as Ha1. { apply agree_op_inv. rewrite <- Ha. trivial. }
+  assert (to_agree b ≡ x) as Hb1. { apply agree_op_inv. rewrite <- Hb. trivial. }
+  rewrite <- Ha1 in Hb1. apply to_agree_inj. trivial.
+Qed.
 Lemma to_agree_included_L `{!LeibnizEquiv A}  a b : to_agree a ≼ to_agree b ↔ a = b.
 Proof. unfold_leibniz. apply to_agree_included. Qed.
 

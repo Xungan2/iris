@@ -336,4 +336,26 @@ Section lemmas.
     - by apply map_Forall_fmap.
   Qed.
 
+  Lemma ghost_map_and_eq γ l x y q1 q2 :
+    l ↪[γ]{#q1} x ∧ l ↪[γ]{#q2} y -∗ ⌜x = y⌝.
+  Proof.
+    rewrite ghost_map.ghost_map_elem_unseal. unfold ghost_map.ghost_map_elem_def.
+    iIntros "H". iDestruct (and_own_discrete_ucmra γ with "H") as (z) "[H [%Hx %Hy]]".
+    iDestruct (own_valid with "H") as "%Hval". iPureIntro.
+    apply (gmap_view_frag_to_agree_included2_equiv _ _ _ _ _ _ Hval Hx Hy).
+  Qed.
+
+  Lemma ghost_map_and_sep γ l1 l2 x y q1 q2 :
+    (l1 ≠ l2) →
+    l1 ↪[γ]{#q1} x ∧ l2 ↪[γ]{#q2} y -∗
+    l1 ↪[γ]{#q1} x ∗ l2 ↪[γ]{#q2} y.
+  Proof.
+    rewrite ghost_map.ghost_map_elem_unseal. unfold ghost_map.ghost_map_elem_def.
+    intros Hne.
+    iIntros "H". iDestruct (and_own_discrete_ucmra γ with "H") as (z) "[H [%Hx %Hy]]".
+    have Hxy := gmap_view_frag_included2_ne _ _ _ _ _ _ _ Hne Hx Hy.
+    destruct Hxy as [xf Hxy]. setoid_rewrite Hxy.
+    rewrite own_op. iDestruct "H" as "[H J]".
+    rewrite <- own_op. iFrame "H".
+  Qed.
 End lemmas.

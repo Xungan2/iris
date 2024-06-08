@@ -687,6 +687,32 @@ Lemma big_opS_gset_to_gmap_L `{!LeibnizEquiv A} (X : gset K) (a : A) :
   ([^op set] x ∈ X, {[ x := a ]}) = gset_to_gmap a X.
 Proof. apply leibniz_equiv, big_opS_gset_to_gmap. Qed.
 
+Lemma gmap_included2_singleton_ne m (i j : K) x y :
+    (i ≠ j) →
+    {[ i := x ]} ≼ m →
+    {[ j := y ]} ≼ m →
+    {[ i := x ]} ⋅ {[ j := y ]} ≼ m.
+Proof.
+  intros Hne Hi Hj. destruct Hi as [mi Hi]. destruct Hj as [mj Hj].
+  destruct (mj !! j) as [mjj|] eqn:Hmjlookup.
+  - exists (<[ j := mjj ]> mi). intros k.
+    destruct (decide (j = k)) as [Heq|Hknej].
+    + rewrite <- Heq. rewrite lookup_op. rewrite lookup_op. rewrite lookup_singleton.
+      rewrite lookup_insert. rewrite lookup_singleton_ne; trivial. rewrite left_id.
+      rewrite Hj. rewrite lookup_op. rewrite lookup_singleton. rewrite Hmjlookup. trivial.
+    + rewrite lookup_op. rewrite lookup_insert_ne; trivial.
+      rewrite Hi. rewrite lookup_op. f_equiv. rewrite lookup_op.
+      rewrite (lookup_singleton_ne j); trivial. rewrite right_id. trivial.
+  - exists (delete j mi). intros k.
+    destruct (decide (j = k)) as [Heq|Hknej].
+    + rewrite <- Heq. rewrite lookup_op. rewrite lookup_op. rewrite lookup_singleton.
+      rewrite lookup_delete. rewrite right_id.
+      rewrite lookup_singleton_ne; trivial. rewrite left_id.
+      rewrite Hj. rewrite lookup_op. rewrite lookup_singleton. rewrite Hmjlookup. trivial.
+    + rewrite lookup_op. rewrite lookup_delete_ne; trivial.
+      rewrite Hi. rewrite lookup_op. f_equiv. rewrite lookup_op.
+      rewrite (lookup_singleton_ne j); trivial. rewrite right_id. trivial.
+Qed.
 End properties.
 
 Section unital_properties.
