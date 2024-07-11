@@ -194,6 +194,20 @@ Proof.
   iDestruct ("H" with "[//]") as "(_ & _ & _ & $)".
 Qed.
 
+Lemma pwp_intuitionistically_2 s e Φ :
+  □ PWP e @ s [{ Φ }] -∗ PWP e @ s [{ v, □ Φ v }].
+Proof.
+  iIntros "#H". iAssert (PWP e @ s [{ v, Φ v }])%I as "H'"; first done.
+  iRevert "H H'". rewrite {1}bi.intuitionistically_elim. iRevert (e).
+  iApply pwp_ind. iIntros "!> %e IH #H".
+  rewrite !pwp_unfold /pwp_pre. destruct (to_val e) as [v|] eqn:He; first done.
+  iIntros (σ1). iDestruct ("IH" $! σ1) as "[$ IH]".
+  iIntros (κ e2 σ2 efs Hstep).
+  iDestruct ("IH" with "[//]") as "($ & $ & $ & IH) /=". iApply "IH".
+  iIntros "!>". iDestruct ("H" $! σ1) as "[_ H']".
+  iDestruct ("H'" with "[//]") as "(_ & _ & _ & $)".
+Qed.
+
 Lemma pwp_pure_step `{!Inhabited (state Λ)} s e1 e2 φ n Φ :
   PureExec φ n e1 e2 →
   φ →
@@ -249,6 +263,14 @@ Lemma pwp_frame_wand s e Φ R :
 Proof.
   iIntros "HR HPWP". iApply (pwp_wand with "HPWP").
   iIntros (v) "HΦ". by iApply "HΦ".
+Qed.
+
+Lemma pwp_intuitionistically s Φ e :
+  PWP e @ s [{ v, □ Φ v }] ⊣⊢ □ PWP e @ s [{ Φ }].
+Proof.
+  iSplit.
+  - iIntros "#H !>". iApply (pwp_wand with "H"); auto.
+  - iApply pwp_intuitionistically_2.
 Qed.
 
 Lemma pwp_wp E s e Φ : PWP e @ s [{ Φ }] -∗ WP e @ s; E {{ Φ }}.
