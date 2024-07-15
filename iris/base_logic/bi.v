@@ -221,6 +221,9 @@ Section restate.
   Lemma ownM_and (x y : M) :
     uPred_ownM x ∧ uPred_ownM y ⊢ ∃ z, uPred_ownM z ∧ x ≼ z ∧ y ≼ z.
   Proof. exact: uPred_primitive.ownM_and. Qed.
+  Lemma ownM_forall {A} (f : A → M) :
+    (∀ a, uPred_ownM (f a)) ⊢ ∃ z, uPred_ownM z ∧ (∀ a, f a ≼ z).
+  Proof. exact: uPred_primitive.ownM_forall. Qed.
 
   (** This is really just a special case of an entailment
   between two [siProp], but we do not have the infrastructure

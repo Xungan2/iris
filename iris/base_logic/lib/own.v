@@ -569,6 +569,25 @@ Section and_own_cmra.
     { iExFalso. iApply (uPred_ucmra_incl_projection_is_not_none γ x z); trivial. }
   Qed.
 
+  Lemma forall_own `{Inhabited B} (γ : gname) (f : B → A) :
+    (∀ b, own γ (f b)) ⊢ ∃ z , own γ z ∗ (∀ b, Some (f b) ≼ Some z).
+  Proof.
+    rewrite own_eq. unfold own_def. iIntros "forall_own".
+    iDestruct (ownM_forall with "forall_own") as (z) "[own_z f]".
+    destruct (iRes_project z γ) as [z'|] eqn:proj_eqn.
+    {
+      iExists z'. iSplitL "own_z".
+      { iApply (uPred_ownM_implies_project_at_γ γ z' z); trivial. }
+      iIntros (b).
+      iApply (uPred_ucmra_incl_implies_incl_at_γ γ (f b) z' z); trivial.
+    }
+    {
+      iDestruct ("f" $! (inhabitant)) as "f".
+      iExFalso.
+      iApply (uPred_ucmra_incl_projection_is_not_none γ (f inhabitant) z); trivial.
+    }
+  Qed.
+
   (* Now some corollaries *)
 
   Local Lemma uPred_cmra_incl_discrete_implies_pure {D : CmraDiscrete A} (x y : A) :
