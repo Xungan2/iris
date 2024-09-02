@@ -336,8 +336,8 @@ Section lemmas.
     - by apply map_Forall_fmap.
   Qed.
 
-  Lemma ghost_map_and_eq γ l x y q1 q2 :
-    l ↪[γ]{#q1} x ∧ l ↪[γ]{#q2} y -∗ ⌜x = y⌝.
+  Lemma ghost_map_and_eq γ l x y dq1 dq2 :
+    l ↪[γ]{dq1} x ∧ l ↪[γ]{dq2} y -∗ ⌜x = y⌝.
   Proof.
     rewrite ghost_map.ghost_map_elem_unseal. unfold ghost_map.ghost_map_elem_def.
     iIntros "H". iDestruct (and_own_discrete_ucmra γ with "H") as (z) "[H [%Hx %Hy]]".
@@ -345,10 +345,10 @@ Section lemmas.
     apply (gmap_view_frag_to_agree_included2_equiv _ _ _ _ _ _ Hval Hx Hy).
   Qed.
 
-  Lemma ghost_map_and_sep γ l1 l2 x y q1 q2 :
+  Lemma ghost_map_and_sep γ l1 l2 x y dq1 dq2 :
     (l1 ≠ l2) →
-    l1 ↪[γ]{#q1} x ∧ l2 ↪[γ]{#q2} y -∗
-    l1 ↪[γ]{#q1} x ∗ l2 ↪[γ]{#q2} y.
+    l1 ↪[γ]{dq1} x ∧ l2 ↪[γ]{dq2} y -∗
+    l1 ↪[γ]{dq1} x ∗ l2 ↪[γ]{dq2} y.
   Proof.
     rewrite ghost_map.ghost_map_elem_unseal. unfold ghost_map.ghost_map_elem_def.
     intros Hne.
