@@ -218,9 +218,6 @@ Section restate.
   Lemma bupd_ownM_updateP x (Φ : M → Prop) :
     x ~~>: Φ → uPred_ownM x ⊢ |==> ∃ y, ⌜Φ y⌝ ∧ uPred_ownM y.
   Proof. exact: uPred_primitive.bupd_ownM_updateP. Qed.
-  Lemma ownM_and (x y : M) :
-    uPred_ownM x ∧ uPred_ownM y ⊢ ∃ z, uPred_ownM z ∧ x ≼ z ∧ y ≼ z.
-  Proof. exact: uPred_primitive.ownM_and. Qed.
   Lemma ownM_forall {A} (f : A → M) :
     (∀ a, uPred_ownM (f a)) ⊢ ∃ z, uPred_ownM z ∧ (∀ a, f a ≼ z).
   Proof. exact: uPred_primitive.ownM_forall. Qed.

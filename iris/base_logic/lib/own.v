@@ -401,14 +401,10 @@ Section and_own_cmra.
   Context `{i : !inG Σ A}.
 
   (* Our main goal in this section is to prove:
-      (own γ x ∧ own γ y) ⊢
-          ∃ z , own γ z
-          ∧ Some x ≼ Some z
-          ∧ Some y ≼ Some z
+     (∀ b, own γ (f b)) ⊢ ∃ z , own γ z ∗ (∀ b, Some (f b) ≼ Some z)
 
-     We have the analogue in the global ucmra, from ownM_and:
-
-        uPred_ownM x ∧ uPred_ownM y ⊢ ∃ z, uPred_ownM z ∧ x ≼ z ∧ y ≼ z.
+     We have the analogue in the global ucmra, from ownM_forall:
+     (∀ a, uPred_ownM (f a)) ⊢ ∃ z, uPred_ownM z ∧ (∀ a, f a ≼ z)
 
      We need to relate `uPred_ownM (iRes_singleton γ _)` to `own γ _` so that we
      can bring this theorem from the global ucmra world to the A world.
@@ -551,24 +547,6 @@ Section and_own_cmra.
 
   (* Finally we tie it all together. *)
 
-  Lemma and_own (γ : gname) (x y : A) :
-    (own γ x ∧ own γ y) ⊢ ∃ z , own γ z
-        ∗ Some x ≼ Some z
-        ∗ Some y ≼ Some z.
-  Proof.
-    rewrite own_eq. unfold own_def. iIntros "and_own".
-    iDestruct (ownM_and with "and_own") as (z) "[own_z [x_le_z y_le_z]]".
-    destruct (iRes_project z γ) as [z'|] eqn:proj_eqn.
-    {
-      iExists z'. iSplitL "own_z".
-      { iApply (uPred_ownM_implies_project_at_γ γ z' z); trivial. }
-      iSplitL "x_le_z".
-      { iApply (uPred_ucmra_incl_implies_incl_at_γ γ x z' z); trivial. }
-      { iApply (uPred_ucmra_incl_implies_incl_at_γ γ y z' z); trivial. }
-    }
-    { iExFalso. iApply (uPred_ucmra_incl_projection_is_not_none γ x z); trivial. }
-  Qed.
-
   Lemma forall_own `{Inhabited B} (γ : gname) (f : B → A) :
     (∀ b, own γ (f b)) ⊢ ∃ z , own γ z ∗ (∀ b, Some (f b) ≼ Some z).
   Proof.
@@ -588,6 +566,8 @@ Section and_own_cmra.
     }
   Qed.
 
+  (* Now some corollaries *)
+
   Lemma forall_pred_own {B} (γ : gname) (p : B → Prop) (f : B → A) :
     (∃ b , p b) →
     (∀ b, ⌜ p b ⌝ → own γ (f b)) ⊢ ∃ z , own γ z ∗ (∀ b, ⌜ p b ⌝ -∗ Some (f b) ≼ Some z).
@@ -603,7 +583,20 @@ Section and_own_cmra.
     iFrame "Incl".
   Qed.
 
-  (* Now some corollaries *)
+  Lemma and_own (γ : gname) (x y : A) :
+    (own γ x ∧ own γ y) ⊢ ∃ z , own γ z
+        ∗ Some x ≼ Some z
+        ∗ Some y ≼ Some z.
+  Proof.
+    iIntros "Hand".
+    iAssert (∀ (b : bool), own γ (match b with true => x | false => y end))%I with "[Hand]" as "G".
+    - iIntros (b). destruct b.
+      + iDestruct "Hand" as "[X _]". iFrame.
+      + iDestruct "Hand" as "[_ X]". iFrame.
+    - iDestruct (forall_own with "G") as (z) "[O #Incl]". iExists z.
+      iDestruct ("Incl" $! true) as "InclX". iDestruct ("Incl" $! false) as "InclY".
+      iFrame. iFrame "#".
+  Qed.
 
   Local Lemma uPred_cmra_incl_discrete_implies_pure {D : CmraDiscrete A} (x y : A) :
     ((Some x ≼ Some y) : iProp Σ) ⊢ ⌜ Some x ≼ Some y ⌝.

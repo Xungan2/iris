@@ -883,18 +883,6 @@ Section primitive.
     exists y; eauto using cmra_includedN_l.
   Qed.
 
-  Lemma ownM_and (x y : M) :
-    uPred_ownM x ∧ uPred_ownM y ⊢ ∃ z, uPred_ownM z ∧ (∃ xf, z ≡ x ⋅ xf) ∧ (∃ yf, z ≡ y ⋅ yf).
-  Proof.
-    unseal. split=> n w Hval_w Hxy.
-    destruct Hxy as [[xf Hx_incl_w] [yf Hy_incl_w]].
-    exists w. split.
-    - unfold uPred_holds. unfold uPred_ownM_def. trivial.
-    - split.
-      + exists xf. trivial.
-      + exists yf. trivial.
-  Qed.
-
   Lemma ownM_forall {A} (f : A → M) :
     (∀ a, uPred_ownM (f a)) ⊢ ∃ z, uPred_ownM z ∧ (∀ a, ∃ xf, z ≡ f a ⋅ xf).
   Proof.
