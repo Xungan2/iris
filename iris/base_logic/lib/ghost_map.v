@@ -345,17 +345,38 @@ Section lemmas.
     apply (gmap_view_frag_to_agree_included2_equiv _ _ _ _ _ _ Hval Hx Hy).
   Qed.
 
+  Lemma ghost_map_big_andM_sepM γ (m : gmap K (dfrac * V)) :
+    ([∧ map] k↦dqv ∈ m, k ↪[γ]{dqv.1} dqv.2) ⊢ [∗ map] k↦dqv ∈ m, k ↪[γ]{dqv.1} dqv.2.
+  Proof.
+    rewrite big_andM_forall. iIntros "H".
+    iAssert (∀ (kdfv : K * (dfrac * V)), ⌜m !! kdfv.1 = Some kdfv.2⌝ → kdfv.1 ↪[γ]{kdfv.2.1} kdfv.2.2)%I with "[H]" as "H".
+    { iIntros (kdfv). destruct kdfv as [k dfv]. iDestruct ("H" $! (k) (dfv)) as "H". iFrame. }
+    rewrite ghost_map.ghost_map_elem_unseal. unfold ghost_map.ghost_map_elem_def.
+    destruct (decide (m = ∅)) as [h|n]. { subst m. done. }
+    iDestruct (forall_pred_own with "H") as (z) "[Hown %Hforall]".
+    { destruct (map_choose m n) as [k [dfv Hsome]]. exists (k, dfv). trivial. }
+    have Hincl := gmap_view_frag_included_big ((λ dqv, (dqv.1, to_agree dqv.2)) <$> m) z.
+    rewrite <- Hincl.
+    - setoid_rewrite <- big_opM_own; trivial. setoid_rewrite big_opM_fmap. iFrame "Hown".
+    - intros k dq v Hsome. rewrite <- Some_included_total. rewrite lookup_fmap in Hsome.
+      destruct (m !! k) as [[dq1 v1]|] eqn:Hlookup; last by discriminate.
+      inversion Hsome. subst v. subst dq1. simpl in Hsome.
+      apply (Hforall (k, (dq, v1)) Hlookup).
+  Qed.
+
   Lemma ghost_map_and_sep γ l1 l2 x y dq1 dq2 :
     (l1 ≠ l2) →
     l1 ↪[γ]{dq1} x ∧ l2 ↪[γ]{dq2} y -∗
     l1 ↪[γ]{dq1} x ∗ l2 ↪[γ]{dq2} y.
   Proof.
-    rewrite ghost_map.ghost_map_elem_unseal. unfold ghost_map.ghost_map_elem_def.
-    intros Hne.
-    iIntros "H". iDestruct (and_own_discrete_ucmra γ with "H") as (z) "[H [%Hx %Hy]]".
-    have Hxy := gmap_view_frag_included2_ne _ _ _ _ _ _ _ Hne Hx Hy.
-    destruct Hxy as [xf Hxy]. setoid_rewrite Hxy.
-    rewrite own_op. iDestruct "H" as "[H J]".
-    rewrite <- own_op. iFrame "H".
+    intros ne.
+    assert (([∧ map] k↦dqv ∈ {[l1 := (dq1, x); l2 := (dq2, y)]}, k ↪[γ]{dqv.1} dqv.2)
+         ⊢ [∗ map] k↦dqv ∈ {[l1 := (dq1, x); l2 := (dq2, y)]}, k ↪[γ]{dqv.1} dqv.2) as Hx.
+     { apply ghost_map_big_andM_sepM. }
+    rewrite big_andM_insert in Hx; last by rewrite lookup_insert_ne; trivial.
+    rewrite big_andM_singleton in Hx.
+    rewrite big_sepM_insert in Hx; last by rewrite lookup_insert_ne; trivial.
+    rewrite big_sepM_singleton in Hx.
+    iIntros "A". iApply Hx. iFrame "A".
   Qed.
 End lemmas.

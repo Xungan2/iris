@@ -588,6 +588,21 @@ Section and_own_cmra.
     }
   Qed.
 
+  Lemma forall_pred_own {B} (γ : gname) (p : B → Prop) (f : B → A) :
+    (∃ b , p b) →
+    (∀ b, ⌜ p b ⌝ → own γ (f b)) ⊢ ∃ z , own γ z ∗ (∀ b, ⌜ p b ⌝ -∗ Some (f b) ≼ Some z).
+  Proof.
+    intros exb. iIntros "F".
+    iAssert (∀ (b : { b | p b }), own γ (f (proj1_sig b)))%I with "[F]" as "G".
+    { iIntros (b). destruct b as [b bp]. iDestruct ("F" $! b) as "F".
+      iApply "F". iPureIntro. trivial. }
+    destruct exb as [b0 pb0].
+    iDestruct ((@forall_own _) with "G") as (z) "[O Incl]". { split. apply (exist _ b0 pb0). }
+    iExists z. iFrame "O".
+    iIntros (b) "%pb". iDestruct ("Incl" $! (exist _ b pb)) as "Incl".
+    iFrame "Incl".
+  Qed.
+
   (* Now some corollaries *)
 
   Local Lemma uPred_cmra_incl_discrete_implies_pure {D : CmraDiscrete A} (x y : A) :
