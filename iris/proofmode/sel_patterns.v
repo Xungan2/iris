@@ -24,7 +24,7 @@ Fixpoint parse_go (ts : list token) (k : list sel_pat) : option (list sel_pat) :
   | TSep :: ts => parse_go ts (SelSpatial :: k)
   | _ => None
   end.
-Definition parse {TS : to_str} (s : TS) : option (list sel_pat) :=
+Definition parse `{to_str X} (s : X) : option (list sel_pat) :=
   parse_go (tokenize (to_str_str s)) [].
 
 Ltac parse s :=

@@ -25,7 +25,7 @@ Abort.
 
 Definition bs_to_string (s : byte_string) : String.string :=
   List.fold_right (fun b s => String (Ascii.ascii_of_byte b) s) String.EmptyString s.
-Canonical byte_string_to_str := ToStr bs_to_string.
+Instance byte_string_to_str : to_str byte_string := ToStr bs_to_string.
 
 Goal True ⊢@{PROP} False.
 Proof.

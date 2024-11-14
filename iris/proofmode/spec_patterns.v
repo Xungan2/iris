@@ -82,7 +82,7 @@ with parse_goal (ts : list token)
      parse_go ts (StPat (SGoal (SpecGoal ki neg (reverse frame) (reverse hyps) false)) :: k)
   | _ => None
   end.
-Definition parse {TS : to_str} (s : TS) : option (list spec_pat) :=
+Definition parse `{to_str X} (s : X) : option (list spec_pat) :=
   parse_go (tokenize (to_str_str s)) [].
 
 Ltac parse s :=

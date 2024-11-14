@@ -126,7 +126,7 @@ Fixpoint close (k : stack) (ps : list intro_pat) : option (list intro_pat) :=
   | _ => None
   end.
 
-Definition parse {TS : to_str} (s : TS) : option (list intro_pat) :=
+Definition parse `{to_str X} (s : X) : option (list intro_pat) :=
   k ← parse_go (tokenize (to_str_str s)) []; close k [].
 
 Ltac parse s :=
