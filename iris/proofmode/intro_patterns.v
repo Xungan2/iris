@@ -1,4 +1,5 @@
 From stdpp Require Export strings.
+From stdpp Require Import pretty.
 From iris.proofmode Require Import base tokens sel_patterns.
 From iris.prelude Require Import options.
 
@@ -24,7 +25,8 @@ Inductive intro_pat :=
   | IForall : intro_pat
   | IAll : intro_pat
   | IClear : sel_pat → intro_pat
-  | IClearFrame : sel_pat → intro_pat.
+  | IClearFrame : sel_pat → intro_pat
+  | ICustom : string → list string → intro_pat.
 
 Module intro_pat.
 Inductive stack_item :=
@@ -85,6 +87,7 @@ Fixpoint parse_go (ts : list token) (k : stack) : option stack :=
   | TBracketL :: ts => parse_go ts (StList :: k)
   | TBar :: ts => parse_go ts (StBar :: k)
   | TBracketR :: ts => close_list k [] [] ≫= parse_go ts
+  | TParenL :: TColon :: TName custom :: ts => parse_custom custom [] ts k
   | TParenL :: ts => parse_go ts (StConjList :: k)
   | TAmp :: ts => parse_go ts (StAmp :: k)
   | TParenR :: ts => close_conj_list k None [] ≫= parse_go ts
@@ -114,6 +117,13 @@ with parse_clear (ts : list token) (k : stack) : option stack :=
   | TIntuitionistic :: ts => parse_clear ts (StPat (IClear SelIntuitionistic) :: k)
   | TSep :: ts => parse_clear ts (StPat (IClear SelSpatial) :: k)
   | TBraceR :: ts => parse_go ts k
+  | _ => None
+  end
+with parse_custom custom args ts k :=
+  match ts with
+  | TName arg :: ts => parse_custom custom (arg :: args) ts k
+  | TNat i :: ts => parse_custom custom (pretty i :: args) ts k
+  | TParenR :: ts => parse_go ts (StPat (ICustom custom (rev args)) :: k)
   | _ => None
   end.
 

@@ -26,7 +26,8 @@ Inductive token :=
   | TAll : token
   | TMinus : token
   | TSep : token
-  | TArrow : direction → token.
+  | TArrow : direction → token
+  | TColon : token.
 
 Inductive state :=
   | SName : string → state
@@ -70,6 +71,7 @@ Fixpoint tokenize_go (s : string) (k : list token) (kn : state) : list token :=
   | String "-" (String ">" s) => tokenize_go s (TArrow Right :: cons_state kn k) SNone
   | String "<" (String "-" s) => tokenize_go s (TArrow Left :: cons_state kn k) SNone
   | String "-" s => tokenize_go s (TMinus :: cons_state kn k) SNone
+  | String ":" s => tokenize_go s (TColon :: cons_state kn k) SNone
   | String (Ascii.Ascii false true false false false true true true) (* unicode ∗ *)
       (String (Ascii.Ascii false false false true false false false true)
       (String (Ascii.Ascii true true true false true false false true) s)) =>
