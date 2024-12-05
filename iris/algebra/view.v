@@ -614,6 +614,17 @@ Section cmra.
       split; [apply view_both_validN; by auto|]. by rewrite -assoc Hb0'.
   Qed.
 
+  Lemma view_frag_included_frag (z : view rel) :
+      ∃ bz , (∀ b , ◯V b ≼ z → b ≼ bz) ∧ ◯V bz ≼ z .
+  Proof.
+    exists (view_frag_proj z).
+    destruct z as [af1 bf1]. split.
+      + intros b [[af bf] Hb]. exists bf.
+        destruct Hb as [Hba Hbb]. apply Hbb.
+      + exists (View af1 ε). unfold "⋅", view_op_instance. f_equiv.
+         - unfold view_auth_proj, view_frag. rewrite left_id. trivial.
+         - unfold view_frag_proj, view_frag. rewrite right_id. trivial.
+  Qed.
 End cmra.
 
 (** * Utilities to construct functors *)

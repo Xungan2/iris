@@ -603,6 +603,59 @@ Section lemmas.
     naive_solver.
   Qed.
 
+  Lemma gmap_view_frag_to_agree_included2_equiv {A: ofe} k (a1 a2 : A) z dq1 dq2
+    : ✓ z →
+      gmap_view_frag k dq1 (to_agree a1) ≼ z →
+      gmap_view_frag k dq2 (to_agree a2) ≼ z →
+      a1 ≡ a2.
+  Proof.
+    unfold gmap_view_frag. intros Hvalz Hincl1 Hincl2.
+    destruct (view_frag_included_frag _ z) as [bz [Hb Hlez]].
+    have HSincl1 := Hb _ Hincl1.
+    have HSincl2 := Hb _ Hincl2.
+    rewrite singleton_included_l in HSincl1. rewrite singleton_included_l in HSincl2.
+    destruct HSincl1 as [y1 [Ha1 Hb1]]. destruct HSincl2 as [y2 [Ha2 Hb2]].
+    rewrite <- Ha2 in Hb2. rewrite Ha1 in Hb2. destruct y1 as [x1 y1].
+    assert (to_agree a1 ≼ y1) as Hi1.
+    { destruct Hb1 as [yf Hb1]. destruct yf as [[xf yf]|].
+      + exists yf. inversion Hb1 as [t1 t2 Hx|]. inversion Hx. trivial.
+      + inversion Hb1 as [t1 t2 Hx|]. inversion Hx as [t3 Hxa]. setoid_rewrite Hxa.
+        rewrite to_agree_included. trivial. }
+    assert (to_agree a2 ≼ y1) as Hi2.
+    { destruct Hb2 as [yf Hb2]. destruct yf as [[xf yf]|].
+      + exists yf. inversion Hb2 as [t1 t2 Hx|]. inversion Hx. trivial.
+      + inversion Hb2 as [t1 t2 Hx|]. inversion Hx as [t3 Hxa]. setoid_rewrite Hxa.
+        rewrite to_agree_included. trivial. }
+    apply (to_agree_included2_equiv a1 a2 y1); trivial.
+    assert (✓bz) as Hvalb.
+    { have Hvalb := cmra_valid_included _ _ Hvalz Hlez.
+      rewrite view_frag_valid in Hvalb. rewrite cmra_valid_validN. intros n.
+      have Hvalb2 := Hvalb n. destruct Hvalb2 as [a Hvalb2].
+      eapply view_rel_validN. apply Hvalb2.
+    }
+    have Hvalxy := lookup_valid_Some bz k (x1, y1) Hvalb Ha1. destruct Hvalxy. trivial.
+  Qed.
+
+  Lemma gmap_view_frag_included_big (m : gmap K (dfrac * V)) z :
+      (∀ k dq v , m !! k = Some (dq, v) → gmap_view_frag k dq v ≼ z) →
+      ([^op map] k↦dq_v ∈ m, gmap_view_frag k dq_v.1 dq_v.2) ≼ z.
+  Proof.
+  unfold gmap_view_frag. intros Hincl.
+  destruct (view_frag_included_frag _ z) as [bz [Hb Hlez]].
+  setoid_rewrite <- big_opM_view_frag.
+  replace (([^ op map] k↦x ∈ m, {[k := (x.1, x.2)]}))
+     with (([^ op map] k↦x ∈ m, {[k := x]}))
+     by (apply big_opM_ext; intros k x; destruct x; trivial).
+  rewrite big_opM_singletons.
+  assert (m ≼ bz) as Hincl_m_bz.
+  - apply (gmap_included_combine_singletons_big m bz).
+    intros k [dq v] Hsome. have Hincl2 := Hincl k dq v Hsome.
+    apply (Hb _ Hincl2).
+  - destruct Hlez as [a1 Hlez]. destruct Hincl_m_bz as [b1 Hincl_m_bz].
+    exists (◯V b1 ⋅ a1). rewrite cmra_assoc. setoid_rewrite <- view_frag_op.
+    setoid_rewrite <- Hincl_m_bz. trivial.
+  Qed.
+
   (** Typeclass instances *)
   Global Instance gmap_view_frag_core_id k dq v :
     CoreId dq → CoreId v → CoreId (gmap_view_frag k dq v).

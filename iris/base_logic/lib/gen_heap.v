@@ -192,6 +192,15 @@ Section gen_heap.
     l ↦□ v ==∗ ∃ q, l ↦{# q} v.
   Proof. rewrite pointsto_unseal. apply ghost_map_elem_unpersist. Qed.
 
+  Lemma pointsto_and_eq l x y dq1 dq2 :
+    l ↦{dq1} x ∧ l ↦{dq2} y -∗ ⌜x = y⌝.
+  Proof. rewrite pointsto_unseal. apply ghost_map_and_eq. Qed.
+
+  Lemma pointsto_and_sep l1 l2 x y dq1 dq2 :
+    l1 ≠ l2 →
+    l1 ↦{dq1} x ∧ l2 ↦{dq2} y -∗ l1 ↦{dq1} x ∗ l2 ↦{dq2} y.
+  Proof. rewrite pointsto_unseal. apply ghost_map_and_sep. Qed.
+
   (** Framing support *)
   Global Instance frame_pointsto p l v q1 q2 q :
     FrameFractionalQp q1 q2 q →
