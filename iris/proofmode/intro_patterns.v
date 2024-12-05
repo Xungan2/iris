@@ -126,8 +126,8 @@ Fixpoint close (k : stack) (ps : list intro_pat) : option (list intro_pat) :=
   | _ => None
   end.
 
-Definition parse `{to_str X} (s : X) : option (list intro_pat) :=
-  k ← parse_go (tokenize (to_str_str s)) []; close k [].
+Definition parse `{IpmToStr X} (s : X) : option (list intro_pat) :=
+  k ← parse_go (tokenize (ipm_to_str s)) []; close k [].
 
 Ltac parse s :=
   lazymatch type of s with
@@ -136,7 +136,7 @@ Ltac parse s :=
   | ident => constr:([IIdent s])
   | ?X =>
     lazymatch is_str_constr s with
-    | to_str_str _ =>
+    | ipm_to_str _ =>
       lazymatch eval vm_compute in (parse s) with
       | Some ?pats => pats
       | _ => fail "intro_pat.parse: cannot parse" s "as an introduction pattern"
@@ -153,7 +153,7 @@ Ltac parse_one s :=
   | intro_pat => s
   | ?X =>
     lazymatch is_str_constr s with
-    | to_str_str _ =>
+    | ipm_to_str _ =>
       lazymatch eval vm_compute in (parse s) with
       | Some [?pat] => pat
       | _ => fail "intro_pat.parse_one: cannot parse" s "as an introduction pattern"
@@ -187,7 +187,7 @@ Ltac intro_pat_intuitionistic p :=
   | bool => p
   | ?X =>
     lazymatch is_str_constr p with
-    | to_str_str _ =>
+    | ipm_to_str _ =>
       let pat := intro_pat.parse p in
       let t := eval cbv in (forallb intro_pat_intuitionistic pat) in
       t

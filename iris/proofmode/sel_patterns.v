@@ -24,8 +24,8 @@ Fixpoint parse_go (ts : list token) (k : list sel_pat) : option (list sel_pat) :
   | TSep :: ts => parse_go ts (SelSpatial :: k)
   | _ => None
   end.
-Definition parse `{to_str X} (s : X) : option (list sel_pat) :=
-  parse_go (tokenize (to_str_str s)) [].
+Definition parse `{IpmToStr X} (s : X) : option (list sel_pat) :=
+  parse_go (tokenize (ipm_to_str s)) [].
 
 Ltac parse s :=
   lazymatch type of s with
@@ -35,7 +35,7 @@ Ltac parse s :=
   | list ident => eval vm_compute in (SelIdent <$> s)
   | ?X =>
     lazymatch is_str_constr s with
-    | to_str_str _ =>
+    | ipm_to_str _ =>
       lazymatch eval vm_compute in (parse s) with
       | Some ?pats => pats
       | None => fail "sel_pat.parse: cannot parse" s "as a selection pattern"

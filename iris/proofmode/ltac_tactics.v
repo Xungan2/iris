@@ -22,12 +22,12 @@ Ltac pretty_ident H :=
   | ?H => H
   end.
 
-(** [to_str t] tries to turn [t] into a name using [to_str] and returns the term
-    unchanged in case of failure. *)
+(** [maybe_named t] tries to turn [t] into a name using [is_str_constr] and
+    returns the term unchanged in case of failure. *)
 Ltac maybe_named t :=
   let t := is_str_constr t in
   lazymatch t with
-  | to_str_str _ =>
+  | ipm_to_str _ =>
     let t := eval vm_compute in t in
     constr:(INamed t)
   | _ => t
@@ -1081,7 +1081,7 @@ Tactic Notation "iSpecializeCore" open_constr(t) "as" constr(p) :=
   | _ =>
     let t := is_str_constr t in
     lazymatch t with
-    | to_str_str _ =>
+    | ipm_to_str _ =>
       let t := eval vm_compute in t in
       iSpecializeCore t with hnil "" as p
     | _ =>
@@ -1711,7 +1711,7 @@ Tactic Notation "iDestructCore" open_constr(lem) "as" constr(p) tactic3(tac) :=
   | _ =>
     let lem := is_str_constr lem in
     lazymatch lem with
-    | to_str_str _ =>
+    | ipm_to_str _ =>
       let lem := eval vm_compute in lem in
       tac constr:(INamed lem)
     | _ => iPoseProofCore lem as p tac
@@ -2063,7 +2063,7 @@ Tactic Notation "iInvCore" constr(select) "with" constr(pats) "as" open_constr(H
   | _ =>
     let select_term := is_str_constr select in
     lazymatch select_term with
-    | to_str_str _ =>
+    | ipm_to_str _ =>
       let select_term := eval vm_compute in select_term in
       notypeclasses refine (tac_inv_elim _ select H _ _ _ _ _ Pclose_pat _ _ _ _ _ _);
       [ (by iAssumptionCore) || fail "iInv: invariant" select "not found" |..]
