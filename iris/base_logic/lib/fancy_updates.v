@@ -9,18 +9,6 @@ Export wsatGS.
 Import uPred.
 Import le_upd_if.
 
-(** The definition of fancy updates (and in turn the logic built on top of it) is parameterized
-    by whether it supports elimination of laters via later credits or not.
-    This choice is necessary as the fancy update *with* later credits does *not* support
-    the interaction laws with the plainly modality in [BiFUpdPlainly]. While these laws are
-    seldomly used, support for them is required for backwards compatibility.
-
-    Thus, the [invGS_gen] typeclass ("gen" for "generalized") is parameterized by
-    a parameter of type [has_lc] that determines whether later credits are
-    available or not. [invGS] is provided as a convenient notation for the default [HasLc].
-    We don't use that notation in this file to avoid confusion.
- *)
-Inductive has_lc := HasLc | HasNoLc.
 
 Class invGpreS (Σ : gFunctors) : Set := InvGpreS {
   #[local] invGpreS_wsat :: wsatGpreS Σ;
@@ -30,14 +18,12 @@ Class invGpreS (Σ : gFunctors) : Set := InvGpreS {
 (* [invGS_lc] needs to be global in order to enable the use of lemmas like
 [lc_split] that require [lcGS], and not [invGS]. [invGS_wsat] also needs to be
 global as the lemmas in [invariants.v] require it. *)
-Class invGS_gen (hlc : has_lc) (Σ : gFunctors) : Set := InvG {
+Class invGS_gen (Σ : gFunctors) : Set := InvG {
   #[global] invGS_wsat :: wsatGS Σ;
   #[global] invGS_lc :: lcGS Σ;
 }.
-Global Hint Mode invGS_gen - - : typeclass_instances.
+Global Hint Mode invGS_gen - : typeclass_instances.
 Global Hint Mode invGpreS - : typeclass_instances.
-
-Notation invGS := (invGS_gen HasLc).
 
 Definition invΣ : gFunctors :=
   #[wsatΣ; lcΣ].
