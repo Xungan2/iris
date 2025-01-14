@@ -164,8 +164,8 @@ Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
     E1 ## Ef → (|=⟨hlc⟩{E1,E2}=> ⌜E2 ## Ef⌝ → P) ⊢ |=⟨hlc⟩{E1 ∪ Ef,E2 ∪ Ef}=> P;
   bi_fupd_mixin_fupd_frame_r hlc E1 E2 (P R : PROP) :
     (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R;
-  bi_fupd_mixin_fupd_has_lc_weaken E1 E2 (P : PROP) :
-    (|=⟨HasNoLc⟩{E1,E2}=> P) ⊢ |=⟨HasLc⟩{E1,E2}=> P
+  bi_fupd_mixin_fupd_has_lc_weaken_sto E1 E2 (P : PROP) :
+    (|={E1,E2}=€=> P) ⊢ |={E1,E2}=> P
 }.
 
 Class BiBUpd (PROP : bi) := {
@@ -251,9 +251,9 @@ Section fupd_laws.
   Proof. eapply bi_fupd_mixin_fupd_mask_frame_r', bi_fupd_mixin. Qed.
   Lemma fupd_frame_r hlc E1 E2 (P R : PROP) : (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R.
   Proof. eapply bi_fupd_mixin_fupd_frame_r, bi_fupd_mixin. Qed.
-  Lemma fupd_has_lc_weaken E1 E2 (P : PROP) :
-    (|=⟨HasNoLc⟩{E1,E2}=> P) ⊢ |=⟨HasLc⟩{E1,E2}=> P.
-  Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken, bi_fupd_mixin. Qed.
+  Lemma fupd_has_lc_weaken_sto E1 E2 (P : PROP) :
+    (|={E1,E2}=€=> P) ⊢ |={E1,E2}=> P.
+  Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken_sto, bi_fupd_mixin. Qed.
 End fupd_laws.
 
 Section bupd_derived.
@@ -506,73 +506,80 @@ Section fupd_derived.
     (|=⟨hlc⟩{E1,E2}=> (P ∧ Q)) ⊢@{PROP} (|=⟨hlc⟩{E1,E2}=> P) ∧ (|=⟨hlc⟩{E1,E2}=> Q).
   Proof. apply and_intro; apply fupd_mono; [apply and_elim_l | apply and_elim_r]. Qed.
 
-  Lemma fupd_exist E1 E2 A (Φ : A → PROP) : (∃ x : A, |={E1, E2}=> Φ x) ⊢ |={E1, E2}=> ∃ x : A, Φ x.
+  Lemma fupd_exist hlc E1 E2 A (Φ : A → PROP) : (∃ x : A, |=⟨hlc⟩{E1, E2}=> Φ x) ⊢ |=⟨hlc⟩{E1, E2}=> ∃ x : A, Φ x.
   Proof. apply exist_elim=> a. by rewrite -(exist_intro a). Qed.
 
-  Lemma fupd_forall E1 E2 A (Φ : A → PROP) : (|={E1, E2}=> ∀ x : A, Φ x) ⊢ ∀ x : A, |={E1, E2}=> Φ x.
+  Lemma fupd_forall hlc E1 E2 A (Φ : A → PROP) : (|=⟨hlc⟩{E1, E2}=> ∀ x : A, Φ x) ⊢ ∀ x : A, |=⟨hlc⟩{E1, E2}=> Φ x.
   Proof. apply forall_intro=> a. by rewrite -(forall_elim a). Qed.
 
-  Lemma fupd_sep E P Q : (|={E}=> P) ∗ (|={E}=> Q) ⊢ |={E}=> P ∗ Q.
+  Lemma fupd_sep hlc E P Q : (|=⟨hlc⟩{E}=> P) ∗ (|=⟨hlc⟩{E}=> Q) ⊢ |=⟨hlc⟩{E}=> P ∗ Q.
   Proof. by rewrite fupd_frame_r fupd_frame_l fupd_trans. Qed.
 
-  Global Instance fupd_sep_homomorphism E :
-    MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (fupd (PROP:=PROP) E E).
+  Global Instance fupd_sep_homomorphism hlc E :
+    MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (fupd (PROP:=PROP) hlc E E).
   Proof. split; [split|]; try apply _; [apply fupd_sep | apply fupd_intro]. Qed.
 
-  Lemma big_sepL_fupd {A} E (Φ : nat → A → PROP) l :
-    ([∗ list] k↦x ∈ l, |={E}=> Φ k x) ⊢ |={E}=> [∗ list] k↦x ∈ l, Φ k x.
+  Lemma fupd_has_lc_weaken_to hlc1 hlc2 E1 E2 P :
+    has_lc_to_def hlc1 hlc2 →
+    (|=⟨hlc1⟩{E1,E2}=> P) ⊢ |=⟨hlc2⟩{E1,E2}=> P.
+  Proof.
+    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_to_def; by try rewrite fupd_has_lc_weaken_sto.
+  Qed.
+
+  Lemma big_sepL_fupd {A} hlc E (Φ : nat → A → PROP) l :
+    ([∗ list] k↦x ∈ l, |=⟨hlc⟩{E}=> Φ k x) ⊢ |=⟨hlc⟩{E}=> [∗ list] k↦x ∈ l, Φ k x.
   Proof. by rewrite (big_opL_commute _). Qed.
-  Lemma big_sepL2_fupd {A B} E (Φ : nat → A → B → PROP) l1 l2 :
-    ([∗ list] k↦x;y ∈ l1;l2, |={E}=> Φ k x y) ⊢ |={E}=> [∗ list] k↦x;y ∈ l1;l2, Φ k x y.
+  Lemma big_sepL2_fupd {A B} hlc E (Φ : nat → A → B → PROP) l1 l2 :
+    ([∗ list] k↦x;y ∈ l1;l2, |=⟨hlc⟩{E}=> Φ k x y) ⊢ |=⟨hlc⟩{E}=> [∗ list] k↦x;y ∈ l1;l2, Φ k x y.
   Proof.
     rewrite !big_sepL2_alt !persistent_and_affinely_sep_l.
     etrans; [| by apply fupd_frame_l]. apply sep_mono_r. apply big_sepL_fupd.
   Qed.
 
-  Lemma big_sepM_fupd `{Countable K} {A} E (Φ : K → A → PROP) m :
-    ([∗ map] k↦x ∈ m, |={E}=> Φ k x) ⊢ |={E}=> [∗ map] k↦x ∈ m, Φ k x.
+  Lemma big_sepM_fupd `{Countable K} {A} hlc E (Φ : K → A → PROP) m :
+    ([∗ map] k↦x ∈ m, |=⟨hlc⟩{E}=> Φ k x) ⊢ |=⟨hlc⟩{E}=> [∗ map] k↦x ∈ m, Φ k x.
   Proof. by rewrite (big_opM_commute _). Qed.
-  Lemma big_sepS_fupd `{Countable A} E (Φ : A → PROP) X :
-    ([∗ set] x ∈ X, |={E}=> Φ x) ⊢ |={E}=> [∗ set] x ∈ X, Φ x.
+  Lemma big_sepS_fupd `{Countable A} hlc E (Φ : A → PROP) X :
+    ([∗ set] x ∈ X, |=⟨hlc⟩{E}=> Φ x) ⊢ |=⟨hlc⟩{E}=> [∗ set] x ∈ X, Φ x.
   Proof. by rewrite (big_opS_commute _). Qed.
-  Lemma big_sepMS_fupd `{Countable A} E (Φ : A → PROP) l :
-    ([∗ mset] x ∈ l, |={E}=> Φ x) ⊢ |={E}=> [∗ mset] x ∈ l, Φ x.
+  Lemma big_sepMS_fupd `{Countable A} hlc E (Φ : A → PROP) l :
+    ([∗ mset] x ∈ l, |=⟨hlc⟩{E}=> Φ x) ⊢ |=⟨hlc⟩{E}=> [∗ mset] x ∈ l, Φ x.
   Proof. by rewrite (big_opMS_commute _). Qed.
 
   (** Fancy updates that take a step derived rules. *)
-  Lemma step_fupd_wand Eo Ei P Q : (|={Eo}[Ei]▷=> P) -∗ (P -∗ Q) -∗ |={Eo}[Ei]▷=> Q.
+  Lemma step_fupd_wand hlc Eo Ei P Q : (|=⟨hlc⟩{Eo}[Ei]▷=> P) -∗ (P -∗ Q) -∗ |=⟨hlc⟩{Eo}[Ei]▷=> Q.
   Proof.
     apply entails_wand, wand_intro_l.
     by rewrite (later_intro (P -∗ Q)) fupd_frame_l -later_sep fupd_frame_l
                wand_elim_l.
   Qed.
 
-  Lemma step_fupd_mask_frame_r Eo Ei Ef P :
-    Eo ## Ef → Ei ## Ef → (|={Eo}[Ei]▷=> P) ⊢ |={Eo ∪ Ef}[Ei ∪ Ef]▷=> P.
+  Lemma step_fupd_mask_frame_r hlc Eo Ei Ef P :
+    Eo ## Ef → Ei ## Ef → (|=⟨hlc⟩{Eo}[Ei]▷=> P) ⊢ |=⟨hlc⟩{Eo ∪ Ef}[Ei ∪ Ef]▷=> P.
   Proof.
     intros. rewrite -fupd_mask_frame_r //. do 2 f_equiv. by apply fupd_mask_frame_r.
   Qed.
 
-  Lemma step_fupd_mask_mono Eo1 Eo2 Ei1 Ei2 P :
-    Ei2 ⊆ Ei1 → Eo1 ⊆ Eo2 → (|={Eo1}[Ei1]▷=> P) ⊢ |={Eo2}[Ei2]▷=> P.
+  Lemma step_fupd_mask_mono hlc Eo1 Eo2 Ei1 Ei2 P :
+    Ei2 ⊆ Ei1 → Eo1 ⊆ Eo2 → (|=⟨hlc⟩{Eo1}[Ei1]▷=> P) ⊢ |=⟨hlc⟩{Eo2}[Ei2]▷=> P.
   Proof.
-    intros ??. rewrite -(emp_sep (|={Eo1}[Ei1]▷=> P)%I).
-    rewrite (fupd_mask_intro_subseteq Eo2 Eo1 emp) //.
-    rewrite fupd_frame_r -(fupd_trans Eo2 Eo1 Ei2). f_equiv.
-    rewrite fupd_frame_l -(fupd_trans Eo1 Ei1 Ei2). f_equiv.
-    rewrite (fupd_mask_intro_subseteq Ei1 Ei2 (|={_,_}=> emp)) //.
+    intros ??. rewrite -(emp_sep (|=⟨hlc⟩{Eo1}[Ei1]▷=> P)%I).
+    rewrite (fupd_mask_intro_subseteq hlc Eo2 Eo1 emp) //.
+    rewrite fupd_frame_r -(fupd_trans hlc Eo2 Eo1 Ei2). f_equiv.
+    rewrite fupd_frame_l -(fupd_trans hlc Eo1 Ei1 Ei2). f_equiv.
+    rewrite (fupd_mask_intro_subseteq hlc Ei1 Ei2 (|=⟨_⟩{_,_}=> emp)) //.
     rewrite fupd_frame_r. f_equiv.
     rewrite [X in (X ∗ _)%I]later_intro -later_sep. f_equiv.
-    rewrite fupd_frame_r -(fupd_trans Ei2 Ei1 Eo2). f_equiv.
-    rewrite fupd_frame_l -(fupd_trans Ei1 Eo1 Eo2). f_equiv.
+    rewrite fupd_frame_r -(fupd_trans hlc Ei2 Ei1 Eo2). f_equiv.
+    rewrite fupd_frame_l -(fupd_trans hlc Ei1 Eo1 Eo2). f_equiv.
     by rewrite fupd_frame_r left_id.
   Qed.
 
-  Lemma step_fupd_intro Ei Eo P : Ei ⊆ Eo → ▷ P ⊢ |={Eo}[Ei]▷=> P.
-  Proof. intros. by rewrite -(step_fupd_mask_mono Ei _ Ei _) // -!fupd_intro. Qed.
+  Lemma step_fupd_intro hlc Ei Eo P : Ei ⊆ Eo → ▷ P ⊢ |=⟨hlc⟩{Eo}[Ei]▷=> P.
+  Proof. intros. by rewrite -(step_fupd_mask_mono hlc Ei _ Ei _) // -!fupd_intro. Qed.
 
-  Lemma step_fupd_frame_l Eo Ei R Q :
-    (R ∗ |={Eo}[Ei]▷=> Q) ⊢ |={Eo}[Ei]▷=> (R ∗ Q).
+  Lemma step_fupd_frame_l hlc Eo Ei R Q :
+    (R ∗ |=⟨hlc⟩{Eo}[Ei]▷=> Q) ⊢ |=⟨hlc⟩{Eo}[Ei]▷=> (R ∗ Q).
   Proof.
     rewrite fupd_frame_l.
     apply fupd_mono.
@@ -580,21 +587,30 @@ Section fupd_derived.
     by apply later_mono, fupd_mono.
   Qed.
 
-  Lemma step_fupd_fupd Eo Ei P : (|={Eo}[Ei]▷=> P) ⊣⊢ (|={Eo}[Ei]▷=> |={Eo}=> P).
+  Lemma step_fupd_fupd hlc Eo Ei P : (|=⟨hlc⟩{Eo}[Ei]▷=> P) ⊣⊢ (|=⟨hlc⟩{Eo}[Ei]▷=> |=⟨hlc⟩{Eo}=> P).
   Proof.
     apply (anti_symm (⊢)).
     - by rewrite -fupd_intro.
     - by rewrite fupd_trans.
   Qed.
 
-  Lemma step_fupdN_mono Eo Ei n P Q :
-    (P ⊢ Q) → (|={Eo}[Ei]▷=>^n P) ⊢ (|={Eo}[Ei]▷=>^n Q).
+  Lemma step_fupd_has_lc_weaken_to hlc1 hlc2 E1 E2 P :
+    has_lc_to_def hlc1 hlc2 →
+    (|=⟨hlc1⟩{E1}[E2]▷=> P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=> P.
+  Proof.
+    intros ?. rewrite fupd_has_lc_weaken_to //.
+    apply fupd_mono, later_mono.
+    Search (▷ _ ⊢ ▷ _).
+  Qed.
+
+  Lemma step_fupdN_mono hlc Eo Ei n P Q :
+    (P ⊢ Q) → (|=⟨hlc⟩{Eo}[Ei]▷=>^n P) ⊢ (|=⟨hlc⟩{Eo}[Ei]▷=>^n Q).
   Proof.
     intros HPQ. induction n as [|n IH]=> //=. rewrite IH //.
   Qed.
 
-  Lemma step_fupdN_wand Eo Ei n P Q :
-    (|={Eo}[Ei]▷=>^n P) -∗ (P -∗ Q) -∗ (|={Eo}[Ei]▷=>^n Q).
+  Lemma step_fupdN_wand hlc Eo Ei n P Q :
+    (|=⟨hlc⟩{Eo}[Ei]▷=>^n P) -∗ (P -∗ Q) -∗ (|=⟨hlc⟩{Eo}[Ei]▷=>^n Q).
   Proof.
     apply entails_wand, wand_intro_l. induction n as [|n IH]=> /=.
     { by rewrite wand_elim_l. }
@@ -602,28 +618,28 @@ Section fupd_derived.
     by apply sep_mono; first apply later_intro.
   Qed.
 
-  Lemma step_fupdN_intro Ei Eo n P : Ei ⊆ Eo → ▷^n P ⊢ |={Eo}[Ei]▷=>^n P.
+  Lemma step_fupdN_intro hlc Ei Eo n P : Ei ⊆ Eo → ▷^n P ⊢ |=⟨hlc⟩{Eo}[Ei]▷=>^n P.
   Proof.
     induction n as [|n IH]=> ?; [done|].
     rewrite /= -step_fupd_intro; [|done]. by rewrite IH.
   Qed.
 
-  Lemma step_fupdN_S_fupd n E P :
-    (|={E}[∅]▷=>^(S n) P) ⊣⊢ (|={E}[∅]▷=>^(S n) |={E}=> P).
+  Lemma step_fupdN_S_fupd n hlc E P :
+    (|=⟨hlc⟩{E}[∅]▷=>^(S n) P) ⊣⊢ (|=⟨hlc⟩{E}[∅]▷=>^(S n) |=⟨hlc⟩{E}=> P).
   Proof.
     apply (anti_symm (⊢)); rewrite !Nat.iter_succ_r; apply step_fupdN_mono;
       rewrite -step_fupd_fupd //.
   Qed.
 
-  Lemma step_fupdN_frame_l Eo Ei n R Q :
-    (R ∗ |={Eo}[Ei]▷=>^n Q) ⊢ |={Eo}[Ei]▷=>^n (R ∗ Q).
+  Lemma step_fupdN_frame_l hlc Eo Ei n R Q :
+    (R ∗ |=⟨hlc⟩{Eo}[Ei]▷=>^n Q) ⊢ |=⟨hlc⟩{Eo}[Ei]▷=>^n (R ∗ Q).
   Proof.
     induction n as [|n IH]; simpl; [done|].
     rewrite step_fupd_frame_l IH //=.
   Qed.
 
-  Lemma step_fupdN_add n m Eo Ei P :
-    (|={Eo}[Ei]▷=>^(n+m) P) ⊣⊢ (|={Eo}[Ei]▷=>^n |={Eo}[Ei]▷=>^m P).
+  Lemma step_fupdN_add n m hlc Eo Ei P :
+    (|=⟨hlc⟩{Eo}[Ei]▷=>^(n+m) P) ⊣⊢ (|=⟨hlc⟩{Eo}[Ei]▷=>^n |=⟨hlc⟩{Eo}[Ei]▷=>^m P).
   Proof.
     induction n as [ | n IH]; simpl; [done | by rewrite IH].
   Qed.
@@ -631,12 +647,12 @@ Section fupd_derived.
   (** The sidecondition [Ei ⊆ Eo] is needed because for [n = 0],
     this lemma introduces updates in the same way as [step_fupdN_intro]
     (in fact, for [n = 0] it is essentially [step_fupdN_intro], modulo laters). *)
-  Lemma step_fupdN_le n m Eo Ei P :
-    n ≤ m → Ei ⊆ Eo → (|={Eo}[Ei]▷=>^n P) ⊢ (|={Eo}[Ei]▷=>^m P).
+  Lemma step_fupdN_le n m hlc Eo Ei P :
+    n ≤ m → Ei ⊆ Eo → (|=⟨hlc⟩{Eo}[Ei]▷=>^n P) ⊢ (|=⟨hlc⟩{Eo}[Ei]▷=>^m P).
   Proof.
     intros ??. replace m with ((m - n) + n) by lia.
     rewrite step_fupdN_add.
-    rewrite -(step_fupdN_intro _ _ (m - n)); last done.
+    rewrite -(step_fupdN_intro _ _ _ (m - n)); last done.
     by rewrite -laterN_intro.
   Qed.
 
