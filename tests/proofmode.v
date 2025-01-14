@@ -864,6 +864,45 @@ Proof.
   Fail iDestruct ("Hwand" with "[$HP $HQ]") as "_".
 Abort.
 
+Check "test_iFrame_fupd_param_lc".
+Lemma test_iFrame_fupd_param_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=⟨hlc⟩{E}=> P.
+Proof.
+  iIntros "HP".
+  iFrame.
+  Show.
+  (* Ensure [done] can solve the remaining trivial goal. *)
+  done.
+Qed.
+
+Check "test_iFrame_fupd_sep_param_lc".
+Lemma test_iFrame_fupd_sep_param_lc `{!BiFUpd PROP} hlc E P Q : P ∗ Q ⊢ |=⟨hlc⟩{E}=> P ∗ Q.
+Proof.
+  iIntros "[HP HQ]".
+  iFrame.
+  Show.
+  (* Ensure [done] can solve the remaining trivial goal. *)
+  done.
+Qed.
+
+Check "test_iFrame_fupd_later_param_lc".
+Lemma test_iFrame_fupd_later_param_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=⟨hlc⟩{E}=> ▷ P.
+Proof.
+  iIntros "HP".
+  iFrame.
+  Show.
+  (* Ensure [done] can solve the remaining trivial goal. *)
+  done.
+Qed.
+
+(* Framing when the [hlc] do not match does currently *not* work. *)
+Check "test_iFrame_fupd_no_lc_fupd_lc".
+Lemma test_iFrame_fupd_no_lc_fupd_lc `{!BiFUpd PROP} E1 E2 P :
+  (|=⟨HasNoLc⟩{E1,E2}=> P) ⊢ |={E1, E2}=> P.
+Proof.
+  (* iFrame does not support cancelling for fupds with different [has_lc]. *)
+  Fail iIntros "$".
+Abort.
+
 Lemma test_iAssert_modality P : ◇ False -∗ ▷ P.
 Proof.
   iIntros "HF".
@@ -1830,7 +1869,7 @@ Implicit Types P Q R : PROP.
 
 Check "elim_mod_accessor".
 Lemma elim_mod_accessor {X : Type} E1 E2 α (β : X → PROP) γ :
-  accessor (fupd E1 E2) (fupd E2 E1) α β γ -∗ |={E1}=> True.
+  accessor (fupd HasLc E1 E2) (fupd HasLc E2 E1) α β γ -∗ |={E1}=> True.
 Proof. iIntros ">Hacc". Show. Abort.
 
 (* Test line breaking of long assumptions. *)
@@ -2397,6 +2436,31 @@ Lemma test_iIntros_subgoals (m : gmap nat nat) i x :
   ⊢@{PROP} ⌜kmap (M2 :=gmap nat) id m !! i = Some x⌝ → True.
 Proof. iStartProof. iIntros (?%lookup_kmap_Some). Abort.
 
+Check "test_iMod_fupd_hlc_HasNoLc".
+Lemma test_iMod_fupd_hlc_HasNoLc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=⟨hlc⟩{E1, E2}=> P) ⊢ |={E1, E3}=> Q.
+Proof.
+  iIntros "HP".
+  (* We can eliminate any [hlc : has_lc] fupd over a [HasLc] fupd. *)
+  iMod "HP" as "HP".
+  Show.
+Abort.
+
+Check "test_iMod_fupd_HasNoLc_hlc".
+Lemma test_iMod_fupd_HasNoLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=⟨HasNoLc⟩{E1, E2}=> P) ⊢ |=⟨hlc⟩{E1, E3}=> Q.
+Proof.
+  iIntros "HP".
+  (* We can eliminate a [HasNoLc] fupd over any [hlc : has_lc] fupd. *)
+  iMod "HP" as "HP".
+  Show.
+Abort.
+
+Check "test_iMod_fupd_HasLc_hlc".
+Lemma test_iMod_fupd_HasLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|={E1,E2}=> P) ⊢ |=⟨hlc⟩{E1, E3}=> Q.
+Proof.
+  iIntros "HP".
+  (* We *cannot* eliminate a [HasLc] fupd over any [hlc : has_lc] fupd. *)
+  Fail iMod "HP" as "HP".
+Abort.
 End tactic_tests.
 
 Section mutual_induction.

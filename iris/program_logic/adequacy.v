@@ -22,7 +22,7 @@ Local Lemma wp_step s e1 σ1 ns κ κs e2 σ2 efs nt Φ :
   state_interp σ1 ns (κ ++ κs) nt -∗
   £ (S (num_laters_per_step ns)) -∗
   WP e1 @ s; ⊤ {{ Φ }}
-    ={⊤,∅}=∗ |={∅}▷=>^(S $ num_laters_per_step ns) |={∅,⊤}=>
+    =⟨hlc⟩{⊤,∅}=∗ |=⟨hlc⟩{∅}▷=>^(S $ num_laters_per_step ns) |=⟨hlc⟩{∅,⊤}=>
     state_interp σ2 (S ns) κs (nt + length efs) ∗ WP e2 @ s; ⊤ {{ Φ }} ∗
     wptp s efs (replicate (length efs) fork_post).
 Proof.
@@ -38,7 +38,7 @@ Local Lemma wptp_step s es1 es2 κ κs σ1 ns σ2 Φs nt :
   state_interp σ1 ns (κ ++ κs) nt -∗
   £ (S (num_laters_per_step ns)) -∗
   wptp s es1 Φs -∗
-  ∃ nt', |={⊤,∅}=> |={∅}▷=>^(S $ num_laters_per_step$ ns) |={∅,⊤}=>
+  ∃ nt', |=⟨hlc⟩{⊤,∅}=> |=⟨hlc⟩{∅}▷=>^(S $ num_laters_per_step$ ns) |=⟨hlc⟩{∅,⊤}=>
          state_interp σ2 (S ns) κs (nt + nt') ∗
          wptp s es2 (Φs ++ replicate nt' fork_post).
 Proof.
@@ -65,14 +65,14 @@ Local Lemma wptp_preservation s n es1 es2 κs κs' σ1 ns σ2 Φs nt :
   state_interp σ1 ns (κs ++ κs') nt -∗
   £ (steps_sum num_laters_per_step ns n) -∗
   wptp s es1 Φs
-  ={⊤,∅}=∗ |={∅}▷=>^(steps_sum num_laters_per_step ns n) |={∅,⊤}=> ∃ nt',
+  =⟨hlc⟩{⊤,∅}=∗ |=⟨hlc⟩{∅}▷=>^(steps_sum num_laters_per_step ns n) |=⟨hlc⟩{∅,⊤}=> ∃ nt',
     state_interp σ2 (n + ns) κs' (nt + nt') ∗
     wptp s es2 (Φs ++ replicate nt' fork_post).
 Proof.
   revert nt es1 es2 κs κs' σ1 ns σ2 Φs.
   induction n as [|n IH]=> nt es1 es2 κs κs' σ1 ns σ2 Φs /=.
   { inversion_clear 1; iIntros "? ? ?"; iExists 0=> /=.
-    rewrite Nat.add_0_r right_id_L. iFrame. by iApply fupd_mask_subseteq. }
+    rewrite Nat.add_0_r right_id_L. iFrame. by iApply fupd_mask_intro_subseteq. }
   iIntros (Hsteps) "Hσ Hcred He". inversion_clear Hsteps as [|?? [t1' σ1']].
   rewrite -(assoc_L (++)) Nat.iter_add -{1}plus_Sn_m plus_n_Sm.
   rewrite lc_split. iDestruct "Hcred" as "[Hc1 Hc2]".
@@ -85,7 +85,7 @@ Proof.
 Qed.
 
 Local Lemma wp_not_stuck κs nt e σ ns Φ :
-  state_interp σ ns κs nt -∗ WP e {{ Φ }} ={⊤, ∅}=∗ ⌜not_stuck e σ⌝.
+  state_interp σ ns κs nt -∗ WP e {{ Φ }} =⟨hlc⟩{⊤, ∅}=∗ ⌜not_stuck e σ⌝.
 Proof.
   rewrite wp_unfold /wp_pre /not_stuck. iIntros "Hσ H".
   destruct (to_val e) as [v|] eqn:?.
@@ -119,7 +119,7 @@ Local Lemma wptp_postconditions Φs κs' s n es1 es2 κs σ1 ns σ2 nt:
   state_interp σ1 ns (κs ++ κs') nt -∗
   £ (steps_sum num_laters_per_step ns n) -∗
   wptp s es1 Φs
-  ={⊤,∅}=∗ |={∅}▷=>^(steps_sum num_laters_per_step ns n) |={∅,⊤}=> ∃ nt',
+  =⟨hlc⟩{⊤,∅}=∗ |=⟨hlc⟩{∅}▷=>^(steps_sum num_laters_per_step ns n) |=⟨hlc⟩{∅,⊤}=> ∃ nt',
     state_interp σ2 (n + ns) κs' (nt + nt') ∗
     [∗ list] e;Φ ∈ es2;Φs ++ replicate nt' fork_post, from_option Φ True (to_val e).
 Proof.
@@ -141,7 +141,7 @@ Local Lemma wptp_progress Φs κs' n es1 es2 κs σ1 ns σ2 nt e2 :
   state_interp σ1 ns (κs ++ κs') nt -∗
   £ (steps_sum num_laters_per_step ns n) -∗
   wptp NotStuck es1 Φs
-  ={⊤,∅}=∗ |={∅}▷=>^(steps_sum num_laters_per_step ns n) |={∅}=> ⌜not_stuck e2 σ2⌝.
+  =⟨hlc⟩{⊤,∅}=∗ |=⟨hlc⟩{∅}▷=>^(steps_sum num_laters_per_step ns n) |=⟨hlc⟩{∅}=> ⌜not_stuck e2 σ2⌝.
 Proof.
   iIntros (Hstep Hel) "Hσ Hcred He". iMod (wptp_preservation with "Hσ Hcred He") as "Hwp"; first done.
   iModIntro. iApply (step_fupdN_wand with "Hwp").
@@ -157,10 +157,10 @@ Proof.
 Qed.
 End adequacy.
 
-Local Lemma wp_progress_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} es σ1 n κs t2 σ2 e2
+Local Lemma wp_progress_gen {hlc : has_lc} Σ Λ `{!invGpreS Σ} es σ1 n κs t2 σ2 e2
         (num_laters_per_step : nat → nat)  :
-    (∀ `{Hinv : !invGS_gen hlc Σ},
-    ⊢ |={⊤}=> ∃
+    (∀ `{Hinv : !invGS Σ},
+    ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → nat → list (observation Λ) → nat → iProp Σ)
          (Φs : list (val Λ → iProp Σ))
          (fork_post : val Λ → iProp Σ)
@@ -176,7 +176,7 @@ Local Lemma wp_progress_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} es σ1 n κs t2
 Proof.
   intros Hwp ??.
   eapply pure_soundness.
-  eapply (step_fupdN_soundness_gen _ hlc (steps_sum num_laters_per_step 0 n)
+  eapply (step_fupdN_soundness_gen _ (hlc:=hlc) (steps_sum num_laters_per_step 0 n)
     (steps_sum num_laters_per_step 0 n)).
   iIntros (Hinv) "Hcred".
   iMod Hwp as (stateI Φ fork_post state_interp_mono) "(Hσ & Hwp)".
@@ -184,7 +184,7 @@ Proof.
   iMod (@wptp_progress _ _ _
        (IrisG Hinv stateI fork_post num_laters_per_step state_interp_mono) _ []
     with "[Hσ] Hcred  Hwp") as "H"; [done| done |by rewrite right_id_L|].
-  iAssert (|={∅}▷=>^(steps_sum num_laters_per_step 0 n) |={∅}=> ⌜not_stuck e2 σ2⌝)%I
+  iAssert (|=⟨hlc⟩{∅}▷=>^(steps_sum num_laters_per_step 0 n) |=⟨hlc⟩{∅}=> ⌜not_stuck e2 σ2⌝)%I
     with "[-]" as "H"; last first.
   { destruct steps_sum; [done|]. by iApply step_fupdN_S_fupd. }
   iApply (step_fupdN_wand with "H"). iIntros "$".
@@ -193,11 +193,11 @@ Qed.
 (** Iris's generic adequacy result *)
 (** The lemma is parameterized by [use_credits] over whether to make later credits available or not.
   Below, a concrete instances is provided with later credits (see [wp_strong_adequacy]). *)
-Lemma wp_strong_adequacy_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s es σ1 n κs t2 σ2 φ
+Lemma wp_strong_adequacy_gen {hlc : has_lc} Σ Λ `{!invGpreS Σ} s es σ1 n κs t2 σ2 φ
         (num_laters_per_step : nat → nat) :
   (* WP *)
-  (∀ `{Hinv : !invGS_gen hlc Σ},
-      ⊢ |={⊤}=> ∃
+  (∀ `{Hinv : !invGS Σ},
+      ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → nat → list (observation Λ) → nat → iProp Σ)
          (Φs : list (val Λ → iProp Σ))
          (fork_post : val Λ → iProp Σ)
@@ -227,14 +227,14 @@ Lemma wp_strong_adequacy_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s es σ1 n κs
          (* Under all these assumptions, and while opening all invariants, we
          can conclude [φ] in the logic. After opening all required invariants,
          one can use [fupd_mask_subseteq] to introduce the fancy update. *)
-         |={⊤,∅}=> ⌜ φ ⌝)) →
+         |=⟨hlc⟩{⊤,∅}=> ⌜ φ ⌝)) →
   nsteps n (es, σ1) κs (t2, σ2) →
   (* Then we can conclude [φ] at the meta-level. *)
   φ.
 Proof.
   intros Hwp ?.
   eapply pure_soundness.
-  eapply (step_fupdN_soundness_gen _ hlc (steps_sum num_laters_per_step 0 n)
+  eapply (step_fupdN_soundness_gen _ (hlc:=hlc) (steps_sum num_laters_per_step 0 n)
     (steps_sum num_laters_per_step 0 n)).
   iIntros (Hinv) "Hcred".
   iMod Hwp as (stateI Φ fork_post state_interp_mono) "(Hσ & Hwp & Hφ)".
@@ -242,7 +242,7 @@ Proof.
   iMod (@wptp_postconditions _ _ _
        (IrisG Hinv stateI fork_post num_laters_per_step state_interp_mono) _ []
     with "[Hσ] Hcred Hwp") as "H"; [done|by rewrite right_id_L|].
-  iAssert (|={∅}▷=>^(steps_sum num_laters_per_step 0 n) |={∅}=> ⌜φ⌝)%I
+  iAssert (|=⟨hlc⟩{∅}▷=>^(steps_sum num_laters_per_step 0 n) |=⟨hlc⟩{∅}=> ⌜φ⌝)%I
     with "[-]" as "H"; last first.
   { destruct steps_sum; [done|]. by iApply step_fupdN_S_fupd. }
   iApply (step_fupdN_wand with "H").
@@ -263,7 +263,7 @@ Proof.
     the progress part of the adequacy theorem.
   *)
   iPureIntro. intros e2 -> Hel.
-  eapply (wp_progress_gen hlc);
+  eapply (wp_progress_gen (hlc:=hlc));
     [ done | clear stateI Φ fork_post state_interp_mono Hlen1 Hlen3 | done|done].
   iIntros (?).
   iMod Hwp as (stateI Φ fork_post state_interp_mono) "(Hσ & Hwp & Hφ)".
@@ -271,7 +271,7 @@ Proof.
 Qed.
 
 (** Adequacy when using later credits (the default) *)
-Definition wp_strong_adequacy := wp_strong_adequacy_gen HasLc.
+Definition wp_strong_adequacy := wp_strong_adequacy_gen (hlc:=HasLc).
 Global Arguments wp_strong_adequacy _ _ {_}.
 
 (** Since the full adequacy statement is quite a mouthful, we prove some more
@@ -327,9 +327,9 @@ of laters per step must be 0, and the proof of [state_interp_mono] must have
 this specific proof term.
 *)
 (** Again, we first prove a lemma generic over the usage of credits. *)
-Lemma wp_adequacy_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s e σ φ :
-  (∀ `{Hinv : !invGS_gen hlc Σ} κs,
-     ⊢ |={⊤}=> ∃
+Lemma wp_adequacy_gen {hlc : has_lc} Σ Λ `{!invGpreS Σ} s e σ φ :
+  (∀ `{Hinv : !invGS Σ} κs,
+     ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → list (observation Λ) → iProp Σ)
          (fork_post : val Λ → iProp Σ),
        let _ : irisGS_gen hlc Λ Σ :=
@@ -340,7 +340,7 @@ Lemma wp_adequacy_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s e σ φ :
   adequate s e σ (λ v _, φ v).
 Proof.
   intros Hwp. apply adequate_alt; intros t2 σ2 [n [κs ?]]%erased_steps_nsteps.
-  eapply (wp_strong_adequacy_gen hlc Σ _); [ | done]=> ?.
+  eapply (wp_strong_adequacy_gen (hlc:=hlc) Σ _); [ | done]=> ?.
   iMod Hwp as (stateI fork_post) "[Hσ Hwp]".
   iExists (λ σ _ κs _, stateI σ κs), [(λ v, ⌜φ v⌝%I)], fork_post, _ => /=.
   iIntros "{$Hσ $Hwp} !>" (e2 t2' -> ? ?) "_ H _".
@@ -351,23 +351,23 @@ Proof.
 Qed.
 
 (** Instance for using credits *)
-Definition wp_adequacy := wp_adequacy_gen HasLc.
+Definition wp_adequacy := wp_adequacy_gen (hlc:=HasLc).
 Global Arguments wp_adequacy _ _ {_}.
 
-Lemma wp_invariance_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s e1 σ1 t2 σ2 φ :
-  (∀ `{Hinv : !invGS_gen hlc Σ} κs,
-     ⊢ |={⊤}=> ∃
+Lemma wp_invariance_gen {hlc : has_lc} Σ Λ `{!invGpreS Σ} s e1 σ1 t2 σ2 φ :
+  (∀ `{Hinv : !invGS Σ} κs,
+     ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → list (observation Λ) → nat → iProp Σ)
          (fork_post : val Λ → iProp Σ),
        let _ : irisGS_gen hlc Λ Σ := IrisG Hinv (λ σ _, stateI σ) fork_post
               (λ _, 0) (λ _ _ _ _, fupd_intro _ _) in
        stateI σ1 κs 0 ∗ WP e1 @ s; ⊤ {{ _, True }} ∗
-       (stateI σ2 [] (pred (length t2)) -∗ ∃ E, |={⊤,E}=> ⌜φ⌝)) →
+       (stateI σ2 [] (pred (length t2)) -∗ ∃ E, |=⟨hlc⟩{⊤,E}=> ⌜φ⌝)) →
   rtc erased_step ([e1], σ1) (t2, σ2) →
   φ.
 Proof.
   intros Hwp [n [κs ?]]%erased_steps_nsteps.
-  eapply (wp_strong_adequacy_gen hlc Σ); [done| |done]=> ?.
+  eapply (wp_strong_adequacy_gen (hlc:=hlc) Σ); [done| |done]=> ?.
   iMod (Hwp _ κs) as (stateI fork_post) "(Hσ & Hwp & Hφ)".
   iExists (λ σ _, stateI σ), [(λ _, True)%I], fork_post, _ => /=.
   iIntros "{$Hσ $Hwp} !>" (e2 t2' -> _ _) "Hσ H _ /=".
@@ -377,5 +377,5 @@ Proof.
   by iApply fupd_mask_intro_discard; first set_solver.
 Qed.
 
-Definition wp_invariance := wp_invariance_gen HasLc.
+Definition wp_invariance := wp_invariance_gen (hlc:=HasLc).
 Global Arguments wp_invariance _ _ {_}.

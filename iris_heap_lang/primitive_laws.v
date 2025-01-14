@@ -11,8 +11,8 @@ From iris.heap_lang Require Export class_instances.
 From iris.heap_lang Require Import tactics notation.
 From iris.prelude Require Import options.
 
-Class heapGS_gen hlc Σ := HeapGS {
-  heapGS_invGS : invGS_gen hlc Σ;
+Class heapGS_gen (hlc : has_lc) Σ := HeapGS {
+  heapGS_invGS : invGS Σ;
   #[global] heapGS_gen_heapGS :: gen_heapGS loc (option val) Σ;
   #[global] heapGS_inv_heapGS :: inv_heapGS loc (option val) Σ;
   #[global] heapGS_proph_mapGS :: proph_mapGS proph_id (val * val) Σ;
@@ -153,7 +153,7 @@ Lemma twp_wp_step_lc s n E e P Φ :
   TCEq (to_val e) None →
   steps_lb n -∗
   ▷^(S n) P -∗
-  WP e @ s; E [{ v, P -∗ £ (S n) ={E}=∗ Φ v }] -∗
+  WP e @ s; E [{ v, P -∗ £ (S n) =⟨hlc⟩{E}=∗ Φ v }] -∗
   WP e @ s; E {{ Φ }}.
 Proof.
   iIntros (?) "#Hlb HP Hwp".
@@ -177,7 +177,7 @@ Lemma twp_wp_step_lc_texan s n E e P Φ :
   TCEq (to_val e) None →
   steps_lb n -∗
   ▷ P -∗
-  WP e @ s; E [{ v, P -∗ £ (S n) ={E}=∗ Φ v }] -∗
+  WP e @ s; E [{ v, P -∗ £ (S n) =⟨hlc⟩{E}=∗ Φ v }] -∗
   WP e @ s; E {{ Φ }}.
 Proof.
   iIntros (?) "#Hlb HP Hwp".
@@ -188,8 +188,8 @@ Lemma wp_step_fupdN_lb s n E1 E2 e P Φ :
   TCEq (to_val e) None →
   E2 ⊆ E1 →
   steps_lb n -∗
-  (|={E1∖E2,∅}=> |={∅}▷=>^(S n) |={∅,E1∖E2}=> P) -∗
-  WP e @ s; E2 {{ v, P ={E1}=∗ Φ v }} -∗
+  (|=⟨hlc⟩{E1∖E2,∅}=> |=⟨hlc⟩{∅}▷=>^(S n) |=⟨hlc⟩{∅,E1∖E2}=> P) -∗
+  WP e @ s; E2 {{ v, P =⟨hlc⟩{E1}=∗ Φ v }} -∗
   WP e @ s; E1 {{ Φ }}.
 Proof.
   iIntros (He HE) "Hlb HP Hwp".
@@ -313,44 +313,48 @@ Qed.
 Lemma make_inv_pointsto l v (I : val → Prop) E :
   ↑inv_heapN ⊆ E →
   I v →
-  inv_heap_inv -∗ l ↦ v ={E}=∗ l ↦_I v.
+  inv_heap_inv -∗ l ↦ v =⟨hlc⟩{E}=∗ l ↦_I v.
 Proof.
   iIntros (??) "#HI Hl". rewrite pointsto_unseal.
-  iApply make_inv_pointsto; done.
+  by iMod (make_inv_pointsto with "HI Hl") as "$".
 Qed.
 Lemma inv_pointsto_own_inv l v I : l ↦_I v -∗ l ↦_I □.
 Proof. apply inv_pointsto_own_inv. Qed.
 
 Lemma inv_pointsto_own_acc_strong E :
   ↑inv_heapN ⊆ E →
-  inv_heap_inv ={E, E ∖ ↑inv_heapN}=∗ ∀ l v I, l ↦_I v -∗
+  inv_heap_inv =⟨hlc⟩{E, E ∖ ↑inv_heapN}=∗ ∀ l v I, l ↦_I v -∗
     (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w ==∗
-      inv_pointsto_own l w I ∗ |={E ∖ ↑inv_heapN, E}=> True)).
+      inv_pointsto_own l w I ∗ |=⟨hlc⟩{E ∖ ↑inv_heapN, E}=> True)).
 Proof.
   iIntros (?) "#Hinv". rewrite pointsto_unseal.
   iMod (inv_pointsto_own_acc_strong with "Hinv") as "Hacc"; first done.
   iIntros "!>" (l v I) "Hl". iDestruct ("Hacc" with "Hl") as "(% & Hl & Hclose)".
-  iFrame "%∗". iIntros (w) "% Hl". iApply "Hclose"; done.
+  iFrame "%∗". iIntros (w) "% Hl".
+  iMod ("Hclose" with "[] [$Hl]") as "[$ H]"; first done.
+  iModIntro. by iMod "H".
 Qed.
 
 Lemma inv_pointsto_own_acc E l v I:
   ↑inv_heapN ⊆ E →
-  inv_heap_inv -∗ l ↦_I v ={E, E ∖ ↑inv_heapN}=∗
-    (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w ={E ∖ ↑inv_heapN, E}=∗ l ↦_I w)).
+  inv_heap_inv -∗ l ↦_I v =⟨hlc⟩{E, E ∖ ↑inv_heapN}=∗
+    (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w =⟨hlc⟩{E ∖ ↑inv_heapN, E}=∗ l ↦_I w)).
 Proof.
   iIntros (?) "#Hinv Hl". rewrite pointsto_unseal.
   iMod (inv_pointsto_own_acc with "Hinv Hl") as "(% & Hl & Hclose)"; first done.
-  iFrame "%∗". iIntros "!>" (w) "% Hl". iApply "Hclose"; done.
+  iFrame "%∗". iIntros "!>" (w) "% Hl".
+  by iMod ("Hclose" with "[] [$Hl]") as "$".
 Qed.
 
 Lemma inv_pointsto_acc l I E :
   ↑inv_heapN ⊆ E →
-  inv_heap_inv -∗ l ↦_I □ ={E, E ∖ ↑inv_heapN}=∗
-    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v ={E ∖ ↑inv_heapN, E}=∗ True).
+  inv_heap_inv -∗ l ↦_I □ =⟨hlc⟩{E, E ∖ ↑inv_heapN}=∗
+    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v =⟨hlc⟩{E ∖ ↑inv_heapN, E}=∗ True).
 Proof.
   iIntros (?) "#Hinv Hl". rewrite pointsto_unseal.
-  iMod (inv_pointsto_acc with "Hinv Hl") as ([v|]) "(% & Hl & Hclose)"; [done| |done].
+  iMod (inv_pointsto_acc _ _ with "Hinv Hl") as ([v|]) "(% & Hl & Hclose)"; [done| |done].
   iIntros "!>". iExists (v). iFrame "%∗".
+  iIntros "Hl". by iMod ("Hclose" with "Hl").
 Qed.
 
 (** The usable rules for [allocN] stated in terms of the [array] proposition

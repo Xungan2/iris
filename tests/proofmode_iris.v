@@ -55,31 +55,32 @@ Section base_logic_tests.
 End base_logic_tests.
 
 Section iris_tests.
-  Context `{!invGS_gen hlc Σ, !cinvG Σ, !na_invG Σ}.
+  Context `{!invGS Σ, !cinvG Σ, !na_invG Σ}.
   Implicit Types P Q R : iProp Σ.
+  Implicit Types hlc : has_lc.
 
   Lemma test_except_0_inv N P : ▷ False -∗ inv N P.
   Proof.
     iIntros "H". by iMod "H". (* works because invariants are [IsExcept0] *)
   Qed.
 
-  Lemma test_masks  N E P Q R :
+  Lemma test_masks hlc N E P Q R :
     ↑N ⊆ E →
-    (True -∗ P -∗ inv N Q -∗ True -∗ R) -∗ P -∗ ▷ Q ={E}=∗ R.
+    (True -∗ P -∗ inv N Q -∗ True -∗ R) -∗ P -∗ ▷ Q =⟨hlc⟩{E}=∗ R.
   Proof.
     iIntros (?) "H HP HQ".
     iApply ("H" with "[% //] [$] [> HQ] [> //]").
-    by iApply inv_alloc.
+    by iMod (inv_alloc N _ Q with "HQ").
   Qed.
 
-  Lemma test_iInv_0 N P: inv N (<pers> P) ={⊤}=∗ ▷ P.
+  Lemma test_iInv_0 hlc N P: inv N (<pers> P) =⟨hlc⟩{⊤}=∗ ▷ P.
   Proof.
     iIntros "#H".
     iInv N as "#H2". Show.
     iModIntro. iSplit; auto.
   Qed.
 
-  Lemma test_iInv_0_with_close N P: inv N (<pers> P) ={⊤}=∗ ▷ P.
+  Lemma test_iInv_0_with_close hlc N P: inv N (<pers> P) =⟨hlc⟩{⊤}=∗ ▷ P.
   Proof.
     iIntros "#H".
     iInv N as "#H2" "Hclose". Show.
@@ -87,17 +88,17 @@ Section iris_tests.
     iModIntro. by iNext.
   Qed.
 
-  Lemma test_iInv_1 N E P:
+  Lemma test_iInv_1 hlc N E P:
     ↑N ⊆ E →
-    inv N (<pers> P) ={E}=∗ ▷ P.
+    inv N (<pers> P) =⟨hlc⟩{E}=∗ ▷ P.
   Proof.
     iIntros (?) "#H".
     iInv N as "#H2".
     iModIntro. iSplit; auto.
   Qed.
 
-  Lemma test_iInv_2 γ p N P:
-    cinv N γ (<pers> P) ∗ cinv_own γ p ={⊤}=∗ cinv_own γ p ∗ ▷ P.
+  Lemma test_iInv_2 γ p hlc N P:
+    cinv N γ (<pers> P) ∗ cinv_own γ p =⟨hlc⟩{⊤}=∗ cinv_own γ p ∗ ▷ P.
   Proof.
     Show.
     iIntros "(#?&?)".
@@ -106,8 +107,8 @@ Section iris_tests.
   Qed.
 
   Check "test_iInv_2_with_close".
-  Lemma test_iInv_2_with_close γ p N P:
-    cinv N γ (<pers> P) ∗ cinv_own γ p ={⊤}=∗ cinv_own γ p ∗ ▷ P.
+  Lemma test_iInv_2_with_close γ p hlc N P:
+    cinv N γ (<pers> P) ∗ cinv_own γ p =⟨hlc⟩{⊤}=∗ cinv_own γ p ∗ ▷ P.
   Proof.
     iIntros "(#?&?)".
     iInv N as "(#HP&Hown)" "Hclose". Show.
@@ -115,9 +116,9 @@ Section iris_tests.
     iModIntro. iFrame. by iNext.
   Qed.
 
-  Lemma test_iInv_3 γ p1 p2 N P:
+  Lemma test_iInv_3 γ p1 p2 hlc N P:
     cinv N γ (<pers> P) ∗ cinv_own γ p1 ∗ cinv_own γ p2
-      ={⊤}=∗ cinv_own γ p1 ∗ cinv_own γ p2  ∗ ▷ P.
+      =⟨hlc⟩{⊤}=∗ cinv_own γ p1 ∗ cinv_own γ p2  ∗ ▷ P.
   Proof.
     iIntros "(#?&Hown1&Hown2)".
     iInv N with "[Hown2 //]" as "(#HP&Hown2)".
@@ -125,10 +126,10 @@ Section iris_tests.
   Qed.
 
   Check "test_iInv_4".
-  Lemma test_iInv_4 t N E1 E2 P:
+  Lemma test_iInv_4 t hlc N E1 E2 P:
     ↑N ⊆ E2 →
     na_inv t N (<pers> P) ∗ na_own t E1 ∗ na_own t E2
-       ={⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
+       =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
   Proof.
     iIntros (?) "(#?&Hown1&Hown2)".
     iInv N as "(#HP&Hown2)". Show.
@@ -136,10 +137,10 @@ Section iris_tests.
   Qed.
 
   Check "test_iInv_4_with_close".
-  Lemma test_iInv_4_with_close t N E1 E2 P:
+  Lemma test_iInv_4_with_close t hlc N E1 E2 P:
     ↑N ⊆ E2 →
     na_inv t N (<pers> P) ∗ na_own t E1 ∗ na_own t E2
-         ={⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
+         =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
   Proof.
     iIntros (?) "(#?&Hown1&Hown2)".
     iInv N as "(#HP&Hown2)" "Hclose". Show.
@@ -149,20 +150,20 @@ Section iris_tests.
   Qed.
 
   (* test named selection of which na_own to use *)
-  Lemma test_iInv_5 t N E1 E2 P:
+  Lemma test_iInv_5 t hlc N E1 E2 P:
     ↑N ⊆ E2 →
     na_inv t N (<pers> P) ∗ na_own t E1 ∗ na_own t E2
-      ={⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
+      =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
   Proof.
     iIntros (?) "(#?&Hown1&Hown2)".
     iInv N with "Hown2" as "(#HP&Hown2)".
     iModIntro. iSplitL "Hown2"; auto with iFrame.
   Qed.
 
-  Lemma test_iInv_6 t N E1 E2 P:
+  Lemma test_iInv_6 t hlc N E1 E2 P:
     ↑N ⊆ E1 →
     na_inv t N (<pers> P) ∗ na_own t E1 ∗ na_own t E2
-      ={⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
+      =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
   Proof.
     iIntros (?) "(#?&Hown1&Hown2)".
     iInv N with "Hown1" as "(#HP&Hown1)".
@@ -170,10 +171,10 @@ Section iris_tests.
   Qed.
 
   (* test robustness in presence of other invariants *)
-  Lemma test_iInv_7 t N1 N2 N3 E1 E2 P:
+  Lemma test_iInv_7 t hlc N1 N2 N3 E1 E2 P:
     ↑N3 ⊆ E1 →
     inv N1 P ∗ na_inv t N3 (<pers> P) ∗ inv N2 P  ∗ na_own t E1 ∗ na_own t E2
-      ={⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
+      =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
   Proof.
     iIntros (?) "(#?&#?&#?&Hown1&Hown2)".
     iInv N3 with "Hown1" as "(#HP&Hown1)".
@@ -181,17 +182,17 @@ Section iris_tests.
   Qed.
 
   (* iInv should work even where we have "inv N P" in which P contains an evar *)
-  Lemma test_iInv_8 N : ∃ P, inv N P ={⊤}=∗ P ≡ True ∧ inv N P.
+  Lemma test_iInv_8 hlc N : ∃ P, inv N P =⟨hlc⟩{⊤}=∗ P ≡ True ∧ inv N P.
   Proof.
     eexists. iIntros "#H".
     iInv N as "HP". iFrame "HP". auto.
   Qed.
 
   (* test selection by hypothesis name instead of namespace *)
-  Lemma test_iInv_9 t N1 N2 N3 E1 E2 P:
+  Lemma test_iInv_9 t hlc N1 N2 N3 E1 E2 P:
     ↑N3 ⊆ E1 →
     inv N1 P ∗ na_inv t N3 (<pers> P) ∗ inv N2 P  ∗ na_own t E1 ∗ na_own t E2
-      ={⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
+      =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
   Proof.
     iIntros (?) "(#?&#HInv&#?&Hown1&Hown2)".
     iInv "HInv" with "Hown1" as "(#HP&Hown1)".
@@ -199,10 +200,10 @@ Section iris_tests.
   Qed.
 
   (* test selection by hypothesis name instead of namespace *)
-  Lemma test_iInv_10 t N1 N2 N3 E1 E2 P:
+  Lemma test_iInv_10 t hlc N1 N2 N3 E1 E2 P:
     ↑N3 ⊆ E1 →
     inv N1 P ∗ na_inv t N3 (<pers> P) ∗ inv N2 P  ∗ na_own t E1 ∗ na_own t E2
-      ={⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
+      =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
   Proof.
     iIntros (?) "(#?&#HInv&#?&Hown1&Hown2)".
     iInv "HInv" as "(#HP&Hown1)".
@@ -210,7 +211,7 @@ Section iris_tests.
   Qed.
 
   (* test selection by ident name *)
-  Lemma test_iInv_11 N P: inv N (<pers> P) ={⊤}=∗ ▷ P.
+  Lemma test_iInv_11 hlc N P: inv N (<pers> P) =⟨hlc⟩{⊤}=∗ ▷ P.
   Proof.
     let H := iFresh in
     (iIntros H; iInv H as "#H2"). auto.
@@ -218,7 +219,7 @@ Section iris_tests.
 
   (* error messages *)
   Check "test_iInv_12".
-  Lemma test_iInv_12 N P: inv N (<pers> P) ={⊤}=∗ True.
+  Lemma test_iInv_12 hlc N P: inv N (<pers> P) =⟨hlc⟩{⊤}=∗ True.
   Proof.
     iIntros "H".
     Fail iInv 34 as "#H2".
@@ -235,8 +236,8 @@ Section iris_tests.
   Abort.
 
   (* test destruction of existentials when opening an invariant *)
-  Lemma test_iInv_13 N:
-    inv N (∃ (v1 v2 v3 : nat), emp ∗ emp ∗ emp) ={⊤}=∗ ▷ emp.
+  Lemma test_iInv_13 hlc N:
+    inv N (∃ (v1 v2 v3 : nat), emp ∗ emp ∗ emp) =⟨hlc⟩{⊤}=∗ ▷ emp.
   Proof.
     iIntros "H"; iInv "H" as (v1 v2 v3) "(?&?&_)".
     eauto.
@@ -248,10 +249,10 @@ Section iris_tests.
     a predicate. The invariant accessor gives the predicate existentially. *)
     Context (INV : (bool → iProp Σ) → iProp Σ).
     Context `{!∀ Φ,
-      IntoAcc (INV Φ) True True (fupd ⊤ ∅) (fupd ∅ ⊤) Φ Φ (λ b, Some (INV Φ))}.
+      IntoAcc (INV Φ) True True (fupd HasNoLc ⊤ ∅) (fupd HasNoLc ∅ ⊤) Φ Φ (λ b, Some (INV Φ))}.
 
     Check "test_iInv_accessor_variable".
-    Lemma test_iInv_accessor_variable Φ : INV Φ ={⊤}=∗ INV Φ.
+    Lemma test_iInv_accessor_variable hlc Φ : INV Φ =⟨hlc⟩{⊤}=∗ INV Φ.
     Proof.
       iIntros "HINV".
       (* There are 4 variants of [iInv] that we have to test *)
@@ -268,7 +269,7 @@ Section iris_tests.
       (* Closing view shift, no selection pattern *)
       Fail iInv "HINV" as "HINVinner" "Hclose".
       iInv "HINV" as (b) "HINVinner" "Hclose"; rename b into b_exists.
-      by iApply "Hclose".
+      by iMod ("Hclose" with "HINVinner").
     Qed.
   End iInv_accessor_variables.
 
@@ -287,8 +288,8 @@ Section iris_tests.
   Qed.
 
   Check "test_iDestruct_mod_not_fresh".
-  Lemma test_iDestruct_mod_not_fresh P Q :
-    P -∗ (|={⊤}=> Q) -∗ (|={⊤}=> False).
+  Lemma test_iDestruct_mod_not_fresh hlc P Q :
+    P -∗ (|=⟨hlc⟩{⊤}=> Q) -∗ (|=⟨hlc⟩{⊤}=> False).
   Proof.
     iIntros "H H'". Fail iDestruct "H'" as ">H".
   Abort.
@@ -319,7 +320,7 @@ Section WP_tests.
 
   Check "iMod_WP_mask_mismatch".
   Lemma iMod_WP_mask_mismatch E1 E2 P (e : expr Λ) :
-    (|={E2}=> P) ⊢ WP e @ E1 {{ _, True }}.
+    (|=⟨hlc⟩{E2}=> P) ⊢ WP e @ E1 {{ _, True }}.
   Proof.
     Fail iIntros ">HP".
     iIntros "HP". Fail iMod "HP".
@@ -328,7 +329,7 @@ Section WP_tests.
 
   Check "iMod_WP_atomic_mask_mismatch".
   Lemma iMod_WP_atomic_mask_mismatch E1 E2 E2' P (e : expr Λ) :
-    (|={E2,E2'}=> P) ⊢ WP e @ E1 {{ _, True }}.
+    (|=⟨hlc⟩{E2,E2'}=> P) ⊢ WP e @ E1 {{ _, True }}.
   Proof.
     Fail iIntros ">HP".
     iIntros "HP". Fail iMod "HP".
@@ -361,7 +362,7 @@ Section TWP_tests.
 
   Check "iMod_TWP_mask_mismatch".
   Lemma iMod_TWP_mask_mismatch E1 E2 P (e : expr Λ) :
-    (|={E2}=> P) ⊢ WP e @ E1 [{ _, True }].
+    (|=⟨hlc⟩{E2}=> P) ⊢ WP e @ E1 [{ _, True }].
   Proof.
     Fail iIntros ">HP".
     iIntros "HP". Fail iMod "HP".
@@ -370,7 +371,7 @@ Section TWP_tests.
 
   Check "iMod_TWP_atomic_mask_mismatch".
   Lemma iMod_TWP_atomic_mask_mismatch E1 E2 E2' P (e : expr Λ) :
-    (|={E2,E2'}=> P) ⊢ WP e @ E1 [{ _, True }].
+    (|=⟨hlc⟩{E2,E2'}=> P) ⊢ WP e @ E1 [{ _, True }].
   Proof.
     Fail iIntros ">HP".
     iIntros "HP". Fail iMod "HP".
@@ -398,17 +399,18 @@ Section TWP_tests.
 End TWP_tests.
 
 Section monpred_tests.
-  Context `{!invGS_gen hlc Σ}.
+  Context `{!invGS Σ}.
   Context {I : biIndex}.
   Local Notation monPred := (monPred I (iPropI Σ)).
   Local Notation monPredI := (monPredI I (iPropI Σ)).
   Implicit Types P Q R : monPred.
+  Implicit Types hlc : has_lc.
   Implicit Types 𝓟 𝓠 𝓡 : iProp Σ.
 
   Check "test_iInv".
-  Lemma test_iInv N E 𝓟 :
+  Lemma test_iInv hlc N E 𝓟 :
     ↑N ⊆ E →
-    ⎡inv N 𝓟⎤ ⊢@{monPredI} |={E}=> emp.
+    ⎡inv N 𝓟⎤ ⊢@{monPredI} |=⟨hlc⟩{E}=> emp.
   Proof.
     iIntros (?) "Hinv".
     iInv N as "HP". Show.
@@ -416,9 +418,9 @@ Section monpred_tests.
   Qed.
 
   Check "test_iInv_with_close".
-  Lemma test_iInv_with_close N E 𝓟 :
+  Lemma test_iInv_with_close hlc N E 𝓟 :
     ↑N ⊆ E →
-    ⎡inv N 𝓟⎤ ⊢@{monPredI} |={E}=> emp.
+    ⎡inv N 𝓟⎤ ⊢@{monPredI} |=⟨hlc⟩{E}=> emp.
   Proof.
     iIntros (?) "Hinv".
     iInv N as "HP" "Hclose". Show.

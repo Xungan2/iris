@@ -9,7 +9,7 @@ From iris.prelude Require Import options.
 implicit, since it is expected that there is only one [heapGS_gen] in scope that
 could possibly apply. For example:
   
-  Context `{!heapGS_gen hlc Σ, !atomic_heap}.
+  Context `{!heapGS Σ, !atomic_heap}.
 
 Or, for libraries that require later credits:
 
@@ -36,30 +36,30 @@ Class atomic_heap := AtomicHeap {
   (** The assumptions about [Σ], and the singleton [gname]s (if needed) *)
   atomic_heapGS : gFunctors → Type;
   (* -- predicates -- *)
-  pointsto `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} (l : loc) (dq: dfrac) (v : val) : iProp Σ;
+  pointsto `{!heapGS Σ} {H : atomic_heapGS Σ} (l : loc) (dq: dfrac) (v : val) : iProp Σ;
   (* -- pointsto properties -- *)
-  #[global] pointsto_timeless `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} l q v ::
+  #[global] pointsto_timeless `{!heapGS Σ} {H : atomic_heapGS Σ} l q v ::
     Timeless (pointsto (H:=H) l q v);
-  #[global] pointsto_fractional `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} l v ::
+  #[global] pointsto_fractional `{!heapGS Σ} {H : atomic_heapGS Σ} l v ::
     Fractional (λ (q : Qp), pointsto (H:=H) l (DfracOwn q) v);
-  #[global] pointsto_persistent `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} l v ::
+  #[global] pointsto_persistent `{!heapGS Σ} {H : atomic_heapGS Σ} l v ::
     Persistent (pointsto (H:=H) l DfracDiscarded v);
-  #[global] pointsto_as_fractional `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} l q v ::
+  #[global] pointsto_as_fractional `{!heapGS Σ} {H : atomic_heapGS Σ} l q v ::
     AsFractional (pointsto (H:=H) l (DfracOwn q) v) (λ q, pointsto (H:=H) l (DfracOwn q) v) q;
-  pointsto_agree `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} l dq1 dq2 v1 v2 :
+  pointsto_agree `{!heapGS Σ} {H : atomic_heapGS Σ} l dq1 dq2 v1 v2 :
     pointsto (H:=H) l dq1 v1 -∗ pointsto (H:=H) l dq2 v2 -∗ ⌜v1 = v2⌝;
-  pointsto_persist `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} l dq v :
+  pointsto_persist `{!heapGS Σ} {H : atomic_heapGS Σ} l dq v :
     pointsto (H:=H) l dq v ==∗ pointsto (H:=H) l DfracDiscarded v;
   (* -- operation specs -- *)
-  alloc_spec `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} (v : val) :
+  alloc_spec `{!heapGS Σ} {H : atomic_heapGS Σ} (v : val) :
     {{{ True }}} alloc v {{{ l, RET #l; pointsto (H:=H) l (DfracOwn 1) v }}};
-  free_spec `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} (l : loc) (v : val) :
+  free_spec `{!heapGS Σ} {H : atomic_heapGS Σ} (l : loc) (v : val) :
     {{{ pointsto (H:=H) l (DfracOwn 1) v }}} free #l {{{ l, RET #l; True }}};
-  load_spec `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} (l : loc) :
+  load_spec `{!heapGS Σ} {H : atomic_heapGS Σ} (l : loc) :
     ⊢ <<{ ∀∀ (v : val) q, pointsto (H:=H) l q v }>>
         load #l @ ∅
       <<{ pointsto (H:=H) l q v | RET v }>>;
-  store_spec `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} (l : loc) (w : val) :
+  store_spec `{!heapGS Σ} {H : atomic_heapGS Σ} (l : loc) (w : val) :
     ⊢ <<{ ∀∀ v, pointsto (H:=H) l (DfracOwn 1) v }>> store #l w @ ∅
       <<{ pointsto (H:=H) l (DfracOwn 1) w | RET #() }>>;
   (* This spec is slightly weaker than it could be: It is sufficient for [w1]
@@ -68,7 +68,7 @@ Class atomic_heap := AtomicHeap {
   spec is still good enough for all our applications.
   The postcondition deliberately does not use [bool_decide] so that users can
   [destruct (decide (a = b))] and it will simplify in both places. *)
-  cmpxchg_spec `{!heapGS_gen hlc Σ} {H : atomic_heapGS Σ} (l : loc) (w1 w2 : val) :
+  cmpxchg_spec `{!heapGS Σ} {H : atomic_heapGS Σ} (l : loc) (w1 w2 : val) :
     val_is_unboxed w1 →
     ⊢ <<{ ∀∀ v, pointsto (H:=H) l (DfracOwn 1) v }>> cmpxchg #l w1 w2 @ ∅
       <<{ if decide (v = w1)
@@ -108,7 +108,7 @@ Module notation.
 End notation.
 
 Section derived.
-  Context `{!heapGS_gen hlc Σ, !atomic_heap, !atomic_heapGS Σ}.
+  Context `{!heapGS Σ, !atomic_heap, !atomic_heapGS Σ}.
 
   Import notation.
 
@@ -161,7 +161,7 @@ Definition primitive_cmpxchg : val :=
   λ: "l" "e1" "e2", CmpXchg "l" "e1" "e2".
 
 Section proof.
-  Context `{!heapGS_gen hlc Σ}.
+  Context `{!heapGS Σ}.
 
   Lemma primitive_alloc_spec (v : val) :
     {{{ True }}} primitive_alloc v {{{ l, RET #l; l ↦ v }}}.
@@ -212,10 +212,10 @@ End proof.
      (using [Explicit Instance]). *)
 Definition primitive_atomic_heap : atomic_heap :=
   {| atomic_heapGS _ := TCTrue;
-     alloc_spec _ _ _ _ := primitive_alloc_spec;
-     free_spec _ _ _ _ := primitive_free_spec;
-     load_spec _ _ _ _ := primitive_load_spec;
-     store_spec _ _ _ _ := primitive_store_spec;
-     cmpxchg_spec _ _ _ _ := primitive_cmpxchg_spec;
-     pointsto_persist _ _ _ _ := primitive_laws.pointsto_persist;
-     pointsto_agree _ _ _ _ := primitive_laws.pointsto_agree |}.
+     alloc_spec _ _ _ := primitive_alloc_spec;
+     free_spec _ _ _ := primitive_free_spec;
+     load_spec _ _ _ := primitive_load_spec;
+     store_spec _ _ _ := primitive_store_spec;
+     cmpxchg_spec _ _ _ := primitive_cmpxchg_spec;
+     pointsto_persist _ _ _ := primitive_laws.pointsto_persist;
+     pointsto_agree _ _ _ := primitive_laws.pointsto_agree |}.

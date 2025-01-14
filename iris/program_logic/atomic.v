@@ -54,7 +54,7 @@ example where we want it to be anything else.
 For the non-atomic post-condition, we use an [option PROP], combined with a
 [-∗?]. This is to avoid introducing spurious [True -∗] into proofs that do not
 need a non-atomic post-condition (which is most of them). *)
-Definition atomic_wp `{!irisGS_gen hlc Λ Σ} {TA TB TP : tele}
+Definition atomic_wp `{!irisGS_gen HasLc Λ Σ} {TA TB TP : tele}
   (e: expr Λ) (* expression *)
   (E : coPset) (* *implementation* mask *)
   (α: TA → iProp Σ) (* atomic pre-condition *)
@@ -253,7 +253,7 @@ Notation "'<<{' α '}>>' e @ E '<<{' β '|' 'RET' v '}>>'" :=
 
 (** Theory *)
 Section lemmas.
-  Context `{!irisGS_gen hlc Λ Σ} {TA TB TP : tele}.
+  Context `{!irisGS_gen HasLc Λ Σ} {TA TB TP : tele}.
   Notation iProp := (iProp Σ).
   Implicit Types (α : TA → iProp) (β : TA → TB → iProp) (POST : TA → TB → TP → option iProp) (f : TA → TB → TP → val Λ).
 

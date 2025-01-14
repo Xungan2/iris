@@ -174,9 +174,9 @@ Tactic failure: wp_pure: cannot find ?y in (Var "x") or
   @bi_emp_valid (uPredI (iResUR Σ))
     (@fupd (bi_car (uPredI (iResUR Σ)))
        (@bi_fupd_fupd _
-          (@uPred_bi_fupd HasLc Σ
+          (@uPred_bi_fupd Σ
              (@iris_invGS HasLc heap_lang Σ (@heapGS_irisGS HasLc Σ heapGS0))))
-       (@top coPset coPset_top) (@top coPset coPset_top)
+       HasLc (@top coPset coPset_top) (@top coPset coPset_top)
        (@bi_pure (uPredI (iResUR Σ)) True))
 "test_wp_pure_credit_succeed"
      : string
@@ -311,7 +311,7 @@ goal 2 is:
 
 goal 2 is:
  "H" : ▷ P
- "Hclose" : ▷ P ={E ∖ ↑N,E}=∗ emp
+ "Hclose" : ▷ P =⟨HasNoLc⟩{E ∖ ↑N,E}=∗ emp
  --------------------------------------∗
  WP #() #() @ E ∖ ↑N {{ _, |={E ∖ ↑N,E}=> True }}
 "wp_iInv_atomic_acc"

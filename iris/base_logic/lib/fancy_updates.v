@@ -9,18 +9,6 @@ Export wsatGS.
 Import uPred.
 Import le_upd_if.
 
-(** The definition of fancy updates (and in turn the logic built on top of it) is parameterized
-    by whether it supports elimination of laters via later credits or not.
-    This choice is necessary as the fancy update *with* later credits does *not* support
-    the interaction laws with the plainly modality in [BiFUpdPlainly]. While these laws are
-    seldomly used, support for them is required for backwards compatibility.
-
-    Thus, the [invGS_gen] typeclass ("gen" for "generalized") is parameterized by
-    a parameter of type [has_lc] that determines whether later credits are
-    available or not. [invGS] is provided as a convenient notation for the default [HasLc].
-    We don't use that notation in this file to avoid confusion.
- *)
-Inductive has_lc := HasLc | HasNoLc.
 
 Class invGpreS (Σ : gFunctors) : Set := InvGpreS {
   #[local] invGpreS_wsat :: wsatGpreS Σ;
@@ -30,29 +18,27 @@ Class invGpreS (Σ : gFunctors) : Set := InvGpreS {
 (* [invGS_lc] needs to be global in order to enable the use of lemmas like
 [lc_split] that require [lcGS], and not [invGS]. [invGS_wsat] also needs to be
 global as the lemmas in [invariants.v] require it. *)
-Class invGS_gen (hlc : has_lc) (Σ : gFunctors) : Set := InvG {
+Class invGS (Σ : gFunctors) : Set := InvG {
   #[global] invGS_wsat :: wsatGS Σ;
   #[global] invGS_lc :: lcGS Σ;
 }.
-Global Hint Mode invGS_gen - - : typeclass_instances.
+Global Hint Mode invGS - : typeclass_instances.
 Global Hint Mode invGpreS - : typeclass_instances.
-
-Notation invGS := (invGS_gen HasLc).
 
 Definition invΣ : gFunctors :=
   #[wsatΣ; lcΣ].
 Global Instance subG_invΣ {Σ} : subG invΣ Σ → invGpreS Σ.
 Proof. solve_inG. Qed.
 
-Local Definition uPred_fupd_def `{!invGS_gen hlc Σ} (E1 E2 : coPset) (P : iProp Σ) : iProp Σ :=
+Local Definition uPred_fupd_def `{!invGS Σ} (hlc : has_lc) (E1 E2 : coPset) (P : iProp Σ) : iProp Σ :=
   wsat ∗ ownE E1 -∗ le_upd_if (if hlc is HasLc then true else false) (◇ (wsat ∗ ownE E2 ∗ P)).
 Local Definition uPred_fupd_aux : seal (@uPred_fupd_def). Proof. by eexists. Qed.
 Definition uPred_fupd := uPred_fupd_aux.(unseal).
-Global Arguments uPred_fupd {hlc Σ _}.
-Local Lemma uPred_fupd_unseal `{!invGS_gen hlc Σ} : @fupd _ uPred_fupd = uPred_fupd_def.
+Global Arguments uPred_fupd {Σ _}.
+Local Lemma uPred_fupd_unseal `{!invGS Σ} : @fupd _ uPred_fupd = uPred_fupd_def.
 Proof. rewrite -uPred_fupd_aux.(seal_eq) //. Qed.
 
-Lemma uPred_fupd_mixin `{!invGS_gen hlc Σ} : BiFUpdMixin (uPredI (iResUR Σ)) uPred_fupd.
+Lemma uPred_fupd_mixin `{!invGS Σ} : BiFUpdMixin (uPredI (iResUR Σ)) uPred_fupd.
 Proof.
   split.
   - rewrite uPred_fupd_unseal. solve_proper.
@@ -60,27 +46,30 @@ Proof.
     rewrite uPred_fupd_unseal /uPred_fupd_def ownE_op //.
     by iIntros "($ & $ & HE) !> !> [$ $] !> !>".
   - rewrite uPred_fupd_unseal.
-    iIntros (E1 E2 P) ">H [Hw HE]". iApply "H"; by iFrame.
+    iIntros (hlc E1 E2 P) ">H [Hw HE]". iApply "H"; by iFrame.
   - rewrite uPred_fupd_unseal.
-    iIntros (E1 E2 P Q HPQ) "HP HwE". rewrite -HPQ. by iApply "HP".
-  - rewrite uPred_fupd_unseal. iIntros (E1 E2 E3 P) "HP HwE".
+    iIntros (hlc E1 E2 P Q HPQ) "HP HwE". rewrite -HPQ. by iApply "HP".
+  - rewrite uPred_fupd_unseal. iIntros (hlc E1 E2 E3 P) "HP HwE".
     iMod ("HP" with "HwE") as ">(Hw & HE & HP)". iApply "HP"; by iFrame.
-  - intros E1 E2 Ef P HE1Ef. rewrite uPred_fupd_unseal /uPred_fupd_def ownE_op //.
+  - intros hlc E1 E2 Ef P HE1Ef. rewrite uPred_fupd_unseal /uPred_fupd_def ownE_op //.
     iIntros "Hvs (Hw & HE1 &HEf)".
     iMod ("Hvs" with "[Hw HE1]") as ">($ & HE2 & HP)"; first by iFrame.
     iDestruct (ownE_op' with "[HE2 HEf]") as "[? $]"; first by iFrame.
     iIntros "!> !>". by iApply "HP".
-  - rewrite uPred_fupd_unseal /uPred_fupd_def. by iIntros (????) "[HwP $]".
+  - rewrite uPred_fupd_unseal /uPred_fupd_def. by iIntros (?????) "[HwP $]".
+  - rewrite uPred_fupd_unseal /uPred_fupd_def /le_upd_if.
+    iIntros (E1 E2 P) "HP [Hw HE]".
+    by iMod ("HP" with "[$Hw $HE]") as "$".
 Qed.
-Global Instance uPred_bi_fupd `{!invGS_gen hlc Σ} : BiFUpd (uPredI (iResUR Σ)) :=
+Global Instance uPred_bi_fupd `{!invGS Σ} : BiFUpd (uPredI (iResUR Σ)) :=
   {| bi_fupd_mixin := uPred_fupd_mixin |}.
 
-Global Instance uPred_bi_bupd_fupd `{!invGS_gen hlc Σ} : BiBUpdFUpd (uPredI (iResUR Σ)).
-Proof. rewrite /BiBUpdFUpd uPred_fupd_unseal. by iIntros (E P) ">? [$ $] !> !>". Qed.
+Global Instance uPred_bi_bupd_fupd `{!invGS Σ} : BiBUpdFUpd (uPredI (iResUR Σ)).
+Proof. rewrite /BiBUpdFUpd uPred_fupd_unseal. by iIntros (hlc E P) ">? [$ $] !> !>". Qed.
 
 (** The interaction laws with the plainly modality are only supported when
   we opt out of the support for later credits. *)
-Global Instance uPred_bi_fupd_plainly_no_lc `{!invGS_gen HasNoLc Σ} :
+Global Instance uPred_bi_fupd_plainly_no_lc `{!invGS Σ} :
   BiFUpdPlainly (uPredI (iResUR Σ)).
 Proof.
   split; rewrite uPred_fupd_unseal /uPred_fupd_def.
@@ -104,7 +93,7 @@ Qed.
   This is typically used as [iMod (lc_fupd_elim_later with "Hcredit HP") as "HP".],
   where ["Hcredit"] is a credit available in the context and ["HP"] is the
   assumption from which a later should be stripped. *)
-Lemma lc_fupd_elim_later `{!invGS_gen HasLc Σ} E P :
+Lemma lc_fupd_elim_later `{!invGS Σ} E P :
    £ 1 -∗ (▷ P) -∗ |={E}=> P.
 Proof.
   iIntros "Hf Hupd".
@@ -117,7 +106,7 @@ Qed.
   in front of it in exchange for a later credit.
   This is typically used as [iApply (lc_fupd_add_later with "Hcredit")],
   where ["Hcredit"] is a credit available in the context. *)
-Lemma lc_fupd_add_later `{!invGS_gen HasLc Σ} E1 E2 P :
+Lemma lc_fupd_add_later `{!invGS Σ} E1 E2 P :
   £ 1 -∗ (▷ |={E1, E2}=> P) -∗ |={E1, E2}=> P.
 Proof.
   iIntros "Hf Hupd". iApply (fupd_trans E1 E1).
@@ -125,7 +114,7 @@ Proof.
 Qed.
 
 (** Similar to above, but here we are adding [n] laters. *)
-Lemma lc_fupd_add_laterN `{!invGS_gen HasLc Σ} E1 E2 P n :
+Lemma lc_fupd_add_laterN `{!invGS Σ} E1 E2 P n :
   £ n -∗ (▷^n |={E1, E2}=> P) -∗ |={E1, E2}=> P.
 Proof.
   iIntros "Hf Hupd". iInduction n as [|n] "IH"; first done.
@@ -137,19 +126,19 @@ Qed.
 (** * [fupd] soundness lemmas *)
 
 (** "Unfolding" soundness stamement for no-LC fupd:
-This exposes that when initializing the [invGS_gen], we can provide
+This exposes that when initializing the [invGS], we can provide
 a general lemma that lets one unfold a [|={E1, E2}=> P] into a basic update
 while also carrying around some frame [ω E] that tracks the current mask.
 We also provide a bunch of later credits for consistency,
 but there is no way to use them since this is a [HasNoLc] lemma. *)
 Lemma fupd_soundness_no_lc_unfold `{!invGpreS Σ} m E :
-  ⊢ |==> ∃ `(Hws: invGS_gen HasNoLc Σ) (ω : coPset → iProp Σ),
-    £ m ∗ ω E ∗ □ (∀ E1 E2 P, (|={E1, E2}=> P) -∗ ω E1 ==∗ ◇ (ω E2 ∗ P)).
+  ⊢ |==> ∃ `(Hws: invGS Σ) (ω : coPset → iProp Σ),
+    £ m ∗ ω E ∗ □ (∀ E1 E2 P, (|=⟨HasNoLc⟩{E1, E2}=> P) -∗ ω E1 ==∗ ◇ (ω E2 ∗ P)).
 Proof.
   iMod wsat_alloc as (Hw) "[Hw HE]".
   (* We don't actually want any credits, but we need the [lcGS]. *)
   iMod (later_credits.le_upd.lc_alloc m) as (Hc) "[_ Hlc]".
-  set (Hi := InvG HasNoLc _ Hw Hc).
+  set (Hi := InvG _ Hw Hc).
   iExists Hi, (λ E, wsat ∗ ownE E)%I.
   rewrite (union_difference_L E ⊤); [|set_solver].
   rewrite ownE_op; [|set_solver].
@@ -164,7 +153,7 @@ Qed.
   these cannot be used for anything. They are merely provided to enable making
   the adequacy proof generic in whether later credits are used. *)
 Lemma fupd_soundness_no_lc `{!invGpreS Σ} E1 E2 (P : iProp Σ) `{!Plain P} m :
-  (∀ `{Hinv: !invGS_gen HasNoLc Σ}, £ m ={E1,E2}=∗ P) → ⊢ P.
+  (∀ `{Hinv: !invGS Σ}, £ m =⟨HasNoLc⟩{E1,E2}=∗ P) → ⊢ P.
 Proof.
   intros Hfupd. apply later_soundness, bupd_soundness; [by apply later_plain|].
   iMod fupd_soundness_no_lc_unfold as (hws ω) "(Hlc & Hω & #H)".
@@ -174,13 +163,13 @@ Proof.
 Qed.
 
 Lemma fupd_soundness_lc `{!invGpreS Σ} n E1 E2 (P : iProp Σ) `{!Plain P} :
-  (∀ `{Hinv: !invGS_gen HasLc Σ}, £ n ={E1,E2}=∗ P) → ⊢ P.
+  (∀ `{Hinv: !invGS Σ}, £ n ={E1,E2}=∗ P) → ⊢ P.
 Proof.
   intros Hfupd. eapply (lc_soundness (S n)); first done.
   intros Hc. rewrite lc_succ.
   iIntros "[Hone Hn]". rewrite -le_upd_trans. iApply bupd_le_upd.
   iMod wsat_alloc as (Hw) "[Hw HE]".
-  set (Hi := InvG HasLc _ Hw Hc).
+  set (Hi := InvG _ Hw Hc).
   iAssert (|={⊤,E2}=> P)%I with "[Hn]" as "H".
   { iMod (fupd_mask_subseteq E1) as "_"; first done. by iApply (Hfupd Hi). }
   rewrite uPred_fupd_unseal /uPred_fupd_def.
@@ -192,10 +181,10 @@ Qed.
 
 (** Generic soundness lemma for the fancy update, parameterized by [use_credits]
   on whether to use credits or not. *)
-Lemma fupd_soundness_gen `{!invGpreS Σ} (P : iProp Σ) `{!Plain P}
-  (hlc : has_lc) n E1 E2 :
-  (∀ `{Hinv : invGS_gen hlc Σ},
-    £ n ={E1,E2}=∗ P) →
+Lemma fupd_soundness_gen `{!invGpreS Σ} {hlc : has_lc} (P : iProp Σ) `{!Plain P}
+   n E1 E2 :
+  (∀ `{Hinv : invGS Σ},
+    £ n =⟨hlc⟩{E1,E2}=∗ P) →
   ⊢ P.
 Proof.
   destruct hlc.
@@ -206,7 +195,7 @@ Qed.
 (** [step_fupdN] soundness lemmas *)
 
 Lemma step_fupdN_soundness_no_lc `{!invGpreS Σ} (P : iProp Σ) `{!Plain P} n m :
-  (∀ `{Hinv: !invGS_gen HasNoLc Σ}, £ m ={⊤,∅}=∗ |={∅}▷=>^n P) →
+  (∀ `{Hinv: !invGS Σ}, £ m =⟨HasNoLc⟩{⊤,∅}=∗ |=⟨HasNoLc⟩{∅}▷=>^n P) →
   ⊢ P.
 Proof.
   intros Hiter.
@@ -220,7 +209,7 @@ Proof.
 Qed.
 
 Lemma step_fupdN_soundness_no_lc' `{!invGpreS Σ} (P : iProp Σ) `{!Plain P} n m :
-  (∀ `{Hinv: !invGS_gen HasNoLc Σ}, £ m ={⊤}[∅]▷=∗^n P) →
+  (∀ `{Hinv: !invGS Σ}, £ m =⟨HasNoLc⟩{⊤}[∅]▷=∗^n P) →
   ⊢ P.
 Proof.
   intros Hiter. eapply (step_fupdN_soundness_no_lc _ n m)=>Hinv.
@@ -232,7 +221,7 @@ Proof.
 Qed.
 
 Lemma step_fupdN_soundness_lc `{!invGpreS Σ} (P : iProp Σ) `{!Plain P} n m :
-  (∀ `{Hinv: !invGS_gen HasLc Σ}, £ m ={⊤,∅}=∗ |={∅}▷=>^n P) →
+  (∀ `{Hinv: !invGS Σ}, £ m ={⊤,∅}=∗ |={∅}▷=>^n P) →
   ⊢ P.
 Proof.
   intros Hiter.
@@ -247,8 +236,8 @@ Proof.
     by iApply ("IH" with "Hn Hupd").
 Qed.
 
-Lemma step_fupdN_soundness_lc' `{!invGpreS Σ} (P : iProp Σ) `{!Plain P} n m :
-  (∀ `{Hinv: !invGS_gen hlc Σ}, £ m ={⊤}[∅]▷=∗^n P) →
+Lemma step_fupdN_soundness_lc' `{!invGpreS Σ} {hlc : has_lc} (P : iProp Σ) `{!Plain P} n m :
+  (∀ `{Hinv: !invGS Σ}, £ m =⟨hlc⟩{⊤}[∅]▷=∗^n P) →
   ⊢ P.
 Proof.
   intros Hiter.
@@ -266,10 +255,10 @@ Qed.
 
 (** Generic soundness lemma for the fancy update, parameterized by [use_credits]
   on whether to use credits or not. *)
-Lemma step_fupdN_soundness_gen `{!invGpreS Σ} (P : iProp Σ) `{!Plain P}
-  (hlc : has_lc) (n m : nat) :
-  (∀ `{Hinv : invGS_gen hlc Σ},
-    £ m ={⊤,∅}=∗ |={∅}▷=>^n P) →
+Lemma step_fupdN_soundness_gen `{!invGpreS Σ} {hlc : has_lc} (P : iProp Σ) `{!Plain P}
+  (n m : nat) :
+  (∀ `{Hinv : invGS Σ},
+    £ m =⟨hlc⟩{⊤,∅}=∗ |=⟨hlc⟩{∅}▷=>^n P) →
   ⊢ P.
 Proof.
   destruct hlc.
@@ -278,7 +267,7 @@ Proof.
 Qed.
 
 (** * Now the Rocq-level tactic [iNext credit:H] *)
-Lemma tac_lc_add_laterN_split `{!invGS_gen HasLc Σ} Δ Δ' Δ'' E i n m m' P :
+Lemma tac_lc_add_laterN_split `{!invGS Σ} Δ Δ' Δ'' E i n m m' P :
   envs_lookup i Δ = Some (false, £ m) →
   (* Ensure that the goal [P] that be turned into a [fupd], i.e. the goal is a
   WP or a (possibly mask-changing) fancy update *)
