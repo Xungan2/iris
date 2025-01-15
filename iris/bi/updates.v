@@ -554,6 +554,15 @@ Section fupd_derived.
                wand_elim_l.
   Qed.
 
+  Lemma step_fupd_mono hlc Eo Ei P Q :
+    (P ⊢ Q) → (|=⟨hlc⟩{Eo}[Ei]▷=> P) ⊢ |=⟨hlc⟩{Eo}[Ei]▷=> Q.
+    Proof.
+      intros HPQ.
+      etrans; last apply wand_elim_l', wand_entails, step_fupd_wand.
+      rewrite -{1}(emp_sep (|=⟨hlc⟩{Eo}[Ei]▷=> P)%I) (sep_comm emp%I).
+      by apply sep_mono_r, entails_wand.
+    Qed.
+
   Lemma step_fupd_mask_frame_r hlc Eo Ei Ef P :
     Eo ## Ef → Ei ## Ef → (|=⟨hlc⟩{Eo}[Ei]▷=> P) ⊢ |=⟨hlc⟩{Eo ∪ Ef}[Ei ∪ Ef]▷=> P.
   Proof.
@@ -600,7 +609,7 @@ Section fupd_derived.
   Proof.
     intros ?. rewrite fupd_has_lc_weaken_to //.
     apply fupd_mono, later_mono.
-    Search (▷ _ ⊢ ▷ _).
+    rewrite fupd_has_lc_weaken_to //.
   Qed.
 
   Lemma step_fupdN_mono hlc Eo Ei n P Q :
@@ -654,6 +663,16 @@ Section fupd_derived.
     rewrite step_fupdN_add.
     rewrite -(step_fupdN_intro _ _ _ (m - n)); last done.
     by rewrite -laterN_intro.
+  Qed.
+
+
+  Lemma step_fupdN_has_lc_weaken_to n hlc1 hlc2 E1 E2 P :
+    has_lc_to_def hlc1 hlc2 →
+    (|=⟨hlc1⟩{E1}[E2]▷=>^n P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=>^n P.
+  Proof.
+    intros ?. induction n as [ | n IH ]; simpl; first done.
+    rewrite step_fupd_has_lc_weaken_to //.
+    apply step_fupd_mono, IH.
   Qed.
 
   Section fupd_plainly_derived.
