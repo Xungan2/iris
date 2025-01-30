@@ -272,8 +272,8 @@ Section monPred_defs.
     @bupd _ monPred_bupd = monPred_bupd_def.
   Proof. by rewrite -monPred_bupd_aux.(seal_eq). Qed.
 
-  Local Program Definition monPred_fupd_def `{BiFUpd PROP} (E1 E2 : coPset)
-    (P : monPred) : monPred := MonPred (λ i, |={E1,E2}=> P i)%I _.
+  Local Program Definition monPred_fupd_def `{BiFUpd PROP} (hlc : has_lc) (E1 E2 : coPset)
+    (P : monPred) : monPred := MonPred (λ i, |=⟨hlc⟩{E1,E2}=> P i)%I _.
   Next Obligation. solve_proper. Qed.
   Local Definition monPred_fupd_aux : seal (@monPred_fupd_def).
   Proof. by eexists. Qed.
@@ -500,13 +500,14 @@ Section instances.
     split; rewrite /bi_emp_valid /bi_except_0
       !(monPred_defs.monPred_fupd_unseal, monPred_unseal_bi).
     - split=>/= i. solve_proper.
-    - intros E1 E2 HE12. split=>/= i. by apply fupd_mask_intro_subseteq.
-    - intros E1 E2 P. split=>/= i. apply except_0_fupd.
-    - intros E1 E2 P Q [HPQ]. split=>/= i. by rewrite HPQ.
-    - intros E1 E2 E3 P. split=>/= i. apply fupd_trans.
-    - intros E1 E2 Ef P HE1f. split=>/= i.
+    - intros hlc E1 E2 HE12. split=>/= i. by apply fupd_mask_intro_subseteq.
+    - intros hlc E1 E2 P. split=>/= i. apply except_0_fupd.
+    - intros hlc E1 E2 P Q [HPQ]. split=>/= i. by rewrite HPQ.
+    - intros hlc E1 E2 E3 P. split=>/= i. apply fupd_trans.
+    - intros hlc E1 E2 Ef P HE1f. split=>/= i.
       by rewrite (bi.forall_elim i) bi.pure_True // left_id fupd_mask_frame_r'.
-    - intros E1 E2 P Q. split=>/= i. apply fupd_frame_r.
+    - intros hlc E1 E2 P Q. split=>/= i. apply fupd_frame_r.
+    - intros E1 E2 P. split=>/= i. apply fupd_has_lc_weaken_strict_order.
   Qed.
   Global Instance monPred_bi_fupd `{BiFUpd PROP} : BiFUpd monPredI :=
     {| bi_fupd_mixin := monPred_fupd_mixin |}.
@@ -1166,12 +1167,12 @@ Section bi_facts.
   Proof. intros ??. rewrite monPred_internal_eq_unfold. by unseal. Qed.
 
   (** FUpd  *)
-  Lemma monPred_at_fupd `{!BiFUpd PROP} i E1 E2 P :
-    (|={E1,E2}=> P) i ⊣⊢ |={E1,E2}=> P i.
+  Lemma monPred_at_fupd `{!BiFUpd PROP} i hlc E1 E2 P :
+    (|=⟨hlc⟩{E1,E2}=> P) i ⊣⊢ |=⟨hlc⟩{E1,E2}=> P i.
   Proof. by rewrite monPred_fupd_unseal. Qed.
 
-  Global Instance fupd_objective E1 E2 P `{!Objective P} `{!BiFUpd PROP} :
-    Objective (|={E1,E2}=> P).
+  Global Instance fupd_objective hlc E1 E2 P `{!Objective P} `{!BiFUpd PROP} :
+    Objective (|=⟨hlc⟩{E1,E2}=> P).
   Proof. intros ??. by rewrite !monPred_at_fupd objective_at. Qed.
 
   (** Plainly *)

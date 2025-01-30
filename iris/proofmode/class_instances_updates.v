@@ -5,6 +5,57 @@ From iris.proofmode Require Import ltac_tactics class_instances.
 From iris.prelude Require Import options.
 Import bi.
 
+Lemma PreOrder_eta [A : Type] (R : relation A) :
+  PreOrder (λ x y, R x y) ↔ PreOrder R.
+Proof.
+  split; intros [Hrfl Htrns]; split; auto.
+Qed.
+
+Class HasLcStrictOrder (hlc1 hlc2 : has_lc) :=
+  has_lc_strict_order : has_lc_strict_order_def hlc1 hlc2.
+Global Hint Mode HasLcStrictOrder ! ! : typeclass_instances.
+
+Global Instance HasLcStictOrder_HasNoLc_HasLc : HasLcStrictOrder HasNoLc HasLc.
+Proof. split. Qed.
+Global Instance HasLcStrictOrder_StrictOrder : StrictOrder HasLcStrictOrder.
+Proof.
+  split.
+  - rewrite /Irreflexive /Reflexive /complement /HasLcStrictOrder.
+    intros ? H; inv H.
+  - rewrite /Transitive /HasLcStrictOrder.
+    intros ? ? ? H1 H2; inv H1; inv H2.
+Qed.
+
+Class HasLcTotalOrder (hlc1 hlc2 : has_lc) :=
+  has_lc_total_order : has_lc_total_order_def hlc1 hlc2.
+Global Hint Mode HasLcTotalOrder ! ! : typeclass_instances.
+
+Global Instance HasLcTotalOrderInst_refl hlc : HasLcTotalOrder hlc hlc.
+Proof. rewrite /HasLcTotalOrder. constructor. Qed.
+Global Instance HasLcTotalOrderInst_hlc_HasLc hlc : HasLcTotalOrder hlc HasLc.
+Proof. destruct hlc; first apply _. apply rtc_once. constructor. Qed.
+Global Instance HasLcTotalOrderInst_HasNoLc_hlc hlc : HasLcTotalOrder HasNoLc hlc.
+Proof. destruct hlc; last apply _. apply rtc_once. constructor. Qed.
+Global Instance HasLcTotalOrderInst_HasLcStrictOrder hlc1 hlc2 : HasLcStrictOrder hlc1 hlc2 → HasLcTotalOrder hlc1 hlc2.
+Proof. inv 1. apply _. Qed.
+Global Instance HasLcTotalOrder_TotalOrder : TotalOrder HasLcTotalOrder.
+Proof.
+  rewrite /HasLcTotalOrder /has_lc_total_order_def.
+  split.
+  - split.
+    + rewrite PreOrder_eta. apply _.
+    + intros [] [] Hxy Hyx; auto; exfalso.
+      * destruct (rtc_inv_r _ _ Hxy) as [H | (z & _ & [_ H]%inv_has_lc_strict_order_def)]; discriminate.
+      * destruct (rtc_inv_r _ _ Hyx) as [H | (z & _ & [_ H]%inv_has_lc_strict_order_def)]; discriminate.
+  - intros [] []; auto.
+    + do 2 right. rewrite strict_spec. split.
+      * apply rtc_once. constructor.
+      * intros [H | (z & _ & [_ H]%inv_has_lc_strict_order_def)]%rtc_inv_r; discriminate.
+    + left. rewrite strict_spec. split.
+      * apply rtc_once. constructor.
+      * intros [H | (z & _ & [_ H]%inv_has_lc_strict_order_def)]%rtc_inv_r; discriminate.
+Qed.
+
 Section class_instances_updates.
 Context {PROP : bi}.
 Implicit Types P Q R : PROP.
@@ -13,15 +64,15 @@ Global Instance from_assumption_bupd `{!BiBUpd PROP} p P Q :
   FromAssumption p P Q → KnownRFromAssumption p P (|==> Q).
 Proof. rewrite /KnownRFromAssumption /FromAssumption=>->. apply bupd_intro. Qed.
 Global Instance from_assumption_fupd
-    `{!BiBUpd PROP, !BiFUpd PROP, !BiBUpdFUpd PROP} E p P Q :
-  FromAssumption p P (|==> Q) → KnownRFromAssumption p P (|={E}=> Q).
+    `{!BiBUpd PROP, !BiFUpd PROP, !BiBUpdFUpd PROP} hlc E p P Q :
+  FromAssumption p P (|==> Q) → KnownRFromAssumption p P (|=⟨hlc⟩{E}=> Q).
 Proof. rewrite /KnownRFromAssumption /FromAssumption=>->. apply bupd_fupd. Qed.
 
 Global Instance from_pure_bupd `{!BiBUpd PROP} a P φ :
   FromPure a P φ → FromPure a (|==> P) φ.
 Proof. rewrite /FromPure=> <-. apply bupd_intro. Qed.
-Global Instance from_pure_fupd `{!BiFUpd PROP} a E P φ :
-  FromPure a P φ → FromPure a (|={E}=> P) φ.
+Global Instance from_pure_fupd `{!BiFUpd PROP} a hlc E P φ :
+  FromPure a P φ → FromPure a (|=⟨hlc⟩{E}=> P) φ.
 Proof. rewrite /FromPure=> <-. apply fupd_intro. Qed.
 
 Global Instance into_wand_bupd `{!BiBUpd PROP} p q R P Q :
@@ -30,9 +81,9 @@ Proof.
   rewrite /IntoWand /= => HR. rewrite !intuitionistically_if_elim HR.
   apply wand_intro_l. by rewrite bupd_sep wand_elim_r.
 Qed.
-Global Instance into_wand_fupd `{!BiFUpd PROP} E p q R P Q :
+Global Instance into_wand_fupd `{!BiFUpd PROP} hlc E p q R P Q :
   IntoWand false false R P Q →
-  IntoWand p q (|={E}=> R) (|={E}=> P) (|={E}=> Q).
+  IntoWand p q (|=⟨hlc⟩{E}=> R) (|=⟨hlc⟩{E}=> P) (|=⟨hlc⟩{E}=> Q).
 Proof.
   rewrite /IntoWand /= => HR. rewrite !intuitionistically_if_elim HR.
   apply wand_intro_l. by rewrite fupd_sep wand_elim_r.
@@ -44,8 +95,8 @@ Proof.
   rewrite /IntoWand /= => HR. rewrite intuitionistically_if_elim HR.
   apply wand_intro_l. by rewrite bupd_frame_l wand_elim_r.
 Qed.
-Global Instance into_wand_fupd_persistent `{!BiFUpd PROP} E1 E2 p q R P Q :
-  IntoWand false q R P Q → IntoWand p q (|={E1,E2}=> R) P (|={E1,E2}=> Q).
+Global Instance into_wand_fupd_persistent `{!BiFUpd PROP} hlc E1 E2 p q R P Q :
+  IntoWand false q R P Q → IntoWand p q (|=⟨hlc⟩{E1,E2}=> R) P (|=⟨hlc⟩{E1,E2}=> Q).
 Proof.
   rewrite /IntoWand /= => HR. rewrite intuitionistically_if_elim HR.
   apply wand_intro_l. by rewrite fupd_frame_l wand_elim_r.
@@ -57,8 +108,8 @@ Proof.
   rewrite /IntoWand' /IntoWand /= => ->.
   apply wand_intro_l. by rewrite intuitionistically_if_elim bupd_wand_r.
 Qed.
-Global Instance into_wand_fupd_args `{!BiFUpd PROP} E1 E2 p q R P Q :
-  IntoWand p false R P Q → IntoWand' p q R (|={E1,E2}=> P) (|={E1,E2}=> Q).
+Global Instance into_wand_fupd_args `{!BiFUpd PROP} hlc E1 E2 p q R P Q :
+  IntoWand p false R P Q → IntoWand' p q R (|=⟨hlc⟩{E1,E2}=> P) (|=⟨hlc⟩{E1,E2}=> Q).
 Proof.
   rewrite /IntoWand' /IntoWand /= => ->.
   apply wand_intro_l. by rewrite intuitionistically_if_elim fupd_wand_r.
@@ -67,36 +118,36 @@ Qed.
 Global Instance from_sep_bupd `{!BiBUpd PROP} P Q1 Q2 :
   FromSep P Q1 Q2 → FromSep (|==> P) (|==> Q1) (|==> Q2).
 Proof. rewrite /FromSep=><-. apply bupd_sep. Qed.
-Global Instance from_sep_fupd `{!BiFUpd PROP} E P Q1 Q2 :
-  FromSep P Q1 Q2 → FromSep (|={E}=> P) (|={E}=> Q1) (|={E}=> Q2).
+Global Instance from_sep_fupd `{!BiFUpd PROP} hlc E P Q1 Q2 :
+  FromSep P Q1 Q2 → FromSep (|=⟨hlc⟩{E}=> P) (|=⟨hlc⟩{E}=> Q1) (|=⟨hlc⟩{E}=> Q2).
 Proof. rewrite /FromSep =><-. apply fupd_sep. Qed.
 
 Global Instance from_or_bupd `{!BiBUpd PROP} P Q1 Q2 :
   FromOr P Q1 Q2 → FromOr (|==> P) (|==> Q1) (|==> Q2).
 Proof. rewrite /FromOr=><-. apply bupd_or. Qed.
-Global Instance from_or_fupd `{!BiFUpd PROP} E1 E2 P Q1 Q2 :
-  FromOr P Q1 Q2 → FromOr (|={E1,E2}=> P) (|={E1,E2}=> Q1) (|={E1,E2}=> Q2).
+Global Instance from_or_fupd `{!BiFUpd PROP} hlc E1 E2 P Q1 Q2 :
+  FromOr P Q1 Q2 → FromOr (|=⟨hlc⟩{E1,E2}=> P) (|=⟨hlc⟩{E1,E2}=> Q1) (|=⟨hlc⟩{E1,E2}=> Q2).
 Proof. rewrite /FromOr=><-. apply fupd_or. Qed.
 
 Global Instance into_and_bupd `{!BiBUpd PROP} P Q1 Q2 :
   IntoAnd false P Q1 Q2 → IntoAnd false (|==> P) (|==> Q1) (|==> Q2).
 Proof. rewrite /IntoAnd/==>->. apply bupd_and. Qed.
-Global Instance into_and_fupd `{!BiFUpd PROP} E1 E2 P Q1 Q2 :
-  IntoAnd false P Q1 Q2 → IntoAnd false (|={E1,E2}=> P) (|={E1,E2}=> Q1) (|={E1,E2}=> Q2).
+Global Instance into_and_fupd `{!BiFUpd PROP} hlc E1 E2 P Q1 Q2 :
+  IntoAnd false P Q1 Q2 → IntoAnd false (|=⟨hlc⟩{E1,E2}=> P) (|=⟨hlc⟩{E1,E2}=> Q1) (|=⟨hlc⟩{E1,E2}=> Q2).
 Proof. rewrite /IntoAnd/==>->. apply fupd_and. Qed.
 
 Global Instance from_exist_bupd `{!BiBUpd PROP} {A} P (Φ : A → PROP) :
   FromExist P Φ → FromExist (|==> P) (λ a, |==> Φ a)%I.
 Proof. rewrite /FromExist=><-. apply bupd_exist. Qed.
-Global Instance from_exist_fupd `{!BiFUpd PROP} {A} E1 E2 P (Φ : A → PROP) :
-  FromExist P Φ → FromExist (|={E1,E2}=> P) (λ a, |={E1,E2}=> Φ a)%I.
+Global Instance from_exist_fupd `{!BiFUpd PROP} {A} hlc E1 E2 P (Φ : A → PROP) :
+  FromExist P Φ → FromExist (|=⟨hlc⟩{E1,E2}=> P) (λ a, |=⟨hlc⟩{E1,E2}=> Φ a)%I.
 Proof. rewrite /FromExist=><-. apply fupd_exist. Qed.
 
 Global Instance into_forall_bupd `{!BiBUpd PROP} {A} P (Φ : A → PROP) :
   IntoForall P Φ → IntoForall (|==> P) (λ a, |==> Φ a)%I.
 Proof. rewrite /IntoForall=>->. apply bupd_forall. Qed.
-Global Instance into_forall_fupd `{!BiFUpd PROP} {A} E1 E2 P (Φ : A → PROP) :
-  IntoForall P Φ → IntoForall (|={E1,E2}=> P) (λ a, |={E1,E2}=> Φ a)%I.
+Global Instance into_forall_fupd `{!BiFUpd PROP} {A} hlc E1 E2 P (Φ : A → PROP) :
+  IntoForall P Φ → IntoForall (|=⟨hlc⟩{E1,E2}=> P) (λ a, |=⟨hlc⟩{E1,E2}=> Φ a)%I.
 Proof. rewrite /IntoForall=>->. apply fupd_forall. Qed.
 
 Global Instance from_forall_fupd
@@ -104,7 +155,7 @@ Global Instance from_forall_fupd
   (* Some cases in which [E2 ⊆ E1] holds *)
   TCOr (TCEq E1 E2) (TCOr (TCEq E1 ⊤) (TCEq E2 ∅)) →
   FromForall P Φ name → (∀ x, Plain (Φ x)) →
-  FromForall (|={E1,E2}=> P) (λ a, |={E1,E2}=> (Φ a))%I name.
+  FromForall (|={E1,E2}=€=> P) (λ a, |={E1,E2}=€=> (Φ a))%I name.
 Proof.
   rewrite /FromForall=> -[->|[->|->]] <- ?; rewrite fupd_plain_forall; set_solver.
 Qed.
@@ -113,7 +164,7 @@ Global Instance from_forall_step_fupd
   (* Some cases in which [E2 ⊆ E1] holds *)
   TCOr (TCEq E1 E2) (TCOr (TCEq E1 ⊤) (TCEq E2 ∅)) →
   FromForall P Φ name → (∀ x, Plain (Φ x)) →
-  FromForall (|={E1}[E2]▷=> P) (λ a, |={E1}[E2]▷=> (Φ a))%I name.
+  FromForall (|={E1}[E2]▷=€=> P) (λ a, |={E1}[E2]▷=€=> (Φ a))%I name.
 Proof.
   rewrite /FromForall=> -[->|[->|->]] <- ?; rewrite step_fupd_plain_forall; set_solver.
 Qed.
@@ -123,21 +174,21 @@ Proof.
   rewrite /IsExcept0=> HP.
   by rewrite -{2}HP -(except_0_idemp P) -except_0_bupd -(except_0_intro P).
 Qed.
-Global Instance is_except_0_fupd `{!BiFUpd PROP} E1 E2 P :
-  IsExcept0 (|={E1,E2}=> P).
+Global Instance is_except_0_fupd `{!BiFUpd PROP} hlc E1 E2 P :
+  IsExcept0 (|=⟨hlc⟩{E1,E2}=> P).
 Proof. by rewrite /IsExcept0 except_0_fupd. Qed.
 
 Global Instance from_modal_bupd `{!BiBUpd PROP} P :
   FromModal True modality_id (|==> P) (|==> P) P.
 Proof. by rewrite /FromModal /= -bupd_intro. Qed.
-Global Instance from_modal_fupd E P `{!BiFUpd PROP} :
-  FromModal True modality_id (|={E}=> P) (|={E}=> P) P.
+Global Instance from_modal_fupd hlc E P `{!BiFUpd PROP} :
+  FromModal True modality_id (|=⟨hlc⟩{E}=> P) (|=⟨hlc⟩{E}=> P) P.
 Proof. by rewrite /FromModal /= -fupd_intro. Qed.
-Global Instance from_modal_fupd_wrong_mask E1 E2 P `{!BiFUpd PROP} :
+Global Instance from_modal_fupd_wrong_mask hlc E1 E2 P `{!BiFUpd PROP} :
   FromModal
         (pm_error "Only non-mask-changing update modalities can be introduced directly.
 Use [iApply fupd_mask_intro] to introduce mask-changing update modalities")
-    modality_id (|={E1,E2}=> P) (|={E1,E2}=> P) P | 100.
+    modality_id (|=⟨hlc⟩{E1,E2}=> P) (|=⟨hlc⟩{E1,E2}=> P) P | 100.
 Proof. by intros []. Qed.
 
 Global Instance elim_modal_bupd `{!BiBUpd PROP} p P Q :
@@ -159,31 +210,35 @@ Global Instance elim_modal_bupd_plain
   Plain P → ElimModal True p p (|==> P) P Q Q.
 Proof. intros. by rewrite /ElimModal bupd_elim wand_elim_r. Qed.
 Global Instance elim_modal_bupd_fupd
-    `{!BiBUpd PROP, !BiFUpd PROP, !BiBUpdFUpd PROP} p E1 E2 P Q :
-  ElimModal True p false (|==> P) P (|={E1,E2}=> Q) (|={E1,E2}=> Q) | 10.
+    `{!BiBUpd PROP, !BiFUpd PROP, !BiBUpdFUpd PROP} p hlc E1 E2 P Q :
+  ElimModal True p false (|==> P) P (|=⟨hlc⟩{E1,E2}=> Q) (|=⟨hlc⟩{E1,E2}=> Q) | 10.
 Proof.
   by rewrite /ElimModal intuitionistically_if_elim
-    (bupd_fupd E1) fupd_frame_r wand_elim_r fupd_trans.
+    (bupd_fupd hlc E1) fupd_frame_r wand_elim_r fupd_trans.
 Qed.
-Global Instance elim_modal_fupd_fupd `{!BiFUpd PROP} p E1 E2 E3 P Q :
-  ElimModal True p false (|={E1,E2}=> P) P (|={E1,E3}=> Q) (|={E2,E3}=> Q).
+Global Instance elim_modal_fupd_fupd `{!BiFUpd PROP} p hlc1 hlc2 E1 E2 E3 P Q :
+  HasLcTotalOrder hlc1 hlc2 →
+  ElimModal True p false (|=⟨hlc1⟩{E1,E2}=> P) P (|=⟨hlc2⟩{E1,E3}=> Q) (|=⟨hlc2⟩{E2,E3}=> Q).
 Proof.
+  intros Hhlcto.
+  rewrite /HasLcTotalOrder in Hhlcto.
   by rewrite /ElimModal intuitionistically_if_elim
-    fupd_frame_r wand_elim_r fupd_trans.
+    fupd_frame_r wand_elim_r
+   (fupd_has_lc_weaken_total_order hlc1 hlc2) // fupd_trans.
 Qed.
-Global Instance elim_modal_fupd_fupd_wrong_mask `{!BiFUpd PROP} p E0 E1 E2 E3 P Q :
+Global Instance elim_modal_fupd_fupd_wrong_mask `{!BiFUpd PROP} p hlc1 hlc2 E0 E1 E2 E3 P Q :
   ElimModal
     (pm_error "Goal and eliminated modality must have the same mask.
 Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
     p false
-    (|={E1,E2}=> P) False (|={E0,E3}=> Q) False | 100.
+    (|=⟨hlc1⟩{E1,E2}=> P) False (|=⟨hlc2⟩{E0,E3}=> Q) False | 100.
 Proof. intros []. Qed.
 
 Global Instance add_modal_bupd `{!BiBUpd PROP} P Q : AddModal (|==> P) P (|==> Q).
 Proof. by rewrite /AddModal bupd_frame_r wand_elim_r bupd_trans. Qed.
 
-Global Instance add_modal_fupd `{!BiFUpd PROP} E1 E2 P Q :
-  AddModal (|={E1}=> P) P (|={E1,E2}=> Q).
+Global Instance add_modal_fupd `{!BiFUpd PROP} hlc E1 E2 P Q :
+  AddModal (|=⟨hlc⟩{E1}=> P) P (|=⟨hlc⟩{E1,E2}=> Q).
 Proof. by rewrite /AddModal fupd_frame_r wand_elim_r fupd_trans. Qed.
 
 Global Instance elim_acc_bupd `{!BiBUpd PROP} {X} α β mγ Q :
@@ -195,10 +250,10 @@ Proof.
   iMod ("Hinner" with "Hα") as "[Hβ Hfin]".
   iMod ("Hclose" with "Hβ") as "Hγ". by iApply "Hfin".
 Qed.
-Global Instance elim_acc_fupd `{!BiFUpd PROP} {X} E1 E2 E α β mγ Q :
-  ElimAcc (X:=X) True (fupd E1 E2) (fupd E2 E1) α β mγ
-          (|={E1,E}=> Q)
-          (λ x, |={E2}=> β x ∗ (mγ x -∗? |={E1,E}=> Q))%I.
+Global Instance elim_acc_fupd `{!BiFUpd PROP} {X} hlc E1 E2 E α β mγ Q :
+  ElimAcc (X:=X) True (fupd hlc E1 E2) (fupd hlc E2 E1) α β mγ
+          (|=⟨hlc⟩{E1,E}=> Q)
+          (λ x, |=⟨hlc⟩{E2}=> β x ∗ (mγ x -∗? |=⟨hlc⟩{E1,E}=> Q))%I.
 Proof.
   iIntros (_) "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
   iMod ("Hinner" with "Hα") as "[Hβ Hfin]".

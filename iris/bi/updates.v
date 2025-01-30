@@ -18,23 +18,23 @@ Set Default Proof Using "Type*".
     the interaction laws with the plainly modality in [BiFUpdPlainly]. While these laws are
     seldomly used, support for them is required for backwards compatibility.
  *)
-Inductive has_lc := HasLc | HasNoLc.
+Variant has_lc := HasLc | HasNoLc.
 
 (** Strict Total Order for [has_lc]. *)
-Variant has_lc_sto_def : relation has_lc :=
-  HasLc_lt_HasroLc : has_lc_sto_def HasNoLc HasLc.
-Lemma inv_has_lc_sto_def hlc1 hlc2 :
-  has_lc_sto_def hlc1 hlc2 -> hlc1 = HasNoLc ∧ hlc2 = HasLc.
+Variant has_lc_strict_order_def : relation has_lc :=
+  HasLc_lt_HasroLc : has_lc_strict_order_def HasNoLc HasLc.
+Lemma inv_has_lc_strict_order_def hlc1 hlc2 :
+  has_lc_strict_order_def hlc1 hlc2 -> hlc1 = HasNoLc ∧ hlc2 = HasLc.
 Proof. by inv 1. Qed.
 
 (** Total Order for [has_lc].  *)
-Definition has_lc_to_def : relation has_lc := rtc has_lc_sto_def.
-Lemma inv_has_lc_to_def hlc1 hlc2 :
-  has_lc_to_def hlc1 hlc2 ->
+Definition has_lc_total_order_def : relation has_lc := rtc has_lc_strict_order_def.
+Lemma inv_has_lc_total_order_def hlc1 hlc2 :
+  has_lc_total_order_def hlc1 hlc2 ->
   hlc1 = HasNoLc ∧ hlc2 = HasNoLc ∨ hlc1 = HasNoLc ∧ hlc2 = HasLc ∨ hlc1 = HasLc ∧ hlc2 = HasLc.
 Proof.
-  rewrite /has_lc_to_def.
-  intros [-> | (y & [-> ->]%inv_has_lc_sto_def & _)]%rtc_inv; destruct hlc2; auto.
+  rewrite /has_lc_total_order_def.
+  intros [-> | (y & [-> ->]%inv_has_lc_strict_order_def & _)]%rtc_inv; destruct hlc2; auto.
 Qed.
 
 
@@ -164,7 +164,7 @@ Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
     E1 ## Ef → (|=⟨hlc⟩{E1,E2}=> ⌜E2 ## Ef⌝ → P) ⊢ |=⟨hlc⟩{E1 ∪ Ef,E2 ∪ Ef}=> P;
   bi_fupd_mixin_fupd_frame_r hlc E1 E2 (P R : PROP) :
     (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R;
-  bi_fupd_mixin_fupd_has_lc_weaken_sto E1 E2 (P : PROP) :
+  bi_fupd_mixin_fupd_has_lc_weaken_strict_order E1 E2 (P : PROP) :
     (|={E1,E2}=€=> P) ⊢ |={E1,E2}=> P
 }.
 
@@ -251,9 +251,9 @@ Section fupd_laws.
   Proof. eapply bi_fupd_mixin_fupd_mask_frame_r', bi_fupd_mixin. Qed.
   Lemma fupd_frame_r hlc E1 E2 (P R : PROP) : (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R.
   Proof. eapply bi_fupd_mixin_fupd_frame_r, bi_fupd_mixin. Qed.
-  Lemma fupd_has_lc_weaken_sto E1 E2 (P : PROP) :
+  Lemma fupd_has_lc_weaken_strict_order E1 E2 (P : PROP) :
     (|={E1,E2}=€=> P) ⊢ |={E1,E2}=> P.
-  Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken_sto, bi_fupd_mixin. Qed.
+  Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken_strict_order, bi_fupd_mixin. Qed.
 End fupd_laws.
 
 Section bupd_derived.
@@ -519,11 +519,11 @@ Section fupd_derived.
     MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (fupd (PROP:=PROP) hlc E E).
   Proof. split; [split|]; try apply _; [apply fupd_sep | apply fupd_intro]. Qed.
 
-  Lemma fupd_has_lc_weaken_to hlc1 hlc2 E1 E2 P :
-    has_lc_to_def hlc1 hlc2 →
+  Lemma fupd_has_lc_weaken_total_order hlc1 hlc2 E1 E2 P :
+    has_lc_total_order_def hlc1 hlc2 →
     (|=⟨hlc1⟩{E1,E2}=> P) ⊢ |=⟨hlc2⟩{E1,E2}=> P.
   Proof.
-    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_to_def; by try rewrite fupd_has_lc_weaken_sto.
+    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_total_order_def; by try rewrite fupd_has_lc_weaken_strict_order.
   Qed.
 
   Lemma big_sepL_fupd {A} hlc E (Φ : nat → A → PROP) l :
@@ -603,13 +603,13 @@ Section fupd_derived.
     - by rewrite fupd_trans.
   Qed.
 
-  Lemma step_fupd_has_lc_weaken_to hlc1 hlc2 E1 E2 P :
-    has_lc_to_def hlc1 hlc2 →
+  Lemma step_fupd_has_lc_weaken_total_order hlc1 hlc2 E1 E2 P :
+    has_lc_total_order_def hlc1 hlc2 →
     (|=⟨hlc1⟩{E1}[E2]▷=> P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=> P.
   Proof.
-    intros ?. rewrite fupd_has_lc_weaken_to //.
+    intros ?. rewrite fupd_has_lc_weaken_total_order //.
     apply fupd_mono, later_mono.
-    rewrite fupd_has_lc_weaken_to //.
+    rewrite fupd_has_lc_weaken_total_order //.
   Qed.
 
   Lemma step_fupdN_mono hlc Eo Ei n P Q :
@@ -666,32 +666,45 @@ Section fupd_derived.
   Qed.
 
 
-  Lemma step_fupdN_has_lc_weaken_to n hlc1 hlc2 E1 E2 P :
-    has_lc_to_def hlc1 hlc2 →
+  Lemma step_fupdN_has_lc_weaken_total_order n hlc1 hlc2 E1 E2 P :
+    has_lc_total_order_def hlc1 hlc2 →
     (|=⟨hlc1⟩{E1}[E2]▷=>^n P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=>^n P.
   Proof.
     intros ?. induction n as [ | n IH ]; simpl; first done.
-    rewrite step_fupd_has_lc_weaken_to //.
+    rewrite step_fupd_has_lc_weaken_total_order //.
     apply step_fupd_mono, IH.
   Qed.
 
   Section fupd_plainly_derived.
     Context `{!BiPlainly PROP, !BiFUpdPlainly PROP}.
 
-    Lemma fupd_plainly_mask E E' P : (|={E,E'}=> ■ P) ⊢ |={E}=> P.
+    Lemma fupd_plainly_mask E E' P : (|={E,E'}=€=> ■ P) ⊢ |={E}=€=> P.
     Proof.
-      trans (|={E}=> P ∗ emp)%I; last by rewrite right_id.
+      trans (|={E}=€=> P ∗ emp)%I; last by rewrite right_id.
       rewrite -fupd_plainly_keep_l.
       rewrite right_id left_id. done.
     Qed.
 
-    Lemma fupd_plainly_elim E P : ■ P ⊢ |={E}=> P.
-    Proof. by rewrite (fupd_intro E (■ P)) fupd_plainly_mask. Qed.
 
-    Lemma fupd_plainly_keep_r E E' P R : R ∗ (R ={E,E'}=∗ ■ P) ⊢ |={E}=> R ∗ P.
+    Lemma fupd_plainly_elim_has_lc hlc E P : ■ P ⊢ |=⟨hlc⟩{E}=> P.
+    Proof.
+      rewrite (fupd_intro hlc E (■ P)).
+      trans ((■ P -∗ P) ∗ (|=⟨hlc⟩{E}=> ■ P))%I; last apply fupd_wand_l.
+      trans (emp ∗ (|=⟨hlc⟩{E}=> ■ P))%I; first apply emp_sep_1.
+      apply sep_mono_l.
+      apply wand_intro_r.
+      rewrite emp_sep_2.
+      apply plainly_elim.
+      admit.
+    Admitted.
+
+    Lemma fupd_plainly_elim E P : ■ P ⊢ |={E}=€=> P.
+    Proof. by rewrite (fupd_intro HasNoLc E (■ P)) fupd_plainly_mask. Qed.
+
+    Lemma fupd_plainly_keep_r E E' P R : R ∗ (R ={E,E'}=€=∗ ■ P) ⊢ |={E}=€=> R ∗ P.
     Proof. by rewrite !(comm _ R) fupd_plainly_keep_l. Qed.
 
-    Lemma fupd_plainly_laterN E n P : (▷^n |={E}=> ■ P) ⊢ |={E}=> ▷^n ◇ P.
+    Lemma fupd_plainly_laterN E n P : (▷^n |={E}=€=> ■ P) ⊢ |={E}=€=> ▷^n ◇ P.
     Proof.
       revert P. induction n as [|n IH]=> P /=.
       { by rewrite -except_0_intro (fupd_plainly_elim E) fupd_trans. }
@@ -701,50 +714,50 @@ Section fupd_derived.
     Qed.
 
     (** Laws for general plain propositions. *)
-    Lemma fupd_plain_mask E E' P `{!Plain P} : (|={E,E'}=> P) ⊢ |={E}=> P.
+    Lemma fupd_plain_mask E E' P `{!Plain P} : (|={E,E'}=€=> P) ⊢ |={E}=€=> P.
     Proof. by rewrite {1}(plain P) fupd_plainly_mask. Qed.
 
-    Lemma fupd_plain_keep_l E E' P R `{!Plain P} : (R ={E,E'}=∗ P) ∗ R ⊢ |={E}=> P ∗ R.
+    Lemma fupd_plain_keep_l E E' P R `{!Plain P} : (R ={E,E'}=€=∗ P) ∗ R ⊢ |={E}=€=> P ∗ R.
     Proof. rewrite {1}(plain P) fupd_plainly_keep_l //. Qed.
-    Lemma fupd_plain_keep_r E E' P R `{!Plain P} : R ∗ (R ={E,E'}=∗ P) ⊢ |={E}=> R ∗ P.
+    Lemma fupd_plain_keep_r E E' P R `{!Plain P} : R ∗ (R ={E,E'}=€=∗ P) ⊢ |={E}=€=> R ∗ P.
     Proof. by rewrite !(comm _ R) fupd_plain_keep_l. Qed.
 
-    Lemma fupd_plain_keep E E' P R `{!Plain P} : (R ={E,E'}=∗ P) -∗ R -∗ |={E}=> P ∗ R.
+    Lemma fupd_plain_keep E E' P R `{!Plain P} : (R ={E,E'}=€=∗ P) -∗ R -∗ |={E}=€=> P ∗ R.
     Proof. apply entails_wand, wand_intro_r, fupd_plain_keep_l. done. Qed.
 
-    Lemma fupd_plain_later E P `{!Plain P} : (▷ |={E}=> P) ⊢ |={E}=> ▷ ◇ P.
+    Lemma fupd_plain_later E P `{!Plain P} : (▷ |={E}=€=> P) ⊢ |={E}=€=> ▷ ◇ P.
     Proof. by rewrite {1}(plain P) fupd_plainly_later. Qed.
-    Lemma fupd_plain_laterN E n P `{!Plain P} : (▷^n |={E}=> P) ⊢ |={E}=> ▷^n ◇ P.
+    Lemma fupd_plain_laterN E n P `{!Plain P} : (▷^n |={E}=€=> P) ⊢ |={E}=€=> ▷^n ◇ P.
     Proof. by rewrite {1}(plain P) fupd_plainly_laterN. Qed.
 
     Lemma fupd_plain_forall_2 E {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
-      (∀ x, |={E}=> Φ x) ⊢ |={E}=> ∀ x, Φ x.
+      (∀ x, |={E}=€=> Φ x) ⊢ |={E}=€=> ∀ x, Φ x.
     Proof.
       rewrite -fupd_plainly_forall_2. apply forall_mono=> x.
       by rewrite {1}(plain (Φ _)).
     Qed.
     Lemma fupd_plain_forall E1 E2 {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
       E2 ⊆ E1 →
-      (|={E1,E2}=> ∀ x, Φ x) ⊣⊢ (∀ x, |={E1,E2}=> Φ x).
+      (|={E1,E2}=€=> ∀ x, Φ x) ⊣⊢ (∀ x, |={E1,E2}=€=> Φ x).
     Proof.
       intros. apply (anti_symm _); first apply fupd_forall.
-      trans (∀ x, |={E1}=> Φ x)%I.
+      trans (∀ x, |={E1}=€=> Φ x)%I.
       { apply forall_mono=> x. by rewrite fupd_plain_mask. }
       rewrite fupd_plain_forall_2. apply fupd_elim.
-      rewrite {1}(plain (∀ x, Φ x)) (fupd_mask_intro_discard E1 E2 (■ _)) //.
+      rewrite {1}(plain (∀ x, Φ x)) (fupd_mask_intro_discard _ E1 E2 (■ _)) //.
       apply fupd_elim. by rewrite fupd_plainly_elim.
     Qed.
     Lemma fupd_plain_forall' E {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
-      (|={E}=> ∀ x, Φ x) ⊣⊢ (∀ x, |={E}=> Φ x).
+      (|={E}=€=> ∀ x, Φ x) ⊣⊢ (∀ x, |={E}=€=> Φ x).
     Proof. by apply fupd_plain_forall. Qed.
 
-    Lemma step_fupd_plain Eo Ei P `{!Plain P} : (|={Eo}[Ei]▷=> P) ⊢ |={Eo}=> ▷ ◇ P.
+    Lemma step_fupd_plain Eo Ei P `{!Plain P} : (|={Eo}[Ei]▷=€=> P) ⊢ |={Eo}=€=> ▷ ◇ P.
     Proof.
       rewrite -(fupd_plain_mask _ Ei (▷ ◇ P)).
       apply fupd_elim. by rewrite fupd_plain_mask -fupd_plain_later.
     Qed.
 
-    Lemma step_fupdN_plain Eo Ei n P `{!Plain P} : (|={Eo}[Ei]▷=>^n P) ⊢ |={Eo}=> ▷^n ◇ P.
+    Lemma step_fupdN_plain Eo Ei n P `{!Plain P} : (|={Eo}[Ei]▷=€=>^n P) ⊢ |={Eo}=€=> ▷^n ◇ P.
     Proof.
       induction n as [|n IH].
       - by rewrite -fupd_intro -except_0_intro.
@@ -756,14 +769,14 @@ Section fupd_derived.
 
     Lemma step_fupd_plain_forall Eo Ei {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
       Ei ⊆ Eo →
-      (|={Eo}[Ei]▷=> ∀ x, Φ x) ⊣⊢ (∀ x, |={Eo}[Ei]▷=> Φ x).
+      (|={Eo}[Ei]▷=€=> ∀ x, Φ x) ⊣⊢ (∀ x, |={Eo}[Ei]▷=€=> Φ x).
     Proof.
       intros. apply (anti_symm _).
       { apply forall_intro=> x. by rewrite (forall_elim x). }
-      trans (∀ x, |={Eo}=> ▷ ◇ Φ x)%I.
+      trans (∀ x, |={Eo}=€=> ▷ ◇ Φ x)%I.
       { apply forall_mono=> x. by rewrite step_fupd_plain. }
       rewrite -fupd_plain_forall'. apply fupd_elim.
-      rewrite -(fupd_except_0 Ei Eo) -step_fupd_intro //.
+      rewrite -(fupd_except_0 _ Ei Eo) -step_fupd_intro //.
       by rewrite -later_forall -except_0_forall.
     Qed.
   End fupd_plainly_derived.

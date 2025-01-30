@@ -21,8 +21,8 @@ Section definition.
   (** atomic_acc as the "introduction form" of atomic updates: An accessor
       that can be aborted back to [P]. *)
   Definition atomic_acc Eo Ei α P β Φ : PROP :=
-    |={Eo, Ei}=> ∃.. x, α x ∗
-          ((α x ={Ei, Eo}=∗ P) ∧ (∀.. y, β x y ={Ei, Eo}=∗ Φ x y)).
+    |={Eo, Ei}=€=> ∃.. x, α x ∗
+          ((α x ={Ei, Eo}=€=∗ P) ∧ (∀.. y, β x y ={Ei, Eo}=€=∗ Φ x y)).
 
   Lemma atomic_acc_wand Eo Ei α P1 P2 β Φ1 Φ2 :
     ((P1 -∗ P2) ∧ (∀.. x y, Φ1 x y -∗ Φ2 x y)) -∗
@@ -55,7 +55,7 @@ Section definition.
     atomic_acc Eo1 Ei α P β Φ -∗ atomic_acc Eo2 Ei α P β Φ.
   Proof.
     iIntros (HE) "Hstep".
-    iMod (fupd_mask_subseteq Eo1) as "Hclose1"; first done.
+    iMod (fupd_mask_subseteq HasNoLc Eo1) as "Hclose1"; first done.
     iMod "Hstep" as (x) "[Hα Hclose2]". iIntros "!>". iExists x.
     iFrame. iSplitWith "Hclose2".
     - iIntros "Hα". iMod ("Hclose2" with "Hα") as "$". done.
@@ -255,12 +255,12 @@ Section lemmas.
 
   (* This lets you eliminate atomic updates with iMod. *)
   Global Instance elim_mod_aupd φ Eo Ei E α β Φ Q Q' :
-    (∀ R, ElimModal φ false false (|={E,Ei}=> R) R Q Q') →
+    (∀ R, ElimModal φ false false (|={E,Ei}=€=> R) R Q Q') →
     ElimModal (φ ∧ Eo ⊆ E) false false
               (atomic_update Eo Ei α β Φ)
               (∃.. x, α x ∗
-                       (α x ={Ei,E}=∗ atomic_update Eo Ei α β Φ) ∧
-                       (∀.. y, β x y ={Ei,E}=∗ Φ x y))
+                       (α x ={Ei,E}=€=∗ atomic_update Eo Ei α β Φ) ∧
+                       (∀.. y, β x y ={Ei,E}=€=∗ Φ x y))
               Q Q'.
   Proof.
     intros ?. rewrite /ElimModal /= =>-[??]. iIntros "[AU Hcont]".
@@ -284,7 +284,7 @@ Section lemmas.
 
   Lemma aacc_intro Eo Ei α P β Φ :
     Ei ⊆ Eo → ⊢ (∀.. x, α x -∗
-    ((α x ={Eo}=∗ P) ∧ (∀.. y, β x y ={Eo}=∗ Φ x y)) -∗
+    ((α x ={Eo}=€=∗ P) ∧ (∀.. y, β x y ={Eo}=€=∗ Φ x y)) -∗
     atomic_acc Eo Ei α P β Φ).
   Proof.
     iIntros (? x) "Hα Hclose".
@@ -296,7 +296,7 @@ Section lemmas.
 
   (* This lets you open invariants etc. when the goal is an atomic accessor. *)
   Global Instance elim_acc_aacc {X} E1 E2 Ei (α' β' : X → PROP) γ' α β Pas Φ :
-    ElimAcc (X:=X) True (fupd E1 E2) (fupd E2 E1) α' β' γ'
+    ElimAcc (X:=X) True (fupd HasNoLc E1 E2) (fupd HasNoLc E2 E1) α' β' γ'
             (atomic_acc E1 Ei α Pas β Φ)
             (λ x', atomic_acc E2 Ei α (β' x' ∗ (γ' x' -∗? Pas))%I β
                 (λ.. x y, β' x' ∗ (γ' x' -∗? Φ x y))
@@ -325,7 +325,7 @@ Section lemmas.
   accessors can eliminate as well.  This is a forwarding instance needed because
   atomic_acc is becoming opaque. *)
   Global Instance elim_modal_acc p q φ P P' Eo Ei α Pas β Φ :
-    (∀ Q, ElimModal φ p q P P' (|={Eo,Ei}=> Q) (|={Eo,Ei}=> Q)) →
+    (∀ Q, ElimModal φ p q P P' (|={Eo,Ei}=€=> Q) (|={Eo,Ei}=€=> Q)) →
     ElimModal φ p q P P'
               (atomic_acc Eo Ei α Pas β Φ)
               (atomic_acc Eo Ei α Pas β Φ).
@@ -340,9 +340,9 @@ Section lemmas.
         (α' : TA' → PROP) P' (β' Φ' : TA' → TB' → PROP) :
     E1' ⊆ E1 →
     atomic_acc E1' E2 α P β Φ -∗
-    (∀.. x, α x -∗ atomic_acc E2 E3 α' (α x ∗ (P ={E1}=∗ P')) β'
-            (λ.. x' y', (α x ∗ (P ={E1}=∗ Φ' x' y'))
-                    ∨ ∃.. y, β x y ∗ (Φ x y ={E1}=∗ Φ' x' y'))) -∗
+    (∀.. x, α x -∗ atomic_acc E2 E3 α' (α x ∗ (P ={E1}=€=∗ P')) β'
+            (λ.. x' y', (α x ∗ (P ={E1}=€=∗ Φ' x' y'))
+                    ∨ ∃.. y, β x y ∗ (Φ x y ={E1}=€=∗ Φ' x' y'))) -∗
     atomic_acc E1 E3 α' P' β' Φ'.
   Proof.
     iIntros (?) "Hupd Hstep".
@@ -373,9 +373,9 @@ Section lemmas.
         (α' : TA' → PROP) P' (β' Φ' : TA' → TB' → PROP) :
     E1' ⊆ E1 →
     atomic_update E1' E2 α β Φ -∗
-    (∀.. x, α x -∗ atomic_acc E2 E3 α' (α x ∗ (atomic_update E1' E2 α β Φ ={E1}=∗ P')) β'
-            (λ.. x' y', (α x ∗ (atomic_update E1' E2 α β Φ ={E1}=∗ Φ' x' y'))
-                    ∨ ∃.. y, β x y ∗ (Φ x y ={E1}=∗ Φ' x' y'))) -∗
+    (∀.. x, α x -∗ atomic_acc E2 E3 α' (α x ∗ (atomic_update E1' E2 α β Φ ={E1}=€=∗ P')) β'
+            (λ.. x' y', (α x ∗ (atomic_update E1' E2 α β Φ ={E1}=€=∗ Φ' x' y'))
+                    ∨ ∃.. y, β x y ∗ (Φ x y ={E1}=€=∗ Φ' x' y'))) -∗
     atomic_acc E1 E3 α' P' β' Φ'.
   Proof.
     iIntros (?) "Hupd Hstep". iApply (aacc_aacc with "[Hupd] Hstep"); first done.
@@ -387,8 +387,8 @@ Section lemmas.
         (α' : TA' → PROP) P' (β' Φ' : TA' → TB' → PROP) :
     E1' ⊆ E1 →
     atomic_update E1' E2 α β Φ -∗
-    (∀.. x, α x -∗ atomic_acc E2 E3 α' (α x ∗ (atomic_update E1' E2 α β Φ ={E1}=∗ P')) β'
-            (λ.. x' y', ∃.. y, β x y ∗ (Φ x y ={E1}=∗ Φ' x' y'))) -∗
+    (∀.. x, α x -∗ atomic_acc E2 E3 α' (α x ∗ (atomic_update E1' E2 α β Φ ={E1}=€=∗ P')) β'
+            (λ.. x' y', ∃.. y, β x y ∗ (Φ x y ={E1}=€=∗ Φ' x' y'))) -∗
     atomic_acc E1 E3 α' P' β' Φ'.
   Proof.
     iIntros (?) "Hupd Hstep". iApply (aacc_aupd with "Hupd"); first done.
@@ -403,8 +403,8 @@ Section lemmas.
         (α' : TA' → PROP) P' (β' Φ' : TA' → TB' → PROP) :
     E1' ⊆ E1 →
     atomic_update E1' E2 α β Φ -∗
-    (∀.. x, α x -∗ atomic_acc E2 E3 α' (α x ∗ (atomic_update E1' E2 α β Φ ={E1}=∗ P')) β'
-            (λ.. x' y', α x ∗ (atomic_update E1' E2 α β Φ ={E1}=∗ Φ' x' y'))) -∗
+    (∀.. x, α x -∗ atomic_acc E2 E3 α' (α x ∗ (atomic_update E1' E2 α β Φ ={E1}=€=∗ P')) β'
+            (λ.. x' y', α x ∗ (atomic_update E1' E2 α β Φ ={E1}=€=∗ Φ' x' y'))) -∗
     atomic_acc E1 E3 α' P' β' Φ'.
   Proof.
     iIntros (?) "Hupd Hstep". iApply (aacc_aupd with "Hupd"); first done.

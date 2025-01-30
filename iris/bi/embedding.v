@@ -80,7 +80,7 @@ Global Hint Mode BiEmbedBUpd ! - - - - : typeclass_instances.
 
 Class BiEmbedFUpd (PROP1 PROP2 : bi)
     `{!BiEmbed PROP1 PROP2, !BiFUpd PROP1, !BiFUpd PROP2} :=
-  embed_fupd E1 E2 P : ⎡|={E1,E2}=> P⎤ ⊣⊢@{PROP2} |={E1,E2}=> ⎡P⎤.
+  embed_fupd hlc E1 E2 P : ⎡|=⟨hlc⟩{E1,E2}=> P⎤ ⊣⊢@{PROP2} |=⟨hlc⟩{E1,E2}=> ⎡P⎤.
 Global Hint Mode BiEmbedFUpd - ! - - - : typeclass_instances.
 Global Hint Mode BiEmbedFUpd ! - - - - : typeclass_instances.
 
@@ -374,7 +374,7 @@ Section embed_embed.
   Lemma embed_embed_fupd `{!BiFUpd PROP1, !BiFUpd PROP2, !BiFUpd PROP3} :
     BiEmbedFUpd PROP1 PROP2 → BiEmbedFUpd PROP2 PROP3 →
     BiEmbedFUpd PROP1 PROP3.
-  Proof. intros ?? E1 E2 P. by rewrite !embed_embed_alt !embed_fupd. Qed.
+  Proof. intros ?? hlc E1 E2 P. by rewrite !embed_embed_alt !embed_fupd. Qed.
   Lemma embed_embed_plainly
       `{!BiPlainly PROP1, !BiPlainly PROP2, !BiPlainly PROP3} :
     BiEmbedPlainly PROP1 PROP2 → BiEmbedPlainly PROP2 PROP3 →

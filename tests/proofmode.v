@@ -1758,7 +1758,7 @@ Implicit Types P Q R : PROP.
 
 Check "elim_mod_accessor".
 Lemma elim_mod_accessor {X : Type} E1 E2 α (β : X → PROP) γ :
-  accessor (fupd E1 E2) (fupd E2 E1) α β γ -∗ |={E1}=> True.
+  accessor (fupd HasLc E1 E2) (fupd HasLc E2 E1) α β γ -∗ |={E1}=> True.
 Proof. iIntros ">Hacc". Show. Abort.
 
 (* Test line breaking of long assumptions. *)
