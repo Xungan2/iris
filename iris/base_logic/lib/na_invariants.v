@@ -51,16 +51,16 @@ Section test.
     iIntros "[HP HQ]".
     iFrame. (* Cancels [P] and [Q] *)
     Undo.   (* Goal is back to [|={E}=€=> P ∗ Q] *)
-    eauto with iFrame. (* Does nothing *)
-  Abort.
+    eauto with iFrame.
+  Qed.
 
   Example test_frame_fupd_sep_param_lc hlc E P Q : P ∗ Q ⊢ |=⟨hlc⟩{E}=> P ∗ Q.
   Proof.
     iIntros "[HP HQ]".
     iFrame. (* Cancels [P] and [Q] *)
     Undo.   (* Goal is back to [|=⟨hlc⟩{E}=> P ∗ Q] *)
-    eauto with iFrame. (* Does nothing *)
-  Abort.
+    eauto with iFrame.
+  Qed.
 
   Example test_frame_fupd_later_lc E P : P ⊢ |={E}=> ▷ P.
   Proof.

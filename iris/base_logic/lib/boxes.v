@@ -4,6 +4,79 @@ From iris.base_logic.lib Require Export invariants.
 From iris.prelude Require Import options.
 Import uPred.
 
+Section testElimModal.
+  Context `{!invGS_gen Σ}.
+  Implicit Types P Q : iProp Σ.
+  Implicit Types ℰ ℰ₁ ℰ₂ ℰ₃ : coPset.
+
+  Example test0 ℰ₁ ℰ₂ ℰ₃ P Q : (|={ℰ₁, ℰ₂}=€=> P) ⊢ |={ℰ₁, ℰ₃}=> Q.
+  Proof.
+    iIntros "HP".
+    iMod "HP" as "HP".
+    (* Elimination ok. *)
+  Abort.
+
+  Example test1 hlc ℰ₁ ℰ₂ ℰ₃ P Q : (|=⟨hlc⟩{ℰ₁, ℰ₂}=> P) ⊢ |={ℰ₁, ℰ₃}=> Q.
+  Proof.
+    iIntros "HP".
+    iMod "HP" as "HP".
+    (* Elimination ok. *)
+  Abort.
+
+  Example test2 hlc ℰ₁ ℰ₂ ℰ₃ P Q : (|={ℰ₁, ℰ₂}=€=> P) ⊢ |=⟨hlc⟩{ℰ₁, ℰ₃}=> Q.
+  Proof.
+    iIntros "HP".
+    iMod "HP" as "HP".
+    (* Elimination ok. *)
+  Abort.
+
+  Example test3 𝒩 ℰ₁ ℰ₂ P Q :
+    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |={ℰ₁, ℰ₂}=€=> Q.
+  Proof.
+    iIntros (H𝒩) "#HInv".
+    iInv "HInv" as "HP" "HClose".
+    (* Elimination ok. *)
+  Abort.
+
+  Example test4 𝒩 ℰ₁ ℰ₂ P Q :
+    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |={ℰ₁, ℰ₂}=> Q.
+  Proof.
+    iIntros (H𝒩) "#HInv".
+    iInv "HInv" as "HP" "HClose".
+    (* Elimination ok. *)
+  Abort.
+
+  Example test5 hlc 𝒩 ℰ₁ ℰ₂ P Q :
+    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |=⟨hlc⟩{ℰ₁, ℰ₂}=> Q.
+  Proof.
+    iIntros (H𝒩) "#HInv".
+    iInv "HInv" as "HP" "HClose".
+    (* Elimination ok. *)
+  Abort.
+
+  Example test6 𝒩 ℰ₁ ℰ₂ P Q :
+    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |={ℰ₁, ℰ₂}=€=> Q.
+  Proof.
+    iIntros (H𝒩) "#HInv".
+    iInv "HInv" as "HP".
+    (* Elimination ok. *)
+  Abort.
+
+  Example test7 𝒩 ℰ₁ ℰ₂ P Q :
+    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |={ℰ₁, ℰ₂}=> Q.
+  Proof.
+    iIntros (H𝒩) "#HInv".
+    Fail iInv "HInv" as "HP".
+  Abort.
+
+  Example test8 hlc 𝒩 ℰ₁ ℰ₂ P Q :
+    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |=⟨hlc⟩{ℰ₁, ℰ₂}=> Q.
+  Proof.
+    iIntros (H𝒩) "#HInv".
+    Fail iInv "HInv" as "HP".
+  Abort.
+End testElimModal.
+
 (** The CMRAs we need. *)
 Class boxG Σ :=
   #[local] boxG_inG :: inG Σ (prodR
@@ -17,7 +90,7 @@ Global Instance subG_boxΣ Σ : subG boxΣ Σ → boxG Σ.
 Proof. solve_inG. Qed.
 
 Section box_defs.
-  Context `{!invGS_gen hlc Σ, !boxG Σ} (N : namespace).
+  Context `{!invGS_gen Σ, !boxG Σ} (N : namespace).
 
   Definition slice_name := gname.
 
@@ -46,7 +119,7 @@ Global Instance: Params (@slice) 5 := {}.
 Global Instance: Params (@box) 5 := {}.
 
 Section box.
-Context `{!invGS_gen hlc Σ, !boxG Σ} (N : namespace).
+Context `{!invGS_gen Σ, !boxG Σ} (N : namespace).
 Implicit Types P Q : iProp Σ.
 
 Global Instance box_own_prop_ne γ : NonExpansive (box_own_prop γ).
