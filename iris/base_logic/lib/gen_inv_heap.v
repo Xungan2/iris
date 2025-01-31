@@ -50,7 +50,7 @@ Proof. solve_inG. Qed.
 
 Section definitions.
   Context {L V : Type} `{Countable L}.
-  Context `{!invGS_gen hlc Σ, !gen_heapGS L V Σ, gG: !inv_heapGS L V Σ}.
+  Context `{!invGS_gen Σ, !gen_heapGS L V Σ, gG: !inv_heapGS L V Σ}.
 
   Definition inv_heap_inv_P : iProp Σ :=
     ∃ h : gmap L (V * (V -d> PropO)),
@@ -75,7 +75,7 @@ Local Notation "l '↦_' I □" := (inv_pointsto l I%stdpp%type)
 
 (* [inv_heap_inv] has no parameters to infer the types from, so we need to
    make them explicit. *)
-Global Arguments inv_heap_inv _ _ {_ _ _ _ _ _ _}.
+Global Arguments inv_heap_inv _ _ {_ _ _ _ _ _}.
 
 Global Instance: Params (@inv_pointsto_own) 8 := {}.
 Global Instance: Params (@inv_pointsto) 7 := {}.
@@ -112,8 +112,8 @@ Section to_inv_heap.
   Qed.
 End to_inv_heap.
 
-Lemma inv_heap_init (L V : Type) `{Countable L, !invGS_gen hlc Σ, !gen_heapGS L V Σ, !inv_heapGpreS L V Σ} E :
-  ⊢ |==> ∃ _ : inv_heapGS L V Σ, |={E}=> inv_heap_inv L V.
+Lemma inv_heap_init (L V : Type) `{Countable L, !invGS_gen Σ, !gen_heapGS L V Σ, !inv_heapGpreS L V Σ} E :
+  ⊢ |==> ∃ _ : inv_heapGS L V Σ, |={E}=€=> inv_heap_inv L V.
 Proof.
   iMod (own_alloc (● (to_inv_heap ∅))) as (γ) "H●".
   { rewrite auth_auth_valid. exact: to_inv_heap_valid. }
@@ -126,7 +126,7 @@ Qed.
 
 Section inv_heap.
   Context {L V : Type} `{Countable L}.
-  Context `{!invGS_gen hlc Σ, !gen_heapGS L V Σ, gG: !inv_heapGS L V Σ}.
+  Context `{!invGS_gen Σ, !gen_heapGS L V Σ, gG: !inv_heapGS L V Σ}.
   Implicit Types (l : L) (v : V) (I : V → Prop).
   Implicit Types (h : gmap L (V * (V -d> PropO))).
 
@@ -193,7 +193,7 @@ Section inv_heap.
   Lemma make_inv_pointsto l v I E :
     ↑inv_heapN ⊆ E →
     I v →
-    inv_heap_inv L V -∗ l ↦ v ={E}=∗ l ↦_I v.
+    inv_heap_inv L V -∗ l ↦ v ={E}=€=∗ l ↦_I v.
   Proof.
     iIntros (HN HI) "#Hinv Hl".
     iMod (inv_acc_timeless _ inv_heapN with "Hinv") as "[HP Hclose]"; first done.
@@ -227,9 +227,9 @@ Section inv_heap.
     this before opening an atomic update that provides [inv_pointsto_own]!. *)
   Lemma inv_pointsto_own_acc_strong E :
     ↑inv_heapN ⊆ E →
-    inv_heap_inv L V ={E, E ∖ ↑inv_heapN}=∗ ∀ l v I, l ↦_I v -∗
+    inv_heap_inv L V ={E, E ∖ ↑inv_heapN}=€=∗ ∀ l v I, l ↦_I v -∗
       (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w ==∗
-        inv_pointsto_own l w I ∗ |={E ∖ ↑inv_heapN, E}=> True)).
+        inv_pointsto_own l w I ∗ |={E ∖ ↑inv_heapN, E}=€=> True)).
   Proof.
     iIntros (HN) "#Hinv".
     iMod (inv_acc_timeless _ inv_heapN _ with "Hinv") as "[HP Hclose]"; first done.
@@ -255,8 +255,8 @@ Section inv_heap.
   (** Derive a more standard accessor. *)
   Lemma inv_pointsto_own_acc E l v I:
     ↑inv_heapN ⊆ E →
-    inv_heap_inv L V -∗ l ↦_I v ={E, E ∖ ↑inv_heapN}=∗
-      (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w ={E ∖ ↑inv_heapN, E}=∗ l ↦_I w)).
+    inv_heap_inv L V -∗ l ↦_I v ={E, E ∖ ↑inv_heapN}=€=∗
+      (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w ={E ∖ ↑inv_heapN, E}=€=∗ l ↦_I w)).
   Proof.
     iIntros (?) "#Hinv Hl".
     iMod (inv_pointsto_own_acc_strong with "Hinv") as "Hacc"; first done.
@@ -267,8 +267,8 @@ Section inv_heap.
 
   Lemma inv_pointsto_acc l I E :
     ↑inv_heapN ⊆ E →
-    inv_heap_inv L V -∗ l ↦_I □ ={E, E ∖ ↑inv_heapN}=∗
-    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v ={E ∖ ↑inv_heapN, E}=∗ ⌜True⌝).
+    inv_heap_inv L V -∗ l ↦_I □ ={E, E ∖ ↑inv_heapN}=€=∗
+    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v ={E ∖ ↑inv_heapN, E}=€=∗ ⌜True⌝).
   Proof.
     iIntros (HN) "#Hinv Hl_inv".
     iMod (inv_acc_timeless _ inv_heapN _ with "Hinv") as "[HP Hclose]"; first done.
