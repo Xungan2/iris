@@ -7,72 +7,71 @@ Import uPred.
 Section testElimModal.
   Context `{!invGS_gen Σ}.
   Implicit Types P Q : iProp Σ.
-  Implicit Types ℰ ℰ₁ ℰ₂ ℰ₃ : coPset.
 
-  Example test0 ℰ₁ ℰ₂ ℰ₃ P Q : (|={ℰ₁, ℰ₂}=€=> P) ⊢ |={ℰ₁, ℰ₃}=> Q.
+  Example test0 E1 E2 E3 P Q : (|={E1, E2}=€=> P) ⊢ |={E1, E3}=> Q.
   Proof.
     iIntros "HP".
     iMod "HP" as "HP".
     (* Elimination ok. *)
   Abort.
 
-  Example test1 hlc ℰ₁ ℰ₂ ℰ₃ P Q : (|=⟨hlc⟩{ℰ₁, ℰ₂}=> P) ⊢ |={ℰ₁, ℰ₃}=> Q.
+  Example test1 hlc E1 E2 E3 P Q : (|=⟨hlc⟩{E1, E2}=> P) ⊢ |={E1, E3}=> Q.
   Proof.
     iIntros "HP".
     iMod "HP" as "HP".
     (* Elimination ok. *)
   Abort.
 
-  Example test2 hlc ℰ₁ ℰ₂ ℰ₃ P Q : (|={ℰ₁, ℰ₂}=€=> P) ⊢ |=⟨hlc⟩{ℰ₁, ℰ₃}=> Q.
+  Example test2 hlc E1 E2 E3 P Q : (|={E1, E2}=€=> P) ⊢ |=⟨hlc⟩{E1, E3}=> Q.
   Proof.
     iIntros "HP".
     iMod "HP" as "HP".
     (* Elimination ok. *)
   Abort.
 
-  Example test3 𝒩 ℰ₁ ℰ₂ P Q :
-    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |={ℰ₁, ℰ₂}=€=> Q.
+  Example test3 N E1 E2 P Q :
+    ↑N ⊆ E1 → inv N P ⊢ |={E1, E2}=€=> Q.
   Proof.
-    iIntros (H𝒩) "#HInv".
+    iIntros (HN) "#HInv".
     iInv "HInv" as "HP" "HClose".
     (* Elimination ok. *)
   Abort.
 
-  Example test4 𝒩 ℰ₁ ℰ₂ P Q :
-    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |={ℰ₁, ℰ₂}=> Q.
+  Example test4 N E1 E2 P Q :
+    ↑N ⊆ E1 → inv N P ⊢ |={E1, E2}=> Q.
   Proof.
-    iIntros (H𝒩) "#HInv".
+    iIntros (HN) "#HInv".
     iInv "HInv" as "HP" "HClose".
     (* Elimination ok. *)
   Abort.
 
-  Example test5 hlc 𝒩 ℰ₁ ℰ₂ P Q :
-    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |=⟨hlc⟩{ℰ₁, ℰ₂}=> Q.
+  Example test5 hlc N E1 E2 P Q :
+    ↑N ⊆ E1 → inv N P ⊢ |=⟨hlc⟩{E1, E2}=> Q.
   Proof.
-    iIntros (H𝒩) "#HInv".
+    iIntros (HN) "#HInv".
     iInv "HInv" as "HP" "HClose".
     (* Elimination ok. *)
   Abort.
 
-  Example test6 𝒩 ℰ₁ ℰ₂ P Q :
-    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |={ℰ₁, ℰ₂}=€=> Q.
+  Example test6 N E1 E2 P Q :
+    ↑N ⊆ E1 → inv N P ⊢ |={E1, E2}=€=> Q.
   Proof.
-    iIntros (H𝒩) "#HInv".
+    iIntros (HN) "#HInv".
     iInv "HInv" as "HP".
     (* Elimination ok. *)
   Abort.
 
-  Example test7 𝒩 ℰ₁ ℰ₂ P Q :
-    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |={ℰ₁, ℰ₂}=> Q.
+  Example test7 N E1 E2 P Q :
+    ↑N ⊆ E1 → inv N P ⊢ |={E1, E2}=> Q.
   Proof.
-    iIntros (H𝒩) "#HInv".
+    iIntros (HN) "#HInv".
     Fail iInv "HInv" as "HP".
   Abort.
 
-  Example test8 hlc 𝒩 ℰ₁ ℰ₂ P Q :
-    ↑𝒩 ⊆ ℰ₁ → inv 𝒩 P ⊢ |=⟨hlc⟩{ℰ₁, ℰ₂}=> Q.
+  Example test8 hlc N E1 E2 P Q :
+    ↑N ⊆ E1 → inv N P ⊢ |=⟨hlc⟩{E1, E2}=> Q.
   Proof.
-    iIntros (H𝒩) "#HInv".
+    iIntros (HN) "#HInv".
     Fail iInv "HInv" as "HP".
   Abort.
 End testElimModal.
