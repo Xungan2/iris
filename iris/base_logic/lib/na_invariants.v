@@ -6,6 +6,87 @@ Import uPred.
 
 (* Non-atomic ("thread-local") invariants. *)
 
+Section test.
+  Context `{!invGS_gen Σ}.
+  Implicit Type P : iProp Σ.
+
+  Example test_frame_fupd_lc E P : P ⊢ |={E}=> P.
+  Proof.
+    iIntros "HP".
+    iFrame.
+    Undo.
+    eauto with iFrame.
+  Qed.
+
+  Example test_frame_fupd_no_lc E P : P ⊢ |={E}=€=> P.
+  Proof.
+    iIntros "HP".
+    iFrame.
+    Undo.
+    eauto with iFrame.
+  Qed.
+
+  Example test_frame_fupd_param_lc hlc E P : P ⊢ |=⟨hlc⟩{E}=> P.
+  Proof.
+    iIntros "HP".
+    iFrame.
+    Undo.
+    eauto with iFrame.
+  Qed.
+
+  Example test_frame_fupd_sep_lc E P Q : P ∗ Q ⊢ |={E}=> P ∗ Q.
+  Proof.
+    iIntros "[HP HQ]".
+    iFrame.
+    Undo.
+    info_eauto with iFrame.
+    (* (* info eauto: *) *)
+    (* (*external*) iModIntro. *)
+    (* (*external*) (progress iFrame). *)
+  Qed.
+
+
+  Example test_frame_fupd_sep_no_lc E P Q : P ∗ Q ⊢ |={E}=€=> P ∗ Q.
+  Proof.
+    iIntros "[HP HQ]".
+    iFrame. (* Cancels [P] and [Q] *)
+    Undo.   (* Goal is back to [|={E}=€=> P ∗ Q] *)
+    eauto with iFrame. (* Does nothing *)
+  Abort.
+
+  Example test_frame_fupd_sep_param_lc hlc E P Q : P ∗ Q ⊢ |=⟨hlc⟩{E}=> P ∗ Q.
+  Proof.
+    iIntros "[HP HQ]".
+    iFrame. (* Cancels [P] and [Q] *)
+    Undo.   (* Goal is back to [|=⟨hlc⟩{E}=> P ∗ Q] *)
+    eauto with iFrame. (* Does nothing *)
+  Abort.
+
+  Example test_frame_fupd_later_lc E P : P ⊢ |={E}=> ▷ P.
+  Proof.
+    iIntros "HP".
+    iFrame.
+    Undo.
+    eauto with iFrame.
+  Qed.
+
+  Example test_frame_fupd_later_no_lc E P : P ⊢ |={E}=€=> ▷ P.
+  Proof.
+    iIntros "HP".
+    iFrame.
+    Undo.
+    eauto with iFrame.
+  Qed.
+
+  Example test_frame_fupd_param_later_lc hlc E P : P ⊢ |=⟨hlc⟩{E}=> ▷ P.
+  Proof.
+    iIntros "HP".
+    iFrame.
+    Undo.
+    eauto with iFrame.
+  Qed.
+End test.
+
 Definition na_inv_pool_name := gname.
 
 Class na_invG Σ :=
@@ -17,7 +98,7 @@ Global Instance subG_na_invG {Σ} : subG na_invΣ Σ → na_invG Σ.
 Proof. solve_inG. Qed.
 
 Section defs.
-  Context `{!invGS_gen hlc Σ, !na_invG Σ}.
+  Context `{!invGS_gen Σ, !na_invG Σ}.
 
   Definition na_own (p : na_inv_pool_name) (E : coPset) : iProp Σ :=
     own p (CoPset E, GSet ∅).
@@ -31,7 +112,7 @@ Global Instance: Params (@na_inv) 3 := {}.
 Global Typeclasses Opaque na_own na_inv.
 
 Section proofs.
-  Context `{!invGS_gen hlc Σ, !na_invG Σ}.
+  Context `{!invGS_gen Σ, !na_invG Σ}.
 
   Global Instance na_own_timeless p E : Timeless (na_own p E).
   Proof. rewrite /na_own; apply _. Qed.
@@ -77,7 +158,7 @@ Section proofs.
     rewrite na_own_union; last by set_solver+. iIntros "[$ $]". auto.
   Qed.
 
-  Lemma na_inv_alloc p E N P : ▷ P ={E}=∗ na_inv p N P.
+  Lemma na_inv_alloc p E N P : ▷ P ={E}=€=∗ na_inv p N P.
   Proof.
     iIntros "HP".
     iMod (own_unit (prodUR coPset_disjUR (gset_disjUR positive)) p) as "Hempty".
@@ -94,8 +175,8 @@ Section proofs.
 
   Lemma na_inv_acc p E F N P :
     ↑N ⊆ E → ↑N ⊆ F →
-    na_inv p N P -∗ na_own p F ={E}=∗ ▷ P ∗ na_own p (F∖↑N) ∗
-                       (▷ P ∗ na_own p (F∖↑N) ={E}=∗ na_own p F).
+    na_inv p N P -∗ na_own p F ={E}=€=∗ ▷ P ∗ na_own p (F∖↑N) ∗
+                       (▷ P ∗ na_own p (F∖↑N) ={E}=€=∗ na_own p F).
   Proof.
     rewrite /na_inv. iIntros (??) "#(%i & % & Hinv) Htoks".
     rewrite [F as X in na_own p X](union_difference_L (↑N) F) //.
@@ -111,6 +192,7 @@ Section proofs.
     - iDestruct (na_own_disjoint with "Htoki Htoki2") as %?. set_solver.
   Qed.
 
+
   Lemma na_own_empty p : ⊢ |==> na_own p ∅.
   Proof. apply: own_unit. Qed.
 
@@ -118,7 +200,7 @@ Section proofs.
 
   Global Instance into_acc_na p F E N P :
     IntoAcc (X:=unit) (na_inv p N P)
-            (↑N ⊆ E ∧ ↑N ⊆ F) (na_own p F) (fupd E E) (fupd E E)
+            (↑N ⊆ E ∧ ↑N ⊆ F) (na_own p F) (fupd HasNoLc E E) (fupd HasNoLc E E)
             (λ _, ▷ P ∗ na_own p (F∖↑N))%I (λ _, ▷ P ∗ na_own p (F∖↑N))%I
               (λ _, Some (na_own p F))%I.
   Proof.

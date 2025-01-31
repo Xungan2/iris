@@ -17,7 +17,7 @@ Global Instance: Params (@inv) 3 := {}.
 
 (** * Invariants *)
 Section inv.
-  Context `{!invGS_gen hlc Σ}.
+  Context `{!invGS_gen Σ}.
   Implicit Types i : positive.
   Implicit Types N : namespace.
   Implicit Types E : coPset.
