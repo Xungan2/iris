@@ -8,7 +8,7 @@ From iris.prelude Require Import options.
 Import uPred.
 
 Class irisGS_gen (hlc : has_lc) (Λ : language) (Σ : gFunctors) := IrisG {
-  #[global] iris_invGS :: invGS_gen hlc Σ;
+  #[global] iris_invGS :: invGS_gen Σ;
 
   (** The state interpretation is an invariant that should hold in
   between each step of reduction. Here [Λstate] is the global state,
@@ -43,7 +43,7 @@ Class irisGS_gen (hlc : has_lc) (Λ : language) (Σ : gFunctors) := IrisG {
   complicate the formalization in Iris, we prefer simplifying the
   client. *)
   state_interp_mono σ ns κs nt:
-    state_interp σ ns κs nt ⊢ |={∅}=> state_interp σ (S ns) κs nt
+    state_interp σ ns κs nt ⊢ |=⟨hlc⟩{∅}=> state_interp σ (S ns) κs nt
 }.
 Global Opaque iris_invGS.
 Global Arguments IrisG {hlc Λ Σ}.
@@ -67,13 +67,13 @@ Definition wp_pre `{!irisGS_gen hlc Λ Σ} (s : stuckness)
     (wp : coPset -d> expr Λ -d> (val Λ -d> iPropO Σ) -d> iPropO Σ) :
     coPset -d> expr Λ -d> (val Λ -d> iPropO Σ) -d> iPropO Σ := λ E e1 Φ,
   match to_val e1 with
-  | Some v => |={E}=> Φ v
+  | Some v => |=⟨hlc⟩{E}=> Φ v
   | None => ∀ σ1 ns κ κs nt,
-     state_interp σ1 ns (κ ++ κs) nt ={E,∅}=∗
+     state_interp σ1 ns (κ ++ κs) nt =⟨hlc⟩{E,∅}=∗
        ⌜if s is NotStuck then reducible e1 σ1 else True⌝ ∗
        ∀ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ -∗
          £ (S (num_laters_per_step ns))
-         ={∅}▷=∗^(S $ num_laters_per_step ns) |={∅,E}=>
+         =⟨hlc⟩{∅}▷=∗^(S $ num_laters_per_step ns) |=⟨hlc⟩{∅,E}=>
          state_interp σ2 (S ns) κs (length efs + nt) ∗
          wp E e2 Φ ∗
          [∗ list] i ↦ ef ∈ efs, wp ⊤ ef fork_post
@@ -143,19 +143,19 @@ Proof.
   by do 4 f_equiv.
 Qed.
 
-Lemma wp_value_fupd' s E Φ v : WP of_val v @ s; E {{ Φ }} ⊣⊢ |={E}=> Φ v.
+Lemma wp_value_fupd' s E Φ v : WP of_val v @ s; E {{ Φ }} ⊣⊢ |=⟨hlc⟩{E}=> Φ v.
 Proof. rewrite wp_unfold /wp_pre to_of_val. auto. Qed.
 
 Lemma wp_strong_mono s1 s2 E1 E2 e Φ Ψ :
   s1 ⊑ s2 → E1 ⊆ E2 →
-  WP e @ s1; E1 {{ Φ }} -∗ (∀ v, Φ v ={E2}=∗ Ψ v) -∗ WP e @ s2; E2 {{ Ψ }}.
+  WP e @ s1; E1 {{ Φ }} -∗ (∀ v, Φ v =⟨hlc⟩{E2}=∗ Ψ v) -∗ WP e @ s2; E2 {{ Ψ }}.
 Proof.
   iIntros (? HE) "H HΦ". iLöb as "IH" forall (e E1 E2 HE Φ Ψ).
   rewrite !wp_unfold /wp_pre /=.
   destruct (to_val e) as [v|] eqn:?.
-  { iApply ("HΦ" with "[> -]"). by iApply (fupd_mask_mono E1 _). }
+  { iApply ("HΦ" with "[> -]"). by iApply (fupd_mask_mono _ E1 _). }
   iIntros (σ1 ns κ κs nt) "Hσ".
-  iMod (fupd_mask_subseteq E1) as "Hclose"; first done.
+  iMod (fupd_mask_subseteq hlc E1) as "Hclose"; first done.
   iMod ("H" with "[$]") as "[% H]".
   iModIntro. iSplit; [by destruct s1, s2|]. iIntros (e2 σ2 efs Hstep) "Hcred".
   iMod ("H" with "[//] Hcred") as "H". iIntros "!> !>".  iMod "H". iModIntro.
@@ -166,17 +166,17 @@ Proof.
     iIntros "H". iApply ("IH" with "[] H"); auto.
 Qed.
 
-Lemma fupd_wp s E e Φ : (|={E}=> WP e @ s; E {{ Φ }}) ⊢ WP e @ s; E {{ Φ }}.
+Lemma fupd_wp s E e Φ : (|=⟨hlc⟩{E}=> WP e @ s; E {{ Φ }}) ⊢ WP e @ s; E {{ Φ }}.
 Proof.
   rewrite wp_unfold /wp_pre. iIntros "H". destruct (to_val e) as [v|] eqn:?.
   { by iMod "H". }
   iIntros (σ1 ns κ κs nt) "Hσ1". iMod "H". by iApply "H".
 Qed.
-Lemma wp_fupd s E e Φ : WP e @ s; E {{ v, |={E}=> Φ v }} ⊢ WP e @ s; E {{ Φ }}.
+Lemma wp_fupd s E e Φ : WP e @ s; E {{ v, |=⟨hlc⟩{E}=> Φ v }} ⊢ WP e @ s; E {{ Φ }}.
 Proof. iIntros "H". iApply (wp_strong_mono s s E with "H"); auto. Qed.
 
 Lemma wp_atomic s E1 E2 e Φ `{!Atomic (stuckness_to_atomicity s) e} :
-  (|={E1,E2}=> WP e @ s; E2 {{ v, |={E2,E1}=> Φ v }}) ⊢ WP e @ s; E1 {{ Φ }}.
+  (|=⟨hlc⟩{E1,E2}=> WP e @ s; E2 {{ v, |=⟨hlc⟩{E2,E1}=> Φ v }}) ⊢ WP e @ s; E1 {{ Φ }}.
 Proof.
   iIntros "H". rewrite !wp_unfold /wp_pre.
   destruct (to_val e) as [v|] eqn:He.
@@ -212,11 +212,11 @@ Qed.
 Lemma wp_credit_access s E e Φ P :
   TCEq (to_val e) None →
   (∀ m k, num_laters_per_step m + num_laters_per_step k ≤ num_laters_per_step (m + k)) →
-  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt ={E}=∗
+  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt =⟨hlc⟩{E}=∗
     ∃ k m, state_interp σ1 m κs nt ∗ ⌜ns = (m + k)%nat⌝ ∗
-    (∀ nt σ2 κs, £ (num_laters_per_step k) -∗ state_interp σ2 (S m) κs nt ={E}=∗
+    (∀ nt σ2 κs, £ (num_laters_per_step k) -∗ state_interp σ2 (S m) κs nt =⟨hlc⟩{E}=∗
       state_interp σ2 (S ns) κs nt ∗ P)) -∗
-  WP e @ s; E {{ v, P ={E}=∗ Φ v }} -∗
+  WP e @ s; E {{ v, P =⟨hlc⟩{E}=∗ Φ v }} -∗
   WP e @ s; E {{ Φ }}.
 Proof.
   rewrite !wp_unfold /wp_pre /=. iIntros (-> Htri) "Hupd Hwp".
@@ -248,9 +248,9 @@ Qed.
 Lemma wp_step_fupdN_strong n s E1 E2 e P Φ :
   TCEq (to_val e) None → E2 ⊆ E1 →
   (∀ σ ns κs nt, state_interp σ ns κs nt
-       ={E1,∅}=∗ ⌜n ≤ S (num_laters_per_step ns)⌝) ∧
-  ((|={E1,E2}=> |={∅}▷=>^n |={E2,E1}=> P) ∗
-    WP e @ s; E2 {{ v, P ={E1}=∗ Φ v }}) -∗
+       =⟨hlc⟩{E1,∅}=∗ ⌜n ≤ S (num_laters_per_step ns)⌝) ∧
+  ((|=⟨hlc⟩{E1,E2}=> |=⟨hlc⟩{∅}▷=>^n |=⟨hlc⟩{E2,E1}=> P) ∗
+    WP e @ s; E2 {{ v, P =⟨hlc⟩{E1}=∗ Φ v }}) -∗
   WP e @ s; E1 {{ Φ }}.
 Proof.
   destruct n as [|n].
@@ -328,7 +328,7 @@ Global Instance wp_flip_mono' s E e :
   Proper (pointwise_relation _ (flip (⊢)) ==> (flip (⊢))) (wp (PROP:=iProp Σ) s E e).
 Proof. by intros Φ Φ' ?; apply wp_mono. Qed.
 
-Lemma wp_value_fupd s E Φ e v : IntoVal e v → WP e @ s; E {{ Φ }} ⊣⊢ |={E}=> Φ v.
+Lemma wp_value_fupd s E Φ e v : IntoVal e v → WP e @ s; E {{ Φ }} ⊣⊢ |=⟨hlc⟩{E}=> Φ v.
 Proof. intros <-. by apply wp_value_fupd'. Qed.
 Lemma wp_value' s E Φ v : Φ v ⊢ WP (of_val v) @ s; E {{ Φ }}.
 Proof. rewrite wp_value_fupd'. auto. Qed.
@@ -350,14 +350,14 @@ Proof. iIntros "[H ?]". iApply (wp_strong_mono with "H"); auto with iFrame. Qed.
 Lemma wp_step_fupdN n s E1 E2 e P Φ :
   TCEq (to_val e) None → E2 ⊆ E1 →
   (∀ σ ns κs nt, state_interp σ ns κs nt
-       ={E1,∅}=∗ ⌜n ≤ S (num_laters_per_step ns)⌝) ∧
-  ((|={E1∖E2,∅}=> |={∅}▷=>^n |={∅,E1∖E2}=> P) ∗
-    WP e @ s; E2 {{ v, P ={E1}=∗ Φ v }}) -∗
+       =⟨hlc⟩{E1,∅}=∗ ⌜n ≤ S (num_laters_per_step ns)⌝) ∧
+  ((|=⟨hlc⟩{E1∖E2,∅}=> |=⟨hlc⟩{∅}▷=>^n |=⟨hlc⟩{∅,E1∖E2}=> P) ∗
+    WP e @ s; E2 {{ v, P =⟨hlc⟩{E1}=∗ Φ v }}) -∗
   WP e @ s; E1 {{ Φ }}.
 Proof.
   iIntros (??) "H". iApply (wp_step_fupdN_strong with "[H]"); [done|].
   iApply (and_mono_r with "H"). apply sep_mono_l. iIntros "HP".
-  iMod fupd_mask_subseteq_emptyset_difference as "H"; [|iMod "HP"]; [set_solver|].
+  iMod (fupd_mask_subseteq_emptyset_difference hlc) as "H"; [|iMod "HP"]; [set_solver|].
   iMod "H" as "_". replace (E1 ∖ (E1 ∖ E2)) with E2; last first.
   { set_unfold=>x. destruct (decide (x ∈ E2)); naive_solver. }
   iModIntro. iApply (step_fupdN_wand with "HP"). iIntros "H".
@@ -366,25 +366,25 @@ Proof.
 Qed.
 Lemma wp_step_fupd s E1 E2 e P Φ :
   TCEq (to_val e) None → E2 ⊆ E1 →
-  (|={E1}[E2]▷=> P) -∗ WP e @ s; E2 {{ v, P ={E1}=∗ Φ v }} -∗ WP e @ s; E1 {{ Φ }}.
+  (|=⟨hlc⟩{E1}[E2]▷=> P) -∗ WP e @ s; E2 {{ v, P =⟨hlc⟩{E1}=∗ Φ v }} -∗ WP e @ s; E1 {{ Φ }}.
 Proof.
   iIntros (??) "HR H".
   iApply (wp_step_fupdN_strong 1 _ E1 E2 with "[-]"); [done|..]. iSplit.
-  - iIntros (????) "_". iMod (fupd_mask_subseteq ∅) as "_"; [set_solver+|].
+  - iIntros (????) "_". iMod (fupd_mask_subseteq hlc ∅) as "_"; [set_solver+|].
     auto with lia.
   - iFrame "H". iMod "HR" as "$". auto.
 Qed.
 
 Lemma wp_frame_step_l s E1 E2 e Φ R :
   TCEq (to_val e) None → E2 ⊆ E1 →
-  (|={E1}[E2]▷=> R) ∗ WP e @ s; E2 {{ Φ }} ⊢ WP e @ s; E1 {{ v, R ∗ Φ v }}.
+  (|=⟨hlc⟩{E1}[E2]▷=> R) ∗ WP e @ s; E2 {{ Φ }} ⊢ WP e @ s; E1 {{ v, R ∗ Φ v }}.
 Proof.
   iIntros (??) "[Hu Hwp]". iApply (wp_step_fupd with "Hu"); try done.
   iApply (wp_mono with "Hwp"). by iIntros (?) "$$".
 Qed.
 Lemma wp_frame_step_r s E1 E2 e Φ R :
   TCEq (to_val e) None → E2 ⊆ E1 →
-  WP e @ s; E2 {{ Φ }} ∗ (|={E1}[E2]▷=> R) ⊢ WP e @ s; E1 {{ v, Φ v ∗ R }}.
+  WP e @ s; E2 {{ Φ }} ∗ (|=⟨hlc⟩{E1}[E2]▷=> R) ⊢ WP e @ s; E1 {{ v, Φ v ∗ R }}.
 Proof.
   rewrite [(WP _ @ _; _ {{ _ }} ∗ _)%I]comm; setoid_rewrite (comm _ _ R).
   apply wp_frame_step_l.
@@ -438,54 +438,61 @@ Section proofmode_classes.
     ElimModal True p false (|==> P) P (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
   Proof.
     by rewrite /ElimModal intuitionistically_if_elim
-      (bupd_fupd E) fupd_frame_r wand_elim_r fupd_wp.
+      (bupd_fupd hlc E) fupd_frame_r wand_elim_r fupd_wp.
   Qed.
 
-  Global Instance elim_modal_fupd_wp p s E e P Φ :
-    ElimModal True p false (|={E}=> P) P (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
+  Global Instance elim_modal_fupd_wp p s hlc' E e P Φ :
+    class_instances_updates.HasLcTotalOrder hlc' hlc →
+    ElimModal True p false (|=⟨hlc'⟩{E}=> P) P (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
   Proof.
+    intros HLcTo.
+    rewrite /class_instances_updates.HasLcTotalOrder in HLcTo.
     by rewrite /ElimModal intuitionistically_if_elim
-      fupd_frame_r wand_elim_r fupd_wp.
+      fupd_frame_r wand_elim_r
+      fupd_has_lc_weaken_total_order // fupd_wp.
   Qed.
   (** Error message instance for non-mask-changing view shifts.
   Also uses a slightly different error: we cannot apply [fupd_mask_subseteq]
   if [e] is not atomic, so we tell the user to first add a leading [fupd]
   and then change the mask of that. *)
-  Global Instance elim_modal_fupd_wp_wrong_mask p s E1 E2 e P Φ :
+  Global Instance elim_modal_fupd_wp_wrong_mask p s hlc' E1 E2 e P Φ :
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
 Use [iApply fupd_wp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
       p false
-      (|={E2}=> P) False (WP e @ s; E1 {{ Φ }}) False | 100.
+      (|=⟨hlc'⟩{E2}=> P) False (WP e @ s; E1 {{ Φ }}) False | 100.
   Proof. intros []. Qed.
 
-  Global Instance elim_modal_fupd_wp_atomic p s E1 E2 e P Φ :
+  Global Instance elim_modal_fupd_wp_atomic p s hlc' E1 E2 e P Φ :
+    class_instances_updates.HasLcTotalOrder hlc' hlc →
     ElimModal (Atomic (stuckness_to_atomicity s) e) p false
-            (|={E1,E2}=> P) P
-            (WP e @ s; E1 {{ Φ }}) (WP e @ s; E2 {{ v, |={E2,E1}=> Φ v }})%I | 100.
+            (|=⟨hlc'⟩{E1,E2}=> P) P
+            (WP e @ s; E1 {{ Φ }}) (WP e @ s; E2 {{ v, |=⟨hlc⟩{E2,E1}=> Φ v }})%I | 100.
   Proof.
-    intros ?. by rewrite intuitionistically_if_elim
-      fupd_frame_r wand_elim_r wp_atomic.
+    rewrite /class_instances_updates.HasLcTotalOrder.
+    intros ??. by rewrite intuitionistically_if_elim
+      fupd_frame_r wand_elim_r
+      fupd_has_lc_weaken_total_order // wp_atomic.
   Qed.
   (** Error message instance for mask-changing view shifts. *)
-  Global Instance elim_modal_fupd_wp_atomic_wrong_mask p s E1 E2 E2' e P Φ :
+  Global Instance elim_modal_fupd_wp_atomic_wrong_mask p s hlc' E1 E2 E2' e P Φ :
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
 Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
       p false
-      (|={E2,E2'}=> P) False
+      (|=⟨hlc'⟩{E2,E2'}=> P) False
       (WP e @ s; E1 {{ Φ }}) False | 200.
   Proof. intros []. Qed.
 
   Global Instance add_modal_fupd_wp s E e P Φ :
-    AddModal (|={E}=> P) P (WP e @ s; E {{ Φ }}).
+    AddModal (|=⟨hlc⟩{E}=> P) P (WP e @ s; E {{ Φ }}).
   Proof. by rewrite /AddModal fupd_frame_r wand_elim_r fupd_wp. Qed.
 
   Global Instance elim_acc_wp_atomic {X} E1 E2 α β γ e s Φ :
     ElimAcc (X:=X) (Atomic (stuckness_to_atomicity s) e)
-            (fupd E1 E2) (fupd E2 E1)
+            (fupd hlc E1 E2) (fupd hlc E2 E1)
             α β γ (WP e @ s; E1 {{ Φ }})
-            (λ x, WP e @ s; E2 {{ v, |={E2}=> β x ∗ (γ x -∗? Φ v) }})%I | 100.
+            (λ x, WP e @ s; E2 {{ v, |=⟨hlc⟩{E2}=> β x ∗ (γ x -∗? Φ v) }})%I | 100.
   Proof.
     iIntros (?) "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
     iApply (wp_wand with "(Hinner Hα)").
@@ -493,9 +500,9 @@ Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
   Qed.
 
   Global Instance elim_acc_wp_nonatomic {X} E α β γ e s Φ :
-    ElimAcc (X:=X) True (fupd E E) (fupd E E)
+    ElimAcc (X:=X) True (fupd hlc E E) (fupd hlc E E)
             α β γ (WP e @ s; E {{ Φ }})
-            (λ x, WP e @ s; E {{ v, |={E}=> β x ∗ (γ x -∗? Φ v) }})%I.
+            (λ x, WP e @ s; E {{ v, |=⟨hlc⟩{E}=> β x ∗ (γ x -∗? Φ v) }})%I.
   Proof.
     iIntros (_) "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
     iApply wp_fupd.
