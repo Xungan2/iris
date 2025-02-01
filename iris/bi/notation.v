@@ -98,12 +98,12 @@ Reserved Notation "P ={ E1 , E2 }=∗ Q"
    format "'[' P  ={ E1 , E2 }=∗  '/' '[' Q ']' ']'").
 
 (** * Fancy updates with no later credits. *)
-Reserved Notation "|={ E1 , E2 }=€=> Q"
+Reserved Notation "|={ E1 , E2 }€=> Q"
   (at level 99, E1, E2 at level 50, Q at level 200,
-   format "'[  ' |={ E1 , E2 }=€=>  '/' Q ']'").
-Reserved Notation "P ={ E1 , E2 }=€=∗ Q"
+   format "'[  ' |={ E1 , E2 }€=>  '/' Q ']'").
+Reserved Notation "P ={ E1 , E2 }€=∗ Q"
   (at level 99, E1,E2 at level 50, Q at level 200,
-  format "'[' P  ={ E1 , E2 }=€=∗  '/' '[' Q ']' ']'").
+  format "'[' P  ={ E1 , E2 }€=∗  '/' '[' Q ']' ']'").
 
 (** * Mask-preserving fancy updates parameterized by later credit option. *)
 Reserved Notation "|=⟨ hlc ⟩{ E }=> Q"
@@ -122,12 +122,12 @@ Reserved Notation "P ={ E }=∗ Q"
    format "'[' P  ={ E }=∗  '/' '[' Q ']' ']'").
 
 (** * Mask-preserving fancy updates with no later credits. *)
-Reserved Notation "|={ E }=€=> Q"
+Reserved Notation "|={ E }€=> Q"
   (at level 99, E at level 50, Q at level 200,
-   format "'[  ' |={ E }=€=>  '/' Q ']'").
-Reserved Notation "P ={ E }=€=∗ Q"
+   format "'[  ' |={ E }€=>  '/' Q ']'").
+Reserved Notation "P ={ E }€=∗ Q"
   (at level 99, E at level 50, Q at level 200,
-   format "'[' P  ={ E }=€=∗  '/' '[' Q ']' ']'").
+   format "'[' P  ={ E }€=∗  '/' '[' Q ']' ']'").
 
 (** Step-taking fancy updates parameterized by later credit option. *)
 Reserved Notation "|=⟨ hlc ⟩{ E1 } [ E2 ]▷=> Q"
@@ -158,18 +158,18 @@ Reserved Notation "P ={ E }▷=∗ Q"
    format "'[' P  ={ E }▷=∗  '/' '[' Q ']' ']'").
 
 (** Step-taking fancy updates with no later credits. *)
-Reserved Notation "|={ E1 } [ E2 ]▷=€=> Q"
+Reserved Notation "|={ E1 } [ E2 ]▷€=> Q"
   (at level 99, E1, E2 at level 50, Q at level 200,
-   format "'[  ' |={ E1 } [ E2 ]▷=€=>  '/' Q ']'").
-Reserved Notation "P ={ E1 } [ E2 ]▷=€=∗ Q"
+   format "'[  ' |={ E1 } [ E2 ]▷€=>  '/' Q ']'").
+Reserved Notation "P ={ E1 } [ E2 ]▷€=∗ Q"
   (at level 99, E1, E2 at level 50, Q at level 200,
-   format "'[' P  ={ E1 } [ E2 ]▷=€=∗  '/' '[' Q ']' ']'").
-Reserved Notation "|={ E }▷=€=> Q"
+   format "'[' P  ={ E1 } [ E2 ]▷€=∗  '/' '[' Q ']' ']'").
+Reserved Notation "|={ E }▷€=> Q"
   (at level 99, E at level 50, Q at level 200,
-   format "'[  ' |={ E }▷=€=>  '/' Q ']'").
-Reserved Notation "P ={ E }▷=€=∗ Q"
+   format "'[  ' |={ E }▷€=>  '/' Q ']'").
+Reserved Notation "P ={ E }▷€=∗ Q"
   (at level 99, E at level 50, Q at level 200,
-   format "'[' P  ={ E }▷=€=∗  '/' '[' Q ']' ']'").
+   format "'[' P  ={ E }▷€=∗  '/' '[' Q ']' ']'").
 
 (** Multi-step-taking fancy updates parameterized by later credit option. *)
 Reserved Notation "|=⟨ hlc ⟩{ E1 } [ E2 ]▷=>^ n Q"
@@ -200,18 +200,18 @@ Reserved Notation "P ={ E }▷=∗^ n Q"
    format "'[' P  ={ E }▷=∗^ n  '/' '[' Q ']' ']'").
 
 (** Multi-step-taking fancy updates with no later credits. *)
-Reserved Notation "|={ E1 } [ E2 ]▷=€=>^ n Q"
+Reserved Notation "|={ E1 } [ E2 ]▷€=>^ n Q"
   (at level 99, E1, E2 at level 50, n at level 9, Q at level 200,
-   format "'[  ' |={ E1 } [ E2 ]▷=€=>^ n  '/' Q ']'").
-Reserved Notation "P ={ E1 } [ E2 ]▷=€=∗^ n Q"
+   format "'[  ' |={ E1 } [ E2 ]▷€=>^ n  '/' Q ']'").
+Reserved Notation "P ={ E1 } [ E2 ]▷€=∗^ n Q"
   (at level 99, E1, E2 at level 50, n at level 9, Q at level 200,
-   format "'[' P  ={ E1 } [ E2 ]▷=€=∗^ n  '/' '[' Q ']' ']'").
-Reserved Notation "|={ E }▷=€=>^ n Q"
+   format "'[' P  ={ E1 } [ E2 ]▷€=∗^ n  '/' '[' Q ']' ']'").
+Reserved Notation "|={ E }▷€=>^ n Q"
   (at level 99, E at level 50, n at level 9, Q at level 200,
-  format "'[  ' |={ E }▷=€=>^ n  '/' Q ']'").
-Reserved Notation "P ={ E }▷=€=∗^ n Q"
+  format "'[  ' |={ E }▷€=>^ n  '/' Q ']'").
+Reserved Notation "P ={ E }▷€=∗^ n Q"
   (at level 99, E at level 50, n at level 9, Q at level 200,
-   format "'[' P  ={ E }▷=€=∗^ n  '/' '[' Q ']' ']'").
+   format "'[' P  ={ E }▷€=∗^ n  '/' '[' Q ']' ']'").
 
 (** * Big Ops *)
 Reserved Notation "'[∗' 'list]' k ↦ x ∈ l , P"

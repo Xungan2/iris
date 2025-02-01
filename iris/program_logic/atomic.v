@@ -54,7 +54,7 @@ example where we want it to be anything else.
 For the non-atomic post-condition, we use an [option PROP], combined with a
 [-∗?]. This is to avoid introducing spurious [True -∗] into proofs that do not
 need a non-atomic post-condition (which is most of them). *)
-Definition atomic_wp `{!irisGS_gen hlc Λ Σ} {TA TB TP : tele}
+Definition atomic_wp `{!irisGS_gen HasLc Λ Σ} {TA TB TP : tele}
   (e: expr Λ) (* expression *)
   (E : coPset) (* *implementation* mask *)
   (α: TA → iProp Σ) (* atomic pre-condition *)
@@ -253,7 +253,7 @@ Notation "'<<{' α '}>>' e @ E '<<{' β '|' 'RET' v '}>>'" :=
 
 (** Theory *)
 Section lemmas.
-  Context `{!irisGS_gen hlc Λ Σ} {TA TB TP : tele}.
+  Context `{!irisGS_gen HasLc Λ Σ} {TA TB TP : tele}.
   Notation iProp := (iProp Σ).
   Implicit Types (α : TA → iProp) (β : TA → TB → iProp) (POST : TA → TB → TP → option iProp) (f : TA → TB → TP → val Λ).
 
@@ -325,7 +325,16 @@ Section lemmas.
     inv N I -∗ atomic_wp e E α β POST f.
   Proof.
     intros ?. iIntros "Hwp #Hinv" (Φ) "AU". iApply "Hwp". iAuIntro.
-    iInv N as "HI". iApply (aacc_aupd with "AU"); first solve_ndisj.
+    Fail iInv N as "HI".
+    Fail iInv N as "HI" "Hclose".
+    (* Search atomic_acc. *)
+    About elim_acc_aacc.
+    Locate elim_acc_aacc.
+    (* Search ElimAcc. *)
+    rewrite /atomic_acc.
+    Fail iInv N as "HI".
+    iInv N as "HI" "Hclose".
+    iApply (aacc_aupd with "AU"); first solve_ndisj.
     iIntros (x) "Hα". iAaccIntro with "[HI Hα]"; rewrite ->!tele_app_bind; first by iFrame.
     - (* abort *)
       iIntros "[HI $]". by eauto with iFrame.

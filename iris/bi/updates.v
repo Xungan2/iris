@@ -64,9 +64,9 @@ Notation "|={ E1 , E2 }=> Q" := (fupd HasLc E1 E2 Q) : bi_scope.
 Notation "P ={ E1 , E2 }=∗ Q" := (P -∗ |={E1,E2}=> Q)%I : bi_scope.
 Notation "P ={ E1 , E2 }=∗ Q" := (P -∗ |={E1,E2}=> Q) : stdpp_scope.
 
-Notation "|={ E1 , E2 }=€=> Q" := (fupd HasNoLc E1 E2 Q) : bi_scope.
-Notation "P ={ E1 , E2 }=€=∗ Q" := (P -∗ |={E1,E2}=€=> Q)%I : bi_scope.
-Notation "P ={ E1 , E2 }=€=∗ Q" := (P -∗ |={E1,E2}=€=> Q) : stdpp_scope.
+Notation "|={ E1 , E2 }€=> Q" := (fupd HasNoLc E1 E2 Q) : bi_scope.
+Notation "P ={ E1 , E2 }€=∗ Q" := (P -∗ |={E1,E2}€=> Q)%I : bi_scope.
+Notation "P ={ E1 , E2 }€=∗ Q" := (P -∗ |={E1,E2}€=> Q) : stdpp_scope.
 
 Notation "|=⟨ hlc ⟩{ E }=> Q" := (fupd hlc E E Q) : bi_scope.
 Notation "P =⟨ hlc ⟩{ E }=∗ Q" := (P -∗ |=⟨hlc⟩{E}=> Q)%I : bi_scope.
@@ -76,9 +76,9 @@ Notation "|={ E }=> Q" := (fupd HasLc E E Q) : bi_scope.
 Notation "P ={ E }=∗ Q" := (P -∗ |={E}=> Q)%I : bi_scope.
 Notation "P ={ E }=∗ Q" := (P -∗ |={E}=> Q) : stdpp_scope.
 
-Notation "|={ E }=€=> Q" := (fupd HasNoLc E E Q) : bi_scope.
-Notation "P ={ E }=€=∗ Q" := (P -∗ |={E}=€=> Q)%I : bi_scope.
-Notation "P ={ E }=€=∗ Q" := (P -∗ |={E}=€=> Q) : stdpp_scope.
+Notation "|={ E }€=> Q" := (fupd HasNoLc E E Q) : bi_scope.
+Notation "P ={ E }€=∗ Q" := (P -∗ |={E}€=> Q)%I : bi_scope.
+Notation "P ={ E }€=∗ Q" := (P -∗ |={E}€=> Q) : stdpp_scope.
 
 (** * Step-taking fancy updates. *)
 (** These have two masks, but they are different than the two masks of a
@@ -94,9 +94,9 @@ Notation "|={ Eo } [ Ei ]▷=> Q" := (|={Eo,Ei}=> ▷ |={Ei,Eo}=> Q)%I : bi_scop
 Notation "P ={ Eo } [ Ei ]▷=∗ Q" := (P -∗ |={Eo}[Ei]▷=> Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷=∗ Q" := (P -∗ |={Eo}[Ei]▷=> Q) : stdpp_scope.
 
-Notation "|={ Eo } [ Ei ]▷=€=> Q" := (|={Eo,Ei}=€=> ▷ |={Ei,Eo}=€=> Q)%I : bi_scope.
-Notation "P ={ Eo } [ Ei ]▷=€=∗ Q" := (P -∗ |={Eo}[Ei]▷=€=> Q)%I : bi_scope.
-Notation "P ={ Eo } [ Ei ]▷=€=∗ Q" := (P -∗ |={Eo}[Ei]▷=€=> Q) : stdpp_scope.
+Notation "|={ Eo } [ Ei ]▷€=> Q" := (|={Eo,Ei}€=> ▷ |={Ei,Eo}€=> Q)%I : bi_scope.
+Notation "P ={ Eo } [ Ei ]▷€=∗ Q" := (P -∗ |={Eo}[Ei]▷€=> Q)%I : bi_scope.
+Notation "P ={ Eo } [ Ei ]▷€=∗ Q" := (P -∗ |={Eo}[Ei]▷€=> Q) : stdpp_scope.
 
 Notation "|=⟨ hlc ⟩{ E }▷=> Q" := (|=⟨hlc⟩{E}[E]▷=> Q)%I : bi_scope.
 Notation "P =⟨ hlc ⟩{ E }▷=∗ Q" := (P =⟨hlc⟩{E}[E]▷=∗ Q)%I : bi_scope.
@@ -106,9 +106,9 @@ Notation "|={ E }▷=> Q" := (|={E}[E]▷=> Q)%I : bi_scope.
 Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q)%I : bi_scope.
 Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q) : stdpp_scope.
 
-Notation "|={ E }▷=€=> Q" := (|={E}[E]▷=€=> Q)%I : bi_scope.
-Notation "P ={ E }▷=€=∗ Q" := (P ={E}[E]▷=€=∗ Q)%I : bi_scope.
-Notation "P ={ E }▷=€=∗ Q" := (P ={E}[E]▷=€=∗ Q) : stdpp_scope.
+Notation "|={ E }▷=€=> Q" := (|={E}[E]▷€=> Q)%I : bi_scope.
+Notation "P ={ E }▷=€=∗ Q" := (P ={E}[E]▷€=∗ Q)%I : bi_scope.
+Notation "P ={ E }▷=€=∗ Q" := (P ={E}[E]▷€=∗ Q) : stdpp_scope.
 
 (** For the iterated version, in principle there are 4 masks: "outer" and
     "inner" of [|={Eo}[Ei]▷=>], as well as "begin" and "end" masks [E1] and [E2]
@@ -123,9 +123,9 @@ Notation "|={ Eo } [ Ei ]▷=>^ n Q" := (Nat.iter n (λ P, |={Eo}[Ei]▷=> P) Q)
 Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q) : stdpp_scope.
 
-Notation "|={ Eo } [ Ei ]▷=€=>^ n Q" := (Nat.iter n (λ P, |={Eo}[Ei]▷=€=> P) Q)%I : bi_scope.
-Notation "P ={ Eo } [ Ei ]▷=€=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=€=>^n Q)%I : bi_scope.
-Notation "P ={ Eo } [ Ei ]▷=€=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=€=>^n Q) : stdpp_scope.
+Notation "|={ Eo } [ Ei ]▷€=>^ n Q" := (Nat.iter n (λ P, |={Eo}[Ei]▷€=> P) Q)%I : bi_scope.
+Notation "P ={ Eo } [ Ei ]▷€=∗^ n Q" := (P -∗ |={Eo}[Ei]▷€=>^n Q)%I : bi_scope.
+Notation "P ={ Eo } [ Ei ]▷€=∗^ n Q" := (P -∗ |={Eo}[Ei]▷€=>^n Q) : stdpp_scope.
 
 Notation "|=⟨ hlc ⟩{ E }▷=>^ n Q" := (|=⟨ hlc ⟩{E}[E]▷=>^n Q)%I : bi_scope.
 Notation "P =⟨ hlc ⟩{ E }▷=∗^ n Q" := (P =⟨ hlc ⟩{E}[E]▷=∗^n Q)%I : bi_scope.
@@ -135,9 +135,9 @@ Notation "|={ E }▷=>^ n Q" := (|={E}[E]▷=>^n Q)%I : bi_scope.
 Notation "P ={ E }▷=∗^ n Q" := (P ={E}[E]▷=∗^n Q)%I : bi_scope.
 Notation "P ={ E }▷=∗^ n Q" := (P ={E}[E]▷=∗^n Q) : stdpp_scope.
 
-Notation "|={ E }▷=€=>^ n Q" := (|={E}[E]▷=€=>^n Q)%I : bi_scope.
-Notation "P ={ E }▷=€=∗^ n Q" := (P ={ E }[ E ]▷=€=∗^ n Q)%I : bi_scope.
-Notation "P ={ E }▷=€=∗^ n Q" := (P ={E}[E]▷=€=∗^n Q) : stdpp_scope.
+Notation "|={ E }▷€=>^ n Q" := (|={E}[E]▷€=>^n Q)%I : bi_scope.
+Notation "P ={ E }▷€=∗^ n Q" := (P ={ E }[ E ]▷€=∗^ n Q)%I : bi_scope.
+Notation "P ={ E }▷€=∗^ n Q" := (P ={E}[E]▷€=∗^n Q) : stdpp_scope.
 
 (** Bundled versions  *)
 (* Mixins allow us to create instances easily without having to use Program *)
@@ -165,7 +165,7 @@ Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
   bi_fupd_mixin_fupd_frame_r hlc E1 E2 (P R : PROP) :
     (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R;
   bi_fupd_mixin_fupd_has_lc_weaken_strict_order E1 E2 (P : PROP) :
-    (|={E1,E2}=€=> P) ⊢ |={E1,E2}=> P
+    (|={E1,E2}€=> P) ⊢ |={E1,E2}=> P
 }.
 
 Class BiBUpd (PROP : bi) := {
@@ -200,15 +200,15 @@ Class BiFUpdPlainly (PROP : bi) `{!BiFUpd PROP, !BiPlainly PROP} := {
   the view shift without consuming the precondition and without changing the
   mask. *)
   fupd_plainly_keep_l E E' (P R : PROP) :
-    (R ={E,E'}=€=∗ ■ P) ∗ R ⊢ |={E}=€=> P ∗ R;
+    (R ={E,E'}€=∗ ■ P) ∗ R ⊢ |={E}€=> P ∗ R;
   (** Later "almost" commutes with fancy updates over plain propositions. It
   commutes "almost" because of the ◇ modality, which is needed in the definition
   of fancy updates so one can remove laters of timeless propositions. *)
   fupd_plainly_later E (P : PROP) :
-    (▷ |={E}=€=> ■ P) ⊢ |={E}=€=> ▷ ◇ P;
+    (▷ |={E}€=> ■ P) ⊢ |={E}€=> ▷ ◇ P;
   (** Forall quantifiers commute with fancy updates over plain propositions. *)
   fupd_plainly_forall_2 E {A} (Φ : A → PROP) :
-    (∀ x, |={E}=€=> ■ Φ x) ⊢ |={E}=€=> ∀ x, Φ x
+    (∀ x, |={E}€=> ■ Φ x) ⊢ |={E}€=> ∀ x, Φ x
 }.
 Global Hint Mode BiBUpdFUpd ! - - : typeclass_instances.
 
@@ -252,7 +252,7 @@ Section fupd_laws.
   Lemma fupd_frame_r hlc E1 E2 (P R : PROP) : (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R.
   Proof. eapply bi_fupd_mixin_fupd_frame_r, bi_fupd_mixin. Qed.
   Lemma fupd_has_lc_weaken_strict_order E1 E2 (P : PROP) :
-    (|={E1,E2}=€=> P) ⊢ |={E1,E2}=> P.
+    (|={E1,E2}€=> P) ⊢ |={E1,E2}=> P.
   Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken_strict_order, bi_fupd_mixin. Qed.
 End fupd_laws.
 
@@ -678,13 +678,12 @@ Section fupd_derived.
   Section fupd_plainly_derived.
     Context `{!BiPlainly PROP, !BiFUpdPlainly PROP}.
 
-    Lemma fupd_plainly_mask E E' P : (|={E,E'}=€=> ■ P) ⊢ |={E}=€=> P.
+    Lemma fupd_plainly_mask E E' P : (|={E,E'}€=> ■ P) ⊢ |={E}€=> P.
     Proof.
-      trans (|={E}=€=> P ∗ emp)%I; last by rewrite right_id.
+      trans (|={E}€=> P ∗ emp)%I; last by rewrite right_id.
       rewrite -fupd_plainly_keep_l.
       rewrite right_id left_id. done.
     Qed.
-
 
     Lemma fupd_plainly_elim_has_lc hlc E P : ■ P ⊢ |=⟨hlc⟩{E}=> P.
     Proof.
@@ -698,13 +697,13 @@ Section fupd_derived.
       admit.
     Admitted.
 
-    Lemma fupd_plainly_elim E P : ■ P ⊢ |={E}=€=> P.
+    Lemma fupd_plainly_elim E P : ■ P ⊢ |={E}€=> P.
     Proof. by rewrite (fupd_intro HasNoLc E (■ P)) fupd_plainly_mask. Qed.
 
-    Lemma fupd_plainly_keep_r E E' P R : R ∗ (R ={E,E'}=€=∗ ■ P) ⊢ |={E}=€=> R ∗ P.
+    Lemma fupd_plainly_keep_r E E' P R : R ∗ (R ={E,E'}€=∗ ■ P) ⊢ |={E}€=> R ∗ P.
     Proof. by rewrite !(comm _ R) fupd_plainly_keep_l. Qed.
 
-    Lemma fupd_plainly_laterN E n P : (▷^n |={E}=€=> ■ P) ⊢ |={E}=€=> ▷^n ◇ P.
+    Lemma fupd_plainly_laterN E n P : (▷^n |={E}€=> ■ P) ⊢ |={E}€=> ▷^n ◇ P.
     Proof.
       revert P. induction n as [|n IH]=> P /=.
       { by rewrite -except_0_intro (fupd_plainly_elim E) fupd_trans. }
@@ -714,50 +713,50 @@ Section fupd_derived.
     Qed.
 
     (** Laws for general plain propositions. *)
-    Lemma fupd_plain_mask E E' P `{!Plain P} : (|={E,E'}=€=> P) ⊢ |={E}=€=> P.
+    Lemma fupd_plain_mask E E' P `{!Plain P} : (|={E,E'}€=> P) ⊢ |={E}€=> P.
     Proof. by rewrite {1}(plain P) fupd_plainly_mask. Qed.
 
-    Lemma fupd_plain_keep_l E E' P R `{!Plain P} : (R ={E,E'}=€=∗ P) ∗ R ⊢ |={E}=€=> P ∗ R.
+    Lemma fupd_plain_keep_l E E' P R `{!Plain P} : (R ={E,E'}€=∗ P) ∗ R ⊢ |={E}€=> P ∗ R.
     Proof. rewrite {1}(plain P) fupd_plainly_keep_l //. Qed.
-    Lemma fupd_plain_keep_r E E' P R `{!Plain P} : R ∗ (R ={E,E'}=€=∗ P) ⊢ |={E}=€=> R ∗ P.
+    Lemma fupd_plain_keep_r E E' P R `{!Plain P} : R ∗ (R ={E,E'}€=∗ P) ⊢ |={E}€=> R ∗ P.
     Proof. by rewrite !(comm _ R) fupd_plain_keep_l. Qed.
 
-    Lemma fupd_plain_keep E E' P R `{!Plain P} : (R ={E,E'}=€=∗ P) -∗ R -∗ |={E}=€=> P ∗ R.
+    Lemma fupd_plain_keep E E' P R `{!Plain P} : (R ={E,E'}€=∗ P) -∗ R -∗ |={E}€=> P ∗ R.
     Proof. apply entails_wand, wand_intro_r, fupd_plain_keep_l. done. Qed.
 
-    Lemma fupd_plain_later E P `{!Plain P} : (▷ |={E}=€=> P) ⊢ |={E}=€=> ▷ ◇ P.
+    Lemma fupd_plain_later E P `{!Plain P} : (▷ |={E}€=> P) ⊢ |={E}€=> ▷ ◇ P.
     Proof. by rewrite {1}(plain P) fupd_plainly_later. Qed.
-    Lemma fupd_plain_laterN E n P `{!Plain P} : (▷^n |={E}=€=> P) ⊢ |={E}=€=> ▷^n ◇ P.
+    Lemma fupd_plain_laterN E n P `{!Plain P} : (▷^n |={E}€=> P) ⊢ |={E}€=> ▷^n ◇ P.
     Proof. by rewrite {1}(plain P) fupd_plainly_laterN. Qed.
 
     Lemma fupd_plain_forall_2 E {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
-      (∀ x, |={E}=€=> Φ x) ⊢ |={E}=€=> ∀ x, Φ x.
+      (∀ x, |={E}€=> Φ x) ⊢ |={E}€=> ∀ x, Φ x.
     Proof.
       rewrite -fupd_plainly_forall_2. apply forall_mono=> x.
       by rewrite {1}(plain (Φ _)).
     Qed.
     Lemma fupd_plain_forall E1 E2 {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
       E2 ⊆ E1 →
-      (|={E1,E2}=€=> ∀ x, Φ x) ⊣⊢ (∀ x, |={E1,E2}=€=> Φ x).
+      (|={E1,E2}€=> ∀ x, Φ x) ⊣⊢ (∀ x, |={E1,E2}€=> Φ x).
     Proof.
       intros. apply (anti_symm _); first apply fupd_forall.
-      trans (∀ x, |={E1}=€=> Φ x)%I.
+      trans (∀ x, |={E1}€=> Φ x)%I.
       { apply forall_mono=> x. by rewrite fupd_plain_mask. }
       rewrite fupd_plain_forall_2. apply fupd_elim.
       rewrite {1}(plain (∀ x, Φ x)) (fupd_mask_intro_discard _ E1 E2 (■ _)) //.
       apply fupd_elim. by rewrite fupd_plainly_elim.
     Qed.
     Lemma fupd_plain_forall' E {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
-      (|={E}=€=> ∀ x, Φ x) ⊣⊢ (∀ x, |={E}=€=> Φ x).
+      (|={E}€=> ∀ x, Φ x) ⊣⊢ (∀ x, |={E}€=> Φ x).
     Proof. by apply fupd_plain_forall. Qed.
 
-    Lemma step_fupd_plain Eo Ei P `{!Plain P} : (|={Eo}[Ei]▷=€=> P) ⊢ |={Eo}=€=> ▷ ◇ P.
+    Lemma step_fupd_plain Eo Ei P `{!Plain P} : (|={Eo}[Ei]▷€=> P) ⊢ |={Eo}€=> ▷ ◇ P.
     Proof.
       rewrite -(fupd_plain_mask _ Ei (▷ ◇ P)).
       apply fupd_elim. by rewrite fupd_plain_mask -fupd_plain_later.
     Qed.
 
-    Lemma step_fupdN_plain Eo Ei n P `{!Plain P} : (|={Eo}[Ei]▷=€=>^n P) ⊢ |={Eo}=€=> ▷^n ◇ P.
+    Lemma step_fupdN_plain Eo Ei n P `{!Plain P} : (|={Eo}[Ei]▷€=>^n P) ⊢ |={Eo}€=> ▷^n ◇ P.
     Proof.
       induction n as [|n IH].
       - by rewrite -fupd_intro -except_0_intro.
@@ -769,11 +768,11 @@ Section fupd_derived.
 
     Lemma step_fupd_plain_forall Eo Ei {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
       Ei ⊆ Eo →
-      (|={Eo}[Ei]▷=€=> ∀ x, Φ x) ⊣⊢ (∀ x, |={Eo}[Ei]▷=€=> Φ x).
+      (|={Eo}[Ei]▷€=> ∀ x, Φ x) ⊣⊢ (∀ x, |={Eo}[Ei]▷€=> Φ x).
     Proof.
       intros. apply (anti_symm _).
       { apply forall_intro=> x. by rewrite (forall_elim x). }
-      trans (∀ x, |={Eo}=€=> ▷ ◇ Φ x)%I.
+      trans (∀ x, |={Eo}€=> ▷ ◇ Φ x)%I.
       { apply forall_mono=> x. by rewrite step_fupd_plain. }
       rewrite -fupd_plain_forall'. apply fupd_elim.
       rewrite -(fupd_except_0 _ Ei Eo) -step_fupd_intro //.

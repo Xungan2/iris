@@ -8,7 +8,7 @@ Section testElimModal.
   Context `{!invGS_gen Σ}.
   Implicit Types P Q : iProp Σ.
 
-  Example test0 E1 E2 E3 P Q : (|={E1, E2}=€=> P) ⊢ |={E1, E3}=> Q.
+  Example test0 E1 E2 E3 P Q : (|={E1, E2}€=> P) ⊢ |={E1, E3}=> Q.
   Proof.
     iIntros "HP".
     iMod "HP" as "HP".
@@ -22,7 +22,7 @@ Section testElimModal.
     (* Elimination ok. *)
   Abort.
 
-  Example test2 hlc E1 E2 E3 P Q : (|={E1, E2}=€=> P) ⊢ |=⟨hlc⟩{E1, E3}=> Q.
+  Example test2 hlc E1 E2 E3 P Q : (|={E1, E2}€=> P) ⊢ |=⟨hlc⟩{E1, E3}=> Q.
   Proof.
     iIntros "HP".
     iMod "HP" as "HP".
@@ -30,7 +30,7 @@ Section testElimModal.
   Abort.
 
   Example test3 N E1 E2 P Q :
-    ↑N ⊆ E1 → inv N P ⊢ |={E1, E2}=€=> Q.
+    ↑N ⊆ E1 → inv N P ⊢ |={E1, E2}€=> Q.
   Proof.
     iIntros (HN) "#HInv".
     iInv "HInv" as "HP" "HClose".
@@ -54,7 +54,7 @@ Section testElimModal.
   Abort.
 
   Example test6 N E1 E2 P Q :
-    ↑N ⊆ E1 → inv N P ⊢ |={E1, E2}=€=> Q.
+    ↑N ⊆ E1 → inv N P ⊢ |={E1, E2}€=> Q.
   Proof.
     iIntros (HN) "#HInv".
     iInv "HInv" as "HP".
