@@ -74,6 +74,15 @@ Section testElimModal.
     iIntros (HN) "#HInv".
     Fail iInv "HInv" as "HP".
   Abort.
+
+  Example test9 E1 E2 P Q :
+    P ∗ (P ={E1, E2}€=∗ Q) ⊢ |={E1, E2}=> Q.
+  Proof.
+    iIntros "[P HPQ]".
+    by iMod ("HPQ" with "P") as "HQ".
+    Undo.
+    Fail iApply "HPQ".
+  Abort.
 End testElimModal.
 
 (** The CMRAs we need. *)
