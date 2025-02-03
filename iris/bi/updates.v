@@ -21,20 +21,20 @@ Set Default Proof Using "Type*".
 Variant has_lc := HasLc | HasNoLc.
 
 (** Strict Total Order for [has_lc]. *)
-Variant has_lc_strict_order_def : relation has_lc :=
-  HasLc_lt_HasroLc : has_lc_strict_order_def HasNoLc HasLc.
-Lemma inv_has_lc_strict_order_def hlc1 hlc2 :
-  has_lc_strict_order_def hlc1 hlc2 -> hlc1 = HasNoLc ∧ hlc2 = HasLc.
+Variant has_lc_less_than_def : relation has_lc :=
+  HasLc_lt_HasroLc : has_lc_less_than_def HasNoLc HasLc.
+Lemma inv_has_lc_less_than_def hlc1 hlc2 :
+  has_lc_less_than_def hlc1 hlc2 -> hlc1 = HasNoLc ∧ hlc2 = HasLc.
 Proof. by inv 1. Qed.
 
 (** Total Order for [has_lc].  *)
-Definition has_lc_total_order_def : relation has_lc := rtc has_lc_strict_order_def.
-Lemma inv_has_lc_total_order_def hlc1 hlc2 :
-  has_lc_total_order_def hlc1 hlc2 ->
+Definition has_lc_less_than_eq_def : relation has_lc := rtc has_lc_less_than_def.
+Lemma inv_has_lc_less_than_eq_def hlc1 hlc2 :
+  has_lc_less_than_eq_def hlc1 hlc2 ->
   hlc1 = HasNoLc ∧ hlc2 = HasNoLc ∨ hlc1 = HasNoLc ∧ hlc2 = HasLc ∨ hlc1 = HasLc ∧ hlc2 = HasLc.
 Proof.
-  rewrite /has_lc_total_order_def.
-  intros [-> | (y & [-> ->]%inv_has_lc_strict_order_def & _)]%rtc_inv; destruct hlc2; auto.
+  rewrite /has_lc_less_than_eq_def.
+  intros [-> | (y & [-> ->]%inv_has_lc_less_than_def & _)]%rtc_inv; destruct hlc2; auto.
 Qed.
 
 
@@ -164,7 +164,7 @@ Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
     E1 ## Ef → (|=⟨hlc⟩{E1,E2}=> ⌜E2 ## Ef⌝ → P) ⊢ |=⟨hlc⟩{E1 ∪ Ef,E2 ∪ Ef}=> P;
   bi_fupd_mixin_fupd_frame_r hlc E1 E2 (P R : PROP) :
     (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R;
-  bi_fupd_mixin_fupd_has_lc_weaken_strict_order E1 E2 (P : PROP) :
+  bi_fupd_mixin_fupd_has_lc_weaken_less_than E1 E2 (P : PROP) :
     (|={E1,E2}€=> P) ⊢ |={E1,E2}=> P
 }.
 
@@ -251,9 +251,9 @@ Section fupd_laws.
   Proof. eapply bi_fupd_mixin_fupd_mask_frame_r', bi_fupd_mixin. Qed.
   Lemma fupd_frame_r hlc E1 E2 (P R : PROP) : (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R.
   Proof. eapply bi_fupd_mixin_fupd_frame_r, bi_fupd_mixin. Qed.
-  Lemma fupd_has_lc_weaken_strict_order E1 E2 (P : PROP) :
+  Lemma fupd_has_lc_weaken_less_than E1 E2 (P : PROP) :
     (|={E1,E2}€=> P) ⊢ |={E1,E2}=> P.
-  Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken_strict_order, bi_fupd_mixin. Qed.
+  Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken_less_than, bi_fupd_mixin. Qed.
 End fupd_laws.
 
 Section bupd_derived.
@@ -519,11 +519,11 @@ Section fupd_derived.
     MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (fupd (PROP:=PROP) hlc E E).
   Proof. split; [split|]; try apply _; [apply fupd_sep | apply fupd_intro]. Qed.
 
-  Lemma fupd_has_lc_weaken_total_order hlc1 hlc2 E1 E2 P :
-    has_lc_total_order_def hlc1 hlc2 →
+  Lemma fupd_has_lc_weaken_less_than_eq hlc1 hlc2 E1 E2 P :
+    has_lc_less_than_eq_def hlc1 hlc2 →
     (|=⟨hlc1⟩{E1,E2}=> P) ⊢ |=⟨hlc2⟩{E1,E2}=> P.
   Proof.
-    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_total_order_def; by try rewrite fupd_has_lc_weaken_strict_order.
+    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_less_than_eq_def; by try rewrite fupd_has_lc_weaken_less_than.
   Qed.
 
   Lemma big_sepL_fupd {A} hlc E (Φ : nat → A → PROP) l :
@@ -603,13 +603,13 @@ Section fupd_derived.
     - by rewrite fupd_trans.
   Qed.
 
-  Lemma step_fupd_has_lc_weaken_total_order hlc1 hlc2 E1 E2 P :
-    has_lc_total_order_def hlc1 hlc2 →
+  Lemma step_fupd_has_lc_weaken_less_than_eq hlc1 hlc2 E1 E2 P :
+    has_lc_less_than_eq_def hlc1 hlc2 →
     (|=⟨hlc1⟩{E1}[E2]▷=> P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=> P.
   Proof.
-    intros ?. rewrite fupd_has_lc_weaken_total_order //.
+    intros ?. rewrite fupd_has_lc_weaken_less_than_eq //.
     apply fupd_mono, later_mono.
-    rewrite fupd_has_lc_weaken_total_order //.
+    rewrite fupd_has_lc_weaken_less_than_eq //.
   Qed.
 
   Lemma step_fupdN_mono hlc Eo Ei n P Q :
@@ -666,12 +666,12 @@ Section fupd_derived.
   Qed.
 
 
-  Lemma step_fupdN_has_lc_weaken_total_order n hlc1 hlc2 E1 E2 P :
-    has_lc_total_order_def hlc1 hlc2 →
+  Lemma step_fupdN_has_lc_weaken_less_than_eq n hlc1 hlc2 E1 E2 P :
+    has_lc_less_than_eq_def hlc1 hlc2 →
     (|=⟨hlc1⟩{E1}[E2]▷=>^n P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=>^n P.
   Proof.
     intros ?. induction n as [ | n IH ]; simpl; first done.
-    rewrite step_fupd_has_lc_weaken_total_order //.
+    rewrite step_fupd_has_lc_weaken_less_than_eq //.
     apply step_fupd_mono, IH.
   Qed.
 

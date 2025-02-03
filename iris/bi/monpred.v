@@ -507,7 +507,7 @@ Section instances.
     - intros hlc E1 E2 Ef P HE1f. split=>/= i.
       by rewrite (bi.forall_elim i) bi.pure_True // left_id fupd_mask_frame_r'.
     - intros hlc E1 E2 P Q. split=>/= i. apply fupd_frame_r.
-    - intros E1 E2 P. split=>/= i. apply fupd_has_lc_weaken_strict_order.
+    - intros E1 E2 P. split=>/= i. apply fupd_has_lc_weaken_less_than.
   Qed.
   Global Instance monPred_bi_fupd `{BiFUpd PROP} : BiFUpd monPredI :=
     {| bi_fupd_mixin := monPred_fupd_mixin |}.

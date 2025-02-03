@@ -11,49 +11,49 @@ Proof.
   split; intros [Hrfl Htrns]; split; auto.
 Qed.
 
-Class HasLcStrictOrder (hlc1 hlc2 : has_lc) :=
-  has_lc_strict_order : has_lc_strict_order_def hlc1 hlc2.
-Global Hint Mode HasLcStrictOrder ! ! : typeclass_instances.
+Class HasLcLessThan (hlc1 hlc2 : has_lc) :=
+  has_lc_less_than : has_lc_less_than_def hlc1 hlc2.
+Global Hint Mode HasLcLessThan ! ! : typeclass_instances.
 
-Global Instance HasLcStictOrder_HasNoLc_HasLc : HasLcStrictOrder HasNoLc HasLc.
+Global Instance HasLcStictOrder_HasNoLc_HasLc : HasLcLessThan HasNoLc HasLc.
 Proof. split. Qed.
-Global Instance HasLcStrictOrder_StrictOrder : StrictOrder HasLcStrictOrder.
+Global Instance HasLcLessThan_StrictOrder : StrictOrder HasLcLessThan.
 Proof.
   split.
-  - rewrite /Irreflexive /Reflexive /complement /HasLcStrictOrder.
+  - rewrite /Irreflexive /Reflexive /complement /HasLcLessThan.
     intros ? H; inv H.
-  - rewrite /Transitive /HasLcStrictOrder.
+  - rewrite /Transitive /HasLcLessThan.
     intros ? ? ? H1 H2; inv H1; inv H2.
 Qed.
 
-Class HasLcTotalOrder (hlc1 hlc2 : has_lc) :=
-  has_lc_total_order : has_lc_total_order_def hlc1 hlc2.
-Global Hint Mode HasLcTotalOrder ! ! : typeclass_instances.
+Class HasLcLessThanEq (hlc1 hlc2 : has_lc) :=
+  has_lc_less_than_eq : has_lc_less_than_eq_def hlc1 hlc2.
+Global Hint Mode HasLcLessThanEq ! ! : typeclass_instances.
 
-Global Instance HasLcTotalOrderInst_refl hlc : HasLcTotalOrder hlc hlc.
-Proof. rewrite /HasLcTotalOrder. constructor. Qed.
-Global Instance HasLcTotalOrderInst_hlc_HasLc hlc : HasLcTotalOrder hlc HasLc.
+Global Instance HasLcLessThanEqInst_refl hlc : HasLcLessThanEq hlc hlc.
+Proof. rewrite /HasLcLessThanEq. constructor. Qed.
+Global Instance HasLcLessThanEqInst_hlc_HasLc hlc : HasLcLessThanEq hlc HasLc.
 Proof. destruct hlc; first apply _. apply rtc_once. constructor. Qed.
-Global Instance HasLcTotalOrderInst_HasNoLc_hlc hlc : HasLcTotalOrder HasNoLc hlc.
+Global Instance HasLcLessThanEqInst_HasNoLc_hlc hlc : HasLcLessThanEq HasNoLc hlc.
 Proof. destruct hlc; last apply _. apply rtc_once. constructor. Qed.
-Global Instance HasLcTotalOrderInst_HasLcStrictOrder hlc1 hlc2 : HasLcStrictOrder hlc1 hlc2 → HasLcTotalOrder hlc1 hlc2.
+Global Instance HasLcLessThanEqInst_HasLcLessThan hlc1 hlc2 : HasLcLessThan hlc1 hlc2 → HasLcLessThanEq hlc1 hlc2.
 Proof. inv 1. apply _. Qed.
-Global Instance HasLcTotalOrder_TotalOrder : TotalOrder HasLcTotalOrder.
+Global Instance HasLcLessThanEq_TotalOrder : TotalOrder HasLcLessThanEq.
 Proof.
-  rewrite /HasLcTotalOrder /has_lc_total_order_def.
+  rewrite /HasLcLessThanEq /has_lc_less_than_eq_def.
   split.
   - split.
     + rewrite PreOrder_eta. apply _.
     + intros [] [] Hxy Hyx; auto; exfalso.
-      * destruct (rtc_inv_r _ _ Hxy) as [H | (z & _ & [_ H]%inv_has_lc_strict_order_def)]; discriminate.
-      * destruct (rtc_inv_r _ _ Hyx) as [H | (z & _ & [_ H]%inv_has_lc_strict_order_def)]; discriminate.
+      * destruct (rtc_inv_r _ _ Hxy) as [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]; discriminate.
+      * destruct (rtc_inv_r _ _ Hyx) as [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]; discriminate.
   - intros [] []; auto.
     + do 2 right. rewrite strict_spec. split.
       * apply rtc_once. constructor.
-      * intros [H | (z & _ & [_ H]%inv_has_lc_strict_order_def)]%rtc_inv_r; discriminate.
+      * intros [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]%rtc_inv_r; discriminate.
     + left. rewrite strict_spec. split.
       * apply rtc_once. constructor.
-      * intros [H | (z & _ & [_ H]%inv_has_lc_strict_order_def)]%rtc_inv_r; discriminate.
+      * intros [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]%rtc_inv_r; discriminate.
 Qed.
 
 Section class_instances_updates.
@@ -217,14 +217,14 @@ Proof.
     (bupd_fupd hlc E1) fupd_frame_r wand_elim_r fupd_trans.
 Qed.
 Global Instance elim_modal_fupd_fupd `{!BiFUpd PROP} p hlc1 hlc2 E1 E2 E3 P Q :
-  HasLcTotalOrder hlc1 hlc2 →
+  HasLcLessThanEq hlc1 hlc2 →
   ElimModal True p false (|=⟨hlc1⟩{E1,E2}=> P) P (|=⟨hlc2⟩{E1,E3}=> Q) (|=⟨hlc2⟩{E2,E3}=> Q).
 Proof.
   intros Hhlcto.
-  rewrite /HasLcTotalOrder in Hhlcto.
+  rewrite /HasLcLessThanEq in Hhlcto.
   by rewrite /ElimModal intuitionistically_if_elim
     fupd_frame_r wand_elim_r
-   (fupd_has_lc_weaken_total_order hlc1 hlc2) // fupd_trans.
+   (fupd_has_lc_weaken_less_than_eq hlc1 hlc2) // fupd_trans.
 Qed.
 Global Instance elim_modal_fupd_fupd_wrong_mask `{!BiFUpd PROP} p hlc1 hlc2 E0 E1 E2 E3 P Q :
   ElimModal
@@ -250,12 +250,13 @@ Proof.
   iMod ("Hinner" with "Hα") as "[Hβ Hfin]".
   iMod ("Hclose" with "Hβ") as "Hγ". by iApply "Hfin".
 Qed.
-Global Instance elim_acc_fupd `{!BiFUpd PROP} {X} hlc E1 E2 E α β mγ Q :
-  ElimAcc (X:=X) True (fupd hlc E1 E2) (fupd hlc E2 E1) α β mγ
-          (|=⟨hlc⟩{E1,E}=> Q)
-          (λ x, |=⟨hlc⟩{E2}=> β x ∗ (mγ x -∗? |=⟨hlc⟩{E1,E}=> Q))%I.
+Global Instance elim_acc_fupd `{!BiFUpd PROP} {X} hlc1 hlc2 E1 E2 E α β mγ Q :
+  HasLcLessThanEq hlc1 hlc2 →
+  ElimAcc (X:=X) True (fupd hlc1 E1 E2) (fupd hlc1 E2 E1) α β mγ
+          (|=⟨hlc2⟩{E1,E}=> Q)
+          (λ x, |=⟨hlc2⟩{E2}=> β x ∗ (mγ x -∗? |=⟨hlc2⟩{E1,E}=> Q))%I.
 Proof.
-  iIntros (_) "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
+  iIntros (? _) "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
   iMod ("Hinner" with "Hα") as "[Hβ Hfin]".
   iMod ("Hclose" with "Hβ") as "Hγ". by iApply "Hfin".
 Qed.
