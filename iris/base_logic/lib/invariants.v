@@ -134,7 +134,10 @@ Section inv.
   Lemma inv_acc hlc E N P :
     ↑N ⊆ E → inv N P =⟨hlc⟩{E,E∖↑N}=∗ ▷ P ∗ (▷ P =⟨hlc⟩{E∖↑N,E}=∗ True).
   Proof.
-    rewrite inv_unseal /inv_def; iIntros (?) "#HI". by iApply "HI".
+    rewrite inv_unseal /inv_def; iIntros (?) "#HI".
+    iMod ("HI" $! _ H) as "[$ Hclose]".
+    iIntros "!> HP".
+    by iMod ("Hclose" with "HP").
   Qed.
 
   Lemma inv_combine N1 N2 N P Q :
@@ -184,11 +187,11 @@ Section inv.
   Qed.
 
   (** ** Derived properties *)
-  Lemma inv_acc_strong E N P :
-    ↑N ⊆ E → inv N P ={E,E∖↑N}€=∗ ▷ P ∗ ∀ E', ▷ P ={E',↑N ∪ E'}€=∗ True.
+  Lemma inv_acc_strong hlc E N P :
+    ↑N ⊆ E → inv N P =⟨hlc⟩{E,E∖↑N}=∗ ▷ P ∗ ∀ E', ▷ P =⟨hlc⟩{E',↑N ∪ E'}=∗ True.
   Proof.
     iIntros (?) "Hinv".
-    iPoseProof (inv_acc (↑ N) N with "Hinv") as "H"; first done.
+    iPoseProof (inv_acc hlc (↑ N) N with "Hinv") as "H"; first done.
     rewrite difference_diag_L.
     iPoseProof (fupd_mask_frame_r _ _ _ (E ∖ ↑ N) with "H") as "H"; first set_solver.
     rewrite left_id_L -union_difference_L //. iMod "H" as "[$ H]"; iModIntro.
@@ -197,10 +200,10 @@ Section inv.
     by rewrite left_id_L.
   Qed.
 
-  Lemma inv_acc_timeless E N P `{!Timeless P} :
-    ↑N ⊆ E → inv N P ={E,E∖↑N}€=∗ P ∗ (P ={E∖↑N,E}€=∗ True).
+  Lemma inv_acc_timeless hlc E N P `{!Timeless P} :
+    ↑N ⊆ E → inv N P =⟨hlc⟩{E,E∖↑N}=∗ P ∗ (P =⟨hlc⟩{E∖↑N,E}=∗ True).
   Proof.
-    iIntros (?) "Hinv". iMod (inv_acc with "Hinv") as "[>HP Hclose]"; auto.
+    iIntros (?) "Hinv". iMod (inv_acc hlc with "Hinv") as "[>HP Hclose]"; auto.
     iIntros "!> {$HP} HP". iApply "Hclose"; auto.
   Qed.
 

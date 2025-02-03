@@ -325,16 +325,7 @@ Section lemmas.
     inv N I -∗ atomic_wp e E α β POST f.
   Proof.
     intros ?. iIntros "Hwp #Hinv" (Φ) "AU". iApply "Hwp". iAuIntro.
-    Fail iInv N as "HI".
-    Fail iInv N as "HI" "Hclose".
-    (* Search atomic_acc. *)
-    About elim_acc_aacc.
-    Locate elim_acc_aacc.
-    (* Search ElimAcc. *)
-    rewrite /atomic_acc.
-    Fail iInv N as "HI".
-    iInv N as "HI" "Hclose".
-    iApply (aacc_aupd with "AU"); first solve_ndisj.
+    iInv N as "HI". iApply (aacc_aupd with "AU"); first solve_ndisj.
     iIntros (x) "Hα". iAaccIntro with "[HI Hα]"; rewrite ->!tele_app_bind; first by iFrame.
     - (* abort *)
       iIntros "[HI $]". by eauto with iFrame.

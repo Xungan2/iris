@@ -338,13 +338,13 @@ Section proofmode_classes.
   Qed.
 
   Global Instance elim_modal_fupd_twp p s hlc' E e P Φ :
-    class_instances_updates.HasLcTotalOrder hlc' hlc →
+    HasLcLessThanEq hlc' hlc →
     ElimModal True p false (|=⟨hlc'⟩{E}=> P) P (WP e @ s; E [{ Φ }]) (WP e @ s; E [{ Φ }]).
   Proof.
-    rewrite /class_instances_updates.HasLcTotalOrder. intros ?.
+    rewrite /HasLcLessThanEq. intros ?.
     by rewrite /ElimModal intuitionistically_if_elim
       fupd_frame_r wand_elim_r
-      fupd_has_lc_weaken_total_order // fupd_twp.
+      fupd_has_lc_weaken_less_than_eq // fupd_twp.
   Qed.
   (** Error message instance for non-mask-changing view shifts.
   Also uses a slightly different error: we cannot apply [fupd_mask_subseteq]
@@ -359,15 +359,15 @@ Use [iApply fupd_twp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your g
   Proof. intros []. Qed.
 
   Global Instance elim_modal_fupd_twp_atomic p s hlc' E1 E2 e P Φ :
-    class_instances_updates.HasLcTotalOrder hlc' hlc →
+    HasLcLessThanEq hlc' hlc →
     ElimModal (Atomic (stuckness_to_atomicity s) e) p false
             (|=⟨hlc'⟩{E1,E2}=> P) P
             (WP e @ s; E1 [{ Φ }]) (WP e @ s; E2 [{ v, |=⟨hlc⟩{E2,E1}=> Φ v }])%I | 100.
   Proof.
-    rewrite /class_instances_updates.HasLcTotalOrder.
+    rewrite /HasLcLessThanEq.
     intros ??. by rewrite intuitionistically_if_elim
       fupd_frame_r wand_elim_r
-      fupd_has_lc_weaken_total_order // twp_atomic.
+      fupd_has_lc_weaken_less_than_eq // twp_atomic.
   Qed.
   (** Error message instance for mask-changing view shifts. *)
   Global Instance elim_modal_fupd_twp_atomic_wrong_mask p s hlc' E1 E2 E2' e P Φ :
@@ -383,14 +383,16 @@ Use [iApply fupd_twp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your g
     AddModal (|=⟨hlc⟩{E}=> P) P (WP e @ s; E [{ Φ }]).
   Proof. by rewrite /AddModal fupd_frame_r wand_elim_r fupd_twp. Qed.
 
-  Global Instance elim_acc_twp_atomic {X} E1 E2 α β γ e s Φ :
+  Global Instance elim_acc_twp_atomic {X} hlc' E1 E2 α β γ e s Φ :
+    HasLcLessThanEq hlc' hlc →
     ElimAcc (X:=X) (Atomic (stuckness_to_atomicity s) e)
-            (fupd hlc E1 E2) (fupd hlc E2 E1)
+            (fupd hlc' E1 E2) (fupd hlc' E2 E1)
             α β γ (WP e @ s; E1 [{ Φ }])
             (λ x, WP e @ s; E2 [{ v, |=⟨hlc⟩{E2}=> β x ∗ (γ x -∗? Φ v) }])%I | 100.
   Proof.
-    iIntros (?) "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
+    iIntros (??) "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
     iApply (twp_wand with "(Hinner Hα)").
-    iIntros (v) ">[Hβ HΦ]". iApply "HΦ". by iApply "Hclose".
+    iIntros (v) ">[Hβ HΦ]". iApply "HΦ".
+    by iMod ("Hclose" with "Hβ").
   Qed.
 End proofmode_classes.

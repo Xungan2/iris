@@ -159,7 +159,7 @@ End adequacy.
 
 Local Lemma wp_progress_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} es σ1 n κs t2 σ2 e2
         (num_laters_per_step : nat → nat)  :
-    (∀ `{Hinv : !invGS_gen Σ},
+    (∀ `{Hinv : !invGS Σ},
     ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → nat → list (observation Λ) → nat → iProp Σ)
          (Φs : list (val Λ → iProp Σ))
@@ -196,7 +196,7 @@ Qed.
 Lemma wp_strong_adequacy_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s es σ1 n κs t2 σ2 φ
         (num_laters_per_step : nat → nat) :
   (* WP *)
-  (∀ `{Hinv : !invGS_gen Σ},
+  (∀ `{Hinv : !invGS Σ},
       ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → nat → list (observation Λ) → nat → iProp Σ)
          (Φs : list (val Λ → iProp Σ))
@@ -328,7 +328,7 @@ this specific proof term.
 *)
 (** Again, we first prove a lemma generic over the usage of credits. *)
 Lemma wp_adequacy_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s e σ φ :
-  (∀ `{Hinv : !invGS_gen Σ} κs,
+  (∀ `{Hinv : !invGS Σ} κs,
      ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → list (observation Λ) → iProp Σ)
          (fork_post : val Λ → iProp Σ),
@@ -355,7 +355,7 @@ Definition wp_adequacy := wp_adequacy_gen HasLc.
 Global Arguments wp_adequacy _ _ {_}.
 
 Lemma wp_invariance_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s e1 σ1 t2 σ2 φ :
-  (∀ `{Hinv : !invGS_gen Σ} κs,
+  (∀ `{Hinv : !invGS Σ} κs,
      ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → list (observation Λ) → nat → iProp Σ)
          (fork_post : val Λ → iProp Σ),

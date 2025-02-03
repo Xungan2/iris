@@ -5,7 +5,7 @@ From iris.prelude Require Import options.
 Import uPred.
 
 Section testElimModal.
-  Context `{!invGS_gen Σ}.
+  Context `{!invGS Σ}.
   Implicit Types P Q : iProp Σ.
 
   Example test0 E1 E2 E3 P Q : (|={E1, E2}€=> P) ⊢ |={E1, E3}=> Q.
@@ -65,14 +65,14 @@ Section testElimModal.
     ↑N ⊆ E1 → inv N P ⊢ |={E1, E2}=> Q.
   Proof.
     iIntros (HN) "#HInv".
-    Fail iInv "HInv" as "HP".
+    iInv "HInv" as "HP".
   Abort.
 
   Example test8 hlc N E1 E2 P Q :
     ↑N ⊆ E1 → inv N P ⊢ |=⟨hlc⟩{E1, E2}=> Q.
   Proof.
     iIntros (HN) "#HInv".
-    Fail iInv "HInv" as "HP".
+    iInv "HInv" as "HP".
   Abort.
 
   Example test9 E1 E2 P Q :
@@ -98,7 +98,7 @@ Global Instance subG_boxΣ Σ : subG boxΣ Σ → boxG Σ.
 Proof. solve_inG. Qed.
 
 Section box_defs.
-  Context `{!invGS_gen Σ, !boxG Σ} (N : namespace).
+  Context `{!invGS Σ, !boxG Σ} (N : namespace).
 
   Definition slice_name := gname.
 
@@ -127,7 +127,7 @@ Global Instance: Params (@slice) 5 := {}.
 Global Instance: Params (@box) 5 := {}.
 
 Section box.
-Context `{!invGS_gen Σ, !boxG Σ} (N : namespace).
+Context `{!invGS Σ, !boxG Σ} (N : namespace).
 Implicit Types P Q : iProp Σ.
 
 Global Instance box_own_prop_ne γ : NonExpansive (box_own_prop γ).
@@ -192,7 +192,7 @@ Proof.
     as (γ) "[Hdom Hγ]"; first by (split; [apply auth_both_valid_discrete|]).
   rewrite pair_split. iDestruct "Hγ" as "[[Hγ Hγ'] #HγQ]".
   iDestruct "Hdom" as % ?%not_elem_of_dom.
-  iMod (inv_alloc N _ (slice_inv γ Q) with "[Hγ]") as "#Hinv".
+  iMod (inv_alloc HasLc N _ (slice_inv γ Q) with "[Hγ]") as "#Hinv".
   { iNext. iExists false; eauto. }
   iModIntro; iExists γ; repeat iSplit; auto.
   iNext. iExists (<[γ:=Q]> Φ); iSplit.
@@ -290,7 +290,7 @@ Proof.
   iEval (rewrite internal_eq_iff later_iff big_sepM_later) in "HeqP".
   iDestruct ("HeqP" with "HP") as "HP".
   iCombine "Hf" "HP" as "Hf".
-  rewrite -big_sepM_sep big_opM_fmap; iApply (big_sepM_fupd _ _ f).
+  rewrite -big_sepM_sep big_opM_fmap; iApply (big_sepM_fupd _ _ _ f).
   iApply (@big_sepM_impl with "Hf").
   iIntros "!>" (γ b' ?) "[(Hγ' & #$ & #$) HΦ]".
   iInv N as (b) "[>Hγ _]".
