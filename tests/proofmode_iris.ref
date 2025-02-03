@@ -1,55 +1,55 @@
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
+  hlc : has_lc
   N : namespace
   P : iProp Σ
   ============================
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
   --------------------------------------□
-  |={⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|={⊤}=> ▷ P)
+  |=⟨hlc⟩{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=⟨hlc⟩{⊤}=> ▷ P)
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
+  hlc : has_lc
   N : namespace
   P : iProp Σ
   ============================
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
   --------------------------------------□
-  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}=∗ emp
+  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}€=∗ emp
   --------------------------------------∗
-  |={⊤ ∖ ↑N,⊤}=> ▷ P
+  |=⟨hlc⟩{⊤ ∖ ↑N,⊤}=> ▷ P
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   γ : gname
   p : Qp
+  hlc : has_lc
   N : namespace
   P : iProp Σ
   ============================
-  cinv N γ (<pers> P) ∗ cinv_own γ p ={⊤}=∗ cinv_own γ p ∗ ▷ P
+  cinv N γ (<pers> P) ∗ cinv_own γ p =⟨hlc⟩{⊤}=∗ cinv_own γ p ∗ ▷ P
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   γ : gname
   p : Qp
+  hlc : has_lc
   N : namespace
   P : iProp Σ
   ============================
@@ -58,18 +58,18 @@
   --------------------------------------□
   "Hown" : cinv_own γ p
   --------------------------------------∗
-  |={⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|={⊤}=> cinv_own γ p ∗ ▷ P)
+  |=⟨hlc⟩{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=⟨hlc⟩{⊤}=> cinv_own γ p ∗ ▷ P)
 "test_iInv_2_with_close"
      : string
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   γ : gname
   p : Qp
+  hlc : has_lc
   N : namespace
   P : iProp Σ
   ============================
@@ -77,19 +77,19 @@
   "HP" : ▷ <pers> P
   --------------------------------------□
   "Hown" : cinv_own γ p
-  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}=∗ emp
+  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}€=∗ emp
   --------------------------------------∗
-  |={⊤ ∖ ↑N,⊤}=> cinv_own γ p ∗ ▷ P
+  |=⟨hlc⟩{⊤ ∖ ↑N,⊤}=> cinv_own γ p ∗ ▷ P
 "test_iInv_4"
      : string
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   t : na_inv_pool_name
+  hlc : has_lc
   N : namespace
   E1, E2 : coPset
   P : iProp Σ
@@ -101,18 +101,18 @@
   "Hown1" : na_own t E1
   "Hown2" : na_own t (E2 ∖ ↑N)
   --------------------------------------∗
-  |={⊤}=> (▷ <pers> P ∗ na_own t (E2 ∖ ↑N)) ∗
-    (na_own t E2 ={⊤}=∗ na_own t E1 ∗ na_own t E2 ∗ ▷ P)
+  |=⟨hlc⟩{⊤}=> (▷ <pers> P ∗ na_own t (E2 ∖ ↑N)) ∗
+    (na_own t E2 =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2 ∗ ▷ P)
 "test_iInv_4_with_close"
      : string
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   t : na_inv_pool_name
+  hlc : has_lc
   N : namespace
   E1, E2 : coPset
   P : iProp Σ
@@ -123,9 +123,9 @@
   --------------------------------------□
   "Hown1" : na_own t E1
   "Hown2" : na_own t (E2 ∖ ↑N)
-  "Hclose" : ▷ <pers> P ∗ na_own t (E2 ∖ ↑N) ={⊤}=∗ na_own t E2
+  "Hclose" : ▷ <pers> P ∗ na_own t (E2 ∖ ↑N) ={⊤}€=∗ na_own t E2
   --------------------------------------∗
-  |={⊤}=> na_own t E1 ∗ na_own t E2 ∗ ▷ P
+  |=⟨hlc⟩{⊤}=> na_own t E1 ∗ na_own t E2 ∗ ▷ P
 "test_iInv_12"
      : string
 The command has indeed failed with message:
@@ -154,9 +154,8 @@ Tactic failure: Missing intro pattern for accessor variable.
      : string
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   inG0 : inG Σ fracR
@@ -168,9 +167,8 @@ Tactic failure: Missing intro pattern for accessor variable.
   own γ 1%Qp
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   inG0 : inG Σ fracR
@@ -187,9 +185,8 @@ Tactic failure: iMod: "H" not fresh.
      : string
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   n, m : nat
@@ -202,9 +199,8 @@ Tactic failure: iMod: "H" not fresh.
      : string
 2 goals
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   n, m : nat
@@ -221,9 +217,8 @@ goal 2 is:
      : string
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   ghost_varG0 : ghost_varG Σ nat
@@ -287,7 +282,7 @@ Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]".
 goal 2 is:
  "HP" : ▷ P
  --------------------------------------∗
- WP e @ E ∖ ↑N {{ _, |={E ∖ ↑N}=> ▷ P ∗ True }}
+ WP e @ E ∖ ↑N {{ _, |=⟨hlc⟩{E ∖ ↑N}=> ▷ P ∗ True }}
 "iMod_TWP_mask_mismatch"
      : string
 The command has indeed failed with message:
@@ -341,15 +336,15 @@ Tactic failure:
 goal 2 is:
  "HP" : ▷ P
  --------------------------------------∗
- WP e @ E ∖ ↑N [{ _, |={E ∖ ↑N}=> ▷ P ∗ True }]
+ WP e @ E ∖ ↑N [{ _, |=⟨hlc⟩{E ∖ ↑N}=> ▷ P ∗ True }]
 "test_iInv"
      : string
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   I : biIndex
+  hlc : has_lc
   N : namespace
   E : coPset
   𝓟 : iProp Σ
@@ -357,21 +352,21 @@ goal 2 is:
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
   --------------------------------------∗
-  |={E ∖ ↑N}=> ⎡ ▷ 𝓟 ⎤ ∗ (|={E}=> emp)
+  |=⟨hlc⟩{E ∖ ↑N}=> ⎡ ▷ 𝓟 ⎤ ∗ (|=⟨hlc⟩{E}=> emp)
 "test_iInv_with_close"
      : string
 1 goal
   
-  hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   I : biIndex
+  hlc : has_lc
   N : namespace
   E : coPset
   𝓟 : iProp Σ
   H : ↑N ⊆ E
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
-  "Hclose" : ⎡ ▷ 𝓟 ={E ∖ ↑N,E}=∗ emp ⎤
+  "Hclose" : ⎡ ▷ 𝓟 ={E ∖ ↑N,E}€=∗ emp ⎤
   --------------------------------------∗
-  |={E ∖ ↑N,E}=> emp
+  |=⟨hlc⟩{E ∖ ↑N,E}=> emp

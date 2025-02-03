@@ -137,7 +137,7 @@ Section iris_tests.
   Qed.
 
   Check "test_iInv_4_with_close".
-  Lemma test_iInv_4_with_close hlc t N E1 E2 P:
+  Lemma test_iInv_4_with_close t hlc N E1 E2 P:
     ↑N ⊆ E2 →
     na_inv t N (<pers> P) ∗ na_own t E1 ∗ na_own t E2
          =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2  ∗ ▷ P.
