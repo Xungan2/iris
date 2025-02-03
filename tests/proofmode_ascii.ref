@@ -2,7 +2,7 @@
   
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   N : namespace
@@ -11,12 +11,12 @@
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
   --------------------------------------□
-  |={⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|={⊤}=> ▷ P)
+  |=⟨hlc⟩{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=⟨hlc⟩{⊤}=> ▷ P)
 1 goal
   
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   N : namespace
@@ -25,14 +25,14 @@
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
   --------------------------------------□
-  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}=∗ emp
+  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}€=∗ emp
   --------------------------------------∗
-  |={⊤ ∖ ↑N,⊤}=> ▷ P
+  |=⟨hlc⟩{⊤ ∖ ↑N,⊤}=> ▷ P
 1 goal
   
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   γ : gname
@@ -45,12 +45,12 @@
   --------------------------------------□
   "Hown" : cinv_own γ p
   --------------------------------------∗
-  |={⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|={⊤}=> cinv_own γ p ∗ ▷ P)
+  |=⟨hlc⟩{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=⟨hlc⟩{⊤}=> cinv_own γ p ∗ ▷ P)
 1 goal
   
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   γ : gname
@@ -62,14 +62,14 @@
   "HP" : ▷ <pers> P
   --------------------------------------□
   "Hown" : cinv_own γ p
-  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}=∗ emp
+  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}€=∗ emp
   --------------------------------------∗
-  |={⊤ ∖ ↑N,⊤}=> cinv_own γ p ∗ ▷ P
+  |=⟨hlc⟩{⊤ ∖ ↑N,⊤}=> cinv_own γ p ∗ ▷ P
 1 goal
   
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   t : na_inv_pool_name
@@ -84,13 +84,13 @@
   "Hown1" : na_own t E1
   "Hown2" : na_own t (E2 ∖ ↑N)
   --------------------------------------∗
-  |={⊤}=> (▷ <pers> P ∗ na_own t (E2 ∖ ↑N)) ∗
-    (na_own t E2 ={⊤}=∗ na_own t E1 ∗ na_own t E2 ∗ ▷ P)
+  |=⟨hlc⟩{⊤}=> (▷ <pers> P ∗ na_own t (E2 ∖ ↑N)) ∗
+    (na_own t E2 =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2 ∗ ▷ P)
 1 goal
   
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   cinvG0 : cinvG Σ
   na_invG0 : na_invG Σ
   t : na_inv_pool_name
@@ -104,9 +104,9 @@
   --------------------------------------□
   "Hown1" : na_own t E1
   "Hown2" : na_own t (E2 ∖ ↑N)
-  "Hclose" : ▷ <pers> P ∗ na_own t (E2 ∖ ↑N) ={⊤}=∗ na_own t E2
+  "Hclose" : ▷ <pers> P ∗ na_own t (E2 ∖ ↑N) ={⊤}€=∗ na_own t E2
   --------------------------------------∗
-  |={⊤}=> na_own t E1 ∗ na_own t E2 ∗ ▷ P
+  |=⟨hlc⟩{⊤}=> na_own t E1 ∗ na_own t E2 ∗ ▷ P
 "test_iInv_12"
      : string
 The command has indeed failed with message:
@@ -121,7 +121,7 @@ Tactic failure: iInv: invariant "H2" not found.
   
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   I : biIndex
   N : namespace
   E : coPset
@@ -130,14 +130,14 @@ Tactic failure: iInv: invariant "H2" not found.
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
   --------------------------------------∗
-  |={E ∖ ↑N}=> ⎡ ▷ 𝓟 ⎤ ∗ (|={E}=> emp)
+  |=⟨hlc⟩{E ∖ ↑N}=> ⎡ ▷ 𝓟 ⎤ ∗ (|=⟨hlc⟩{E}=> emp)
 "test_iInv_with_close"
      : string
 1 goal
   
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   I : biIndex
   N : namespace
   E : coPset
@@ -145,9 +145,9 @@ Tactic failure: iInv: invariant "H2" not found.
   H : ↑N ⊆ E
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
-  "Hclose" : ⎡ ▷ 𝓟 ={E ∖ ↑N,E}=∗ emp ⎤
+  "Hclose" : ⎡ ▷ 𝓟 ={E ∖ ↑N,E}€=∗ emp ⎤
   --------------------------------------∗
-  |={E ∖ ↑N,E}=> emp
+  |=⟨hlc⟩{E ∖ ↑N,E}=> emp
 "p1"
      : string
 1 goal

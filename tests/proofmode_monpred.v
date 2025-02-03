@@ -181,7 +181,7 @@ Section tests.
 End tests.
 
 Section tests_iprop.
-  Context {I : biIndex} `{!invGS_gen hlc Σ}.
+  Context {I : biIndex} {hlc : has_lc} `{!invGS Σ}.
 
   Local Notation monPred := (monPred I (iPropI Σ)).
   Local Notation monPredI := (monPredI I (iPropI Σ)).
@@ -189,7 +189,7 @@ Section tests_iprop.
   Implicit Types 𝓟 𝓠 𝓡 : iProp Σ.
 
   Lemma test_iInv_0 N 𝓟 :
-    embed (B:=monPred) (inv N (<pers> 𝓟)) ={⊤}=∗ ⎡▷ 𝓟⎤.
+    embed (B:=monPred) (inv N (<pers> 𝓟)) =⟨hlc⟩{⊤}=∗ ⎡▷ 𝓟⎤.
   Proof.
     iIntros "#H".
     iInv N as "#H2". Show.
@@ -197,7 +197,7 @@ Section tests_iprop.
   Qed.
 
   Lemma test_iInv_0_with_close N 𝓟 :
-    embed (B:=monPred) (inv N (<pers> 𝓟)) ={⊤}=∗ ⎡▷ 𝓟⎤.
+    embed (B:=monPred) (inv N (<pers> 𝓟)) =⟨hlc⟩{⊤}=∗ ⎡▷ 𝓟⎤.
   Proof.
     iIntros "#H".
     iInv N as "#H2" "Hclose". Show.

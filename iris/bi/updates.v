@@ -106,9 +106,9 @@ Notation "|={ E }▷=> Q" := (|={E}[E]▷=> Q)%I : bi_scope.
 Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q)%I : bi_scope.
 Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q) : stdpp_scope.
 
-Notation "|={ E }▷=€=> Q" := (|={E}[E]▷€=> Q)%I : bi_scope.
-Notation "P ={ E }▷=€=∗ Q" := (P ={E}[E]▷€=∗ Q)%I : bi_scope.
-Notation "P ={ E }▷=€=∗ Q" := (P ={E}[E]▷€=∗ Q) : stdpp_scope.
+Notation "|={ E }▷€=> Q" := (|={E}[E]▷€=> Q)%I : bi_scope.
+Notation "P ={ E }▷€=∗ Q" := (P ={E}[E]▷€=∗ Q)%I : bi_scope.
+Notation "P ={ E }▷€=∗ Q" := (P ={E}[E]▷€=∗ Q) : stdpp_scope.
 
 (** For the iterated version, in principle there are 4 masks: "outer" and
     "inner" of [|={Eo}[Ei]▷=>], as well as "begin" and "end" masks [E1] and [E2]
