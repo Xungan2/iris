@@ -14,7 +14,7 @@ Section proof.
     iIntros (Φ) "_ HΦ".
     wp_lam. wp_alloc l as "Hl". wp_let.
     pose proof (nroot .@ "rnd") as rndN.
-    iMod (inv_alloc rndN _ (∃ (b : bool), l ↦ #b)%I with "[Hl]") as "#Hinv";
+    iMod (inv_alloc HasLc rndN _ (∃ (b : bool), l ↦ #b)%I with "[Hl]") as "#Hinv";
       first by eauto.
     wp_apply wp_fork.
     - iInv rndN as (?) "?". wp_store; eauto.
