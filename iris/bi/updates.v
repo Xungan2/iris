@@ -685,18 +685,6 @@ Section fupd_derived.
       rewrite right_id left_id. done.
     Qed.
 
-    Lemma fupd_plainly_elim_has_lc hlc E P : ■ P ⊢ |=⟨hlc⟩{E}=> P.
-    Proof.
-      rewrite (fupd_intro hlc E (■ P)).
-      trans ((■ P -∗ P) ∗ (|=⟨hlc⟩{E}=> ■ P))%I; last apply fupd_wand_l.
-      trans (emp ∗ (|=⟨hlc⟩{E}=> ■ P))%I; first apply emp_sep_1.
-      apply sep_mono_l.
-      apply wand_intro_r.
-      rewrite emp_sep_2.
-      apply plainly_elim.
-      admit.
-    Admitted.
-
     Lemma fupd_plainly_elim E P : ■ P ⊢ |={E}€=> P.
     Proof. by rewrite (fupd_intro HasNoLc E (■ P)) fupd_plainly_mask. Qed.
 
