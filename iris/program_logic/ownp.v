@@ -15,7 +15,7 @@ union.
 *)
 
 Class ownPGS (Λ : language) (Σ : gFunctors) := OwnPGS {
-  ownP_invG : invGS_gen Σ;
+  ownP_invG : invGS Σ;
   #[local] ownP_inG :: inG Σ (excl_authR (stateO Λ));
   ownP_name : gname;
 }.
