@@ -53,7 +53,7 @@ Proof.
   iIntros "Hf /=". pose proof (nroot .@ "N") as N.
   wp_lam. wp_alloc l as "Hl".
   iMod (own_alloc Pending) as (γ) "Hγ"; first done.
-  iMod (inv_alloc N _ (one_shot_inv γ l) with "[Hl Hγ]") as "#HN".
+  iMod (inv_alloc HasLc N _ (one_shot_inv γ l) with "[Hl Hγ]") as "#HN".
   { iNext. iLeft. by iSplitL "Hl". }
   wp_pures. iModIntro. iApply "Hf"; iSplit.
   - iIntros (n) "!>". wp_lam. wp_pures. wp_bind (CmpXchg _ _ _).

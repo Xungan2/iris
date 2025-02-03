@@ -70,7 +70,7 @@ Proof.
   wp_lam. wp_alloc l as "Hl".
   iMod (own_alloc (Pending 1%Qp)) as (γ) "Hγ"; first done.
   iDestruct (pending_split with "Hγ") as "[Hγ1 Hγ2]".
-  iMod (inv_alloc N _ (one_shot_inv γ l) with "[Hl Hγ2]") as "#HN".
+  iMod (inv_alloc HasLc N _ (one_shot_inv γ l) with "[Hl Hγ2]") as "#HN".
   { iNext. iLeft. by iFrame. }
   wp_pures. iModIntro. iApply ("HΦ" $! _ _ (own γ (Pending (1/2)%Qp))).
   iSplitL; first done. iSplit.
