@@ -10,6 +10,15 @@ pure preconditions (such as [ElimModal]), if you want a nice error to be shown
 when this instances is picked as part of some proof mode tactic. *)
 Inductive pm_error (s : string) := .
 
+(** Typeclasses for (strict) total order on [has_lc].  *)
+Class HasLcLessThan (hlc1 hlc2 : has_lc) :=
+  has_lc_less_than : has_lc_less_than_def hlc1 hlc2.
+Global Hint Mode HasLcLessThan ! ! : typeclass_instances.
+
+Class HasLcLessThanEq (hlc1 hlc2 : has_lc) :=
+  has_lc_less_than_eq : has_lc_less_than_eq_def hlc1 hlc2.
+Global Hint Mode HasLcLessThanEq ! ! : typeclass_instances.
+
 Class FromAssumption {PROP : bi} (p : bool) (P Q : PROP) :=
   from_assumption : □?p P ⊢ Q.
 Global Arguments FromAssumption {_} _ _%_I _%_I : simpl never.

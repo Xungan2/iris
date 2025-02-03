@@ -11,10 +11,6 @@ Proof.
   split; intros [Hrfl Htrns]; split; auto.
 Qed.
 
-Class HasLcLessThan (hlc1 hlc2 : has_lc) :=
-  has_lc_less_than : has_lc_less_than_def hlc1 hlc2.
-Global Hint Mode HasLcLessThan ! ! : typeclass_instances.
-
 Global Instance HasLcStictOrder_HasNoLc_HasLc : HasLcLessThan HasNoLc HasLc.
 Proof. split. Qed.
 Global Instance HasLcLessThan_StrictOrder : StrictOrder HasLcLessThan.
@@ -25,10 +21,6 @@ Proof.
   - rewrite /Transitive /HasLcLessThan.
     intros ? ? ? H1 H2; inv H1; inv H2.
 Qed.
-
-Class HasLcLessThanEq (hlc1 hlc2 : has_lc) :=
-  has_lc_less_than_eq : has_lc_less_than_eq_def hlc1 hlc2.
-Global Hint Mode HasLcLessThanEq ! ! : typeclass_instances.
 
 Global Instance HasLcLessThanEqInst_refl hlc : HasLcLessThanEq hlc hlc.
 Proof. rewrite /HasLcLessThanEq. constructor. Qed.
