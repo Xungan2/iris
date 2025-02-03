@@ -12,7 +12,7 @@ From iris.heap_lang Require Import tactics notation.
 From iris.prelude Require Import options.
 
 Class heapGS_gen (hlc : has_lc) Σ := HeapGS {
-  heapGS_invGS : invGS_gen Σ;
+  heapGS_invGS : invGS Σ;
   #[global] heapGS_gen_heapGS :: gen_heapGS loc (option val) Σ;
   #[global] heapGS_inv_heapGS :: inv_heapGS loc (option val) Σ;
   #[global] heapGS_proph_mapGS :: proph_mapGS proph_id (val * val) Σ;
@@ -316,7 +316,6 @@ Lemma make_inv_pointsto l v (I : val → Prop) E :
   inv_heap_inv -∗ l ↦ v =⟨hlc⟩{E}=∗ l ↦_I v.
 Proof.
   iIntros (??) "#HI Hl". rewrite pointsto_unseal.
-  iApply make_inv_pointsto.
   iApply make_inv_pointsto; done.
 Qed.
 Lemma inv_pointsto_own_inv l v I : l ↦_I v -∗ l ↦_I □.
@@ -329,7 +328,7 @@ Lemma inv_pointsto_own_acc_strong E :
       inv_pointsto_own l w I ∗ |=⟨hlc⟩{E ∖ ↑inv_heapN, E}=> True)).
 Proof.
   iIntros (?) "#Hinv". rewrite pointsto_unseal.
-  iMod (inv_pointsto_own_acc_strong with "Hinv") as "Hacc"; first done.
+  iMod (inv_pointsto_own_acc_strong hlc with "Hinv") as "Hacc"; first done.
   iIntros "!>" (l v I) "Hl". iDestruct ("Hacc" with "Hl") as "(% & Hl & Hclose)".
   iFrame "%∗". iIntros (w) "% Hl". iApply "Hclose"; done.
 Qed.
@@ -340,17 +339,17 @@ Lemma inv_pointsto_own_acc E l v I:
     (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w =⟨hlc⟩{E ∖ ↑inv_heapN, E}=∗ l ↦_I w)).
 Proof.
   iIntros (?) "#Hinv Hl". rewrite pointsto_unseal.
-  iMod (inv_pointsto_own_acc with "Hinv Hl") as "(% & Hl & Hclose)"; first done.
+  iMod (inv_pointsto_own_acc hlc with "Hinv Hl") as "(% & Hl & Hclose)"; first done.
   iFrame "%∗". iIntros "!>" (w) "% Hl". iApply "Hclose"; done.
 Qed.
 
 Lemma inv_pointsto_acc l I E :
   ↑inv_heapN ⊆ E →
-  inv_heap_inv -∗ l ↦_I □ ={E, E ∖ ↑inv_heapN}=∗
-    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v ={E ∖ ↑inv_heapN, E}=∗ True).
+  inv_heap_inv -∗ l ↦_I □ =⟨hlc⟩{E, E ∖ ↑inv_heapN}=∗
+    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v =⟨hlc⟩{E ∖ ↑inv_heapN, E}=∗ True).
 Proof.
   iIntros (?) "#Hinv Hl". rewrite pointsto_unseal.
-  iMod (inv_pointsto_acc with "Hinv Hl") as ([v|]) "(% & Hl & Hclose)"; [done| |done].
+  iMod (inv_pointsto_acc _ _ hlc with "Hinv Hl") as ([v|]) "(% & Hl & Hclose)"; [done| |done].
   iIntros "!>". iExists (v). iFrame "%∗".
 Qed.
 
