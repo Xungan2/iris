@@ -148,7 +148,7 @@ Section proof.
     iMod (own_alloc (● ∅)) as (γ) "Hγ".
     { apply auth_auth_valid; done. }
     wp_alloc l as "Hl".
-    iMod (inv_alloc N _ (rw_state_inv γ l Φ) with "[-Hφ]") as "#?".
+    iMod (inv_alloc hlc N _ (rw_state_inv γ l Φ) with "[-Hφ]") as "#?".
     { rewrite [P]as_fractional.
       eauto 10 with iFrame. }
     iApply "Hφ".

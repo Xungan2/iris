@@ -52,7 +52,7 @@ Section proof.
     iIntros (Φ) "HR HΦ". rewrite /newlock /=.
     wp_lam. wp_alloc l as "Hl".
     iMod token_alloc as (γ) "Hγ".
-    iMod (inv_alloc N _ (lock_inv γ l R) with "[-HΦ]") as "#?".
+    iMod (inv_alloc hlc N _ (lock_inv γ l R) with "[-HΦ]") as "#?".
     { iIntros "!>". iExists false. by iFrame. }
     iModIntro. iApply "HΦ". iExists l. eauto.
   Qed.

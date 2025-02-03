@@ -201,7 +201,7 @@ Section counter_proof.
     iMod (own_alloc (Auth 0)) as (γ) "Hγ"; first done.
     rewrite (auth_frag_op 0 0) //; iDestruct "Hγ" as "[Hγ Hγf]".
     set (N:= nroot .@ "counter").
-    iMod (inv_alloc N _ (I γ l) with "[Hl Hγ]") as "#?".
+    iMod (inv_alloc HasLc N _ (I γ l) with "[Hl Hγ]") as "#?".
     { iIntros "!>". iExists 0. by iFrame. }
     iModIntro. rewrite /C; eauto 10.
   Qed.

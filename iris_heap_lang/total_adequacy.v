@@ -11,7 +11,7 @@ Definition heap_total Σ `{!heapGpreS Σ} s e σ φ :
 Proof.
   intros Hwp; eapply (twp_total _ _); iIntros (?) "".
   iMod (gen_heap_init σ.(heap)) as (?) "[Hh _]".
-  iMod (inv_heap_init loc (option val)) as (?) ">Hi".
+  iMod (inv_heap_init loc (option val) HasNoLc) as (?) ">Hi".
   iMod (proph_map_init [] σ.(used_proph_id)) as (?) "Hp".
   iMod (mono_nat_own_alloc 0) as (γ) "[Hsteps _]".
   iModIntro.
