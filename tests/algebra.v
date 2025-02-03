@@ -38,7 +38,7 @@ Goal LeibnizEquiv tag.
 Proof. apply _. Qed.
 
 Section tests.
-  Context `{!invGS_gen hlc Σ}.
+  Context `{!invGS Σ}.
 
   Program Definition test : (iPropO Σ -n> iPropO Σ) -n> (iPropO Σ -n> iPropO Σ) :=
     λne P v, (▷ (P v))%I.
