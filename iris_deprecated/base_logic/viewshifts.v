@@ -80,8 +80,8 @@ Lemma vs_inv N E P Q R :
   ↑N ⊆ E → inv N R ∗ (▷ R ∗ P ={E∖↑N}=> ▷ R ∗ Q) ⊢ P ={E}=> Q.
 Proof.
   iIntros (?) "#[? Hvs] !> HP". iInv N as "HR" "Hclose".
-  iMod ("Hvs" with "[HR HP]") as "[? $]"; first by iFrame.
-  by iApply "Hclose".
+  iMod ("Hvs" with "[HR HP]") as "[HR $]"; first by iFrame.
+  by iMod ("Hclose" with "HR").
 Qed.
 
 Lemma vs_inv_acc N E P :
@@ -90,7 +90,7 @@ Lemma vs_inv_acc N E P :
 Proof.
   (* FIXME: scope printing is weird, there are [%stdpp]. *)
   iIntros (?) "!> #Hinv".
-  iMod (inv_acc with "Hinv") as "[$ Hclose]"; first done.
+  iMod (inv_acc HasLc with "Hinv") as "[$ Hclose]"; first done.
   iModIntro. iExists (▷ P ={E ∖ ↑N,E}=∗ True)%I. iFrame.
   iIntros "!> [Hclose HP]". iMod ("Hclose" with "HP"). done.
 Qed.

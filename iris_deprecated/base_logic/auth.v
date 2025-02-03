@@ -157,7 +157,7 @@ Section auth.
     iIntros (??) "Hφ". rewrite /auth_own /auth_ctx.
     iMod (own_alloc_strong (● f t ⋅ ◯ f t) I) as (γ) "[% [Hγ Hγ']]";
       [done|by apply auth_both_valid_discrete|].
-    iMod (inv_alloc N _ (auth_inv γ f φ) with "[-Hγ']") as "#?".
+    iMod (inv_alloc HasLc N _ (auth_inv γ f φ) with "[-Hγ']") as "#?".
     { iNext. rewrite /auth_inv. iExists t. by iFrame. }
     eauto.
   Qed.
