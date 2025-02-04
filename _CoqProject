@@ -157,6 +157,7 @@ iris/proofmode/monpred.v
 iris/proofmode/modalities.v
 iris/proofmode/modality_instances.v
 iris/proofmode/proofmode.v
+iris/proofmode/byte_strings.v
 
 iris_heap_lang/locations.v
 iris_heap_lang/lang.v

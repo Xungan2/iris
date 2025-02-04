@@ -24,7 +24,10 @@ style: $(VFILES) coq-lint.sh
 .PHONY: style
 
 # the test suite
-TESTFILES:=$(shell find tests -name "*.v")
+TESTFILES:=$(sort \
+    $(shell find tests -name "*.v") \
+    tests/proofmode_bytestrings.gen.v \
+)
 NORMALIZER:=test-normalizer.sed
 
 test: $(TESTFILES:.v=.vo)
@@ -59,3 +62,7 @@ $(TESTFILES:.v=.vo): %.vo: %.v $(if $(MAKE_REF),,%.ref) $(NORMALIZER)
 	  ) && \
 	  rm -f "$$TMPFILE" && \
 	  touch $@
+
+# Auto-generated test files
+tests/proofmode_bytestrings.gen.v: tests/proofmode.v
+	sed $< -e 's/\(From iris.proofmode Require Import.*\)\./\1 byte_strings./' > $@
