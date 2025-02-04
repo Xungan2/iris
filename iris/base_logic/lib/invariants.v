@@ -134,7 +134,7 @@ Section inv.
   Lemma inv_acc hlc E N P :
     ↑N ⊆ E → inv N P =⟨hlc⟩{E,E∖↑N}=∗ ▷ P ∗ (▷ P =⟨hlc⟩{E∖↑N,E}=∗ True).
   Proof.
-    rewrite inv_unseal /inv_def; iIntros (?) "#HI".
+    rewrite inv_unseal /inv_def; iIntros (H) "#HI".
     iMod ("HI" $! _ H) as "[$ Hclose]".
     iIntros "!> HP".
     by iMod ("Hclose" with "HP").
