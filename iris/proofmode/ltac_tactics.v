@@ -69,6 +69,7 @@ Tactic Notation "iStartProof" :=
   | |- (let _ := _ in _) => fail "iStartProof: goal is a `let`, use `simpl`,"
                                  "`intros x`, `iIntros (x)`, or `iIntros ""%x"""
   | |- envs_entails _ _ => idtac
+  (* note: we cannot use [notypeclasses apply] as that adds too many [_]. *)
   | |- ?φ => notypeclasses refine (as_emp_valid_2 φ _ _);
                [tc_solve || fail "iStartProof: not a BI assertion:" φ
                |notypeclasses refine (tac_start _ _)]
@@ -281,7 +282,7 @@ Tactic Notation "iAssumptionCoq" :=
   match goal with
   | H : ⊢ ?P |- envs_entails _ ?Q =>
      pose proof (_ : FromAssumption false P Q) as Hass;
-     notypeclasses refine (tac_assumption_coq _ P _ H _ _);
+     notypeclasses apply (tac_assumption_coq _ P _ H);
        [exact Hass
        |pm_reduce; tc_solve ||
         fail 2 "iAssumption: remaining hypotheses not affine and the goal not absorbing"]
@@ -682,7 +683,7 @@ Notation "( H 'with' pat )" := (ITrm H hnil pat) (at level 0).
 
 Tactic Notation "iPoseProofCoreHyp" constr(H) "as" constr(Hnew) :=
   let Δ := iGetCtx in
-  notypeclasses refine (tac_pose_proof_hyp _ H Hnew _ _);
+  notypeclasses apply (tac_pose_proof_hyp _ H Hnew);
     pm_reduce;
     lazymatch goal with
     | |- False =>
@@ -724,7 +725,7 @@ and tforall cases, gated by syntactic ltac pattern matching on the shape of the
 goal. This is an optimization: the behavior of the tactic is equivalent to the
 code in the last "wildcard" case, but faster on larger goals, where running
 (possibly failing) [notypeclasses refine]s can take a significant amount of
-time.
+time. (Note: we cannot use [notypeclasses apply] as that adds one [_] too much.)
 *)
 Ltac iIntoEmpValid_go :=
   lazymatch goal with
@@ -768,7 +769,7 @@ Ltac iIntoEmpValid :=
 
 Tactic Notation "iPoseProofCoreLem" open_constr(lem) "as" tactic3(tac) :=
   let Hnew := iFresh in
-  notypeclasses refine (tac_pose_proof _ Hnew _ _ (into_emp_valid_proj _ _ _ lem) _);
+  notypeclasses apply (tac_pose_proof _ Hnew _ _ (into_emp_valid_proj _ _ _ lem));
     [iIntoEmpValid
     |pm_reduce;
      lazymatch goal with
@@ -784,13 +785,13 @@ Tactic Notation "iPoseProofCoreLem" open_constr(lem) "as" tactic3(tac) :=
 type classes in e.g. the arguments [xs] of [iSpecializeArgs_go] are resolved at
 arbitrary moments. That is because tactics like [apply], [split] and [eexists]
 wrongly trigger type class search. To avoid TC being triggered too eagerly, the
-tactics below use [notypeclasses refine] instead of [apply], [split] and
+tactics below use [notypeclasses apply] instead of [apply], [split] and
 [eexists]. *)
 Local Ltac iSpecializeArgs_go H xs :=
   lazymatch xs with
   | hnil => idtac
   | hcons ?x ?xs =>
-     notypeclasses refine (tac_forall_specialize _ H _ _ _ _ _ _ _);
+     notypeclasses apply (tac_forall_specialize _ H);
        [pm_reflexivity ||
         let H := pretty_ident H in
         fail "iSpecialize:" H "not found"
@@ -799,7 +800,7 @@ Local Ltac iSpecializeArgs_go H xs :=
         fail "iSpecialize: cannot instantiate" P "with" x
        |lazymatch goal with (* Force [A] in [ex_intro] to deal with coercions. *)
         | |- ∃ _ : ?A, _ =>
-          notypeclasses refine (@ex_intro A _ x _)
+          notypeclasses apply (@ex_intro A _ x)
         end; [shelve..|pm_reduce; iSpecializeArgs_go H xs]]
   end.
 Local Tactic Notation "iSpecializeArgs" constr(H) open_constr(xs) :=
@@ -826,7 +827,7 @@ Ltac iSpecializePat_go H1 pats :=
     | SIdent ?H2 [] :: ?pats =>
        (* If we not need to specialize [H2] we can avoid a lot of unncessary
        context manipulation. *)
-       notypeclasses refine (tac_specialize false _ H2 _ H1 _ _ _ _ _ _ _ _ _);
+       notypeclasses apply (tac_specialize false _ H2 _ H1);
          [pm_reflexivity ||
           let H2 := pretty_ident H2 in
           fail "iSpecialize:" H2 "not found"
@@ -853,7 +854,7 @@ Ltac iSpecializePat_go H1 pats :=
          Ltac backtraces (which would otherwise include the whole closure). *)
          [.. (* side-conditions of [iSpecialize] *)
          |(* Use [remove_intuitionistic = true] to remove the copy [Htmp]. *)
-          notypeclasses refine (tac_specialize true _ H2tmp _ H1 _ _ _ _ _ _ _ _ _);
+          notypeclasses apply (tac_specialize true _ H2tmp _ H1);
             [pm_reflexivity ||
              let H2tmp := pretty_ident H2tmp in
              fail "iSpecialize:" H2tmp "not found"
@@ -866,7 +867,7 @@ Ltac iSpecializePat_go H1 pats :=
              fail "iSpecialize: cannot instantiate" P "with" Q
             |pm_reduce; iSpecializePat_go H1 pats]]
     | SPureGoal ?d :: ?pats =>
-       notypeclasses refine (tac_specialize_assert_pure _ H1 _ _ _ _ _ _ _ _ _ _ _ _);
+       notypeclasses apply (tac_specialize_assert_pure _ H1);
          [pm_reflexivity ||
           let H1 := pretty_ident H1 in
           fail "iSpecialize:" H1 "not found"
@@ -878,7 +879,7 @@ Ltac iSpecializePat_go H1 pats :=
          |pm_reduce;
           iSpecializePat_go H1 pats]
     | SGoal (SpecGoal GIntuitionistic false ?Hs_frame [] ?d) :: ?pats =>
-       notypeclasses refine (tac_specialize_assert_intuitionistic _ H1 _ _ _ _ _ _ _ _ _ _ _ _);
+       notypeclasses apply (tac_specialize_assert_intuitionistic _ H1);
          [pm_reflexivity ||
           let H1 := pretty_ident H1 in
           fail "iSpecialize:" H1 "not found"
@@ -893,8 +894,8 @@ Ltac iSpecializePat_go H1 pats :=
        fail "iSpecialize: cannot select hypotheses for intuitionistic premise"
     | SGoal (SpecGoal ?m ?lr ?Hs_frame ?Hs ?d) :: ?pats =>
        let Hs' := eval cbv in (if lr then Hs else Hs_frame ++ Hs) in
-       notypeclasses refine (tac_specialize_assert _ H1 _
-           (if m is GModal then true else false) lr Hs' _ _ _ _ _ _ _ _ _);
+       notypeclasses apply (tac_specialize_assert _ H1 _
+           (if m is GModal then true else false) lr Hs');
          [pm_reflexivity ||
           let H1 := pretty_ident H1 in
           fail "iSpecialize:" H1 "not found"
@@ -906,12 +907,12 @@ Ltac iSpecializePat_go H1 pats :=
             let Hs' := iMissingHypsCore Δ Hs' in
             fail "iSpecialize: hypotheses" Hs' "not found"
           | _ =>
-            notypeclasses refine (conj _ _);
+            notypeclasses apply conj;
               [iFrame Hs_frame; solve_done d (*goal*)
               |iSpecializePat_go H1 pats]
           end]
     | SAutoFrame GIntuitionistic :: ?pats =>
-       notypeclasses refine (tac_specialize_assert_intuitionistic _ H1 _ _ _ _ _ _ _ _ _ _ _ _);
+       notypeclasses apply (tac_specialize_assert_intuitionistic _ H1);
          [pm_reflexivity ||
           let H1 := pretty_ident H1 in
           fail "iSpecialize:" H1 "not found"
@@ -925,8 +926,8 @@ Ltac iSpecializePat_go H1 pats :=
          |pm_reduce; solve [iFrame "∗ #"]
          |pm_reduce; iSpecializePat_go H1 pats]
     | SAutoFrame ?m :: ?pats =>
-       notypeclasses refine (tac_specialize_frame _ H1 _
-           (if m is GModal then true else false) _ _ _ _ _ _ _ _ _ _ _);
+       notypeclasses apply (tac_specialize_frame _ H1 _
+           (if m is GModal then true else false));
          [pm_reflexivity ||
           let H1 := pretty_ident H1 in
           fail "iSpecialize:" H1 "not found"
@@ -934,9 +935,9 @@ Ltac iSpecializePat_go H1 pats :=
          |tc_solve || fail "iSpecialize: goal not a modality"
          |pm_reduce;
           first
-            [notypeclasses refine (tac_unlock_emp _ _ _)
-            |notypeclasses refine (tac_unlock_True _ _ _)
-            |iFrame "∗ #"; notypeclasses refine (tac_unlock _ _ _)
+            [notypeclasses apply tac_unlock_emp
+            |notypeclasses apply tac_unlock_True
+            |iFrame "∗ #"; notypeclasses apply tac_unlock
             |let P :=
                match goal with |- envs_entails _ (?P ∗ locked _)%I => P end in
              fail 1 "iSpecialize: premise" P "cannot be solved by framing"]
@@ -1036,7 +1037,7 @@ Tactic Notation "iSpecializeCore" open_constr(H)
              (* [lazy] because [PROP] involves user terms *)
              lazymatch eval lazy in (q || tc_to_bool (BiAffine PROP)) with
              | true =>
-                notypeclasses refine (tac_specialize_intuitionistic_helper _ H _ _ _ _ _ _ _ _ _ _);
+                notypeclasses apply (tac_specialize_intuitionistic_helper _ H);
                   [pm_reflexivity
                    (* This premise, [envs_lookup j Δ = Some (q,P)],
                    holds because the [iTypeOf] above succeeded *)
@@ -1046,7 +1047,7 @@ Tactic Notation "iSpecializeCore" open_constr(H)
                    is true *)
                   |iSpecializePat H pat;
                     [..
-                    |notypeclasses refine (tac_specialize_intuitionistic_helper_done _ H _ _ _);
+                    |notypeclasses apply (tac_specialize_intuitionistic_helper_done _ H);
                      pm_reflexivity]
                   |tc_solve ||
                    let Q := match goal with |- IntoPersistent _ ?Q _ => Q end in
@@ -1303,7 +1304,7 @@ Local Tactic Notation "iExistDestruct" constr(H)
 (** * Modality introduction *)
 Tactic Notation "iModIntro" uconstr(sel) :=
   iStartProof;
-  notypeclasses refine (tac_modal_intro _ _ sel _ _ _ _ _ _ _ _ _ _ _ _ _ _);
+  notypeclasses apply (tac_modal_intro _ _ sel);
     [tc_solve ||
      fail "iModIntro: the goal is not a modality"
     |tc_solve ||
@@ -1485,7 +1486,7 @@ Tactic Notation "iCombine" constr(Hs) "as" constr(pat) :=
   let Hs := eval vm_compute in (INamed <$> Hs) in
   let H := iFresh in
   let Δ := iGetCtx in
-  notypeclasses refine (tac_combine_as _ _ _ Hs _ _ H _ _ _ _ _ _);
+  notypeclasses apply (tac_combine_as _ _ _ Hs _ _ H);
     [pm_reflexivity ||
      let Hs := iMissingHypsCore Δ Hs in
      fail "iCombine: hypotheses" Hs "not found"
@@ -1506,7 +1507,7 @@ Tactic Notation "iCombineGivesCore" constr(Hs) "gives" tactic3(tac) :=
   let Hs := eval vm_compute in (INamed <$> Hs) in
   let H := iFresh in
   let Δ := iGetCtx in
-  notypeclasses refine (tac_combine_gives _ _ _ Hs _ _ H _ _ _ _ _ _ _);
+  notypeclasses apply (tac_combine_gives _ _ _ Hs _ _ H);
     [pm_reflexivity ||
      let Hs := iMissingHypsCore Δ Hs in
      fail "iCombine: hypotheses" Hs "not found"
@@ -1539,7 +1540,7 @@ Tactic Notation "iCombineAsGivesCore" constr(Hs) "as" constr(pat1)
   let H1 := iFresh in
   let H2 := iFresh in
   let Δ := iGetCtx in
-  notypeclasses refine (tac_combine_as_gives _ _ _ Hs _ _ H1 H2 _ _ _ _ _ _ _);
+  notypeclasses apply (tac_combine_as_gives _ _ _ Hs _ _ H1 H2);
     [pm_reflexivity ||
      let Hs := iMissingHypsCore Δ Hs in
      fail "iCombine: hypotheses" Hs "not found"
@@ -1745,7 +1746,7 @@ Tactic Notation "iInductionCore" tactic3(tac) "as" constr(IH) :=
   let rec fix_ihs rev_tac :=
     lazymatch goal with
     | H : context [envs_entails _ _] |- _ =>
-       notypeclasses refine (tac_revert_ih _ _ _ H _ _ _);
+       notypeclasses apply (tac_revert_ih _ _ _ H);
          [tc_solve ||
           let φ := match goal with |- IntoIH ?φ _ _ => φ end in
           fail "iInduction: cannot import IH" φ
@@ -1862,7 +1863,7 @@ Tactic Notation "iLöbCore" "as" constr (IH) :=
   (* apply is sometimes confused wrt. canonical structures search.
      refine should use the other unification algorithm, which should
      not have this issue. *)
-  notypeclasses refine (tac_löb _ IH _ _ _ _);
+  notypeclasses apply (tac_löb _ IH);
     [tc_solve || fail "iLöb: no 'BiLöb' instance found"
     |reflexivity || fail "iLöb: spatial context not empty; this should not happen, please report a bug"
     |pm_reduce;
@@ -2028,13 +2029,13 @@ Tactic Notation "iInvCore" constr(select) "with" constr(pats) "as" open_constr(H
     end in
   lazymatch type of select with
   | string =>
-     notypeclasses refine (tac_inv_elim _ select H _ _ _ _ _ Pclose_pat _ _ _ _ _ _);
+     notypeclasses apply (tac_inv_elim _ select H _ _ _ _ _ Pclose_pat);
      [ (by iAssumptionCore) || fail "iInv: invariant" select "not found" |..]
   | ident  =>
-     notypeclasses refine (tac_inv_elim _ select H _ _ _ _ _ Pclose_pat _ _ _ _ _ _);
+     notypeclasses apply (tac_inv_elim _ select H _ _ _ _ _ Pclose_pat);
      [ (by iAssumptionCore) || fail "iInv: invariant" select "not found" |..]
   | namespace =>
-     notypeclasses refine (tac_inv_elim _ _ H _ _ _ _ _ Pclose_pat _ _ _ _ _ _);
+     notypeclasses apply (tac_inv_elim _ _ H _ _ _ _ _ Pclose_pat);
      [ (by iAssumptionInv select) || fail "iInv: invariant" select "not found" |..]
   | _ => fail "iInv: selector" select "is not of the right type "
   end;
