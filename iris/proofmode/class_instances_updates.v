@@ -11,25 +11,6 @@ Global Instance HasLcLessOrEqualInst_hlc_HasLc hlc : HasLcLessOrEqual hlc HasLc.
 Proof. destruct hlc; first apply _. apply rtc_once. constructor. Qed.
 Global Instance HasLcLessOrEqualInst_HasNoLc_hlc hlc : HasLcLessOrEqual HasNoLc hlc.
 Proof. destruct hlc; last apply _. apply rtc_once. constructor. Qed.
-Global Instance HasLcLessOrEqual_TotalOrder : TotalOrder HasLcLessOrEqual.
-Proof.
-  rewrite /HasLcLessOrEqual /has_lc_less_than_eq_def.
-  split.
-  - split.
-    + split.
-      * intros hlc. apply rtc_refl.
-      * intros hlc1 hlc2 hlc3. apply rtc_transitive.
-    + intros [] [] Hxy Hyx; auto; exfalso.
-      * destruct (rtc_inv_r _ _ Hxy) as [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]; discriminate.
-      * destruct (rtc_inv_r _ _ Hyx) as [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]; discriminate.
-  - intros [] []; auto.
-    + do 2 right. rewrite strict_spec. split.
-      * apply rtc_once. constructor.
-      * intros [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]%rtc_inv_r; discriminate.
-    + left. rewrite strict_spec. split.
-      * apply rtc_once. constructor.
-      * intros [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]%rtc_inv_r; discriminate.
-Qed.
 
 Section class_instances_updates.
 Context {PROP : bi}.
@@ -199,7 +180,7 @@ Proof.
   rewrite /HasLcLessOrEqual in Hhlcto.
   by rewrite /ElimModal intuitionistically_if_elim
     fupd_frame_r wand_elim_r
-   (fupd_has_lc_weaken_less_than_eq hlc1 hlc2) // fupd_trans.
+   (fupd_has_lc_weaken hlc1 hlc2) // fupd_trans.
 Qed.
 Global Instance elim_modal_fupd_fupd_wrong_mask `{!BiFUpd PROP} p hlc1 hlc2 E0 E1 E2 E3 P Q :
   HasLcLessOrEqual hlc1 hlc2 →
@@ -208,7 +189,7 @@ Global Instance elim_modal_fupd_fupd_wrong_mask `{!BiFUpd PROP} p hlc1 hlc2 E0 E
 Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
     p false
     (|=⟨hlc1⟩{E1,E2}=> P) False (|=⟨hlc2⟩{E0,E3}=> Q) False | 100.
-Proof. intros []. Qed.
+Proof. intros ? []. Qed.
 
 Global Instance add_modal_bupd `{!BiBUpd PROP} P Q : AddModal (|==> P) P (|==> Q).
 Proof. by rewrite /AddModal bupd_frame_r wand_elim_r bupd_trans. Qed.

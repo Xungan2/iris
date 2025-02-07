@@ -18,10 +18,10 @@ Set Default Proof Using "Type*".
     the interaction laws with the plainly modality in [BiFUpdPlainly]. While these laws are
     seldomly used, support for them is required for backwards compatibility.
  *)
-Variant has_lc := HasLc | HasNoLc.
+Inductive has_lc := HasLc | HasNoLc.
 
 (** Strict Total Order for [has_lc]. *)
-Variant has_lc_lt : relation has_lc :=
+Inductive has_lc_lt : relation has_lc :=
   HasLc_lt_HasroLc : has_lc_lt HasNoLc HasLc.
 Lemma inv_has_lc_lt hlc1 hlc2 :
   has_lc_lt hlc1 hlc2 -> hlc1 = HasNoLc ∧ hlc2 = HasLc.
@@ -164,9 +164,8 @@ Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
     E1 ## Ef → (|=⟨hlc⟩{E1,E2}=> ⌜E2 ## Ef⌝ → P) ⊢ |=⟨hlc⟩{E1 ∪ Ef,E2 ∪ Ef}=> P;
   bi_fupd_mixin_fupd_frame_r hlc E1 E2 (P R : PROP) :
     (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R;
-  bi_fupd_mixin_fupd_has_lc_weaken hlc1 hlc2 E1 E2 (P : PROP) :
-    has_lc_le hlc1 hlc2 →
-    (|=⟨hlc1⟩{E1,E2}=> P) ⊢ |=⟨hlc2⟩{E1,E2}=> P
+  bi_fupd_mixin_fupd_has_lc_weaken_lt E1 E2 (P : PROP) :
+    (|={E1,E2}€=> P) ⊢ |={E1,E2}=> P
 }.
 
 Class BiBUpd (PROP : bi) := {
@@ -252,9 +251,9 @@ Section fupd_laws.
   Proof. eapply bi_fupd_mixin_fupd_mask_frame_r', bi_fupd_mixin. Qed.
   Lemma fupd_frame_r hlc E1 E2 (P R : PROP) : (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R.
   Proof. eapply bi_fupd_mixin_fupd_frame_r, bi_fupd_mixin. Qed.
-  Lemma fupd_has_lc_weaken E1 E2 (P : PROP) :
+  Lemma fupd_has_lc_weaken_lt E1 E2 (P : PROP) :
     (|={E1,E2}€=> P) ⊢ |={E1,E2}=> P.
-  Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken, bi_fupd_mixin. Qed.
+  Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken_lt, bi_fupd_mixin. Qed.
 End fupd_laws.
 
 Section bupd_derived.
@@ -524,7 +523,7 @@ Section fupd_derived.
     has_lc_le hlc1 hlc2 →
     (|=⟨hlc1⟩{E1,E2}=> P) ⊢ |=⟨hlc2⟩{E1,E2}=> P.
   Proof.
-    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_lc_weaken.
+    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_lc_weaken_lt.
   Qed.
 
   Lemma big_sepL_fupd {A} hlc E (Φ : nat → A → PROP) l :

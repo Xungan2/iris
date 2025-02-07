@@ -241,7 +241,7 @@ Section tests.
     iInv "Hl" as (v') "Hl" "Hclose".
     wp_xchg.
     iApply "HΦ".
-    iApply fupd_has_lc_weaken_less_than.
+    iApply fupd_has_lc_weaken_lt.
     iApply "Hclose".
     iExists _ => //.
   Qed.

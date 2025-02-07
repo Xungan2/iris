@@ -442,54 +442,56 @@ Section proofmode_classes.
   Qed.
 
   Global Instance elim_modal_fupd_wp p s hlc' E e P Φ :
-    HasLcLessThanEq hlc' hlc →
+    HasLcLessOrEqual hlc' hlc →
     ElimModal True p false (|=⟨hlc'⟩{E}=> P) P (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
   Proof.
     intros HLcTo.
-    rewrite /HasLcLessThanEq in HLcTo.
+    rewrite /HasLcLessOrEqual in HLcTo.
     by rewrite /ElimModal intuitionistically_if_elim
       fupd_frame_r wand_elim_r
-      fupd_has_lc_weaken_less_than_eq // fupd_wp.
+      fupd_has_lc_weaken // fupd_wp.
   Qed.
   (** Error message instance for non-mask-changing view shifts.
   Also uses a slightly different error: we cannot apply [fupd_mask_subseteq]
   if [e] is not atomic, so we tell the user to first add a leading [fupd]
   and then change the mask of that. *)
   Global Instance elim_modal_fupd_wp_wrong_mask p s hlc' E1 E2 e P Φ :
+    HasLcLessOrEqual hlc' hlc →
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
 Use [iApply fupd_wp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
       p false
       (|=⟨hlc'⟩{E2}=> P) False (WP e @ s; E1 {{ Φ }}) False | 100.
-  Proof. intros []. Qed.
+  Proof. intros ? []. Qed.
 
   Global Instance elim_modal_fupd_wp_atomic p s hlc' E1 E2 e P Φ :
-    HasLcLessThanEq hlc' hlc →
+    HasLcLessOrEqual hlc' hlc →
     ElimModal (Atomic (stuckness_to_atomicity s) e) p false
             (|=⟨hlc'⟩{E1,E2}=> P) P
             (WP e @ s; E1 {{ Φ }}) (WP e @ s; E2 {{ v, |=⟨hlc⟩{E2,E1}=> Φ v }})%I | 100.
   Proof.
-    rewrite /HasLcLessThanEq.
+    rewrite /HasLcLessOrEqual.
     intros ??. by rewrite intuitionistically_if_elim
       fupd_frame_r wand_elim_r
-      fupd_has_lc_weaken_less_than_eq // wp_atomic.
+      fupd_has_lc_weaken // wp_atomic.
   Qed.
   (** Error message instance for mask-changing view shifts. *)
   Global Instance elim_modal_fupd_wp_atomic_wrong_mask p s hlc' E1 E2 E2' e P Φ :
+    HasLcLessOrEqual hlc' hlc →
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
 Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
       p false
       (|=⟨hlc'⟩{E2,E2'}=> P) False
       (WP e @ s; E1 {{ Φ }}) False | 200.
-  Proof. intros []. Qed.
+  Proof. intros ? []. Qed.
 
   Global Instance add_modal_fupd_wp s E e P Φ :
     AddModal (|=⟨hlc⟩{E}=> P) P (WP e @ s; E {{ Φ }}).
   Proof. by rewrite /AddModal fupd_frame_r wand_elim_r fupd_wp. Qed.
 
   Global Instance elim_acc_wp_atomic {X} hlc' E1 E2 α β γ e s Φ :
-    HasLcLessThanEq hlc' hlc →
+    HasLcLessOrEqual hlc' hlc →
     ElimAcc (X:=X) (Atomic (stuckness_to_atomicity s) e)
             (fupd hlc' E1 E2) (fupd hlc' E2 E1)
             α β γ (WP e @ s; E1 {{ Φ }})
@@ -502,7 +504,7 @@ Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
   Qed.
 
   Global Instance elim_acc_wp_nonatomic {X} hlc' E α β γ e s Φ :
-    HasLcLessThanEq hlc' hlc →
+    HasLcLessOrEqual hlc' hlc →
     ElimAcc (X:=X) True (fupd hlc' E E) (fupd hlc' E E)
             α β γ (WP e @ s; E {{ Φ }})
             (λ x, WP e @ s; E {{ v, |=⟨hlc⟩{E}=> β x ∗ (γ x -∗? Φ v) }})%I.

@@ -12,8 +12,8 @@ Inductive pm_error (s : string) := .
 
 (** Total order on [has_lc].  *)
 Class HasLcLessOrEqual (hlc1 hlc2 : has_lc) :=
-  has_lc_less_or_equal : has_lc_less_than_eq_def hlc1 hlc2.
-Global Hint Mode HasLcLessThanEq ! ! : typeclass_instances.
+  has_lc_less_or_equal : has_lc_le hlc1 hlc2.
+Global Hint Mode HasLcLessOrEqual ! ! : typeclass_instances.
 
 Class FromAssumption {PROP : bi} (p : bool) (P Q : PROP) :=
   from_assumption : □?p P ⊢ Q.

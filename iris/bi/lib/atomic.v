@@ -296,7 +296,7 @@ Section lemmas.
 
   (* This lets you open invariants etc. when the goal is an atomic accessor. *)
   Global Instance elim_acc_aacc {X} hlc E1 E2 Ei (α' β' : X → PROP) γ' α β Pas Φ :
-    HasLcLessThanEq hlc HasLc →
+    HasLcLessOrEqual hlc HasLc →
     ElimAcc (X:=X) True (fupd hlc E1 E2) (fupd hlc E2 E1) α' β' γ'
             (atomic_acc E1 Ei α Pas β Φ)
             (λ x', atomic_acc E2 Ei α (β' x' ∗ (γ' x' -∗? Pas))%I β
