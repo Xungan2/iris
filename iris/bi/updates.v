@@ -554,6 +554,12 @@ Section fupd_derived.
                wand_elim_l.
   Qed.
 
+  Lemma step_fupd_mask_frame_r hlc Eo Ei Ef P :
+    Eo ## Ef → Ei ## Ef → (|=⟨hlc⟩{Eo}[Ei]▷=> P) ⊢ |=⟨hlc⟩{Eo ∪ Ef}[Ei ∪ Ef]▷=> P.
+  Proof.
+    intros. rewrite -fupd_mask_frame_r //. do 2 f_equiv. by apply fupd_mask_frame_r.
+  Qed.
+
   Lemma step_fupd_mono hlc Eo Ei P Q :
     (P ⊢ Q) → (|=⟨hlc⟩{Eo}[Ei]▷=> P) ⊢ |=⟨hlc⟩{Eo}[Ei]▷=> Q.
     Proof.
@@ -562,12 +568,6 @@ Section fupd_derived.
       rewrite -{1}(emp_sep (|=⟨hlc⟩{Eo}[Ei]▷=> P)%I) (sep_comm emp%I).
       by apply sep_mono_r, entails_wand.
     Qed.
-
-  Lemma step_fupd_mask_frame_r hlc Eo Ei Ef P :
-    Eo ## Ef → Ei ## Ef → (|=⟨hlc⟩{Eo}[Ei]▷=> P) ⊢ |=⟨hlc⟩{Eo ∪ Ef}[Ei ∪ Ef]▷=> P.
-  Proof.
-    intros. rewrite -fupd_mask_frame_r //. do 2 f_equiv. by apply fupd_mask_frame_r.
-  Qed.
 
   Lemma step_fupd_mask_mono hlc Eo1 Eo2 Ei1 Ei2 P :
     Ei2 ⊆ Ei1 → Eo1 ⊆ Eo2 → (|=⟨hlc⟩{Eo1}[Ei1]▷=> P) ⊢ |=⟨hlc⟩{Eo2}[Ei2]▷=> P.
