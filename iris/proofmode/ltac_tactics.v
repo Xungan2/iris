@@ -7,6 +7,25 @@ From iris.proofmode Require Export classes notation.
 From iris.prelude Require Import options.
 Export ident.
 
+(* FIXME: Temporary HACK for experimentation. *)
+Tactic Notation "notypeclasses" "apply" uconstr(p) :=
+  opose_core p ltac:(fun p => evar_foralls p ()
+    ltac:(fun t =>
+      (* We do want to get rid of let-binders. [red] does βιζ reduction
+      to reveal the head constant, which is perfect, but it fails when
+      it cannot reduce so we only call it on [let]. *)
+      lazymatch t with
+      | let _ := _ in _ => eval red in t
+      | _ => t
+    end)
+    ltac:(fun p => notypeclasses refine p ||
+      let T := type of p in
+      lazymatch goal with |- ?G =>
+        fail "the given term has type" T "while it is expected to have type" G
+      end
+    )
+  ).
+
 (** Tactic used for solving side-conditions arising from TC resolution in [iMod]
 and [iInv]. *)
 Ltac iSolveSideCondition :=
