@@ -5,37 +5,20 @@ From iris.proofmode Require Import ltac_tactics class_instances.
 From iris.prelude Require Import options.
 Import bi.
 
-Lemma PreOrder_eta [A : Type] (R : relation A) :
-  PreOrder (λ x y, R x y) ↔ PreOrder R.
-Proof.
-  split; intros [Hrfl Htrns]; split; auto.
-Qed.
-
-Global Instance HasLcStictOrder_HasNoLc_HasLc : HasLcLessThan HasNoLc HasLc.
-Proof. split. Qed.
-Global Instance HasLcLessThan_StrictOrder : StrictOrder HasLcLessThan.
-Proof.
-  split.
-  - rewrite /Irreflexive /Reflexive /complement /HasLcLessThan.
-    intros ? H; inv H.
-  - rewrite /Transitive /HasLcLessThan.
-    intros ? ? ? H1 H2; inv H1; inv H2.
-Qed.
-
-Global Instance HasLcLessThanEqInst_refl hlc : HasLcLessThanEq hlc hlc.
-Proof. rewrite /HasLcLessThanEq. constructor. Qed.
-Global Instance HasLcLessThanEqInst_hlc_HasLc hlc : HasLcLessThanEq hlc HasLc.
+Global Instance HasLcLessOrEqualInst_refl hlc : HasLcLessOrEqual hlc hlc.
+Proof. rewrite /HasLcLessOrEqual. constructor. Qed.
+Global Instance HasLcLessOrEqualInst_hlc_HasLc hlc : HasLcLessOrEqual hlc HasLc.
 Proof. destruct hlc; first apply _. apply rtc_once. constructor. Qed.
-Global Instance HasLcLessThanEqInst_HasNoLc_hlc hlc : HasLcLessThanEq HasNoLc hlc.
+Global Instance HasLcLessOrEqualInst_HasNoLc_hlc hlc : HasLcLessOrEqual HasNoLc hlc.
 Proof. destruct hlc; last apply _. apply rtc_once. constructor. Qed.
-Global Instance HasLcLessThanEqInst_HasLcLessThan hlc1 hlc2 : HasLcLessThan hlc1 hlc2 → HasLcLessThanEq hlc1 hlc2.
-Proof. inv 1. apply _. Qed.
-Global Instance HasLcLessThanEq_TotalOrder : TotalOrder HasLcLessThanEq.
+Global Instance HasLcLessOrEqual_TotalOrder : TotalOrder HasLcLessOrEqual.
 Proof.
-  rewrite /HasLcLessThanEq /has_lc_less_than_eq_def.
+  rewrite /HasLcLessOrEqual /has_lc_less_than_eq_def.
   split.
   - split.
-    + rewrite PreOrder_eta. apply _.
+    + split.
+      * intros hlc. apply rtc_refl.
+      * intros hlc1 hlc2 hlc3. apply rtc_transitive.
     + intros [] [] Hxy Hyx; auto; exfalso.
       * destruct (rtc_inv_r _ _ Hxy) as [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]; discriminate.
       * destruct (rtc_inv_r _ _ Hyx) as [H | (z & _ & [_ H]%inv_has_lc_less_than_def)]; discriminate.
@@ -209,16 +192,17 @@ Proof.
     (bupd_fupd hlc E1) fupd_frame_r wand_elim_r fupd_trans.
 Qed.
 Global Instance elim_modal_fupd_fupd `{!BiFUpd PROP} p hlc1 hlc2 E1 E2 E3 P Q :
-  HasLcLessThanEq hlc1 hlc2 →
+  HasLcLessOrEqual hlc1 hlc2 →
   ElimModal True p false (|=⟨hlc1⟩{E1,E2}=> P) P (|=⟨hlc2⟩{E1,E3}=> Q) (|=⟨hlc2⟩{E2,E3}=> Q).
 Proof.
   intros Hhlcto.
-  rewrite /HasLcLessThanEq in Hhlcto.
+  rewrite /HasLcLessOrEqual in Hhlcto.
   by rewrite /ElimModal intuitionistically_if_elim
     fupd_frame_r wand_elim_r
    (fupd_has_lc_weaken_less_than_eq hlc1 hlc2) // fupd_trans.
 Qed.
 Global Instance elim_modal_fupd_fupd_wrong_mask `{!BiFUpd PROP} p hlc1 hlc2 E0 E1 E2 E3 P Q :
+  HasLcLessOrEqual hlc1 hlc2 →
   ElimModal
     (pm_error "Goal and eliminated modality must have the same mask.
 Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
@@ -243,7 +227,7 @@ Proof.
   iMod ("Hclose" with "Hβ") as "Hγ". by iApply "Hfin".
 Qed.
 Global Instance elim_acc_fupd `{!BiFUpd PROP} {X} hlc1 hlc2 E1 E2 E α β mγ Q :
-  HasLcLessThanEq hlc1 hlc2 →
+  HasLcLessOrEqual hlc1 hlc2 →
   ElimAcc (X:=X) True (fupd hlc1 E1 E2) (fupd hlc1 E2 E1) α β mγ
           (|=⟨hlc2⟩{E1,E}=> Q)
           (λ x, |=⟨hlc2⟩{E2}=> β x ∗ (mγ x -∗? |=⟨hlc2⟩{E1,E}=> Q))%I.
