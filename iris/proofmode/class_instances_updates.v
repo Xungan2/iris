@@ -11,6 +11,8 @@ Global Instance HasLcLessOrEqualInst_hlc_HasLc hlc : HasLcLessOrEqual hlc HasLc.
 Proof. destruct hlc; simpl; done. Qed.
 Global Instance HasLcLessOrEqualInst_HasNoLc_hlc hlc : HasLcLessOrEqual HasNoLc hlc.
 Proof. destruct hlc; simpl; done. Qed.
+Global Instance HasLcInhabited : Inhabited has_lc.
+Proof. constructor. apply HasNoLc. Qed.
 
 Section class_instances_updates.
 Context {PROP : bi}.
