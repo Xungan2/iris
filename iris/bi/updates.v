@@ -20,23 +20,18 @@ Set Default Proof Using "Type*".
  *)
 Inductive has_lc := HasLc | HasNoLc.
 
-(** Strict Total Order for [has_lc]. *)
-Inductive has_lc_lt : relation has_lc :=
-  HasLc_lt_HasroLc : has_lc_lt HasNoLc HasLc.
-Lemma inv_has_lc_lt hlc1 hlc2 :
-  has_lc_lt hlc1 hlc2 -> hlc1 = HasNoLc ∧ hlc2 = HasLc.
-Proof. by inv 1. Qed.
-
 (** Total Order for [has_lc].  *)
-Definition has_lc_le : relation has_lc := rtc has_lc_lt.
+Definition has_lc_le (hlc1 hlc2 : has_lc) : Prop :=
+  match hlc1, hlc2 with
+  | HasNoLc, _ | _, HasLc => True
+  | _, _ => False
+  end.
 Lemma inv_has_lc_le hlc1 hlc2 :
   has_lc_le hlc1 hlc2 ->
   hlc1 = HasNoLc ∧ hlc2 = HasNoLc ∨ hlc1 = HasNoLc ∧ hlc2 = HasLc ∨ hlc1 = HasLc ∧ hlc2 = HasLc.
 Proof.
-  rewrite /has_lc_le.
-  intros [-> | (y & [-> ->]%inv_has_lc_lt & _)]%rtc_inv; destruct hlc2; auto.
+  destruct hlc1; destruct hlc2; simpl; intros ?; contradiction || auto.
 Qed.
-
 
 (* We first define operational type classes for the notations, and then later
 bundle these operational type classes with the laws. *)

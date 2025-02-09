@@ -6,11 +6,11 @@ From iris.prelude Require Import options.
 Import bi.
 
 Global Instance HasLcLessOrEqualInst_refl hlc : HasLcLessOrEqual hlc hlc.
-Proof. rewrite /HasLcLessOrEqual. constructor. Qed.
+Proof. rewrite /HasLcLessOrEqual. destruct hlc; simpl; done. Qed.
 Global Instance HasLcLessOrEqualInst_hlc_HasLc hlc : HasLcLessOrEqual hlc HasLc.
-Proof. destruct hlc; first apply _. apply rtc_once. constructor. Qed.
+Proof. destruct hlc; simpl; done. Qed.
 Global Instance HasLcLessOrEqualInst_HasNoLc_hlc hlc : HasLcLessOrEqual HasNoLc hlc.
-Proof. destruct hlc; last apply _. apply rtc_once. constructor. Qed.
+Proof. destruct hlc; simpl; done. Qed.
 
 Section class_instances_updates.
 Context {PROP : bi}.
