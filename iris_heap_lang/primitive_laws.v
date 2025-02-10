@@ -153,7 +153,7 @@ Lemma twp_wp_step_lc s n E e P Φ :
   TCEq (to_val e) None →
   steps_lb n -∗
   ▷^(S n) P -∗
-  WP e @ s; E [{ v, P -∗ £ (S n) =⟨hlc⟩{E}=∗ Φ v }] -∗
+  WP e @ s; E [{ v, P -∗ £ (S n) =<hlc>{E}=∗ Φ v }] -∗
   WP e @ s; E {{ Φ }}.
 Proof.
   iIntros (?) "#Hlb HP Hwp".
@@ -177,7 +177,7 @@ Lemma twp_wp_step_lc_texan s n E e P Φ :
   TCEq (to_val e) None →
   steps_lb n -∗
   ▷ P -∗
-  WP e @ s; E [{ v, P -∗ £ (S n) =⟨hlc⟩{E}=∗ Φ v }] -∗
+  WP e @ s; E [{ v, P -∗ £ (S n) =<hlc>{E}=∗ Φ v }] -∗
   WP e @ s; E {{ Φ }}.
 Proof.
   iIntros (?) "#Hlb HP Hwp".
@@ -188,8 +188,8 @@ Lemma wp_step_fupdN_lb s n E1 E2 e P Φ :
   TCEq (to_val e) None →
   E2 ⊆ E1 →
   steps_lb n -∗
-  (|=⟨hlc⟩{E1∖E2,∅}=> |=⟨hlc⟩{∅}▷=>^(S n) |=⟨hlc⟩{∅,E1∖E2}=> P) -∗
-  WP e @ s; E2 {{ v, P =⟨hlc⟩{E1}=∗ Φ v }} -∗
+  (|=<hlc>{E1∖E2,∅}=> |=<hlc>{∅}▷=>^(S n) |=<hlc>{∅,E1∖E2}=> P) -∗
+  WP e @ s; E2 {{ v, P =<hlc>{E1}=∗ Φ v }} -∗
   WP e @ s; E1 {{ Φ }}.
 Proof.
   iIntros (He HE) "Hlb HP Hwp".
@@ -313,7 +313,7 @@ Qed.
 Lemma make_inv_pointsto l v (I : val → Prop) E :
   ↑inv_heapN ⊆ E →
   I v →
-  inv_heap_inv -∗ l ↦ v =⟨hlc⟩{E}=∗ l ↦_I v.
+  inv_heap_inv -∗ l ↦ v =<hlc>{E}=∗ l ↦_I v.
 Proof.
   iIntros (??) "#HI Hl". rewrite pointsto_unseal.
   iApply make_inv_pointsto; done.
@@ -323,9 +323,9 @@ Proof. apply inv_pointsto_own_inv. Qed.
 
 Lemma inv_pointsto_own_acc_strong E :
   ↑inv_heapN ⊆ E →
-  inv_heap_inv =⟨hlc⟩{E, E ∖ ↑inv_heapN}=∗ ∀ l v I, l ↦_I v -∗
+  inv_heap_inv =<hlc>{E, E ∖ ↑inv_heapN}=∗ ∀ l v I, l ↦_I v -∗
     (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w ==∗
-      inv_pointsto_own l w I ∗ |=⟨hlc⟩{E ∖ ↑inv_heapN, E}=> True)).
+      inv_pointsto_own l w I ∗ |=<hlc>{E ∖ ↑inv_heapN, E}=> True)).
 Proof.
   iIntros (?) "#Hinv". rewrite pointsto_unseal.
   iMod (inv_pointsto_own_acc_strong hlc with "Hinv") as "Hacc"; first done.
@@ -335,8 +335,8 @@ Qed.
 
 Lemma inv_pointsto_own_acc E l v I:
   ↑inv_heapN ⊆ E →
-  inv_heap_inv -∗ l ↦_I v =⟨hlc⟩{E, E ∖ ↑inv_heapN}=∗
-    (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w =⟨hlc⟩{E ∖ ↑inv_heapN, E}=∗ l ↦_I w)).
+  inv_heap_inv -∗ l ↦_I v =<hlc>{E, E ∖ ↑inv_heapN}=∗
+    (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w =<hlc>{E ∖ ↑inv_heapN, E}=∗ l ↦_I w)).
 Proof.
   iIntros (?) "#Hinv Hl". rewrite pointsto_unseal.
   iMod (inv_pointsto_own_acc hlc with "Hinv Hl") as "(% & Hl & Hclose)"; first done.
@@ -345,8 +345,8 @@ Qed.
 
 Lemma inv_pointsto_acc l I E :
   ↑inv_heapN ⊆ E →
-  inv_heap_inv -∗ l ↦_I □ =⟨hlc⟩{E, E ∖ ↑inv_heapN}=∗
-    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v =⟨hlc⟩{E ∖ ↑inv_heapN, E}=∗ True).
+  inv_heap_inv -∗ l ↦_I □ =<hlc>{E, E ∖ ↑inv_heapN}=∗
+    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v =<hlc>{E ∖ ↑inv_heapN, E}=∗ True).
 Proof.
   iIntros (?) "#Hinv Hl". rewrite pointsto_unseal.
   iMod (inv_pointsto_acc _ _ hlc with "Hinv Hl") as ([v|]) "(% & Hl & Hclose)"; [done| |done].

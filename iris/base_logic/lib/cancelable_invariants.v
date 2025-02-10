@@ -64,7 +64,7 @@ Section proofs.
   until after [γ] was chosen.*)
   Lemma cinv_alloc_strong (I : gname → Prop) hlc E N :
     pred_infinite I →
-    ⊢ |=⟨hlc⟩{E}=> ∃ γ, ⌜ I γ ⌝ ∗ cinv_own γ 1 ∗ ∀ P, ▷ P =⟨hlc⟩{E}=∗ cinv N γ P.
+    ⊢ |=<hlc>{E}=> ∃ γ, ⌜ I γ ⌝ ∗ cinv_own γ 1 ∗ ∀ P, ▷ P =<hlc>{E}=∗ cinv N γ P.
   Proof.
     iIntros (?). iMod (own_alloc_strong 1%Qp I) as (γ) "[Hfresh Hγ]"; [done|done|].
     iExists γ. iIntros "!> {$Hγ $Hfresh}" (P) "HP".
@@ -77,8 +77,8 @@ Section proofs.
   Lemma cinv_alloc_strong_open (I : gname → Prop) hlc E N :
     pred_infinite I →
     ↑N ⊆ E →
-    ⊢ |=⟨hlc⟩{E}=> ∃ γ, ⌜ I γ ⌝ ∗ cinv_own γ 1 ∗ ∀ P,
-      |=⟨hlc⟩{E,E∖↑N}=> cinv N γ P ∗ (▷ P =⟨hlc⟩{E∖↑N,E}=∗ True).
+    ⊢ |=<hlc>{E}=> ∃ γ, ⌜ I γ ⌝ ∗ cinv_own γ 1 ∗ ∀ P,
+      |=<hlc>{E,E∖↑N}=> cinv N γ P ∗ (▷ P =<hlc>{E∖↑N,E}=∗ True).
   Proof.
     iIntros (??). iMod (own_alloc_strong 1%Qp I) as (γ) "[Hfresh Hγ]"; [done|done|].
     iExists γ. iIntros "!> {$Hγ $Hfresh}" (P).
@@ -87,20 +87,20 @@ Section proofs.
   Qed.
 
   Lemma cinv_alloc_cofinite (G : gset gname) hlc E N :
-    ⊢ |=⟨hlc⟩{E}=> ∃ γ, ⌜ γ ∉ G ⌝ ∗ cinv_own γ 1 ∗ ∀ P, ▷ P =⟨hlc⟩{E}=∗ cinv N γ P.
+    ⊢ |=<hlc>{E}=> ∃ γ, ⌜ γ ∉ G ⌝ ∗ cinv_own γ 1 ∗ ∀ P, ▷ P =<hlc>{E}=∗ cinv N γ P.
   Proof.
     apply cinv_alloc_strong. apply (pred_infinite_set (C:=gset gname))=> E'.
     exists (fresh (G ∪ E')). apply not_elem_of_union, is_fresh.
   Qed.
 
-  Lemma cinv_alloc hlc E N P : ▷ P =⟨hlc⟩{E}=∗ ∃ γ, cinv N γ P ∗ cinv_own γ 1.
+  Lemma cinv_alloc hlc E N P : ▷ P =<hlc>{E}=∗ ∃ γ, cinv N γ P ∗ cinv_own γ 1.
   Proof.
     iIntros "HP". iMod (cinv_alloc_cofinite ∅ hlc E N) as (γ _) "[Hγ Halloc]".
     iExists γ. iFrame "Hγ". by iApply "Halloc".
   Qed.
 
   Lemma cinv_alloc_open hlc E N P :
-    ↑N ⊆ E → ⊢ |=⟨hlc⟩{E,E∖↑N}=> ∃ γ, cinv N γ P ∗ cinv_own γ 1 ∗ (▷ P =⟨hlc⟩{E∖↑N,E}=∗ True).
+    ↑N ⊆ E → ⊢ |=<hlc>{E,E∖↑N}=> ∃ γ, cinv N γ P ∗ cinv_own γ 1 ∗ (▷ P =<hlc>{E∖↑N,E}=∗ True).
   Proof.
     iIntros (?). iMod (cinv_alloc_strong_open (λ _, True) hlc) as (γ) "(_ & Htok & Hmake)"; [|done|].
     { apply pred_infinite_True. }
@@ -110,8 +110,8 @@ Section proofs.
   (*** Accessors *)
   Lemma cinv_acc_strong hlc E N γ p P :
     ↑N ⊆ E →
-    cinv N γ P -∗ (cinv_own γ p =⟨hlc⟩{E,E∖↑N}=∗
-    ▷ P ∗ cinv_own γ p ∗ (∀ E' : coPset, ▷ P ∨ cinv_own γ 1 =⟨hlc⟩{E',↑N ∪ E'}=∗ True)).
+    cinv N γ P -∗ (cinv_own γ p =<hlc>{E,E∖↑N}=∗
+    ▷ P ∗ cinv_own γ p ∗ (∀ E' : coPset, ▷ P ∨ cinv_own γ 1 =<hlc>{E',↑N ∪ E'}=∗ True)).
   Proof.
     iIntros (?) "Hinv Hown".
     iMod (inv_acc_strong with "Hinv") as "[[$ | >Hown'] H]"; first done.
@@ -121,7 +121,7 @@ Section proofs.
 
   Lemma cinv_acc hlc E N γ p P :
     ↑N ⊆ E →
-    cinv N γ P -∗ cinv_own γ p =⟨hlc⟩{E,E∖↑N}=∗ ▷ P ∗ cinv_own γ p ∗ (▷ P =⟨hlc⟩{E∖↑N,E}=∗ True).
+    cinv N γ P -∗ cinv_own γ p =<hlc>{E,E∖↑N}=∗ ▷ P ∗ cinv_own γ p ∗ (▷ P =<hlc>{E∖↑N,E}=∗ True).
   Proof.
     iIntros (?) "#Hinv Hγ".
     iMod (cinv_acc_strong hlc with "Hinv Hγ") as "($ & $ & H)"; first done.
@@ -131,7 +131,7 @@ Section proofs.
   Qed.
 
   (*** Other *)
-  Lemma cinv_cancel hlc E N γ P : ↑N ⊆ E → cinv N γ P -∗ cinv_own γ 1 =⟨hlc⟩{E}=∗ ▷ P.
+  Lemma cinv_cancel hlc E N γ P : ↑N ⊆ E → cinv N γ P -∗ cinv_own γ 1 =<hlc>{E}=∗ ▷ P.
   Proof.
     iIntros (?) "#Hinv Hγ".
     iMod (cinv_acc_strong with "Hinv Hγ") as "($ & Hγ & H)"; first done.

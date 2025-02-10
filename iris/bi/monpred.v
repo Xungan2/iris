@@ -273,7 +273,7 @@ Section monPred_defs.
   Proof. by rewrite -monPred_bupd_aux.(seal_eq). Qed.
 
   Local Program Definition monPred_fupd_def `{BiFUpd PROP} (hlc : has_lc) (E1 E2 : coPset)
-    (P : monPred) : monPred := MonPred (λ i, |=⟨hlc⟩{E1,E2}=> P i)%I _.
+    (P : monPred) : monPred := MonPred (λ i, |=<hlc>{E1,E2}=> P i)%I _.
   Next Obligation. solve_proper. Qed.
   Local Definition monPred_fupd_aux : seal (@monPred_fupd_def).
   Proof. by eexists. Qed.
@@ -1168,11 +1168,11 @@ Section bi_facts.
 
   (** FUpd  *)
   Lemma monPred_at_fupd `{!BiFUpd PROP} i hlc E1 E2 P :
-    (|=⟨hlc⟩{E1,E2}=> P) i ⊣⊢ |=⟨hlc⟩{E1,E2}=> P i.
+    (|=<hlc>{E1,E2}=> P) i ⊣⊢ |=<hlc>{E1,E2}=> P i.
   Proof. by rewrite monPred_fupd_unseal. Qed.
 
   Global Instance fupd_objective hlc E1 E2 P `{!Objective P} `{!BiFUpd PROP} :
-    Objective (|=⟨hlc⟩{E1,E2}=> P).
+    Objective (|=<hlc>{E1,E2}=> P).
   Proof. intros ??. by rewrite !monPred_at_fupd objective_at. Qed.
 
   (** Plainly *)

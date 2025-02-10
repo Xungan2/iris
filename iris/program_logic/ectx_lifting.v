@@ -17,9 +17,9 @@ Local Hint Resolve base_stuck_stuck : core.
 
 Lemma wp_lift_base_step_fupd {s E Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =⟨hlc⟩{E,∅}=∗
+  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =<hlc>{E,∅}=∗
     ⌜base_reducible e1 σ1⌝ ∗
-    ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =⟨hlc⟩{∅}=∗ ▷ |=⟨hlc⟩{∅,E}=>
+    ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =<hlc>{∅}=∗ ▷ |=<hlc>{∅,E}=>
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       WP e2 @ s; E {{ Φ }} ∗
       [∗ list] ef ∈ efs, WP ef @ s; ⊤ {{ fork_post }})
@@ -33,9 +33,9 @@ Qed.
 
 Lemma wp_lift_base_step {s E Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =⟨hlc⟩{E,∅}=∗
+  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =<hlc>{E,∅}=∗
     ⌜base_reducible e1 σ1⌝ ∗
-    ▷ ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =⟨hlc⟩{∅,E}=∗
+    ▷ ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =<hlc>{∅,E}=∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       WP e2 @ s; E {{ Φ }} ∗
       [∗ list] ef ∈ efs, WP ef @ s; ⊤ {{ fork_post }})
@@ -48,7 +48,7 @@ Qed.
 Lemma wp_lift_base_stuck E Φ e :
   to_val e = None →
   sub_redexes_are_values e →
-  (∀ σ ns κs nt, state_interp σ ns κs nt =⟨hlc⟩{E,∅}=∗ ⌜base_stuck e σ⌝)
+  (∀ σ ns κs nt, state_interp σ ns κs nt =<hlc>{E,∅}=∗ ⌜base_stuck e σ⌝)
   ⊢ WP e @ E ?{{ Φ }}.
 Proof.
   iIntros (??) "H". iApply wp_lift_stuck; first done.
@@ -67,9 +67,9 @@ Qed.
 
 Lemma wp_lift_atomic_base_step_fupd {s E1 E2 Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =⟨hlc⟩{E1}=∗
+  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =<hlc>{E1}=∗
     ⌜base_reducible e1 σ1⌝ ∗
-    ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =⟨hlc⟩{E1}[E2]▷=∗
+    ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =<hlc>{E1}[E2]▷=∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       from_option Φ False (to_val e2) ∗
       [∗ list] ef ∈ efs, WP ef @ s; ⊤ {{ fork_post }})
@@ -83,9 +83,9 @@ Qed.
 
 Lemma wp_lift_atomic_base_step {s E Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =⟨hlc⟩{E}=∗
+  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =<hlc>{E}=∗
     ⌜base_reducible e1 σ1⌝ ∗
-    ▷ ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =⟨hlc⟩{E}=∗
+    ▷ ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =<hlc>{E}=∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       from_option Φ False (to_val e2) ∗
       [∗ list] ef ∈ efs, WP ef @ s; ⊤ {{ fork_post }})
@@ -99,9 +99,9 @@ Qed.
 
 Lemma wp_lift_atomic_base_step_no_fork_fupd {s E1 E2 Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =⟨hlc⟩{E1}=∗
+  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =<hlc>{E1}=∗
     ⌜base_reducible e1 σ1⌝ ∗
-    ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =⟨hlc⟩{E1}[E2]▷=∗
+    ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =<hlc>{E1}[E2]▷=∗
       ⌜efs = []⌝ ∗ state_interp σ2 (S ns) κs nt ∗ from_option Φ False (to_val e2))
   ⊢ WP e1 @ s; E1 {{ Φ }}.
 Proof.
@@ -114,9 +114,9 @@ Qed.
 
 Lemma wp_lift_atomic_base_step_no_fork {s E Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =⟨hlc⟩{E}=∗
+  (∀ σ1 ns κ κs nt, state_interp σ1 ns (κ ++ κs) nt =<hlc>{E}=∗
     ⌜base_reducible e1 σ1⌝ ∗
-    ▷ ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =⟨hlc⟩{E}=∗
+    ▷ ∀ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ -∗ £ 1 =<hlc>{E}=∗
       ⌜efs = []⌝ ∗ state_interp σ2 (S ns) κs nt ∗ from_option Φ False (to_val e2))
   ⊢ WP e1 @ s; E {{ Φ }}.
 Proof.
@@ -131,7 +131,7 @@ Lemma wp_lift_pure_det_base_step_no_fork {s E E' Φ} e1 e2 :
   (∀ σ1, base_reducible e1 σ1) →
   (∀ σ1 κ e2' σ2 efs',
     base_step e1 σ1 κ e2' σ2 efs' → κ = [] ∧ σ2 = σ1 ∧ e2' = e2 ∧ efs' = []) →
-  (|=⟨hlc⟩{E}[E']▷=> £ 1 -∗ WP e2 @ s; E {{ Φ }}) ⊢ WP e1 @ s; E {{ Φ }}.
+  (|=<hlc>{E}[E']▷=> £ 1 -∗ WP e2 @ s; E {{ Φ }}) ⊢ WP e1 @ s; E {{ Φ }}.
 Proof using Hinh.
   intros. rewrite -(wp_lift_pure_det_step_no_fork e1 e2); eauto.
   destruct s; by auto.
