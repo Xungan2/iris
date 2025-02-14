@@ -25,7 +25,7 @@
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
   --------------------------------------□
-  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}€=∗ emp
+  "Hclose" : ▷ <pers> P =<HasNoLc>{⊤ ∖ ↑N,⊤}=∗ emp
   --------------------------------------∗
   |=<hlc>{⊤ ∖ ↑N,⊤}=> ▷ P
 1 goal
@@ -77,7 +77,7 @@
   "HP" : ▷ <pers> P
   --------------------------------------□
   "Hown" : cinv_own γ p
-  "Hclose" : ▷ <pers> P ={⊤ ∖ ↑N,⊤}€=∗ emp
+  "Hclose" : ▷ <pers> P =<HasNoLc>{⊤ ∖ ↑N,⊤}=∗ emp
   --------------------------------------∗
   |=<hlc>{⊤ ∖ ↑N,⊤}=> cinv_own γ p ∗ ▷ P
 "test_iInv_4"
@@ -123,7 +123,7 @@
   --------------------------------------□
   "Hown1" : na_own t E1
   "Hown2" : na_own t (E2 ∖ ↑N)
-  "Hclose" : ▷ <pers> P ∗ na_own t (E2 ∖ ↑N) ={⊤}€=∗ na_own t E2
+  "Hclose" : ▷ <pers> P ∗ na_own t (E2 ∖ ↑N) =<HasNoLc>{⊤}=∗ na_own t E2
   --------------------------------------∗
   |=<hlc>{⊤}=> na_own t E1 ∗ na_own t E2 ∗ ▷ P
 "test_iInv_12"
@@ -367,6 +367,6 @@ goal 2 is:
   H : ↑N ⊆ E
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
-  "Hclose" : ⎡ ▷ 𝓟 ={E ∖ ↑N,E}€=∗ emp ⎤
+  "Hclose" : ⎡ ▷ 𝓟 =<HasNoLc>{E ∖ ↑N,E}=∗ emp ⎤
   --------------------------------------∗
   |=<hlc>{E ∖ ↑N,E}=> emp

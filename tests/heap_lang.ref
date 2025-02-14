@@ -279,7 +279,7 @@ goal 2 is:
 
 goal 2 is:
  "H" : ▷ P
- "Hclose" : ▷ P ={E ∖ ↑N,E}€=∗ emp
+ "Hclose" : ▷ P =<HasNoLc>{E ∖ ↑N,E}=∗ emp
  --------------------------------------∗
  WP #() #() @ E ∖ ↑N {{ _, |={E ∖ ↑N,E}=> True }}
 "wp_iInv_atomic_acc"

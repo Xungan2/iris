@@ -79,6 +79,6 @@ Tactic failure: iFrame: cannot frame (P i).
   "H" : ⎡ inv N (<pers> 𝓟) ⎤
   "H2" : ⎡ ▷ <pers> 𝓟 ⎤
   --------------------------------------□
-  "Hclose" : ⎡ ▷ <pers> 𝓟 ={⊤ ∖ ↑N,⊤}€=∗ emp ⎤
+  "Hclose" : ⎡ ▷ <pers> 𝓟 =<HasNoLc>{⊤ ∖ ↑N,⊤}=∗ emp ⎤
   --------------------------------------∗
   |=<hlc>{⊤ ∖ ↑N,⊤}=> ⎡ ▷ 𝓟 ⎤

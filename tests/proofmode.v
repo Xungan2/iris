@@ -2322,7 +2322,7 @@ Proof.
   eauto with iFrame.
 Qed.
 
-Lemma test_frame_fupd_no_lc `{!BiFUpd PROP} E P : P ⊢ |={E}€=> P.
+Lemma test_frame_fupd_no_lc `{!BiFUpd PROP} E P : P ⊢ |=<HasNoLc>{E}=> P.
 Proof.
   iIntros "HP".
   iFrame.
@@ -2346,11 +2346,11 @@ Proof.
   eauto with iFrame.
 Qed.
 
-Lemma test_frame_fupd_sep_no_lc `{!BiFUpd PROP} E P Q : P ∗ Q ⊢ |={E}€=> P ∗ Q.
+Lemma test_frame_fupd_sep_no_lc `{!BiFUpd PROP} E P Q : P ∗ Q ⊢ |=<HasNoLc>{E}=> P ∗ Q.
 Proof.
   iIntros "[HP HQ]".
   iFrame. (* Cancels [P] and [Q] *)
-  Undo.   (* Goal is back to [|={E}=€=> P ∗ Q] *)
+  Undo.   (* Goal is back to [|=<HasNoLc>{E}=> P ∗ Q] *)
   eauto with iFrame.
 Qed.
 
@@ -2370,7 +2370,7 @@ Proof.
   eauto with iFrame.
 Qed.
 
-Lemma test_frame_fupd_later_no_lc `{!BiFUpd PROP} E P : P ⊢ |={E}€=> ▷ P.
+Lemma test_frame_fupd_later_no_lc `{!BiFUpd PROP} E P : P ⊢ |=<HasNoLc>{E}=> ▷ P.
 Proof.
   iIntros "HP".
   iFrame.
@@ -2386,7 +2386,7 @@ Proof.
   eauto with iFrame.
 Qed.
 
-Lemma test_ElimMod_HasLc_HasNoLc `{!BiFUpd PROP} E1 E2 E3 P Q : (|={E1, E2}€=> P) ⊢ |={E1, E3}=> Q.
+Lemma test_ElimMod_HasLc_HasNoLc `{!BiFUpd PROP} E1 E2 E3 P Q : (|=<HasNoLc>{E1, E2}=> P) ⊢ |={E1, E3}=> Q.
 Proof.
   iIntros "HP".
   iMod "HP" as "HP".
@@ -2400,7 +2400,7 @@ Proof.
   (* Elimination ok. *)
 Abort.
 
-Lemma test_ElimMod_HasNoLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|={E1, E2}€=> P) ⊢ |=<hlc>{E1, E3}=> Q.
+Lemma test_ElimMod_HasNoLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=<HasNoLc>{E1, E2}=> P) ⊢ |=<hlc>{E1, E3}=> Q.
 Proof.
   iIntros "HP".
   iMod "HP" as "HP".
