@@ -51,9 +51,9 @@ Global Hint Mode FUpd ! : typeclass_instances.
 Global Arguments fupd {_}%_type_scope {_} _ _ _ _%_bi_scope.
 Global Typeclasses Opaque fupd.
 
-Notation "|= < hlc >{ E1 , E2 }=> Q" := (fupd hlc E1 E2 Q) : bi_scope.
-Notation "P = < hlc >{ E1 , E2 }=∗ Q" := (P -∗ |=<hlc>{E1,E2}=> Q)%I : bi_scope.
-Notation "P = < hlc >{ E1 , E2 }=∗ Q" := (P -∗ |=<hlc>{E1,E2}=> Q) : stdpp_scope.
+Notation "|=< hlc >{ E1 , E2 }=> Q" := (fupd hlc E1 E2 Q) : bi_scope.
+Notation "P =< hlc >{ E1 , E2 }=∗ Q" := (P -∗ |=<hlc>{E1,E2}=> Q)%I : bi_scope.
+Notation "P =< hlc >{ E1 , E2 }=∗ Q" := (P -∗ |=<hlc>{E1,E2}=> Q) : stdpp_scope.
 
 Notation "|={ E1 , E2 }=> Q" := (fupd HasLc E1 E2 Q) : bi_scope.
 Notation "P ={ E1 , E2 }=∗ Q" := (P -∗ |={E1,E2}=> Q)%I : bi_scope.
@@ -63,9 +63,9 @@ Notation "|={ E1 , E2 }€=> Q" := (fupd HasNoLc E1 E2 Q) : bi_scope.
 Notation "P ={ E1 , E2 }€=∗ Q" := (P -∗ |={E1,E2}€=> Q)%I : bi_scope.
 Notation "P ={ E1 , E2 }€=∗ Q" := (P -∗ |={E1,E2}€=> Q) : stdpp_scope.
 
-Notation "|= < hlc >{ E }=> Q" := (fupd hlc E E Q) : bi_scope.
-Notation "P = < hlc >{ E }=∗ Q" := (P -∗ |=<hlc>{E}=> Q)%I : bi_scope.
-Notation "P = < hlc >{ E }=∗ Q" := (P -∗ |=<hlc>{E}=> Q) : stdpp_scope.
+Notation "|=< hlc >{ E }=> Q" := (fupd hlc E E Q) : bi_scope.
+Notation "P =< hlc >{ E }=∗ Q" := (P -∗ |=<hlc>{E}=> Q)%I : bi_scope.
+Notation "P =< hlc >{ E }=∗ Q" := (P -∗ |=<hlc>{E}=> Q) : stdpp_scope.
 
 Notation "|={ E }=> Q" := (fupd HasLc E E Q) : bi_scope.
 Notation "P ={ E }=∗ Q" := (P -∗ |={E}=> Q)%I : bi_scope.
@@ -81,9 +81,9 @@ Notation "P ={ E }€=∗ Q" := (P -∗ |={E}€=> Q) : stdpp_scope.
     mask") holds at the beginning and the end; the second mask [Ei] ("inner
     mask") holds around each ▷. This is also why we use a different notation
     than for the two masks of a mask-changing updates. *)
-Notation "|= < hlc >{ Eo } [ Ei ]▷=> Q" := (|=<hlc>{Eo,Ei}=> ▷ |=<hlc>{Ei,Eo}=> Q)%I : bi_scope.
-Notation "P = < hlc >{ Eo } [ Ei ]▷=∗ Q" := (P -∗ |=<hlc>{Eo}[Ei]▷=> Q)%I : bi_scope.
-Notation "P = < hlc >{ Eo } [ Ei ]▷=∗ Q" := (P -∗ |=<hlc>{Eo}[Ei]▷=> Q) : stdpp_scope.
+Notation "|=< hlc >{ Eo } [ Ei ]▷=> Q" := (|=<hlc>{Eo,Ei}=> ▷ |=<hlc>{Ei,Eo}=> Q)%I : bi_scope.
+Notation "P =< hlc >{ Eo } [ Ei ]▷=∗ Q" := (P -∗ |=<hlc>{Eo}[Ei]▷=> Q)%I : bi_scope.
+Notation "P =< hlc >{ Eo } [ Ei ]▷=∗ Q" := (P -∗ |=<hlc>{Eo}[Ei]▷=> Q) : stdpp_scope.
 
 Notation "|={ Eo } [ Ei ]▷=> Q" := (|={Eo,Ei}=> ▷ |={Ei,Eo}=> Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷=∗ Q" := (P -∗ |={Eo}[Ei]▷=> Q)%I : bi_scope.
@@ -93,47 +93,47 @@ Notation "|={ Eo } [ Ei ]▷€=> Q" := (|={Eo,Ei}€=> ▷ |={Ei,Eo}€=> Q)%I 
 Notation "P ={ Eo } [ Ei ]▷€=∗ Q" := (P -∗ |={Eo}[Ei]▷€=> Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷€=∗ Q" := (P -∗ |={Eo}[Ei]▷€=> Q) : stdpp_scope.
 
-Notation "|= < hlc >{ E }▷=> Q" := (|=<hlc>{E}[E]▷=> Q)%I : bi_scope.
+Notation "|=< hlc >{ E }▷=> Q" := (|=<hlc>{E}[E]▷=> Q)%I : bi_scope.
 Locate "_ = < _ >{ _ } [ _ ]▷=∗ _".
-(* Notation "P = < hlc >{ E }▷=∗ Q" := (P =< hlc >{E}[E]▷=∗ Q)%I : bi_scope. *)
-(* Notation "P = < hlc >{ E }▷=∗ Q" := (P =<hlc>{E}[E]▷=∗ Q) : stdpp_scope. *)
+Notation "P =< hlc >{ E }▷=∗ Q" := (P =< hlc >{E}[E]▷=∗ Q)%I : bi_scope.
+Notation "P =< hlc >{ E }▷=∗ Q" := (P =<hlc>{E}[E]▷=∗ Q) : stdpp_scope.
 
-(* Notation "|={ E }▷=> Q" := (|={E}[E]▷=> Q)%I : bi_scope. *)
-(* Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q)%I : bi_scope. *)
-(* Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q) : stdpp_scope. *)
+Notation "|={ E }▷=> Q" := (|={E}[E]▷=> Q)%I : bi_scope.
+Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q)%I : bi_scope.
+Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q) : stdpp_scope.
 
-(* Notation "|={ E }▷€=> Q" := (|={E}[E]▷€=> Q)%I : bi_scope. *)
-(* Notation "P ={ E }▷€=∗ Q" := (P ={E}[E]▷€=∗ Q)%I : bi_scope. *)
-(* Notation "P ={ E }▷€=∗ Q" := (P ={E}[E]▷€=∗ Q) : stdpp_scope. *)
+Notation "|={ E }▷€=> Q" := (|={E}[E]▷€=> Q)%I : bi_scope.
+Notation "P ={ E }▷€=∗ Q" := (P ={E}[E]▷€=∗ Q)%I : bi_scope.
+Notation "P ={ E }▷€=∗ Q" := (P ={E}[E]▷€=∗ Q) : stdpp_scope.
 
 (** For the iterated version, in principle there are 4 masks: "outer" and
     "inner" of [|={Eo}[Ei]▷=>], as well as "begin" and "end" masks [E1] and [E2]
     that could potentially differ from [Eo]. The latter can be obtained from
     this notation by adding normal mask-changing update modalities: [
     |={E1,Eo}=> |={Eo}[Ei]▷=>^n |={Eo,E2}=> Q] *)
-(* Notation "|= < hlc >{ Eo } [ Ei ]▷=>^ n Q" := (Nat.iter n (λ P, |=<hlc>{Eo}[Ei]▷=> P) Q)%I : bi_scope. *)
-(* Notation "P = < hlc >{ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |=< hlc >{Eo}[Ei]▷=>^n Q)%I : bi_scope. *)
-(* Notation "P = < hlc >{ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |=<hlc>{Eo}[Ei]▷=>^n Q) : stdpp_scope. *)
+Notation "|=< hlc >{ Eo } [ Ei ]▷=>^ n Q" := (Nat.iter n (λ P, |=<hlc>{Eo}[Ei]▷=> P) Q)%I : bi_scope.
+Notation "P =< hlc >{ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |=< hlc >{Eo}[Ei]▷=>^n Q)%I : bi_scope.
+Notation "P =< hlc >{ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |=<hlc>{Eo}[Ei]▷=>^n Q) : stdpp_scope.
 
-(* Notation "|={ Eo } [ Ei ]▷=>^ n Q" := (Nat.iter n (λ P, |={Eo}[Ei]▷=> P) Q)%I : bi_scope. *)
-(* Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q)%I : bi_scope. *)
-(* Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q) : stdpp_scope. *)
+Notation "|={ Eo } [ Ei ]▷=>^ n Q" := (Nat.iter n (λ P, |={Eo}[Ei]▷=> P) Q)%I : bi_scope.
+Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q)%I : bi_scope.
+Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q) : stdpp_scope.
 
-(* Notation "|={ Eo } [ Ei ]▷€=>^ n Q" := (Nat.iter n (λ P, |={Eo}[Ei]▷€=> P) Q)%I : bi_scope. *)
-(* Notation "P ={ Eo } [ Ei ]▷€=∗^ n Q" := (P -∗ |={Eo}[Ei]▷€=>^n Q)%I : bi_scope. *)
-(* Notation "P ={ Eo } [ Ei ]▷€=∗^ n Q" := (P -∗ |={Eo}[Ei]▷€=>^n Q) : stdpp_scope. *)
+Notation "|={ Eo } [ Ei ]▷€=>^ n Q" := (Nat.iter n (λ P, |={Eo}[Ei]▷€=> P) Q)%I : bi_scope.
+Notation "P ={ Eo } [ Ei ]▷€=∗^ n Q" := (P -∗ |={Eo}[Ei]▷€=>^n Q)%I : bi_scope.
+Notation "P ={ Eo } [ Ei ]▷€=∗^ n Q" := (P -∗ |={Eo}[Ei]▷€=>^n Q) : stdpp_scope.
 
-(* Notation "|= < hlc >{ E }▷=>^ n Q" := (|=< hlc >{E}[E]▷=>^n Q)%I : bi_scope. *)
-(* Notation "P = < hlc >{ E }▷=∗^ n Q" := (P =< hlc >{E}[E]▷=∗^n Q)%I : bi_scope. *)
-(* Notation "P = < hlc >{ E }▷=∗^ n Q" := (P =<hlc>{E}[E]▷=∗^n Q) : stdpp_scope. *)
+Notation "|=< hlc >{ E }▷=>^ n Q" := (|=< hlc >{E}[E]▷=>^n Q)%I : bi_scope.
+Notation "P =< hlc >{ E }▷=∗^ n Q" := (P =< hlc >{E}[E]▷=∗^n Q)%I : bi_scope.
+Notation "P =< hlc >{ E }▷=∗^ n Q" := (P =<hlc>{E}[E]▷=∗^n Q) : stdpp_scope.
 
-(* Notation "|={ E }▷=>^ n Q" := (|={E}[E]▷=>^n Q)%I : bi_scope. *)
-(* Notation "P ={ E }▷=∗^ n Q" := (P ={E}[E]▷=∗^n Q)%I : bi_scope. *)
-(* Notation "P ={ E }▷=∗^ n Q" := (P ={E}[E]▷=∗^n Q) : stdpp_scope. *)
+Notation "|={ E }▷=>^ n Q" := (|={E}[E]▷=>^n Q)%I : bi_scope.
+Notation "P ={ E }▷=∗^ n Q" := (P ={E}[E]▷=∗^n Q)%I : bi_scope.
+Notation "P ={ E }▷=∗^ n Q" := (P ={E}[E]▷=∗^n Q) : stdpp_scope.
 
-(* Notation "|={ E }▷€=>^ n Q" := (|={E}[E]▷€=>^n Q)%I : bi_scope. *)
-(* Notation "P ={ E }▷€=∗^ n Q" := (P ={ E }[ E ]▷€=∗^ n Q)%I : bi_scope. *)
-(* Notation "P ={ E }▷€=∗^ n Q" := (P ={E}[E]▷€=∗^n Q) : stdpp_scope. *)
+Notation "|={ E }▷€=>^ n Q" := (|={E}[E]▷€=>^n Q)%I : bi_scope.
+Notation "P ={ E }▷€=∗^ n Q" := (P ={ E }[ E ]▷€=∗^ n Q)%I : bi_scope.
+Notation "P ={ E }▷€=∗^ n Q" := (P ={E}[E]▷€=∗^n Q) : stdpp_scope.
 
 (** Bundled versions  *)
 (* Mixins allow us to create instances easily without having to use Program *)
@@ -227,8 +227,6 @@ End bupd_laws.
 Section fupd_laws.
   Context {PROP : bi} `{!BiFUpd PROP}.
   Implicit Types P : PROP.
-
-  Check λ P E, (P =<HasNoLc>={E, E}=∗ P)%I.
 
   Global Instance fupd_ne hlc E1 E2 : NonExpansive (@fupd PROP _ hlc E1 E2).
   Proof. eapply bi_fupd_mixin_fupd_ne, bi_fupd_mixin. Qed.
