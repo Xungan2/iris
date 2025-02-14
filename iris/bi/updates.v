@@ -94,7 +94,6 @@ Notation "P ={ Eo } [ Ei ]▷€=∗ Q" := (P -∗ |={Eo}[Ei]▷€=> Q)%I : bi_
 Notation "P ={ Eo } [ Ei ]▷€=∗ Q" := (P -∗ |={Eo}[Ei]▷€=> Q) : stdpp_scope.
 
 Notation "|=< hlc >{ E }▷=> Q" := (|=<hlc>{E}[E]▷=> Q)%I : bi_scope.
-Locate "_ = < _ >{ _ } [ _ ]▷=∗ _".
 Notation "P =< hlc >{ E }▷=∗ Q" := (P =< hlc >{E}[E]▷=∗ Q)%I : bi_scope.
 Notation "P =< hlc >{ E }▷=∗ Q" := (P =<hlc>{E}[E]▷=∗ Q) : stdpp_scope.
 
