@@ -88,6 +88,10 @@ lemma.
   `|={E1,E2}=> Q` means `|=<HasLc>{E1,E2}=> Q`.
 * `atomic_acc` and `atomic_update` only have `HasLc`
   fancy updates. (by Rudy Peterson)
+* Make `fupd` parameter over whether later credits are supported or not:
+  `|=<hlc>{E1}{E2} P`. The old notation (without `hlc`) defaults to `HasLc`,
+  i.e., later credits are available. (by Rudy Peterson)
+* `atomic_acc` and `atomic_update` now require later credits fancy updates.
 
 **Changes in `proofmode`:**
 
@@ -108,11 +112,11 @@ lemma.
 
 * Add typeclass `HasLcLessOrEqual` to `classes.v` for total ordering on
  `has_lc`.
-* Instances for `ElimModal` and `ElimAcc` for fancy updates now have
+* The `iMod` and `iInv` tactics for fancy updates support weakening `hlc`:
+  the instances for `ElimModal` and `ElimAcc`
   `HasLcLessOrEqual hlc1 hlc2` to enable eliminating a fancy update
   `|=<hlc1>{E1,E2}=> P` when the goal is `|=<hlc2>{E1,E3}=> Q`.
-  `env_entails` Can use `iModIntro` for
-  general `|=<hlc>{E}=> Q`. (by Rudy Peterson)
+  `iModIntro` works for general `|=<hlc>{E}=> Q`. (by Rudy Peterson)
 
 **Infrastructure:**
 

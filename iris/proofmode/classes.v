@@ -11,7 +11,7 @@ when this instances is picked as part of some proof mode tactic. *)
 Inductive pm_error (s : string) := .
 
 (** Total order on [has_lc].  *)
-Class HasLcLessOrEqual (hlc1 hlc2 : has_lc) :=
+Class HasLcLe (hlc1 hlc2 : has_lc) :=
   has_lc_less_or_equal : has_lc_le hlc1 hlc2.
 Global Hint Mode HasLcLessOrEqual ! ! : typeclass_instances.
 

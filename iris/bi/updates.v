@@ -26,6 +26,7 @@ Definition has_lc_le (hlc1 hlc2 : has_lc) : Prop :=
   | HasNoLc, _ | _, HasLc => True
   | _, _ => False
   end.
+
 Lemma inv_has_lc_le hlc1 hlc2 :
   has_lc_le hlc1 hlc2 ->
   hlc1 = HasNoLc ∧ hlc2 = HasNoLc ∨ hlc1 = HasNoLc ∧ hlc2 = HasLc ∨ hlc1 = HasLc ∧ hlc2 = HasLc.
@@ -135,7 +136,7 @@ Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
     E1 ## Ef → (|=<hlc>{E1,E2}=> ⌜E2 ## Ef⌝ → P) ⊢ |=<hlc>{E1 ∪ Ef,E2 ∪ Ef}=> P;
   bi_fupd_mixin_fupd_frame_r hlc E1 E2 (P R : PROP) :
     (|=<hlc>{E1,E2}=> P) ∗ R ⊢ |=<hlc>{E1,E2}=> P ∗ R;
-  bi_fupd_mixin_fupd_has_lc_weaken_lt E1 E2 (P : PROP) :
+  bi_fupd_mixin_fupd_has_no_lc_weaken E1 E2 (P : PROP) :
     (|=<HasNoLc>{E1,E2}=> P) ⊢ |={E1,E2}=> P
 }.
 
@@ -222,7 +223,7 @@ Section fupd_laws.
   Proof. eapply bi_fupd_mixin_fupd_mask_frame_r', bi_fupd_mixin. Qed.
   Lemma fupd_frame_r hlc E1 E2 (P R : PROP) : (|=<hlc>{E1,E2}=> P) ∗ R ⊢ |=<hlc>{E1,E2}=> P ∗ R.
   Proof. eapply bi_fupd_mixin_fupd_frame_r, bi_fupd_mixin. Qed.
-  Lemma fupd_has_lc_weaken_lt E1 E2 (P : PROP) :
+  Lemma fupd_has_no_lc_weaken E1 E2 (P : PROP) :
     (|=<HasNoLc>{E1,E2}=> P) ⊢ |={E1,E2}=> P.
   Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken_lt, bi_fupd_mixin. Qed.
 End fupd_laws.
@@ -491,7 +492,7 @@ Section fupd_derived.
     MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (fupd (PROP:=PROP) hlc E E).
   Proof. split; [split|]; try apply _; [apply fupd_sep | apply fupd_intro]. Qed.
 
-  Lemma fupd_has_lc_weaken hlc1 hlc2 E1 E2 P :
+  Lemma fupd_lc_mono hlc1 hlc2 E1 E2 P :
     has_lc_le hlc1 hlc2 →
     (|=<hlc1>{E1,E2}=> P) ⊢ |=<hlc2>{E1,E2}=> P.
   Proof.
