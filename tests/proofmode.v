@@ -846,6 +846,78 @@ Proof.
   by iExists 0.
 Qed.
 
+Lemma test_iFrame_fupd_lc `{!BiFUpd PROP} E P : P ⊢ |={E}=> P.
+Proof.
+  iIntros "HP".
+  iFrame.
+  Undo.
+  eauto with iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_no_lc `{!BiFUpd PROP} E P : P ⊢ |=<HasNoLc>{E}=> P.
+Proof.
+  iIntros "HP".
+  iFrame.
+  Undo.
+  eauto with iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_param_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=<hlc>{E}=> P.
+Proof.
+  iIntros "HP".
+  iFrame.
+  Undo.
+  eauto with iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_sep_lc `{!BiFUpd PROP} E P Q : P ∗ Q ⊢ |={E}=> P ∗ Q.
+Proof.
+  iIntros "[HP HQ]".
+  iFrame.
+  Undo.
+  eauto with iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_sep_no_lc `{!BiFUpd PROP} E P Q : P ∗ Q ⊢ |=<HasNoLc>{E}=> P ∗ Q.
+Proof.
+  iIntros "[HP HQ]".
+  iFrame. (* Cancels [P] and [Q] *)
+  Undo.   (* Goal is back to [|=<HasNoLc>{E}=> P ∗ Q] *)
+  eauto with iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_sep_param_lc `{!BiFUpd PROP} hlc E P Q : P ∗ Q ⊢ |=<hlc>{E}=> P ∗ Q.
+Proof.
+  iIntros "[HP HQ]".
+  iFrame. (* Cancels [P] and [Q] *)
+  Undo.   (* Goal is back to [|=<hlc>{E}=> P ∗ Q] *)
+  eauto with iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_later_lc `{!BiFUpd PROP} E P : P ⊢ |={E}=> ▷ P.
+Proof.
+  iIntros "HP".
+  iFrame.
+  Undo.
+  eauto with iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_later_no_lc `{!BiFUpd PROP} E P : P ⊢ |=<HasNoLc>{E}=> ▷ P.
+Proof.
+  iIntros "HP".
+  iFrame.
+  Undo.
+  eauto with iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_later_param_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=<hlc>{E}=> ▷ P.
+Proof.
+  iIntros "HP".
+  iFrame.
+  Undo.
+  eauto with iFrame.
+Qed.
+
 Lemma test_iAssert_modality P : ◇ False -∗ ▷ P.
 Proof.
   iIntros "HF".
@@ -2314,93 +2386,21 @@ Lemma test_iIntros_subgoals (m : gmap nat nat) i x :
   ⊢@{PROP} ⌜kmap (M2 :=gmap nat) id m !! i = Some x⌝ → True.
 Proof. iStartProof. iIntros (?%lookup_kmap_Some). Abort.
 
-Lemma test_frame_fupd_lc `{!BiFUpd PROP} E P : P ⊢ |={E}=> P.
-Proof.
-  iIntros "HP".
-  iFrame.
-  Undo.
-  eauto with iFrame.
-Qed.
-
-Lemma test_frame_fupd_no_lc `{!BiFUpd PROP} E P : P ⊢ |=<HasNoLc>{E}=> P.
-Proof.
-  iIntros "HP".
-  iFrame.
-  Undo.
-  eauto with iFrame.
-Qed.
-
-Lemma test_frame_fupd_param_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=<hlc>{E}=> P.
-Proof.
-  iIntros "HP".
-  iFrame.
-  Undo.
-  eauto with iFrame.
-Qed.
-
-Lemma test_frame_fupd_sep_lc `{!BiFUpd PROP} E P Q : P ∗ Q ⊢ |={E}=> P ∗ Q.
-Proof.
-  iIntros "[HP HQ]".
-  iFrame.
-  Undo.
-  eauto with iFrame.
-Qed.
-
-Lemma test_frame_fupd_sep_no_lc `{!BiFUpd PROP} E P Q : P ∗ Q ⊢ |=<HasNoLc>{E}=> P ∗ Q.
-Proof.
-  iIntros "[HP HQ]".
-  iFrame. (* Cancels [P] and [Q] *)
-  Undo.   (* Goal is back to [|=<HasNoLc>{E}=> P ∗ Q] *)
-  eauto with iFrame.
-Qed.
-
-Lemma test_frame_fupd_sep_param_lc `{!BiFUpd PROP} hlc E P Q : P ∗ Q ⊢ |=<hlc>{E}=> P ∗ Q.
-Proof.
-  iIntros "[HP HQ]".
-  iFrame. (* Cancels [P] and [Q] *)
-  Undo.   (* Goal is back to [|=<hlc>{E}=> P ∗ Q] *)
-  eauto with iFrame.
-Qed.
-
-Lemma test_frame_fupd_later_lc `{!BiFUpd PROP} E P : P ⊢ |={E}=> ▷ P.
-Proof.
-  iIntros "HP".
-  iFrame.
-  Undo.
-  eauto with iFrame.
-Qed.
-
-Lemma test_frame_fupd_later_no_lc `{!BiFUpd PROP} E P : P ⊢ |=<HasNoLc>{E}=> ▷ P.
-Proof.
-  iIntros "HP".
-  iFrame.
-  Undo.
-  eauto with iFrame.
-Qed.
-
-Lemma test_frame_fupd_param_later_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=<hlc>{E}=> ▷ P.
-Proof.
-  iIntros "HP".
-  iFrame.
-  Undo.
-  eauto with iFrame.
-Qed.
-
-Lemma test_ElimMod_HasLc_HasNoLc `{!BiFUpd PROP} E1 E2 E3 P Q : (|=<HasNoLc>{E1, E2}=> P) ⊢ |={E1, E3}=> Q.
+Lemma test_iMod_HasLc_HasNoLc `{!BiFUpd PROP} E1 E2 E3 P Q : (|=<HasNoLc>{E1, E2}=> P) ⊢ |={E1, E3}=> Q.
 Proof.
   iIntros "HP".
   iMod "HP" as "HP".
   (* Elimination ok. *)
 Abort.
 
-Lemma test_ElimMod_hlc_HasNoLc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=<hlc>{E1, E2}=> P) ⊢ |={E1, E3}=> Q.
+Lemma test_iMod_hlc_HasNoLc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=<hlc>{E1, E2}=> P) ⊢ |={E1, E3}=> Q.
 Proof.
   iIntros "HP".
   iMod "HP" as "HP".
   (* Elimination ok. *)
 Abort.
 
-Lemma test_ElimMod_HasNoLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=<HasNoLc>{E1, E2}=> P) ⊢ |=<hlc>{E1, E3}=> Q.
+Lemma test_iMod_HasNoLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=<HasNoLc>{E1, E2}=> P) ⊢ |=<hlc>{E1, E3}=> Q.
 Proof.
   iIntros "HP".
   iMod "HP" as "HP".
