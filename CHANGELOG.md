@@ -61,6 +61,13 @@ lemma.
   + Various corollaries for total cmras (which include `ucmra`s) are provided.
 * Add lemma `Some_included_totalI`.
 * Simplify lemma `excl_includedI` to use `=` instead of `match`.
+* `invGS` no longer has a `has_lc` parameter, since each
+  fancy update occurrence has an explicit `has_lc` argument.
+* `invGS_gen` is gone entirely, and only `invGS` remains.
+  `inv_def`'s fancy updates use `HasNoLc`. Lemmas for using invariants are
+  parametric w.r.t. `has_lc`.
+* Invoking `inv_alloc` as `iMod (inv_alloc hlc ... with ...)` now requires
+  an explicit `hlc : has_lc` parameter. (by Rudy Peterson)
 
 **Changes in `bi`:**
 
@@ -75,6 +82,12 @@ lemma.
   Mansky)
 * Remove the `bool`-valued `stuckness_leb`; use `stuckness_le` (in `Prop`)
   instead.
+* `has_lc` moved to `bi.updates`, and introduced a total order `has_lc_le`.
+  `has_lc` parameter is now explicit in fancy updates, and in general fancy
+  updates can be written as `|=<hlc>{E1,E2}=> Q`. The notation
+  `|={E1,E2}=> Q` means `|=<HasLc>{E1,E2}=> Q`.
+* `atomic_acc` and `atomic_update` only have `HasLc`
+  fancy updates. (by Rudy Peterson)
 
 **Changes in `proofmode`:**
 
@@ -85,6 +98,21 @@ lemma.
 **Changes in `heap_lang`:**
 
 * Add `Inhabited lock_name` to `lock` class. (by Daniel Nezamabadi)
+
+**Changes in `program_logic`:**
+
+* `irisGS_gen` fixes `has_lc` for `weakestpre`'s fancy updates,
+  but not for fancy updates in general. (by Rudy Peterson)
+
+**Changes in `proofmode`:**
+
+* Add typeclass `HasLcLessOrEqual` to `classes.v` for total ordering on
+ `has_lc`.
+* Instances for `ElimModal` and `ElimAcc` for fancy updates now have
+  `HasLcLessOrEqual hlc1 hlc2` to enable eliminating a fancy update
+  `|=<hlc1>{E1,E2}=> P` when the goal is `|=<hlc2>{E1,E3}=> Q`.
+  `env_entails` Can use `iModIntro` for
+  general `|=<hlc>{E}=> Q`. (by Rudy Peterson)
 
 **Infrastructure:**
 
