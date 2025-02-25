@@ -76,8 +76,6 @@ Notation "P ==* Q" := (P ==∗ Q)%stdpp
 Notation "P ==* Q" := (P ==∗ Q)%I
   (at level 99, Q at level 200, only parsing) : bi_scope.
 
-Notation "|=< hlc >{ E1 , E2 }=> Q" := (|=<hlc>{E1,E2}=> Q)%I
-    (at level 99, hlc,E1,E2 at level 50, Q at level 200, only parsing) : bi_scope.
 Notation "P =< hlc >{ E1 , E2 }=* Q" := (P =<hlc>{E1,E2}=∗ Q)%I
     (at level 99, hlc,E1,E2 at level 50, Q at level 200, only parsing) : bi_scope.
 Notation "P =< hlc >{ E1 , E2 }=* Q" := (P =<hlc>{E1,E2}=∗ Q)%I
@@ -88,8 +86,6 @@ Notation "P ={ E1 , E2 }=* Q" := (P ={E1,E2}=∗ Q)%I
 Notation "P ={ E1 , E2 }=* Q" := (P ={E1,E2}=∗ Q)
   (at level 99, E1,E2 at level 50, Q at level 200, only parsing) : stdpp_scope.
 
-Notation "|=< hlc >{ E }=> Q" := (|=<hlc>{E}=> Q)%I
-    (at level 99, hlc,E at level 50, Q at level 200, only parsing) : bi_scope.
 Notation "P =< hlc >{ E }=* Q" := (P =<hlc>{E}=∗ Q)%I
   (at level 99, hlc,E at level 50, Q at level 200, only parsing) : bi_scope.
 Notation "P =< hlc >{ E }=* Q" := (P =<hlc>{E}=∗ Q)
@@ -103,11 +99,11 @@ Notation "P ={ E }=* Q" := (P ={E}=∗ Q)
 .
 
 Notation "|=< hlc >{ E1 } [ E2 ]|>=> Q" := (|=<hlc>{E1}[E2]▷=> Q)%I
-  (at level 99, hlc,E1,E2 at level 50, Q at level 200, only parsing) : stdpp_scope.
+  (at level 99, hlc,E1,E2 at level 50, Q at level 200, only parsing) : bi_scope.
 Notation "P =< hlc >{ E1 } [ E2 ]|>=* Q" := (P =<hlc>{E1}[E2]▷=∗ Q)
-  (at level 99, E1,E2 at level 50, Q at level 200, only parsing) : stdpp_scope.
+  (at level 99, hlc,E1,E2 at level 50, Q at level 200, only parsing) : bi_scope.
 Notation "P =< hlc >{ E1 } [ E2 ]|>=* Q" := (P =<hlc>{E1}[E2]▷=∗ Q)%I
-  (at level 99, E1,E2 at level 50, Q at level 200, only parsing) : bi_scope.
+  (at level 99, hlc,E1,E2 at level 50, Q at level 200, only parsing) : stdpp_scope.
 
 Notation "|={ E1 } [ E2 ]|>=> Q" := (|={E1}[E2]▷=> Q)%I
   (at level 99, E1,E2 at level 50, Q at level 200, only parsing) : stdpp_scope.
