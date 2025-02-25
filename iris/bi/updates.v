@@ -33,6 +33,8 @@ Lemma inv_has_lc_le hlc1 hlc2 :
 Proof.
   destruct hlc1; destruct hlc2; simpl; intros ?; contradiction || auto.
 Qed.
+Global Instance HasLcInhabited : Inhabited has_lc.
+Proof. constructor. apply HasNoLc. Qed.
 
 (* We first define operational type classes for the notations, and then later
 bundle these operational type classes with the laws. *)
@@ -210,7 +212,7 @@ Section fupd_laws.
   and obtain a fupd for changing it back. For the case where you want to get rid
   of a mask-changing fupd in the goal, [iApply fupd_mask_intro] avoids having to
   specify the mask. *)
-  Lemma fupd_mask_subseteq hlc {E1} E2 : E2 ⊆ E1 → ⊢@{PROP} |=<hlc>{E1,E2}=> |=<hlc>{E2,E1}=> emp.
+  Lemma fupd_mask_subseteq {hlc} {E1} E2 : E2 ⊆ E1 → ⊢@{PROP} |=<hlc>{E1,E2}=> |=<hlc>{E2,E1}=> emp.
   Proof. eapply bi_fupd_mixin_fupd_mask_subseteq, bi_fupd_mixin. Qed.
   Lemma except_0_fupd hlc E1 E2 (P : PROP) : ◇ (|=<hlc>{E1,E2}=> P) ⊢ |=<hlc>{E1,E2}=> P.
   Proof. eapply bi_fupd_mixin_except_0_fupd, bi_fupd_mixin. Qed.
@@ -225,7 +227,7 @@ Section fupd_laws.
   Proof. eapply bi_fupd_mixin_fupd_frame_r, bi_fupd_mixin. Qed.
   Lemma fupd_has_no_lc_weaken E1 E2 (P : PROP) :
     (|=<HasNoLc>{E1,E2}=> P) ⊢ |={E1,E2}=> P.
-  Proof. eapply bi_fupd_mixin_fupd_has_lc_weaken_lt, bi_fupd_mixin. Qed.
+  Proof. eapply bi_fupd_mixin_fupd_has_no_lc_weaken, bi_fupd_mixin. Qed.
 End fupd_laws.
 
 Section bupd_derived.
@@ -360,14 +362,13 @@ Section fupd_derived.
       This lemma is intended to be [iApply]ed.
       However, usually you can [iMod (fupd_mask_subseteq E2)] instead and that
       will be slightly more convenient. *)
-  Locate "_ = < _ >{ _ , _ }=∗ _".
   Lemma fupd_mask_weaken hlc {E1} E2 {E3 P} :
     E2 ⊆ E1 →
     ((|=<hlc>{E2,E1}=> emp) =<hlc>{E2,E3}=∗ P) ⊢ |=<hlc>{E1,E3}=> P.
   Proof.
     intros HE.
     apply wand_entails', wand_intro_r.
-    rewrite {1}(fupd_mask_subseteq hlc E2) //.
+    rewrite {1}(fupd_mask_subseteq (hlc:=hlc) E2) //.
     rewrite fupd_frame_r. by rewrite wand_elim_r fupd_trans.
   Qed.
 
@@ -496,7 +497,7 @@ Section fupd_derived.
     has_lc_le hlc1 hlc2 →
     (|=<hlc1>{E1,E2}=> P) ⊢ |=<hlc2>{E1,E2}=> P.
   Proof.
-    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_lc_weaken_lt.
+    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_no_lc_weaken.
   Qed.
 
   Lemma big_sepL_fupd {A} hlc E (Φ : nat → A → PROP) l :
@@ -524,7 +525,16 @@ Section fupd_derived.
   Proof.
     apply entails_wand, wand_intro_l.
     by rewrite (later_intro (P -∗ Q)) fupd_frame_l -later_sep fupd_frame_l
-               wand_elim_l.
+                                                      wand_elim_l.
+  Qed.
+
+  Lemma step_fupd_mono hlc Eo Ei P Q :
+    (P ⊢ Q) → (|=<hlc>{Eo}[Ei]▷=> P) ⊢ |=<hlc>{Eo}[Ei]▷=> Q.
+  Proof.
+    intros HPQ.
+    etrans; last apply wand_elim_l', wand_entails, step_fupd_wand.
+    rewrite -{1}(emp_sep (|=<hlc>{Eo}[Ei]▷=> P)%I) (sep_comm emp%I).
+    by apply sep_mono_r, entails_wand.
   Qed.
 
   Lemma step_fupd_mask_frame_r hlc Eo Ei Ef P :
@@ -532,15 +542,6 @@ Section fupd_derived.
   Proof.
     intros. rewrite -fupd_mask_frame_r //. do 2 f_equiv. by apply fupd_mask_frame_r.
   Qed.
-
-  Lemma step_fupd_mono hlc Eo Ei P Q :
-    (P ⊢ Q) → (|=<hlc>{Eo}[Ei]▷=> P) ⊢ |=<hlc>{Eo}[Ei]▷=> Q.
-    Proof.
-      intros HPQ.
-      etrans; last apply wand_elim_l', wand_entails, step_fupd_wand.
-      rewrite -{1}(emp_sep (|=<hlc>{Eo}[Ei]▷=> P)%I) (sep_comm emp%I).
-      by apply sep_mono_r, entails_wand.
-    Qed.
 
   Lemma step_fupd_mask_mono hlc Eo1 Eo2 Ei1 Ei2 P :
     Ei2 ⊆ Ei1 → Eo1 ⊆ Eo2 → (|=<hlc>{Eo1}[Ei1]▷=> P) ⊢ |=<hlc>{Eo2}[Ei2]▷=> P.
@@ -576,13 +577,13 @@ Section fupd_derived.
     - by rewrite fupd_trans.
   Qed.
 
-  Lemma step_fupd_has_lc_weaken hlc1 hlc2 E1 E2 P :
+  Lemma step_fupd_lc_mono hlc1 hlc2 E1 E2 P :
     has_lc_le hlc1 hlc2 →
     (|=<hlc1>{E1}[E2]▷=> P) ⊢ |=<hlc2>{E1}[E2]▷=> P.
   Proof.
-    intros ?. rewrite fupd_has_lc_weaken //.
+    intros ?. rewrite fupd_lc_mono //.
     apply fupd_mono, later_mono.
-    rewrite fupd_has_lc_weaken //.
+    rewrite fupd_lc_mono //.
   Qed.
 
   Lemma step_fupdN_mono hlc Eo Ei n P Q :
@@ -639,12 +640,12 @@ Section fupd_derived.
   Qed.
 
 
-  Lemma step_fupdN_has_lc_weaken n hlc1 hlc2 E1 E2 P :
+  Lemma step_fupdN_lc_mono n hlc1 hlc2 E1 E2 P :
     has_lc_le hlc1 hlc2 →
     (|=<hlc1>{E1}[E2]▷=>^n P) ⊢ |=<hlc2>{E1}[E2]▷=>^n P.
   Proof.
     intros ?. induction n as [ | n IH ]; simpl; first done.
-    rewrite step_fupd_has_lc_weaken //.
+    rewrite step_fupd_lc_mono //.
     apply step_fupd_mono, IH.
   Qed.
 

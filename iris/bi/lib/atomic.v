@@ -55,7 +55,7 @@ Section definition.
     atomic_acc Eo1 Ei α P β Φ -∗ atomic_acc Eo2 Ei α P β Φ.
   Proof.
     iIntros (HE) "Hstep".
-    iMod (fupd_mask_subseteq HasLc Eo1) as "Hclose1"; first done.
+    iMod (fupd_mask_subseteq (hlc:=HasLc) Eo1) as "Hclose1"; first done.
     iMod "Hstep" as (x) "[Hα Hclose2]". iIntros "!>". iExists x.
     iFrame. iSplitWith "Hclose2".
     - iIntros "Hα". iMod ("Hclose2" with "Hα") as "$". done.
@@ -296,7 +296,7 @@ Section lemmas.
 
   (* This lets you open invariants etc. when the goal is an atomic accessor. *)
   Global Instance elim_acc_aacc {X} hlc E1 E2 Ei (α' β' : X → PROP) γ' α β Pas Φ :
-    HasLcLessOrEqual hlc HasLc →
+    HasLcLe hlc HasLc →
     ElimAcc (X:=X) True (fupd hlc E1 E2) (fupd hlc E2 E1) α' β' γ'
             (atomic_acc E1 Ei α Pas β Φ)
             (λ x', atomic_acc E2 Ei α (β' x' ∗ (γ' x' -∗? Pas))%I β

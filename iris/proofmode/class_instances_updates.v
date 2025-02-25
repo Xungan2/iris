@@ -5,14 +5,12 @@ From iris.proofmode Require Import ltac_tactics class_instances.
 From iris.prelude Require Import options.
 Import bi.
 
-Global Instance HasLcLessOrEqualInst_refl hlc : HasLcLessOrEqual hlc hlc.
-Proof. rewrite /HasLcLessOrEqual. destruct hlc; simpl; done. Qed.
-Global Instance HasLcLessOrEqualInst_hlc_HasLc hlc : HasLcLessOrEqual hlc HasLc.
+Global Instance HasLcLeInst_refl hlc : HasLcLe hlc hlc.
+Proof. rewrite /HasLcLe. destruct hlc; simpl; done. Qed.
+Global Instance HasLcLeInst_hlc_HasLc hlc : HasLcLe hlc HasLc.
 Proof. destruct hlc; simpl; done. Qed.
-Global Instance HasLcLessOrEqualInst_HasNoLc_hlc hlc : HasLcLessOrEqual HasNoLc hlc.
+Global Instance HasLcLeInst_HasNoLc_hlc hlc : HasLcLe HasNoLc hlc.
 Proof. destruct hlc; simpl; done. Qed.
-Global Instance HasLcInhabited : Inhabited has_lc.
-Proof. constructor. apply HasNoLc. Qed.
 
 Section class_instances_updates.
 Context {PROP : bi}.
@@ -175,17 +173,17 @@ Proof.
     (bupd_fupd hlc E1) fupd_frame_r wand_elim_r fupd_trans.
 Qed.
 Global Instance elim_modal_fupd_fupd `{!BiFUpd PROP} p hlc1 hlc2 E1 E2 E3 P Q :
-  HasLcLessOrEqual hlc1 hlc2 →
+  HasLcLe hlc1 hlc2 →
   ElimModal True p false (|=<hlc1>{E1,E2}=> P) P (|=<hlc2>{E1,E3}=> Q) (|=<hlc2>{E2,E3}=> Q).
 Proof.
   intros Hhlcto.
-  rewrite /HasLcLessOrEqual in Hhlcto.
+  rewrite /HasLcLe in Hhlcto.
   by rewrite /ElimModal intuitionistically_if_elim
     fupd_frame_r wand_elim_r
-   (fupd_has_lc_weaken hlc1 hlc2) // fupd_trans.
+   (fupd_lc_mono hlc1 hlc2) // fupd_trans.
 Qed.
 Global Instance elim_modal_fupd_fupd_wrong_mask `{!BiFUpd PROP} p hlc1 hlc2 E0 E1 E2 E3 P Q :
-  HasLcLessOrEqual hlc1 hlc2 →
+  HasLcLe hlc1 hlc2 →
   ElimModal
     (pm_error "Goal and eliminated modality must have the same mask.
 Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
@@ -210,7 +208,7 @@ Proof.
   iMod ("Hclose" with "Hβ") as "Hγ". by iApply "Hfin".
 Qed.
 Global Instance elim_acc_fupd `{!BiFUpd PROP} {X} hlc1 hlc2 E1 E2 E α β mγ Q :
-  HasLcLessOrEqual hlc1 hlc2 →
+  HasLcLe hlc1 hlc2 →
   ElimAcc (X:=X) True (fupd hlc1 E1 E2) (fupd hlc1 E2 E1) α β mγ
           (|=<hlc2>{E1,E}=> Q)
           (λ x, |=<hlc2>{E2}=> β x ∗ (mγ x -∗? |=<hlc2>{E1,E}=> Q))%I.

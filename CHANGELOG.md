@@ -66,8 +66,6 @@ lemma.
 * `invGS_gen` is gone entirely, and only `invGS` remains.
   `inv_def`'s fancy updates use `HasNoLc`. Lemmas for using invariants are
   parametric w.r.t. `has_lc`.
-* Invoking `inv_alloc` as `iMod (inv_alloc hlc ... with ...)` now requires
-  an explicit `hlc : has_lc` parameter. (by Rudy Peterson)
 
 **Changes in `bi`:**
 
@@ -90,14 +88,25 @@ lemma.
   fancy updates. (by Rudy Peterson)
 * Make `fupd` parameter over whether later credits are supported or not:
   `|=<hlc>{E1}{E2} P`. The old notation (without `hlc`) defaults to `HasLc`,
+* Make `fupd` parameterized over whether later credits are supported or not:
+  `|=<hlc>{E1,E2} P`. The old notation (without `hlc`) defaults to `HasLc`,
   i.e., later credits are available. (by Rudy Peterson)
 * `atomic_acc` and `atomic_update` now require later credits fancy updates.
+* `[=<-]` no longer works as a pattern for injection and rewrite. Now, we need
+  a space `[= <-]`.
 
 **Changes in `proofmode`:**
 
 * Generalize `AsEmpValid` to allow specifying which directions of the bi-implication
   hold. This allows embedded logics to enable support for `iPoseProof` and `iStartProof`
   independently. (by Michael Sammler)
+* Add typeclass `HasLcLessOrEqual` to `classes.v` for total ordering on
+ `has_lc`.
+* The `iMod` and `iInv` tactics for fancy updates support weakening `hlc`:
+  the instances for `ElimModal` and `ElimAcc`
+  `HasLcLe hlc1 hlc2` to enable eliminating a fancy update
+  `|=<hlc1>{E1,E2}=> P` when the goal is `|=<hlc2>{E1,E3}=> Q`.
+  `iModIntro` works for general `|=<hlc>{E}=> Q`. (by Rudy Peterson)
 
 **Changes in `heap_lang`:**
 
@@ -108,15 +117,6 @@ lemma.
 * `irisGS_gen` fixes `has_lc` for `weakestpre`'s fancy updates,
   but not for fancy updates in general. (by Rudy Peterson)
 
-**Changes in `proofmode`:**
-
-* Add typeclass `HasLcLessOrEqual` to `classes.v` for total ordering on
- `has_lc`.
-* The `iMod` and `iInv` tactics for fancy updates support weakening `hlc`:
-  the instances for `ElimModal` and `ElimAcc`
-  `HasLcLessOrEqual hlc1 hlc2` to enable eliminating a fancy update
-  `|=<hlc1>{E1,E2}=> P` when the goal is `|=<hlc2>{E1,E3}=> Q`.
-  `iModIntro` works for general `|=<hlc>{E}=> Q`. (by Rudy Peterson)
 
 **Infrastructure:**
 

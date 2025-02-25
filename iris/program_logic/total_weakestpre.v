@@ -116,7 +116,7 @@ Proof.
   rewrite !twp_unfold /twp_pre. destruct (to_val e) as [v|] eqn:?.
   { iApply ("HΦ" with "[> -]"). by iApply (fupd_mask_mono _ E1 _). }
   iIntros (σ1 ns κs nt) "Hσ".
-  iMod (fupd_mask_subseteq hlc E1) as "Hclose"; first done.
+  iMod (fupd_mask_subseteq (hlc:=hlc) E1) as "Hclose"; first done.
   iMod ("IH" with "[$]") as "[% IH]".
   iModIntro; iSplit; [by destruct s1, s2|]. iIntros (κ e2 σ2 efs Hstep).
   iMod ("IH" with "[//]") as (?) "(Hσ & IH & IHefs)"; auto.
@@ -338,20 +338,20 @@ Section proofmode_classes.
   Qed.
 
   Global Instance elim_modal_fupd_twp p s hlc' E e P Φ :
-    HasLcLessOrEqual hlc' hlc →
+    HasLcLe hlc' hlc →
     ElimModal True p false (|=<hlc'>{E}=> P) P (WP e @ s; E [{ Φ }]) (WP e @ s; E [{ Φ }]).
   Proof.
-    rewrite /HasLcLessOrEqual. intros ?.
+    rewrite /HasLcLe. intros ?.
     by rewrite /ElimModal intuitionistically_if_elim
       fupd_frame_r wand_elim_r
-      fupd_has_lc_weaken // fupd_twp.
+      fupd_lc_mono // fupd_twp.
   Qed.
   (** Error message instance for non-mask-changing view shifts.
   Also uses a slightly different error: we cannot apply [fupd_mask_subseteq]
   if [e] is not atomic, so we tell the user to first add a leading [fupd]
   and then change the mask of that. *)
   Global Instance elim_modal_fupd_twp_wrong_mask p s hlc' E1 E2 e P Φ :
-    HasLcLessOrEqual hlc' hlc →
+    HasLcLe hlc' hlc →
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
 Use [iApply fupd_twp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
@@ -360,19 +360,19 @@ Use [iApply fupd_twp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your g
   Proof. intros ? []. Qed.
 
   Global Instance elim_modal_fupd_twp_atomic p s hlc' E1 E2 e P Φ :
-    HasLcLessOrEqual hlc' hlc →
+    HasLcLe hlc' hlc →
     ElimModal (Atomic (stuckness_to_atomicity s) e) p false
             (|=<hlc'>{E1,E2}=> P) P
             (WP e @ s; E1 [{ Φ }]) (WP e @ s; E2 [{ v, |=<hlc>{E2,E1}=> Φ v }])%I | 100.
   Proof.
-    rewrite /HasLcLessOrEqual.
+    rewrite /HasLcLe.
     intros ??. by rewrite intuitionistically_if_elim
       fupd_frame_r wand_elim_r
-      fupd_has_lc_weaken // twp_atomic.
+      fupd_lc_mono // twp_atomic.
   Qed.
   (** Error message instance for mask-changing view shifts. *)
   Global Instance elim_modal_fupd_twp_atomic_wrong_mask p s hlc' E1 E2 E2' e P Φ :
-    HasLcLessOrEqual hlc' hlc →
+    HasLcLe hlc' hlc →
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
   Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
@@ -386,7 +386,7 @@ Use [iApply fupd_twp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your g
   Proof. by rewrite /AddModal fupd_frame_r wand_elim_r fupd_twp. Qed.
 
   Global Instance elim_acc_twp_atomic {X} hlc' E1 E2 α β γ e s Φ :
-    HasLcLessOrEqual hlc' hlc →
+    HasLcLe hlc' hlc →
     ElimAcc (X:=X) (Atomic (stuckness_to_atomicity s) e)
             (fupd hlc' E1 E2) (fupd hlc' E2 E1)
             α β γ (WP e @ s; E1 [{ Φ }])

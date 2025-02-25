@@ -10,10 +10,14 @@ pure preconditions (such as [ElimModal]), if you want a nice error to be shown
 when this instances is picked as part of some proof mode tactic. *)
 Inductive pm_error (s : string) := .
 
-(** Total order on [has_lc].  *)
+(** Total order on [has_lc].
+    [HasLcLe hlc1 hlc2] is used in instances for [ElimModal] and [ElimAcc] to
+    eliminate a fancy update with a "lesser" [has_lc] than that of the goal.
+    Knowing [HasLcLe hlc1 hlc2], one may elimate [|=<hlc1>{E1,E2}=> P] when the
+    goal is [|=<hlc2>{E1,E3}=> Q]. *)
 Class HasLcLe (hlc1 hlc2 : has_lc) :=
   has_lc_less_or_equal : has_lc_le hlc1 hlc2.
-Global Hint Mode HasLcLessOrEqual ! ! : typeclass_instances.
+Global Hint Mode HasLcLe ! ! : typeclass_instances.
 
 Class FromAssumption {PROP : bi} (p : bool) (P Q : PROP) :=
   from_assumption : □?p P ⊢ Q.

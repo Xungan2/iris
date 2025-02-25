@@ -89,7 +89,7 @@ Local Lemma wp_not_stuck κs nt e σ ns Φ :
 Proof.
   rewrite wp_unfold /wp_pre /not_stuck. iIntros "Hσ H".
   destruct (to_val e) as [v|] eqn:?.
-  { iMod (fupd_mask_subseteq hlc ∅); first set_solver. iModIntro. eauto. }
+  { iMod (fupd_mask_subseteq (hlc:=hlc) ∅); first set_solver. iModIntro. eauto. }
   iSpecialize ("H" $! σ ns [] κs with "Hσ"). rewrite sep_elim_l.
   iMod "H" as "%". iModIntro. eauto.
 Qed.

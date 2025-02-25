@@ -4,7 +4,6 @@ From iris.base_logic.lib Require Export invariants.
 From iris.prelude Require Import options.
 Import uPred.
 
-
 (** The CMRAs we need. *)
 Class boxG Σ :=
   #[local] boxG_inG :: inG Σ (prodR
