@@ -11,7 +11,7 @@
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
   --------------------------------------□
-  fupd hlc (⊤ ∖ ↑N) (⊤ ∖ ↑N) (▷ <pers> P ∗ fupd hlc ⊤ ⊤ (▷ P))
+  |=<hlc>{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=<hlc>{⊤}=> ▷ P)
 1 goal
   
   hlc : has_lc
@@ -27,7 +27,7 @@
   --------------------------------------□
   "Hclose" : ▷ <pers> P =<HasNoLc>{⊤ ∖ ↑N,⊤}=∗ emp
   --------------------------------------∗
-  fupd hlc (⊤ ∖ ↑N) ⊤ (▷ P)
+  |=<hlc>{⊤ ∖ ↑N,⊤}=> ▷ P
 1 goal
   
   hlc : has_lc
@@ -45,7 +45,7 @@
   --------------------------------------□
   "Hown" : cinv_own γ p
   --------------------------------------∗
-  fupd hlc (⊤ ∖ ↑N) (⊤ ∖ ↑N) (▷ <pers> P ∗ fupd hlc ⊤ ⊤ (cinv_own γ p ∗ ▷ P))
+  |=<hlc>{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=<hlc>{⊤}=> cinv_own γ p ∗ ▷ P)
 1 goal
   
   hlc : has_lc
@@ -64,7 +64,7 @@
   "Hown" : cinv_own γ p
   "Hclose" : ▷ <pers> P =<HasNoLc>{⊤ ∖ ↑N,⊤}=∗ emp
   --------------------------------------∗
-  fupd hlc (⊤ ∖ ↑N) ⊤ (cinv_own γ p ∗ ▷ P)
+  |=<hlc>{⊤ ∖ ↑N,⊤}=> cinv_own γ p ∗ ▷ P
 1 goal
   
   hlc : has_lc
@@ -84,9 +84,8 @@
   "Hown1" : na_own t E1
   "Hown2" : na_own t (E2 ∖ ↑N)
   --------------------------------------∗
-  fupd hlc ⊤ ⊤
-    ((▷ <pers> P ∗ na_own t (E2 ∖ ↑N)) ∗
-     (na_own t E2 =<hlc>{⊤}=∗ na_own t E1 ∗ na_own t E2 ∗ ▷ P))
+  |=<hlc>{⊤}=> (▷ <pers> P ∗ na_own t (E2 ∖ ↑N)) ∗
+    (na_own t E2 =<hlc>{⊤}=∗ na_own t E1 ∗ na_own t E2 ∗ ▷ P)
 1 goal
   
   hlc : has_lc
@@ -107,7 +106,7 @@
   "Hown2" : na_own t (E2 ∖ ↑N)
   "Hclose" : ▷ <pers> P ∗ na_own t (E2 ∖ ↑N) =<HasNoLc>{⊤}=∗ na_own t E2
   --------------------------------------∗
-  fupd hlc ⊤ ⊤ (na_own t E1 ∗ na_own t E2 ∗ ▷ P)
+  |=<hlc>{⊤}=> na_own t E1 ∗ na_own t E2 ∗ ▷ P
 "test_iInv_12"
      : string
 The command has indeed failed with message:
@@ -131,7 +130,7 @@ Tactic failure: iInv: invariant "H2" not found.
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
   --------------------------------------∗
-  fupd hlc (E ∖ ↑N) (E ∖ ↑N) (⎡ ▷ 𝓟 ⎤ ∗ fupd hlc E E emp)
+  |=<hlc>{E ∖ ↑N}=> ⎡ ▷ 𝓟 ⎤ ∗ (|=<hlc>{E}=> emp)
 "test_iInv_with_close"
      : string
 1 goal
@@ -148,7 +147,7 @@ Tactic failure: iInv: invariant "H2" not found.
   "HP" : ⎡ ▷ 𝓟 ⎤
   "Hclose" : ⎡ ▷ 𝓟 =<HasNoLc>{E ∖ ↑N,E}=∗ emp ⎤
   --------------------------------------∗
-  fupd hlc (E ∖ ↑N) E emp
+  |=<hlc>{E ∖ ↑N,E}=> emp
 "p1"
      : string
 1 goal
