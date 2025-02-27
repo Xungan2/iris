@@ -93,12 +93,12 @@ Proof.
   iMod (inv_acc with "Hinv") as "[$ Hclose]"; first done.
   iModIntro. iExists (▷ P ={E ∖ ↑N,E}=∗ True)%I.
   iSplitL "Hclose".
-  - iFrame. admit.
+  - iIntros "HP". iMod ("Hclose" with "HP"). done.
   - iIntros "!> [Hclose HP]". iMod ("Hclose" with "HP"). done.
 Qed.
 
 Lemma vs_alloc N P : ⊢ ▷ P ={↑N}=> inv N P.
-Proof. iIntros "!> HP". by iApply inv_alloc. Qed.
+Proof. iIntros "!> HP". by iMod (inv_alloc N _ P with "HP"). Qed.
 
 Lemma wand_fupd_alt E1 E2 P Q : (P ={E1,E2}=∗ Q) ⊣⊢ ∃ R, R ∗ (P ∗ R ={E1,E2}=> Q).
 Proof.

@@ -415,13 +415,11 @@ Qed.
 Global Instance frame_bupd `{!BiBUpd PROP} p R P Q :
   Frame p R P Q → Frame p R (|==> P) (|==> Q) | 2.
 Proof. rewrite /Frame=><-. by rewrite bupd_frame_l. Qed.
-Global Instance frame_fupd `{!BiFUpd PROP} p hlc1 hlc2 E1 E2 R P Q :
-  HasLcLe hlc1 hlc2 →
-  Frame p R P Q → Frame p R (|=<hlc2>{E1,E2}=> P) (|=<hlc1>{E1,E2}=> Q) | 2.
+Global Instance frame_fupd `{!BiFUpd PROP} p hlc E1 E2 R P Q :
+  Frame p R P Q → Frame p R (|=<hlc>{E1,E2}=> P) (|=<hlc>{E1,E2}=> Q) | 2.
 Proof.
-  rewrite /HasLcLe. intros Hle.
   rewrite /Frame=><-.
-  by rewrite fupd_frame_l fupd_lc_mono.
+  by rewrite fupd_frame_l.
 Qed.
 
 Global Instance frame_except_0 p R P Q Q' :

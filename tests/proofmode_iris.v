@@ -70,7 +70,7 @@ Section iris_tests.
   Proof.
     iIntros (?) "H HP HQ".
     iApply ("H" with "[% //] [$] [> HQ] [> //]").
-    by iApply inv_alloc.
+    by iMod (inv_alloc N _ Q with "HQ").
   Qed.
 
   Lemma test_iInv_0 hlc N P: inv N (<pers> P) =<hlc>{⊤}=∗ ▷ P.

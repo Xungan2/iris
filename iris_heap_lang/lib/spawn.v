@@ -51,7 +51,7 @@ Proof.
   iIntros (Φ) "Hf HΦ". rewrite /spawn /=. wp_lam.
   wp_alloc l as "Hl".
   iMod (own_alloc (Excl ())) as (γ) "Hγ"; first done.
-  iMod (inv_alloc hlc N _ (spawn_inv γ l Ψ) with "[Hl]") as "#?".
+  iMod (inv_alloc N _ (spawn_inv γ l Ψ) with "[Hl]") as "#?".
   { iNext. iExists NONEV. iFrame; eauto. }
   wp_smart_apply (wp_fork with "[Hf]").
   - iNext. wp_bind (f _). iApply (wp_wand with "Hf"); iIntros (v) "Hv".

@@ -921,20 +921,40 @@ Qed.
 Lemma test_iFrame_fupd_no_lc_fupd_no_lc `{!BiFUpd PROP} E1 E2 P :
   (|=<HasNoLc>{E1,E2}=> P) ⊢ |=<HasNoLc>{E1, E2}=> P.
 Proof.
-  iIntros "HP". iFrame.
+  iIntros "$".
 Qed.
 
 Lemma test_iFrame_fupd_lc_fupd_lc `{!BiFUpd PROP} E1 E2 P :
   (|={E1,E2}=> P) ⊢ |={E1, E2}=> P.
 Proof.
-  iIntros "HP". iFrame.
+  iIntros "$".
 Qed.
 
-Lemma test_iFrame_fupd_no_lc_fupdo_lc `{!BiFUpd PROP} E1 E2 P :
+Check "test_iFrame_fupd_no_lc_fupd_lc".
+Lemma test_iFrame_fupd_no_lc_fupd_lc `{!BiFUpd PROP} E1 E2 P :
   (|=<HasNoLc>{E1,E2}=> P) ⊢ |={E1, E2}=> P.
 Proof.
-  iIntros "HP". iFrame.
+  Fail iIntros "$".
+Abort.
+
+Lemma test_iFrame_vs_no_lc_vs_no_lc `{!BiFUpd PROP} E1 E2 P Q :
+  (P =<HasNoLc>{E1,E2}=∗ Q) ⊢ P =<HasNoLc>{E1, E2}=∗ Q.
+Proof.
+  iIntros "$".
 Qed.
+
+Lemma test_iFrame_vs_lc_vs_lc `{!BiFUpd PROP} E1 E2 P Q :
+  (P ={E1,E2}=∗ Q) ⊢ P ={E1, E2}=∗ Q.
+Proof.
+  iIntros "$".
+Qed.
+
+Check "test_iFrame_vs_no_lc_vs_lc".
+Lemma test_iFrame_vs_no_lc_vs_lc `{!BiFUpd PROP} E1 E2 P Q :
+  (P =<HasNoLc>{E1,E2}=∗ Q) ⊢ P ={E1, E2}=∗ Q.
+Proof.
+  Fail iIntros "$".
+Abort.
 
 Lemma test_iAssert_modality P : ◇ False -∗ ▷ P.
 Proof.

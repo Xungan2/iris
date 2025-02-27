@@ -316,7 +316,7 @@ Lemma make_inv_pointsto l v (I : val → Prop) E :
   inv_heap_inv -∗ l ↦ v =<hlc>{E}=∗ l ↦_I v.
 Proof.
   iIntros (??) "#HI Hl". rewrite pointsto_unseal.
-  iApply make_inv_pointsto; done.
+  by iMod (make_inv_pointsto with "HI Hl") as "$".
 Qed.
 Lemma inv_pointsto_own_inv l v I : l ↦_I v -∗ l ↦_I □.
 Proof. apply inv_pointsto_own_inv. Qed.
@@ -328,9 +328,11 @@ Lemma inv_pointsto_own_acc_strong E :
       inv_pointsto_own l w I ∗ |=<hlc>{E ∖ ↑inv_heapN, E}=> True)).
 Proof.
   iIntros (?) "#Hinv". rewrite pointsto_unseal.
-  iMod (inv_pointsto_own_acc_strong hlc with "Hinv") as "Hacc"; first done.
+  iMod (inv_pointsto_own_acc_strong with "Hinv") as "Hacc"; first done.
   iIntros "!>" (l v I) "Hl". iDestruct ("Hacc" with "Hl") as "(% & Hl & Hclose)".
-  iFrame "%∗". iIntros (w) "% Hl". iApply "Hclose"; done.
+  iFrame "%∗". iIntros (w) "% Hl".
+  iMod ("Hclose" with "[] [$Hl]") as "[$ H]"; first done.
+  iModIntro. by iMod "H".
 Qed.
 
 Lemma inv_pointsto_own_acc E l v I:
@@ -339,8 +341,9 @@ Lemma inv_pointsto_own_acc E l v I:
     (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w =<hlc>{E ∖ ↑inv_heapN, E}=∗ l ↦_I w)).
 Proof.
   iIntros (?) "#Hinv Hl". rewrite pointsto_unseal.
-  iMod (inv_pointsto_own_acc hlc with "Hinv Hl") as "(% & Hl & Hclose)"; first done.
-  iFrame "%∗". iIntros "!>" (w) "% Hl". iApply "Hclose"; done.
+  iMod (inv_pointsto_own_acc with "Hinv Hl") as "(% & Hl & Hclose)"; first done.
+  iFrame "%∗". iIntros "!>" (w) "% Hl".
+  by iMod ("Hclose" with "[] [$Hl]") as "$".
 Qed.
 
 Lemma inv_pointsto_acc l I E :
@@ -349,8 +352,9 @@ Lemma inv_pointsto_acc l I E :
     ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v =<hlc>{E ∖ ↑inv_heapN, E}=∗ True).
 Proof.
   iIntros (?) "#Hinv Hl". rewrite pointsto_unseal.
-  iMod (inv_pointsto_acc _ _ hlc with "Hinv Hl") as ([v|]) "(% & Hl & Hclose)"; [done| |done].
+  iMod (inv_pointsto_acc _ _ with "Hinv Hl") as ([v|]) "(% & Hl & Hclose)"; [done| |done].
   iIntros "!>". iExists (v). iFrame "%∗".
+  iIntros "Hl". by iMod ("Hclose" with "Hl").
 Qed.
 
 (** The usable rules for [allocN] stated in terms of the [array] proposition
