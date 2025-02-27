@@ -55,11 +55,11 @@ Section definition.
     atomic_acc Eo1 Ei α P β Φ -∗ atomic_acc Eo2 Ei α P β Φ.
   Proof.
     iIntros (HE) "Hstep".
-    iMod (fupd_mask_subseteq (hlc:=HasLc) Eo1) as "Hclose1"; first done.
+    iMod (fupd_mask_subseteq Eo1) as "Hclose1"; first done.
     iMod "Hstep" as (x) "[Hα Hclose2]". iIntros "!>". iExists x.
     iFrame. iSplitWith "Hclose2".
-    - iIntros "Hα". iMod ("Hclose2" with "Hα") as "$". done.
-    - iIntros (y) "Hβ". iMod ("Hclose2" with "Hβ") as "$". done.
+    - iIntros "Hα". iMod ("Hclose2" with "Hα") as "$". by iMod "Hclose1".
+    - iIntros (y) "Hβ". iMod ("Hclose2" with "Hβ") as "$". by iMod "Hclose1".
   Qed.
 
   (** atomic_update as a fixed-point of the equation

@@ -500,7 +500,7 @@ Section instances.
     split; rewrite /bi_emp_valid /bi_except_0
       !(monPred_defs.monPred_fupd_unseal, monPred_unseal_bi).
     - split=>/= i. solve_proper.
-    - intros hlc E1 E2 HE12. split=>/= i. by apply fupd_mask_intro_subseteq.
+    - intros E1 E2 HE12. split=>/= i. by apply fupd_mask_intro_subseteq.
     - intros hlc E1 E2 P. split=>/= i. apply except_0_fupd.
     - intros hlc E1 E2 P Q [HPQ]. split=>/= i. by rewrite HPQ.
     - intros hlc E1 E2 E3 P. split=>/= i. apply fupd_trans.

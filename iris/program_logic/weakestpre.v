@@ -155,7 +155,7 @@ Proof.
   destruct (to_val e) as [v|] eqn:?.
   { iApply ("HΦ" with "[> -]"). by iApply (fupd_mask_mono _ E1 _). }
   iIntros (σ1 ns κ κs nt) "Hσ".
-  iMod (fupd_mask_subseteq (hlc:=hlc) E1) as "Hclose"; first done.
+  iMod (fupd_mask_subseteq E1) as "Hclose"; first done.
   iMod ("H" with "[$]") as "[% H]".
   iModIntro. iSplit; [by destruct s1, s2|]. iIntros (e2 σ2 efs Hstep) "Hcred".
   iMod ("H" with "[//] Hcred") as "H". iIntros "!> !>".  iMod "H". iModIntro.
@@ -370,7 +370,7 @@ Lemma wp_step_fupd s E1 E2 e P Φ :
 Proof.
   iIntros (??) "HR H".
   iApply (wp_step_fupdN_strong 1 _ E1 E2 with "[-]"); [done|..]. iSplit.
-  - iIntros (????) "_". iMod (fupd_mask_subseteq (hlc:=hlc) ∅) as "_"; [set_solver+|].
+  - iIntros (????) "_". iMod (fupd_mask_subseteq ∅) as "_"; [set_solver+|].
     auto with lia.
   - iFrame "H". iMod "HR" as "$". auto.
 Qed.

@@ -72,7 +72,7 @@ Proof.
   revert nt es1 es2 κs κs' σ1 ns σ2 Φs.
   induction n as [|n IH]=> nt es1 es2 κs κs' σ1 ns σ2 Φs /=.
   { inversion_clear 1; iIntros "? ? ?"; iExists 0=> /=.
-    rewrite Nat.add_0_r right_id_L. iFrame. by iApply fupd_mask_subseteq. }
+    rewrite Nat.add_0_r right_id_L. iFrame. by iApply fupd_mask_intro_subseteq. }
   iIntros (Hsteps) "Hσ Hcred He". inversion_clear Hsteps as [|?? [t1' σ1']].
   rewrite -(assoc_L (++)) Nat.iter_add -{1}plus_Sn_m plus_n_Sm.
   rewrite lc_split. iDestruct "Hcred" as "[Hc1 Hc2]".
@@ -89,7 +89,7 @@ Local Lemma wp_not_stuck κs nt e σ ns Φ :
 Proof.
   rewrite wp_unfold /wp_pre /not_stuck. iIntros "Hσ H".
   destruct (to_val e) as [v|] eqn:?.
-  { iMod (fupd_mask_subseteq (hlc:=hlc) ∅); first set_solver. iModIntro. eauto. }
+  { iMod (fupd_mask_subseteq ∅); first set_solver. iModIntro. eauto. }
   iSpecialize ("H" $! σ ns [] κs with "Hσ"). rewrite sep_elim_l.
   iMod "H" as "%". iModIntro. eauto.
 Qed.

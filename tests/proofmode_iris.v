@@ -324,7 +324,7 @@ Section WP_tests.
   Proof.
     Fail iIntros ">HP".
     iIntros "HP". Fail iMod "HP".
-    iApply fupd_wp; iMod (fupd_mask_subseteq (hlc:=hlc) E2).
+    iApply fupd_wp; iMod (fupd_mask_subseteq E2).
   Abort.
 
   Check "iMod_WP_atomic_mask_mismatch".
@@ -333,7 +333,7 @@ Section WP_tests.
   Proof.
     Fail iIntros ">HP".
     iIntros "HP". Fail iMod "HP".
-    iMod (fupd_mask_subseteq (hlc:=hlc) E2).
+    iMod (fupd_mask_subseteq E2).
   Abort.
 
   Check "iFrame_WP_no_instantiate".
@@ -366,7 +366,7 @@ Section TWP_tests.
   Proof.
     Fail iIntros ">HP".
     iIntros "HP". Fail iMod "HP".
-    iApply fupd_twp; iMod (fupd_mask_subseteq (hlc:=hlc) E2).
+    iApply fupd_twp; iMod (fupd_mask_subseteq E2).
   Abort.
 
   Check "iMod_TWP_atomic_mask_mismatch".
@@ -375,7 +375,7 @@ Section TWP_tests.
   Proof.
     Fail iIntros ">HP".
     iIntros "HP". Fail iMod "HP".
-    iMod (fupd_mask_subseteq (hlc:=hlc) E2).
+    iMod (fupd_mask_subseteq E2).
   Abort.
 
   Check "iFrame_TWP_no_instantiate".

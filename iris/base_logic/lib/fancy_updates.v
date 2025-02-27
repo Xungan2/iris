@@ -42,7 +42,7 @@ Lemma uPred_fupd_mixin `{!invGS Σ} : BiFUpdMixin (uPredI (iResUR Σ)) uPred_fup
 Proof.
   split.
   - rewrite uPred_fupd_unseal. solve_proper.
-  - intros hlc E1 E2 (E1''&->&?)%subseteq_disjoint_union_L.
+  - intros E1 E2 (E1''&->&?)%subseteq_disjoint_union_L.
     rewrite uPred_fupd_unseal /uPred_fupd_def ownE_op //.
     by iIntros "($ & $ & HE) !> !> [$ $] !> !>".
   - rewrite uPred_fupd_unseal.
@@ -171,7 +171,7 @@ Proof.
   iMod wsat_alloc as (Hw) "[Hw HE]".
   set (Hi := InvG _ Hw Hc).
   iAssert (|={⊤,E2}=> P)%I with "[Hn]" as "H".
-  { iMod (fupd_mask_subseteq (hlc:=HasLc) E1) as "_"; first done. by iApply (Hfupd Hi). }
+  { iMod (fupd_mask_subseteq E1) as "_"; first done. by iApply (Hfupd Hi). }
   rewrite uPred_fupd_unseal /uPred_fupd_def.
   iModIntro. iMod ("H" with "[$Hw $HE]") as "H".
   iPoseProof (except_0_into_later with "H") as "H".

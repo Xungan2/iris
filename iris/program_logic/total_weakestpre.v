@@ -116,7 +116,7 @@ Proof.
   rewrite !twp_unfold /twp_pre. destruct (to_val e) as [v|] eqn:?.
   { iApply ("HΦ" with "[> -]"). by iApply (fupd_mask_mono _ E1 _). }
   iIntros (σ1 ns κs nt) "Hσ".
-  iMod (fupd_mask_subseteq (hlc:=hlc) E1) as "Hclose"; first done.
+  iMod (fupd_mask_subseteq E1) as "Hclose"; first done.
   iMod ("IH" with "[$]") as "[% IH]".
   iModIntro; iSplit; [by destruct s1, s2|]. iIntros (κ e2 σ2 efs Hstep).
   iMod ("IH" with "[//]") as (?) "(Hσ & IH & IHefs)"; auto.
