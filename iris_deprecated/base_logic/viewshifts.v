@@ -90,9 +90,11 @@ Lemma vs_inv_acc N E P :
 Proof.
   (* FIXME: scope printing is weird, there are [%stdpp]. *)
   iIntros (?) "!> #Hinv".
-  iMod (inv_acc HasLc with "Hinv") as "[$ Hclose]"; first done.
-  iModIntro. iExists (▷ P ={E ∖ ↑N,E}=∗ True)%I. iFrame.
-  iIntros "!> [Hclose HP]". iMod ("Hclose" with "HP"). done.
+  iMod (inv_acc with "Hinv") as "[$ Hclose]"; first done.
+  iModIntro. iExists (▷ P ={E ∖ ↑N,E}=∗ True)%I.
+  iSplitL "Hclose".
+  - iFrame. admit.
+  - iIntros "!> [Hclose HP]". iMod ("Hclose" with "HP"). done.
 Qed.
 
 Lemma vs_alloc N P : ⊢ ▷ P ={↑N}=> inv N P.

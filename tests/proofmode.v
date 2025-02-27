@@ -918,6 +918,24 @@ Proof.
   eauto with iFrame.
 Qed.
 
+Lemma test_iFrame_fupd_no_lc_fupd_no_lc `{!BiFUpd PROP} E1 E2 P :
+  (|=<HasNoLc>{E1,E2}=> P) ⊢ |=<HasNoLc>{E1, E2}=> P.
+Proof.
+  iIntros "HP". iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_lc_fupd_lc `{!BiFUpd PROP} E1 E2 P :
+  (|={E1,E2}=> P) ⊢ |={E1, E2}=> P.
+Proof.
+  iIntros "HP". iFrame.
+Qed.
+
+Lemma test_iFrame_fupd_no_lc_fupdo_lc `{!BiFUpd PROP} E1 E2 P :
+  (|=<HasNoLc>{E1,E2}=> P) ⊢ |={E1, E2}=> P.
+Proof.
+  iIntros "HP". iFrame.
+Qed.
+
 Lemma test_iAssert_modality P : ◇ False -∗ ▷ P.
 Proof.
   iIntros "HF".

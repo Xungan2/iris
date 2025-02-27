@@ -50,6 +50,46 @@ Section definition.
     - iIntros (y) "Hβ". iApply "Hclose'". iApply "Hclose". done.
   Qed.
 
+  Example iFrame_unhappy E P :
+    P ⊢ |={E}=> P.
+  Proof.
+    iIntros "HP".
+    Fail iFrame "HP".
+  Abort.
+
+  Example iFrame_unhappy E P :
+    P ⊢ |=<HasNoLc>{E}=> P.
+  Proof.
+    iIntros "HP".
+    Fail iFrame "HP".
+  Abort.
+
+  Example iFrame_unhappy hlc E P :
+    P ⊢ |=<hlc>{E}=> P.
+  Proof.
+    iIntros "HP".
+    Fail iFrame "HP".
+    Fail iFrameHyp "HP".
+    eapply tac_frame with "HP" _ _ _.
+    - pm_reflexivity.
+    - Search (Frame _ _ (|=<_>{_, _}=> _)%I).
+      Fail tc_solve.
+      apply class_instances_frame.frame_fupd.
+      + Fail tc_solve. admit.
+      + tc_solve.
+  Abort.
+
+  Example iFrame_unhappy E P :
+    (|=<HasNoLc>{E}=> P) ⊢ (|={E}=> P).
+  Proof.
+    iIntros "HP".
+    Fail iFrame "HP".
+    eapply tac_frame with "HP" _ _ _.
+    - pm_reflexivity.
+    - Fail tc_solve.
+      apply class_instances_frame.frame_fupd.
+  Abort.
+
   Lemma atomic_acc_mask_weaken Eo1 Eo2 Ei α P β Φ :
     Eo1 ⊆ Eo2 →
     atomic_acc Eo1 Ei α P β Φ -∗ atomic_acc Eo2 Ei α P β Φ.
