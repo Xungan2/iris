@@ -126,8 +126,8 @@ Record BiBUpdMixin (PROP : bi) `(BUpd PROP) := {
 Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
   bi_fupd_mixin_fupd_ne hlc E1 E2 :
     NonExpansive (fupd (PROP:=PROP) hlc E1 E2);
-  bi_fupd_mixin_fupd_mask_subseteq hlc E1 E2 :
-    E2 ⊆ E1 → ⊢@{PROP} |=<hlc>{E1,E2}=> |=<hlc>{E2,E1}=> emp;
+  bi_fupd_mixin_fupd_mask_subseteq E1 E2 :
+    E2 ⊆ E1 → ⊢@{PROP} |=<HasNoLc>{E1,E2}=> |=<HasNoLc>{E2,E1}=> emp;
   bi_fupd_mixin_except_0_fupd hlc E1 E2 (P : PROP) :
     ◇ (|=<hlc>{E1,E2}=> P) ⊢ |=<hlc>{E1,E2}=> P;
   bi_fupd_mixin_fupd_mono hlc E1 E2 (P Q : PROP) :
@@ -212,7 +212,7 @@ Section fupd_laws.
   and obtain a fupd for changing it back. For the case where you want to get rid
   of a mask-changing fupd in the goal, [iApply fupd_mask_intro] avoids having to
   specify the mask. *)
-  Lemma fupd_mask_subseteq {hlc} {E1} E2 : E2 ⊆ E1 → ⊢@{PROP} |=<hlc>{E1,E2}=> |=<hlc>{E2,E1}=> emp.
+  Lemma fupd_mask_subseteq {E1} E2 : E2 ⊆ E1 → ⊢@{PROP} |=<HasNoLc>{E1,E2}=> |=<HasNoLc>{E2,E1}=> emp.
   Proof. eapply bi_fupd_mixin_fupd_mask_subseteq, bi_fupd_mixin. Qed.
   Lemma except_0_fupd hlc E1 E2 (P : PROP) : ◇ (|=<hlc>{E1,E2}=> P) ⊢ |=<hlc>{E1,E2}=> P.
   Proof. eapply bi_fupd_mixin_except_0_fupd, bi_fupd_mixin. Qed.
@@ -339,13 +339,21 @@ Section fupd_derived.
     Proper (flip (⊢) ==> flip (⊢)) (fupd (PROP:=PROP) hlc E1 E2).
   Proof. intros P Q; apply fupd_mono. Qed.
 
+  Lemma fupd_lc_mono hlc1 hlc2 E1 E2 P :
+    has_lc_le hlc1 hlc2 →
+    (|=<hlc1>{E1,E2}=> P) ⊢ |=<hlc2>{E1,E2}=> P.
+  Proof.
+    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_no_lc_weaken.
+  Qed.
+
   Lemma fupd_mask_intro_subseteq hlc E1 E2 P :
     E2 ⊆ E1 → P ⊢ |=<hlc>{E1,E2}=> |=<hlc>{E2,E1}=> P.
   Proof.
     intros HE.
     apply wand_entails', wand_intro_r.
     rewrite fupd_mask_subseteq; last exact: HE.
-    rewrite !fupd_frame_r. rewrite left_id. done.
+    rewrite !fupd_frame_r. rewrite left_id.
+    do 2 rewrite (fupd_lc_mono _ hlc) //.
   Qed.
   Lemma fupd_intro hlc E P : P ⊢ |=<hlc>{E}=> P.
   Proof. by rewrite {1}(fupd_mask_intro_subseteq hlc E E P) // fupd_trans. Qed.
@@ -368,8 +376,10 @@ Section fupd_derived.
   Proof.
     intros HE.
     apply wand_entails', wand_intro_r.
-    rewrite {1}(fupd_mask_subseteq (hlc:=hlc) E2) //.
-    rewrite fupd_frame_r. by rewrite wand_elim_r fupd_trans.
+    rewrite {1}(fupd_mask_subseteq E2) //.
+    rewrite fupd_frame_r.
+    do 2 rewrite (fupd_lc_mono HasNoLc hlc) //.
+    by rewrite wand_elim_r fupd_trans.
   Qed.
 
   (** Introduction lemma for a mask-changing fupd.
@@ -492,13 +502,6 @@ Section fupd_derived.
   Global Instance fupd_sep_homomorphism hlc E :
     MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (fupd (PROP:=PROP) hlc E E).
   Proof. split; [split|]; try apply _; [apply fupd_sep | apply fupd_intro]. Qed.
-
-  Lemma fupd_lc_mono hlc1 hlc2 E1 E2 P :
-    has_lc_le hlc1 hlc2 →
-    (|=<hlc1>{E1,E2}=> P) ⊢ |=<hlc2>{E1,E2}=> P.
-  Proof.
-    intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_no_lc_weaken.
-  Qed.
 
   Lemma big_sepL_fupd {A} hlc E (Φ : nat → A → PROP) l :
     ([∗ list] k↦x ∈ l, |=<hlc>{E}=> Φ k x) ⊢ |=<hlc>{E}=> [∗ list] k↦x ∈ l, Φ k x.
