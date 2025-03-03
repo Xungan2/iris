@@ -864,6 +864,7 @@ Proof.
   by iFrame. (* [iModIntro] should be invoked by [env_entails] for [|=<_>{_}=> _]. *)
 Qed.
 
+(* Framing when the [hlc] do not match does currently *not* work. *)
 Check "test_iFrame_fupd_no_lc_fupd_lc".
 Lemma test_iFrame_fupd_no_lc_fupd_lc `{!BiFUpd PROP} E1 E2 P :
   (|=<HasNoLc>{E1,E2}=> P) ⊢ |={E1, E2}=> P.
