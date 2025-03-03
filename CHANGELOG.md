@@ -64,8 +64,8 @@ lemma.
 * `invGS` no longer has a `has_lc` parameter, since each
   fancy update occurrence has an explicit `has_lc` argument.
 * `invGS_gen` is gone entirely, and only `invGS` remains.
-  `inv_def`'s fancy updates use `HasNoLc`. Lemmas for using invariants are
-  parametric w.r.t. `has_lc`.
+  `inv_def`'s fancy updates use `HasNoLc`. Lemmas for using invariants also
+  use `HasNoLc`. (by Rudy Peterson)
 
 **Changes in `bi`:**
 
