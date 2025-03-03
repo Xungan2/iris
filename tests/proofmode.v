@@ -2369,7 +2369,7 @@ Check "test_iMod_HasLc_hlc".
 Lemma test_iMod_fupd_HasLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|={E1,E2}=> P) ⊢ |=<hlc>{E1, E3}=> Q.
 Proof.
   iIntros "HP".
-  (* We CANNOT eliminate a [HasLc] fupd over any [hlc : has_lc] fupd. *)
+  (* We *cannot* eliminate a [HasLc] fupd over any [hlc : has_lc] fupd. *)
   Fail iMod "HP" as "HP".
 Abort.
 
@@ -2377,7 +2377,7 @@ Check "test_iMod_HasLc_HasNoLc".
 Lemma test_iMod_fupd_HasLc_hlc `{!BiFUpd PROP} E1 E2 E3 P Q : (|={E1,E2}=> P) ⊢ |=<HasNoLc>{E1, E3}=> Q.
 Proof.
   iIntros "HP".
-  (* We CANNOT eliminate a [HasLc] fupd over a [HasNoLc] fupd. *)
+  (* We *cannot* eliminate a [HasLc] fupd over a [HasNoLc] fupd. *)
   Fail iMod "HP" as "HP".
 Abort.
 End tactic_tests.
