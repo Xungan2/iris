@@ -513,6 +513,26 @@ Proof.
   iApply (twp_load with "H"). iIntros "H HΦ ? !>". iApply "HΦ"; iFrame.
 Qed.
 
+Lemma twp_load_and s E l q v Φ :
+  (l ↦{q} v ∧ Φ v)%I -∗ WP Load (LitV l) @ s; E [{ v, Φ v }].
+Proof.
+  iIntros "H".
+  iApply twp_lift_atomic_base_step_no_fork; first done.
+  iIntros (σ1 ns κs nt) "HSI !>".
+  rewrite /state_interp /heapGS_irisGS.
+  iDestruct "HSI" as "(HSI & Hproh & Hsteps)".
+  iAssert (⌜heap σ1 !! l = Some (Some v)⌝)%I as "%Hlookup".
+  { iDestruct "H" as "[H _]".
+    rewrite pointsto_unseal.
+    iApply (gen_heap_valid with "HSI H"). }
+  iSplit; first by eauto with base_step.
+  iMod (steps_auth_update_S with "Hsteps") as "Hsteps".
+  iIntros (κ e2 σ2 efs Hstep) "!>".
+  inv_base_step.
+  do 2 (iSplit; first done). iFrame.
+  iDestruct "H" as "[_ H]". by iFrame.
+Qed.
+
 Lemma twp_store s E l v' v :
   [[{ l ↦ v' }]] Store (Val $ LitV $ LitLoc l) (Val v) @ s; E
   [[{ RET LitV LitUnit; l ↦ v }]].
