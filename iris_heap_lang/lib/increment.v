@@ -232,14 +232,15 @@ Section increment_spec_no_abort.
     iSplit.
     { iMod "H" as (v) "[Hlv H]". iModIntro.
       iFrame. iSplit; first done. simpl.
-      iIntros "Hlv1".
+      iIntros ([= <-]) "Hlv1".
       iMod ("H" with "Hlv1") as "HΦ".
       iModIntro. wp_pures.
-      (* TODO: this is broken? *)
-      admit. }
-    iIntros ([] ? [w ->] Hw).
-    - injection Hw as ->. wp_pures.
-      (* TODO: broken *)
+      by iFrame. }
+    iIntros ([] ? [w ->]).
+    - iIntros "[%Hw Hlz1]".
+      injection Hw as ->. wp_pures.
+      iMod "H" as (v) "(Hlv & HΦ)".
+      (* TODO: lost information that [v = z]. *)
       admit.
     - wp_pures. by wp_apply "IH".
   Abort.

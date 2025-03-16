@@ -775,21 +775,21 @@ Proof.
   iApply "HΦ"; iFrame.
 Qed.
 
-Lemma twp_cmpxchg_fupd φ f s Eo Ei l v1 v2 Φ :
+Lemma twp_cmpxchg_fupd φ f s Eo Ei l v1 v2 Φ Ψ :
   (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
   φ v1 → v2 = f v1 →
-  ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+  ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (⌜ v1 = v ⌝ -∗ l ↦ v2 =<hlc>{Ei, Eo}=∗ Ψ v1))
    ∧ (∀ (b : bool) (v' : val),
-         ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
+         ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ ∗ Ψ v1 else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
     ⊢ WP CmpXchg #l v1 v2 @ s; Eo [{ (v : val), Φ v }].
 Proof.
-  iIntros (Hcomp Hφv1 HR) "H".
+  iIntros (Hcomp Hφv1 ->) "H".
   iApply twp_lift_atomic_base_step_no_fork; first done.
   iIntros (σ1 ns κs nt) "(Hheap & Hproph & Hsteps)".
   iAssert ((gen_heap_interp (heap σ1) ∗
-              ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+              ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (⌜ v1 = v ⌝ -∗ l ↦ f v1 =<hlc>{Ei, Eo}=∗ Ψ v1))
                ∧ (∀ (b : bool) (v' : val),
-         ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
+         ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ ∗ Ψ v1 else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
            ) =<HasNoLc>{Eo,Ei}=∗ ■ ⌜ ∃ v, φ v ∧ heap σ1 !! l = Some (Some v) ⌝)%I as "Hyp".
   { iIntros "[Hheap [H _]]". rewrite pointsto_unseal.
     iMod "H" as (v) "(%Hφ & Hlv & H)".
@@ -823,9 +823,9 @@ Qed.
 Lemma wp_cmpxchg_fupd φ f s Eo Ei l v1 v2 Φ :
   (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
   φ v1 → v2 = f v1 →
-  ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+  ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (⌜ v1 = v ⌝ -∗ l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
    ∧ (∀ (b : bool) (v' : val),
-         ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
+         ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ ∗ l ↦ v2 else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
     ⊢ WP CmpXchg #l v1 v2 @ s; Eo {{ (v : val), Φ v }}.
 Proof.
   iIntros (Hcomp Hφv1 HR) "H".
