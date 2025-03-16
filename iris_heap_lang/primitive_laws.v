@@ -532,7 +532,6 @@ Proof.
   do 2 (iSplit; first done). iFrame.
   iDestruct "H" as "[_ H]". by iFrame.
 Qed.
-
 Lemma wp_load_later_and s E l q v Φ :
   ▷ (l ↦{q} v ∧ Φ v)%I -∗ WP Load (LitV l) @ s; E {{ v, Φ v }}.
 Proof.
@@ -550,6 +549,17 @@ Proof.
   iIntros "!> %e2 %σ2 %efs %Hbs _ !>".
   iDestruct "H" as "[_ HΦ]".
   inv_base_step. by iFrame.
+Qed.
+Lemma wp_load_and_lc s E l q v n Φ :
+  steps_lb n -∗ (l ↦{q} v ∧ (£ (S n) -∗ Φ v)) -∗ WP Load (LitV l) @ s; E {{ v, Φ v}}.
+Proof.
+  iIntros "#Hsteps H".
+  iApply (twp_wp_step_lc_texan _ _ _ _ True with "[$]"); first done.
+  iApply (twp_load_and _ _ l q v). iSplit.
+  - by iDestruct "H" as "[H _]".
+  - iIntros "_ H£ !>".
+    iDestruct "H" as "[_ HΦ]".
+    by iApply "HΦ".
 Qed.
 
 Lemma twp_store s E l v' v :
@@ -641,6 +651,65 @@ Proof.
   iIntros (?? Φ) "[#? >H] HΦ". iApply (twp_wp_step_lc_texan with "[$] HΦ").
   iApply (twp_cmpxchg_fail with "H"); [by auto..|]; iIntros "H HΦ ? !>".
   iApply "HΦ"; iFrame.
+Qed.
+
+Lemma twp_cmpxchg_and_fail s E l dq v' v1 v2 Φ :
+  v' ≠ v1 → vals_compare_safe v' v1 →
+  (l ↦{dq} v' ∧ Φ (PairV v' (LitV $ LitBool false))) -∗
+  WP CmpXchg (Val $ LitV $ LitLoc l) (Val v1) (Val v2) @ s; E [{ v, Φ v }].
+Proof.
+  iIntros (??) "H".
+  iApply twp_lift_atomic_base_step_no_fork; first done.
+  iIntros (σ1 ns κs nt) "HSI !>".
+  rewrite /state_interp /heapGS_irisGS.
+  iDestruct "HSI" as "(HSI & Hproh & Hsteps)".
+  iAssert (⌜heap σ1 !! l = Some (Some v')⌝)%I as "%Hlookup".
+  { iDestruct "H" as "[H _]".
+    rewrite pointsto_unseal.
+    iApply (gen_heap_valid with "HSI H"). }
+  iSplit; first by eauto with base_step.
+  iMod (steps_auth_update_S with "Hsteps") as "Hsteps".
+  iIntros (κ e2 σ2 efs Hstep) "!>".
+  inv_base_step.
+  do 2 (iSplit; first done).
+  rewrite bool_decide_false //. iFrame.
+  iDestruct "H" as "[_ H]". by iFrame.
+Qed.
+Lemma wp_cmpxchg_later_and_fail s E l dq v' v1 v2 Φ :
+  v' ≠ v1 → vals_compare_safe v' v1 →
+  ▷ (l ↦{dq} v' ∧ Φ (PairV v' (LitV $ LitBool false))) -∗
+  WP CmpXchg (Val $ LitV $ LitLoc l) (Val v1) (Val v2) @ s; E {{ v, Φ v }}.
+Proof.
+  iIntros (Hneq Hcmp) "H".
+  iApply wp_lift_atomic_base_step_no_fork; first done.
+  iIntros (σ ns κ κs nt) "(SI & Hproh & Hsteps)".
+  iAssert (▷ ⌜heap σ !! l = Some (Some v')⌝)%I as "#Hlookup".
+  { iDestruct "H" as "[H _]". iNext.
+    rewrite pointsto_unseal.
+    iApply (gen_heap_valid with "SI H"). }
+  iDestruct "Hlookup" as ">%Hlookup".
+  iMod (steps_auth_update_S with "Hsteps") as "Hsteps".
+  iModIntro.
+  iSplit; first by eauto with base_step.
+  iIntros "!> %e2 %σ2 %efs %Hbs _ !>".
+  iDestruct "H" as "[_ HΦ]".
+  inv_base_step.
+  rewrite bool_decide_false //.
+  by iFrame.
+Qed.
+Lemma wp_cmpxchg_and_fail_lc s E l dq v' v1 v2 n Φ :
+  v' ≠ v1 → vals_compare_safe v' v1 →
+  steps_lb n -∗
+  (l ↦{dq} v' ∧ (£ (S n) -∗ Φ (PairV v' (LitV $ LitBool false)))) -∗
+  WP CmpXchg (Val $ LitV $ LitLoc l) (Val v1) (Val v2) @ s; E {{ v, Φ v }}.
+Proof.
+  iIntros (Hneq Hcmp) "Hlb H".
+  iApply (twp_wp_step_lc_texan _ _ _ _ True with "[$]"); first done.
+  iApply (twp_cmpxchg_and_fail _ _ l dq v' _ _ _ Hneq Hcmp). iSplit.
+  - by iDestruct "H" as "[H _]".
+  - iIntros "_ H£ !>".
+    iDestruct "H" as "[_ HΦ]".
+    by iApply "HΦ".
 Qed.
 
 Lemma twp_cmpxchg_suc s E l v1 v2 v' :
