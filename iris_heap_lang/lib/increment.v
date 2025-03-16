@@ -185,3 +185,58 @@ Section increment_client.
   Qed.
 
 End increment_client.
+
+(** Physical Increment without Coinductive Logical Atomicity.
+    Clients do not need to show "abort"/"backwards" step. *)
+
+Section increment_spec_no_abort.
+  Context `{!heapGS Σ}.
+
+  Definition val_is_int (v : val) : Prop :=
+    ∃ (z : Z), v = #z.
+
+  Lemma int_val_is_int (z : Z) :
+    val_is_int #z.
+  Proof.
+    rewrite /val_is_int. eauto.
+  Qed.
+  Local Hint Resolve int_val_is_int : core.
+
+  Lemma val_is_int_vals_compare_safe (v1 v2 : val) :
+    val_is_int v1 → val_is_int v2 →
+    vals_compare_safe v1 v2.
+  Proof.
+    intros [z1 ->] [z2 ->]; solve_vals_compare_safe.
+  Qed.
+  Local Hint Resolve val_is_int_vals_compare_safe : core.
+
+  Definition incr_val (v : val) : val :=
+    match v with
+    | LitV (LitInt z) => #(z + 1)%Z
+    | _ => v
+    end.
+
+  Lemma incr_phy_spec_no_abort l Φ :
+     (|=<HasNoLc>{⊤,∅}=> ∃ (v : Z), l ↦ #v ∗ (l ↦ #(v + 1)%Z ={∅,⊤}=∗ Φ #v)) -∗
+     WP incr_phy #l {{ v, Φ v }}.
+  Proof.
+    iIntros "H". iLöb as "IH".
+    wp_lam. wp_bind (! _)%E.
+    wp_apply (wp_load_fupd val_is_int). iSplit.
+    { iMod "H" as (v) "[Hlv _]".
+      iModIntro. by iFrame. }
+    iIntros (v [z ->]). wp_pures.
+    wp_bind (CmpXchg _ _ _)%E.
+    wp_apply (wp_cmpxchg_fupd val_is_int incr_val _ ⊤ ∅); eauto.
+    iSplit.
+    { iMod "H" as (v) "[Hlv H]". iModIntro.
+      iFrame. iSplit; first done. simpl.
+      iIntros "Hlv1".
+      iMod ("H" with "Hlv1") as "HΦ".
+      iModIntro. wp_pures.
+      (* TODO: this is broken? *)
+      admit. }
+    iIntros ([] v').
+  Qed.
+
+End increment_spec_no_abort.

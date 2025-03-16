@@ -562,7 +562,7 @@ Proof.
     by iApply "HΦ".
 Qed.
 
-Lemma twp_load_fupd s Eo Ei l q φ Φ :
+Lemma twp_load_fupd φ s Eo Ei l q Φ :
   (|=<HasNoLc>{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v) ⊢ WP Load (LitV l) @ s; Eo [{ v, Φ v }].
 Proof.
   iIntros "H".
@@ -583,7 +583,7 @@ Proof.
   iSplit; first done. iSplit; first done. iFrame.
   iApply "HΦ". iFrame "∗ %".
 Qed.
-Lemma wp_load_fupd s Eo Ei l q φ Φ :
+Lemma wp_load_fupd φ s Eo Ei l q Φ :
   (|=<HasNoLc>{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v) ⊢ WP Load (LitV l) @ s; Eo {{ v, Φ v }}.
 Proof.
   iIntros "H".
@@ -775,7 +775,7 @@ Proof.
   iApply "HΦ"; iFrame.
 Qed.
 
-Lemma twp_cmpxchg_fupd s Eo Ei l v1 v2 f φ Φ :
+Lemma twp_cmpxchg_fupd φ f s Eo Ei l v1 v2 Φ :
   (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
   φ v1 → v2 = f v1 →
   ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
@@ -822,6 +822,19 @@ Proof.
     iSpecialize ("H" $! false w).
     iDestruct "H" as "(_ & $ & _)".
     by iModIntro.
+Qed.
+Lemma wp_cmpxchg_fupd φ f s Eo Ei l v1 v2 Φ :
+  (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
+  φ v1 → v2 = f v1 →
+  ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+   ∧ (∀ (b : bool) (v' : val),
+         ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
+           if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝))
+    ⊢ WP CmpXchg #l v1 v2 @ s; Eo {{ (v : val), Φ v }}.
+Proof.
+  iIntros (Hcomp Hφv1 HR) "H".
+  iApply twp_wp.
+  by iApply twp_cmpxchg_fupd.
 Qed.
 
 Lemma twp_faa s E l i1 i2 :
