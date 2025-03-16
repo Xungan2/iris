@@ -533,6 +533,25 @@ Proof.
   iDestruct "H" as "[_ H]". by iFrame.
 Qed.
 
+Lemma wp_load_later_and s E l q v Φ :
+  ▷ (l ↦{q} v ∧ Φ v)%I -∗ WP Load (LitV l) @ s; E {{ v, Φ v }}.
+Proof.
+  iIntros "H".
+  iApply wp_lift_atomic_base_step_no_fork; first done.
+  iIntros (σ ns κ κs nt) "(SI & Hproh & Hsteps)".
+  iAssert (▷ ⌜heap σ !! l = Some (Some v)⌝)%I as "#Hlookup".
+  { iDestruct "H" as "[H _]". iNext.
+    rewrite pointsto_unseal.
+    iApply (gen_heap_valid with "SI H"). }
+  iDestruct "Hlookup" as ">%Hlookup".
+  iMod (steps_auth_update_S with "Hsteps") as "Hsteps".
+  iModIntro.
+  iSplit; first by eauto with base_step.
+  iIntros "!> %e2 %σ2 %efs %Hbs _ !>".
+  iDestruct "H" as "[_ HΦ]".
+  inv_base_step. by iFrame.
+Qed.
+
 Lemma twp_store s E l v' v :
   [[{ l ↦ v' }]] Store (Val $ LitV $ LitLoc l) (Val v) @ s; E
   [[{ RET LitV LitUnit; l ↦ v }]].
