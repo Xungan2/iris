@@ -775,6 +775,61 @@ Proof.
   iApply "HΦ"; iFrame.
 Qed.
 
+Lemma twp_cmpxchg_fupd s Eo Ei l v1 v2 f φ Φ :
+  (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
+  φ v1 → v2 = f v1 →
+  ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+   ∧ (∀ (b : bool) (v' : val),
+           ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
+             if b then
+               ⌜ v' = v1 ⌝
+            else
+               ⌜ v' ≠ v1 ⌝))
+  ⊢ WP CmpXchg #l v1 v2 @ s; Eo [{ (v : val), Φ v }].
+Proof.
+  iIntros (Hcomp Hφv1 HR) "H".
+  iApply twp_lift_atomic_base_step_no_fork; first done.
+  iIntros (σ1 ns κs nt) "(Hheap & Hproph & Hsteps)".
+  iAssert ((gen_heap_interp (heap σ1) ∗
+             ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+              ∧ (∀ (b : bool) (v' : val),
+           ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
+             if b then
+               ⌜ v' = v1 ⌝
+            else
+               ⌜ v' ≠ v1 ⌝))
+          ) =<HasNoLc>{Eo,Ei}=∗ ■ ⌜ ∃ v, φ v ∧ heap σ1 !! l = Some (Some v) ⌝)%I as "Hyp".
+  { iIntros "[Hheap [H _]]". rewrite pointsto_unseal.
+    iMod "H" as (v) "(%Hφ & Hlv & H)".
+    iDestruct (gen_heap_valid with "Hheap Hlv") as %Hlookup.
+    iModIntro. eauto. }
+  iMod (fupd_plainly_keep_r with "[Hheap H]") as "H".
+  { iSplitL; last iExact "Hyp". iFrame. }
+  iClear "Hyp".
+  iMod (steps_auth_update_S with "Hsteps") as "Hsteps".
+  iDestruct "H" as "[[Hheap H] (%w & %Hφw & %Hlw)]".
+  pose proof Hcomp _ _ Hφv1 Hφw as Hcompsafe.
+  iModIntro. iSplit; first eauto with base_step.
+  iIntros (κ v2' σ2 efs Hstep); inv_base_step.
+  iApply fupd_frame_l. iSplit; first done.
+  iApply fupd_frame_l. iSplit; first done.
+  destruct (decide (w = v1)) as [-> | Hneq].
+  - rewrite bool_decide_eq_true_2 //.
+    iDestruct "H" as "[H _]".
+    iMod "H" as "(%v & %Hφv & Hlv & HΦ)".
+    rewrite pointsto_unseal.
+    iDestruct (gen_heap_valid with "Hheap Hlv") as %Hlookup'.
+    rewrite Hlw in Hlookup'.
+    injection Hlookup' as [= ->].
+    iMod (gen_heap_update with "Hheap Hlv") as "[$ Hlfv]".
+    iFrame. by iApply "HΦ".
+  - rewrite bool_decide_eq_false_2 //.
+    iFrame. iDestruct "H" as "[_ H]".
+    iSpecialize ("H" $! false w).
+    iDestruct "H" as "(_ & $ & _)".
+    by iModIntro.
+Qed.
+
 Lemma twp_faa s E l i1 i2 :
   [[{ l ↦ LitV (LitInt i1) }]]
     FAA (Val $ LitV $ LitLoc l) (Val $ LitV $ LitInt i2) @ s; E
