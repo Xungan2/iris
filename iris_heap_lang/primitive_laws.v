@@ -562,6 +562,28 @@ Proof.
     by iApply "HΦ".
 Qed.
 
+Lemma twp_load_fupd s Eo Ei l q φ Φ :
+  (|=<HasNoLc>{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v) ⊢ WP Load (LitV l) @ s; Eo [{ v, Φ v }].
+Proof.
+  iIntros "H".
+  iApply twp_lift_atomic_base_step_no_fork; first done.
+  iIntros (σ1 ns κs nt) "(Hheap & Hproph & Hsteps)".
+  iAssert ((gen_heap_interp (heap σ1) ∗ ((|=<HasNoLc>{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v))) =<HasNoLc>{Eo, Ei}=∗ ■ ⌜∃ v, φ v ∧ heap σ1 !! l = Some (Some v)⌝)%I as "Hyp".
+  { iIntros "[Hheap [H _]]". rewrite pointsto_unseal.
+    iMod "H" as (v) "(%Hφ & Hlv)".
+    iDestruct (gen_heap_valid with "Hheap Hlv") as %Hlookup.
+    iModIntro. eauto. }
+  iMod (fupd_plainly_keep_r with "[Hheap H]") as "H".
+  { iSplitL; last iExact "Hyp". iFrame. }
+  iDestruct "H" as "[[Hheap [_ HΦ]] (%z & %Hφz & %Hlz)]".
+  iMod (steps_auth_update_S with "Hsteps") as "Hsteps".
+  iModIntro. iSplit; first eauto with base_step.
+  iIntros (κ e2 σ2 efs) "%Hbase_step".
+  inv_base_step. iModIntro.
+  iSplit; first done. iSplit; first done. iFrame.
+  iApply "HΦ". iFrame "∗ %".
+Qed.
+
 Lemma twp_store s E l v' v :
   [[{ l ↦ v' }]] Store (Val $ LitV $ LitLoc l) (Val v) @ s; E
   [[{ RET LitV LitUnit; l ↦ v }]].
