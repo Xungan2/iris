@@ -780,25 +780,19 @@ Lemma twp_cmpxchg_fupd s Eo Ei l v1 v2 f φ Φ :
   φ v1 → v2 = f v1 →
   ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
    ∧ (∀ (b : bool) (v' : val),
-           ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
-             if b then
-               ⌜ v' = v1 ⌝
-            else
-               ⌜ v' ≠ v1 ⌝))
-  ⊢ WP CmpXchg #l v1 v2 @ s; Eo [{ (v : val), Φ v }].
+         ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
+           if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝))
+    ⊢ WP CmpXchg #l v1 v2 @ s; Eo [{ (v : val), Φ v }].
 Proof.
   iIntros (Hcomp Hφv1 HR) "H".
   iApply twp_lift_atomic_base_step_no_fork; first done.
   iIntros (σ1 ns κs nt) "(Hheap & Hproph & Hsteps)".
   iAssert ((gen_heap_interp (heap σ1) ∗
-             ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
-              ∧ (∀ (b : bool) (v' : val),
-           ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
-             if b then
-               ⌜ v' = v1 ⌝
-            else
-               ⌜ v' ≠ v1 ⌝))
-          ) =<HasNoLc>{Eo,Ei}=∗ ■ ⌜ ∃ v, φ v ∧ heap σ1 !! l = Some (Some v) ⌝)%I as "Hyp".
+              ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+               ∧ (∀ (b : bool) (v' : val),
+                     ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
+                       if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝))
+           ) =<HasNoLc>{Eo,Ei}=∗ ■ ⌜ ∃ v, φ v ∧ heap σ1 !! l = Some (Some v) ⌝)%I as "Hyp".
   { iIntros "[Hheap [H _]]". rewrite pointsto_unseal.
     iMod "H" as (v) "(%Hφ & Hlv & H)".
     iDestruct (gen_heap_valid with "Hheap Hlv") as %Hlookup.
