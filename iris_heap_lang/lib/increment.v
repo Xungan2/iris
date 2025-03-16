@@ -217,32 +217,28 @@ Section increment_spec_no_abort.
     end.
 
   Lemma incr_phy_spec_no_abort l Φ :
-     (|=<HasNoLc>{⊤,∅}=> ∃ (v : Z), l ↦ #v ∗ (l ↦ #(v + 1)%Z ={∅,⊤}=∗ Φ #v)) -∗
-     WP incr_phy #l {{ v, Φ v }}.
+    (|=<HasNoLc>{⊤,∅}=> ∃ (v : Z), l ↦ #v ∗ (l ↦ #(v + 1)%Z ={∅,⊤}=∗ Φ #v)) -∗
+    WP incr_phy #l {{ v, Φ v }}.
   Proof.
-    iIntros "H". iLöb as "IH".
+    iIntros "H".
+    iAssert (|=<HasNoLc>{⊤,∅}=> ∃ (v : val), ⌜val_is_int v⌝ ∗ l ↦ v ∗ (l ↦ incr_val v ={∅,⊤}=∗ Φ v))%I with "[H]" as "H".
+    { iMod "H" as (z) "[Hlz HΦ]". iModIntro.
+      iExists #z. iFrame. iPureIntro. eauto. }
+    iLöb as "IH".
     wp_lam. wp_bind (! _)%E.
     wp_apply (wp_load_fupd val_is_int). iSplit.
-    { iMod "H" as (v) "[Hlv _]".
+    { iMod "H" as (v) "(Hφ & Hlv & _)".
       iModIntro. by iFrame. }
     iIntros (v [z ->]). wp_pures.
     wp_bind (CmpXchg _ _ _)%E.
-    (* TODO: cmpxchg spec is wrong... *)
-    wp_apply (wp_cmpxchg_fupd val_is_int incr_val _ ⊤ ∅); eauto.
-    iSplit.
-    { iMod "H" as (v) "[Hlv H]". iModIntro.
-      iFrame. iSplit; first done. simpl.
-      iIntros ([= <-]) "Hlv1".
-      iMod ("H" with "Hlv1") as "HΦ".
-      iModIntro. wp_pures.
-      by iFrame. }
-    iIntros ([] ? [w ->]).
-    - iIntros "[%Hw Hlz1]".
-      injection Hw as ->. wp_pures.
-      iMod "H" as (v) "(Hlv & HΦ)".
-      (* TODO: lost information that [v = z]. *)
-      admit.
-    - wp_pures. by wp_apply "IH".
-  Abort.
-
+    wp_apply (wp_cmpxchg_fupd val_is_int incr_val _ ⊤ ∅ with "H"); eauto.
+    iIntros (b v') "[%Hv' H]".
+    destruct Hv' as [w ->].
+    destruct b.
+    - iDestruct "H" as "[%Hwz HΦ]".
+      injection Hwz as ->.
+      wp_pures. by iFrame.
+    - iDestruct "H" as "[%Hwz HΦ]".
+      wp_pures. by wp_apply "IH".
+  Qed.
 End increment_spec_no_abort.
