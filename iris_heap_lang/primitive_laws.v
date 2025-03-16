@@ -780,8 +780,7 @@ Lemma twp_cmpxchg_fupd φ f s Eo Ei l v1 v2 Φ :
   φ v1 → v2 = f v1 →
   ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
    ∧ (∀ (b : bool) (v' : val),
-         ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
-           if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝))
+         ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
     ⊢ WP CmpXchg #l v1 v2 @ s; Eo [{ (v : val), Φ v }].
 Proof.
   iIntros (Hcomp Hφv1 HR) "H".
@@ -790,8 +789,7 @@ Proof.
   iAssert ((gen_heap_interp (heap σ1) ∗
               ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
                ∧ (∀ (b : bool) (v' : val),
-                     ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
-                       if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝))
+         ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
            ) =<HasNoLc>{Eo,Ei}=∗ ■ ⌜ ∃ v, φ v ∧ heap σ1 !! l = Some (Some v) ⌝)%I as "Hyp".
   { iIntros "[Hheap [H _]]". rewrite pointsto_unseal.
     iMod "H" as (v) "(%Hφ & Hlv & H)".
@@ -820,16 +818,14 @@ Proof.
   - rewrite bool_decide_eq_false_2 //.
     iFrame. iDestruct "H" as "[_ H]".
     iSpecialize ("H" $! false w).
-    iDestruct "H" as "(_ & $ & _)".
-    by iModIntro.
+    iModIntro. by iApply "H".
 Qed.
 Lemma wp_cmpxchg_fupd φ f s Eo Ei l v1 v2 Φ :
   (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
   φ v1 → v2 = f v1 →
   ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
    ∧ (∀ (b : bool) (v' : val),
-         ⌜ φ v' ⌝ ∗ (Φ $ PairV v' $ LitV $ LitBool b) ∗
-           if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝))
+         ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
     ⊢ WP CmpXchg #l v1 v2 @ s; Eo {{ (v : val), Φ v }}.
 Proof.
   iIntros (Hcomp Hφv1 HR) "H".

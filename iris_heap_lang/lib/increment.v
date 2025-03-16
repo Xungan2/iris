@@ -227,6 +227,7 @@ Section increment_spec_no_abort.
       iModIntro. by iFrame. }
     iIntros (v [z ->]). wp_pures.
     wp_bind (CmpXchg _ _ _)%E.
+    (* TODO: cmpxchg spec is wrong... *)
     wp_apply (wp_cmpxchg_fupd val_is_int incr_val _ ⊤ ∅); eauto.
     iSplit.
     { iMod "H" as (v) "[Hlv H]". iModIntro.
@@ -236,7 +237,11 @@ Section increment_spec_no_abort.
       iModIntro. wp_pures.
       (* TODO: this is broken? *)
       admit. }
-    iIntros ([] v').
-  Qed.
+    iIntros ([] ? [w ->] Hw).
+    - injection Hw as ->. wp_pures.
+      (* TODO: broken *)
+      admit.
+    - wp_pures. by wp_apply "IH".
+  Abort.
 
 End increment_spec_no_abort.
