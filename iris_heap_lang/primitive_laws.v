@@ -583,6 +583,13 @@ Proof.
   iSplit; first done. iSplit; first done. iFrame.
   iApply "HΦ". iFrame "∗ %".
 Qed.
+Lemma wp_load_fupd s Eo Ei l q φ Φ :
+  (|=<HasNoLc>{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v) ⊢ WP Load (LitV l) @ s; Eo {{ v, Φ v }}.
+Proof.
+  iIntros "H".
+  iApply twp_wp.
+  by iApply twp_load_fupd.
+Qed.
 
 Lemma twp_store s E l v' v :
   [[{ l ↦ v' }]] Store (Val $ LitV $ LitLoc l) (Val v) @ s; E
