@@ -86,8 +86,6 @@ lemma.
   The old notation (without `hlc`) defaults to `HasLc`, i.e., later credits
   are available by default. (by Rudy Peterson)
 * `atomic_acc` and `atomic_update` now require later credits fancy updates.
-* `[=<-]` no longer works as a pattern for injection and rewrite. Now, we need
-  a space `[= <-]`.
 
 **Changes in `proofmode`:**
 
