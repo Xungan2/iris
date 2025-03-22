@@ -217,11 +217,11 @@ Section increment_spec_no_abort.
     end.
 
   Lemma incr_phy_spec_no_abort l Φ :
-    (|=<HasNoLc>{⊤,∅}=> ∃ (v : Z), l ↦ #v ∗ (l ↦ #(v + 1)%Z ={∅,⊤}=∗ Φ #v)) -∗
+    (|=⟨HasNoLc⟩{⊤,∅}=> ∃ (v : Z), l ↦ #v ∗ (l ↦ #(v + 1)%Z ={∅,⊤}=∗ Φ #v)) -∗
     WP incr_phy #l {{ v, Φ v }}.
   Proof.
     iIntros "H".
-    iAssert (|=<HasNoLc>{⊤,∅}=> ∃ (v : val), ⌜val_is_int v⌝ ∗ l ↦ v ∗ (l ↦ incr_val v ={∅,⊤}=∗ Φ v))%I with "[H]" as "H".
+    iAssert (|=⟨HasNoLc⟩{⊤,∅}=> ∃ (v : val), ⌜val_is_int v⌝ ∗ l ↦ v ∗ (l ↦ incr_val v ={∅,⊤}=∗ Φ v))%I with "[H]" as "H".
     { iMod "H" as (z) "[Hlz HΦ]". iModIntro.
       iExists #z. iFrame. iPureIntro. eauto. }
     iLöb as "IH".

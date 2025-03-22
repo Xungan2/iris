@@ -563,12 +563,12 @@ Proof.
 Qed.
 
 Lemma twp_load_fupd φ s Eo Ei l q Φ :
-  (|=<HasNoLc>{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v) ⊢ WP Load (LitV l) @ s; Eo [{ v, Φ v }].
+  (|=⟨HasNoLc⟩{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v) ⊢ WP Load (LitV l) @ s; Eo [{ v, Φ v }].
 Proof.
   iIntros "H".
   iApply twp_lift_atomic_base_step_no_fork; first done.
   iIntros (σ1 ns κs nt) "(Hheap & Hproph & Hsteps)".
-  iAssert ((gen_heap_interp (heap σ1) ∗ ((|=<HasNoLc>{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v))) =<HasNoLc>{Eo, Ei}=∗ ■ ⌜∃ v, φ v ∧ heap σ1 !! l = Some (Some v)⌝)%I as "Hyp".
+  iAssert ((gen_heap_interp (heap σ1) ∗ ((|=⟨HasNoLc⟩{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v))) =⟨HasNoLc⟩{Eo, Ei}=∗ ■ ⌜∃ v, φ v ∧ heap σ1 !! l = Some (Some v)⌝)%I as "Hyp".
   { iIntros "[Hheap [H _]]". rewrite pointsto_unseal.
     iMod "H" as (v) "(%Hφ & Hlv)".
     iDestruct (gen_heap_valid with "Hheap Hlv") as %Hlookup.
@@ -584,7 +584,7 @@ Proof.
   iApply "HΦ". iFrame "∗ %".
 Qed.
 Lemma wp_load_fupd φ s Eo Ei l q Φ :
-  (|=<HasNoLc>{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v) ⊢ WP Load (LitV l) @ s; Eo {{ v, Φ v }}.
+  (|=⟨HasNoLc⟩{Eo,Ei}=> ∃ v, ⌜φ v⌝ ∗ l ↦{q} v) ∧ (∀ v, ⌜φ v⌝ -∗ Φ v) ⊢ WP Load (LitV l) @ s; Eo {{ v, Φ v }}.
 Proof.
   iIntros "H".
   iApply twp_wp.
@@ -779,7 +779,7 @@ Qed.
 Lemma twp_cmpxchg_fupd_useless φ f s Eo Ei l v1 v2 Φ :
   (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
   φ v1 → v2 = f v1 →
-  ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (⌜ v1 = v ⌝ -∗ l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+  ((|=⟨HasNoLc⟩{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (⌜ v1 = v ⌝ -∗ l ↦ f v =⟨hlc⟩{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
    ∧ (∀ (b : bool) (v' : val),
          ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ ∗ l ↦ v2 else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
     ⊢ WP CmpXchg #l v1 v2 @ s; Eo [{ (v : val), Φ v }].
@@ -788,10 +788,10 @@ Proof.
   iApply twp_lift_atomic_base_step_no_fork; first done.
   iIntros (σ1 ns κs nt) "(Hheap & Hproph & Hsteps)".
   iAssert ((gen_heap_interp (heap σ1) ∗
-              ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (⌜ v1 = v ⌝ -∗ l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+              ((|=⟨HasNoLc⟩{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (⌜ v1 = v ⌝ -∗ l ↦ f v =⟨hlc⟩{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
                ∧ (∀ (b : bool) (v' : val),
          ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ ∗ l ↦ v2 else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
-           ) =<HasNoLc>{Eo,Ei}=∗ ■ ⌜ ∃ v, φ v ∧ heap σ1 !! l = Some (Some v) ⌝)%I as "Hyp".
+           ) =⟨HasNoLc⟩{Eo,Ei}=∗ ■ ⌜ ∃ v, φ v ∧ heap σ1 !! l = Some (Some v) ⌝)%I as "Hyp".
   { iIntros "[Hheap [H _]]". rewrite pointsto_unseal.
     iMod "H" as (v) "(%Hφ & Hlv & H)".
     iDestruct (gen_heap_valid with "Hheap Hlv") as %Hlookup.
@@ -824,7 +824,7 @@ Qed.
 Lemma wp_cmpxchg_fupd_useless φ f s Eo Ei l v1 v2 Φ :
   (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
   φ v1 → v2 = f v1 →
-  ((|=<HasNoLc>{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (⌜ v1 = v ⌝ -∗ l ↦ f v =<hlc>{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
+  ((|=⟨HasNoLc⟩{Eo, Ei}=> ∃ v, ⌜ φ v ⌝ ∗ l ↦ v ∗ (⌜ v1 = v ⌝ -∗ l ↦ f v =⟨hlc⟩{Ei, Eo}=∗ Φ $ PairV v $ LitV $ LitBool true))
    ∧ (∀ (b : bool) (v' : val),
          ⌜ φ v' ⌝ -∗ (if b then ⌜ v' = v1 ⌝ ∗ l ↦ v2 else ⌜ v' ≠ v1 ⌝) -∗ Φ $ PairV v' $ LitV $ LitBool b))
     ⊢ WP CmpXchg #l v1 v2 @ s; Eo {{ (v : val), Φ v }}.
@@ -837,19 +837,19 @@ Qed.
 Lemma twp_cmpxchg_fupd φ f s Eo Ei l v1 v2 Ψ :
   (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
   φ v1 → v2 = f v1 →
-  [[{ |=<HasNoLc>{Eo, Ei}=> (∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =<hlc>{Ei, Eo}=∗ Ψ v')) }]]
+  [[{ |=⟨HasNoLc⟩{Eo, Ei}=> (∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =⟨hlc⟩{Ei, Eo}=∗ Ψ v')) }]]
       CmpXchg #l v1 v2 @ s; Eo
     [[{ (b : bool) (v' : val), RET (v', #b);
       ⌜φ v'⌝ ∗
       if b then
       ⌜v' = v1⌝ ∗ Ψ v'
       else
-      ⌜v' ≠ v1⌝ ∗ (|=<HasNoLc>{Eo, Ei}=> (∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =<hlc>{Ei, Eo}=∗ Ψ v'))) }]].
+      ⌜v' ≠ v1⌝ ∗ (|=⟨HasNoLc⟩{Eo, Ei}=> (∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =⟨hlc⟩{Ei, Eo}=∗ Ψ v'))) }]].
 Proof.
   iIntros (Hφ_vcs Hφv1 Hv2 Φ) "H HΦ".
   iApply twp_lift_atomic_base_step_no_fork; first done.
   iIntros (σ1 ns κs nt) "(Hheap & Hproph & Hsteps)".
-  iAssert ((gen_heap_interp (heap σ1) ∗ |=<HasNoLc>{Eo,Ei}=> ∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =<hlc>{Ei, Eo}=∗ Ψ v')) =<HasNoLc>{Eo, Ei}=∗ ⌜∃ v', φ v' ∧ heap σ1 !! l = Some (Some v')⌝)%I as "Hyp".
+  iAssert ((gen_heap_interp (heap σ1) ∗ |=⟨HasNoLc⟩{Eo,Ei}=> ∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =⟨hlc⟩{Ei, Eo}=∗ Ψ v')) =⟨HasNoLc⟩{Eo, Ei}=∗ ⌜∃ v', φ v' ∧ heap σ1 !! l = Some (Some v')⌝)%I as "Hyp".
   { iIntros "[Hheap H]".
     iMod "H" as (v') "(%Hφ & Hlv' & _)". rewrite pointsto_unseal.
     iDestruct (gen_heap_valid with "Hheap Hlv'") as %Hlookup.
@@ -882,14 +882,14 @@ Qed.
 Lemma wp_cmpxchg_fupd φ f s Eo Ei l v1 v2 Ψ :
   (∀ w1 w2 : val, φ w1 → φ w2 → vals_compare_safe w1 w2) →
   φ v1 → v2 = f v1 →
-    {{{ |=<HasNoLc>{Eo, Ei}=> (∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =<hlc>{Ei, Eo}=∗ Ψ v')) }}}
+    {{{ |=⟨HasNoLc⟩{Eo, Ei}=> (∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =⟨hlc⟩{Ei, Eo}=∗ Ψ v')) }}}
       CmpXchg #l v1 v2 @ s; Eo
     {{{ (b : bool) (v' : val), RET (v', #b);
       ⌜φ v'⌝ ∗
       if b then
       ⌜v' = v1⌝ ∗ Ψ v'
       else
-      ⌜v' ≠ v1⌝ ∗ (|=<HasNoLc>{Eo, Ei}=> (∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =<hlc>{Ei, Eo}=∗ Ψ v'))) }}}.
+      ⌜v' ≠ v1⌝ ∗ (|=⟨HasNoLc⟩{Eo, Ei}=> (∃ v', ⌜φ v'⌝ ∗ l ↦ v' ∗ (l ↦ f v' =⟨hlc⟩{Ei, Eo}=∗ Ψ v'))) }}}.
 Proof.
   iIntros (H Hv1 Hv2 Φ) "H HΦ". iApply (twp_wp_step with "HΦ").
   iApply (twp_cmpxchg_fupd _ _ _ _ _ _ _ _ _ H Hv1 Hv2 with "H").
