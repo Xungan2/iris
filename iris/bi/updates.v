@@ -54,17 +54,17 @@ Global Hint Mode FUpd ! : typeclass_instances.
 Global Arguments fupd {_}%_type_scope {_} _ _ _ _%_bi_scope.
 Global Typeclasses Opaque fupd.
 
-Notation "|=< hlc >{ E1 , E2 }=> Q" := (fupd hlc E1 E2 Q) : bi_scope.
-Notation "P =< hlc >{ E1 , E2 }=∗ Q" := (P -∗ |=<hlc>{E1,E2}=> Q)%I : bi_scope.
-Notation "P =< hlc >{ E1 , E2 }=∗ Q" := (P -∗ |=<hlc>{E1,E2}=> Q) : stdpp_scope.
+Notation "|=⟨ hlc ⟩{ E1 , E2 }=> Q" := (fupd hlc E1 E2 Q) : bi_scope.
+Notation "P =⟨ hlc ⟩{ E1 , E2 }=∗ Q" := (P -∗ |=⟨hlc⟩{E1,E2}=> Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ E1 , E2 }=∗ Q" := (P -∗ |=⟨hlc⟩{E1,E2}=> Q) : stdpp_scope.
 
 Notation "|={ E1 , E2 }=> Q" := (fupd HasLc E1 E2 Q) : bi_scope.
 Notation "P ={ E1 , E2 }=∗ Q" := (P -∗ |={E1,E2}=> Q)%I : bi_scope.
 Notation "P ={ E1 , E2 }=∗ Q" := (P -∗ |={E1,E2}=> Q) : stdpp_scope.
 
-Notation "|=< hlc >{ E }=> Q" := (fupd hlc E E Q) : bi_scope.
-Notation "P =< hlc >{ E }=∗ Q" := (P -∗ |=<hlc>{E}=> Q)%I : bi_scope.
-Notation "P =< hlc >{ E }=∗ Q" := (P -∗ |=<hlc>{E}=> Q) : stdpp_scope.
+Notation "|=⟨ hlc ⟩{ E }=> Q" := (fupd hlc E E Q) : bi_scope.
+Notation "P =⟨ hlc ⟩{ E }=∗ Q" := (P -∗ |=⟨hlc⟩{E}=> Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ E }=∗ Q" := (P -∗ |=⟨hlc⟩{E}=> Q) : stdpp_scope.
 
 Notation "|={ E }=> Q" := (fupd HasLc E E Q) : bi_scope.
 Notation "P ={ E }=∗ Q" := (P -∗ |={E}=> Q)%I : bi_scope.
@@ -76,17 +76,17 @@ Notation "P ={ E }=∗ Q" := (P -∗ |={E}=> Q) : stdpp_scope.
     mask") holds at the beginning and the end; the second mask [Ei] ("inner
     mask") holds around each ▷. This is also why we use a different notation
     than for the two masks of a mask-changing updates. *)
-Notation "|=< hlc >{ Eo } [ Ei ]▷=> Q" := (|=<hlc>{Eo,Ei}=> ▷ |=<hlc>{Ei,Eo}=> Q)%I : bi_scope.
-Notation "P =< hlc >{ Eo } [ Ei ]▷=∗ Q" := (P -∗ |=<hlc>{Eo}[Ei]▷=> Q)%I : bi_scope.
-Notation "P =< hlc >{ Eo } [ Ei ]▷=∗ Q" := (P -∗ |=<hlc>{Eo}[Ei]▷=> Q) : stdpp_scope.
+Notation "|=⟨ hlc ⟩{ Eo } [ Ei ]▷=> Q" := (|=⟨hlc⟩{Eo,Ei}=> ▷ |=⟨hlc⟩{Ei,Eo}=> Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ Eo } [ Ei ]▷=∗ Q" := (P -∗ |=⟨hlc⟩{Eo}[Ei]▷=> Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ Eo } [ Ei ]▷=∗ Q" := (P -∗ |=⟨hlc⟩{Eo}[Ei]▷=> Q) : stdpp_scope.
 
 Notation "|={ Eo } [ Ei ]▷=> Q" := (|={Eo,Ei}=> ▷ |={Ei,Eo}=> Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷=∗ Q" := (P -∗ |={Eo}[Ei]▷=> Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷=∗ Q" := (P -∗ |={Eo}[Ei]▷=> Q) : stdpp_scope.
 
-Notation "|=< hlc >{ E }▷=> Q" := (|=<hlc>{E}[E]▷=> Q)%I : bi_scope.
-Notation "P =< hlc >{ E }▷=∗ Q" := (P =< hlc >{E}[E]▷=∗ Q)%I : bi_scope.
-Notation "P =< hlc >{ E }▷=∗ Q" := (P =<hlc>{E}[E]▷=∗ Q) : stdpp_scope.
+Notation "|=⟨ hlc ⟩{ E }▷=> Q" := (|=⟨hlc⟩{E}[E]▷=> Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ E }▷=∗ Q" := (P =⟨hlc⟩{E}[E]▷=∗ Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ E }▷=∗ Q" := (P =⟨hlc⟩{E}[E]▷=∗ Q) : stdpp_scope.
 
 Notation "|={ E }▷=> Q" := (|={E}[E]▷=> Q)%I : bi_scope.
 Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q)%I : bi_scope.
@@ -97,17 +97,17 @@ Notation "P ={ E }▷=∗ Q" := (P ={E}[E]▷=∗ Q) : stdpp_scope.
     that could potentially differ from [Eo]. The latter can be obtained from
     this notation by adding normal mask-changing update modalities: [
     |={E1,Eo}=> |={Eo}[Ei]▷=>^n |={Eo,E2}=> Q] *)
-Notation "|=< hlc >{ Eo } [ Ei ]▷=>^ n Q" := (Nat.iter n (λ P, |=<hlc>{Eo}[Ei]▷=> P) Q)%I : bi_scope.
-Notation "P =< hlc >{ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |=< hlc >{Eo}[Ei]▷=>^n Q)%I : bi_scope.
-Notation "P =< hlc >{ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |=<hlc>{Eo}[Ei]▷=>^n Q) : stdpp_scope.
+Notation "|=⟨ hlc ⟩{ Eo } [ Ei ]▷=>^ n Q" := (Nat.iter n (λ P, |=⟨hlc⟩{Eo}[Ei]▷=> P) Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |=⟨hlc⟩{Eo}[Ei]▷=>^n Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |=⟨hlc⟩{Eo}[Ei]▷=>^n Q) : stdpp_scope.
 
 Notation "|={ Eo } [ Ei ]▷=>^ n Q" := (Nat.iter n (λ P, |={Eo}[Ei]▷=> P) Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q)%I : bi_scope.
 Notation "P ={ Eo } [ Ei ]▷=∗^ n Q" := (P -∗ |={Eo}[Ei]▷=>^n Q) : stdpp_scope.
 
-Notation "|=< hlc >{ E }▷=>^ n Q" := (|=< hlc >{E}[E]▷=>^n Q)%I : bi_scope.
-Notation "P =< hlc >{ E }▷=∗^ n Q" := (P =< hlc >{E}[E]▷=∗^n Q)%I : bi_scope.
-Notation "P =< hlc >{ E }▷=∗^ n Q" := (P =<hlc>{E}[E]▷=∗^n Q) : stdpp_scope.
+Notation "|=⟨ hlc ⟩{ E }▷=>^ n Q" := (|=⟨hlc⟩{E}[E]▷=>^n Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ E }▷=∗^ n Q" := (P =⟨hlc⟩{E}[E]▷=∗^n Q)%I : bi_scope.
+Notation "P =⟨ hlc ⟩{ E }▷=∗^ n Q" := (P =⟨hlc⟩{E}[E]▷=∗^n Q) : stdpp_scope.
 
 Notation "|={ E }▷=>^ n Q" := (|={E}[E]▷=>^n Q)%I : bi_scope.
 Notation "P ={ E }▷=∗^ n Q" := (P ={E}[E]▷=∗^n Q)%I : bi_scope.
@@ -127,19 +127,19 @@ Record BiFUpdMixin (PROP : bi) `(FUpd PROP) := {
   bi_fupd_mixin_fupd_ne hlc E1 E2 :
     NonExpansive (fupd (PROP:=PROP) hlc E1 E2);
   bi_fupd_mixin_fupd_mask_subseteq E1 E2 :
-    E2 ⊆ E1 → ⊢@{PROP} |=<HasNoLc>{E1,E2}=> |=<HasNoLc>{E2,E1}=> emp;
+    E2 ⊆ E1 → ⊢@{PROP} |=⟨HasNoLc⟩{E1,E2}=> |=⟨HasNoLc⟩{E2,E1}=> emp;
   bi_fupd_mixin_except_0_fupd hlc E1 E2 (P : PROP) :
-    ◇ (|=<hlc>{E1,E2}=> P) ⊢ |=<hlc>{E1,E2}=> P;
+    ◇ (|=⟨hlc⟩{E1,E2}=> P) ⊢ |=⟨hlc⟩{E1,E2}=> P;
   bi_fupd_mixin_fupd_mono hlc E1 E2 (P Q : PROP) :
-    (P ⊢ Q) → (|=<hlc>{E1,E2}=> P) ⊢ |=<hlc>{E1,E2}=> Q;
+    (P ⊢ Q) → (|=⟨hlc⟩{E1,E2}=> P) ⊢ |=⟨hlc⟩{E1,E2}=> Q;
   bi_fupd_mixin_fupd_trans hlc E1 E2 E3 (P : PROP) :
-    (|=<hlc>{E1,E2}=> |=<hlc>{E2,E3}=> P) ⊢ |=<hlc>{E1,E3}=> P;
+    (|=⟨hlc⟩{E1,E2}=> |=⟨hlc⟩{E2,E3}=> P) ⊢ |=⟨hlc⟩{E1,E3}=> P;
   bi_fupd_mixin_fupd_mask_frame_r' hlc E1 E2 Ef (P : PROP) :
-    E1 ## Ef → (|=<hlc>{E1,E2}=> ⌜E2 ## Ef⌝ → P) ⊢ |=<hlc>{E1 ∪ Ef,E2 ∪ Ef}=> P;
+    E1 ## Ef → (|=⟨hlc⟩{E1,E2}=> ⌜E2 ## Ef⌝ → P) ⊢ |=⟨hlc⟩{E1 ∪ Ef,E2 ∪ Ef}=> P;
   bi_fupd_mixin_fupd_frame_r hlc E1 E2 (P R : PROP) :
-    (|=<hlc>{E1,E2}=> P) ∗ R ⊢ |=<hlc>{E1,E2}=> P ∗ R;
+    (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R;
   bi_fupd_mixin_fupd_has_no_lc_weaken E1 E2 (P : PROP) :
-    (|=<HasNoLc>{E1,E2}=> P) ⊢ |={E1,E2}=> P
+    (|=⟨HasNoLc⟩{E1,E2}=> P) ⊢ |={E1,E2}=> P
 }.
 
 Class BiBUpd (PROP : bi) := {
@@ -157,32 +157,32 @@ Global Hint Mode BiFUpd ! : typeclass_instances.
 Global Arguments bi_fupd_fupd : simpl never.
 
 Class BiBUpdFUpd (PROP : bi) `{BiBUpd PROP, BiFUpd PROP} :=
-  bupd_fupd hlc E (P : PROP) : (|==> P) ⊢ |=<hlc>{E}=> P.
+  bupd_fupd hlc E (P : PROP) : (|==> P) ⊢ |=⟨hlc⟩{E}=> P.
 Global Hint Mode BiBUpdFUpd ! - - : typeclass_instances.
 
 Class BiBUpdPlainly (PROP : bi) `{!BiBUpd PROP, !BiPlainly PROP} :=
   bupd_plainly (P : PROP) : (|==> ■ P) ⊢ P.
 Global Hint Mode BiBUpdPlainly ! - - : typeclass_instances.
 
-(** These rules for the interaction between the [■] and [|=<HasNoLc>{E1,E2=>] modalities
+(** These rules for the interaction between the [■] and [|=⟨HasNoLc⟩{E1,E2=>] modalities
 only make sense for affine logics. From the axioms below, one could derive
-[■ P =<HasNoLc>{E}=∗ P] (see the lemma [fupd_plainly_elim]), which in turn gives
-[True =<HasNoLc>{E}=∗ emp]. *)
+[■ P =⟨HasNoLc⟩{E}=∗ P] (see the lemma [fupd_plainly_elim]), which in turn gives
+[True =⟨HasNoLc⟩{E}=∗ emp]. *)
 Class BiFUpdPlainly (PROP : bi) `{!BiFUpd PROP, !BiPlainly PROP} := {
   (** Given a mask-changing non-persistent view shift ending in a plain
   proposition, and given the precondition of the view shift, we can eliminate
   the view shift without consuming the precondition and without changing the
   mask. *)
   fupd_plainly_keep_l E E' (P R : PROP) :
-    (R =<HasNoLc>{E,E'}=∗ ■ P) ∗ R ⊢ |=<HasNoLc>{E}=> P ∗ R;
+    (R =⟨HasNoLc⟩{E,E'}=∗ ■ P) ∗ R ⊢ |=⟨HasNoLc⟩{E}=> P ∗ R;
   (** Later "almost" commutes with fancy updates over plain propositions. It
   commutes "almost" because of the ◇ modality, which is needed in the definition
   of fancy updates so one can remove laters of timeless propositions. *)
   fupd_plainly_later E (P : PROP) :
-    (▷ |=<HasNoLc>{E}=> ■ P) ⊢ |=<HasNoLc>{E}=> ▷ ◇ P;
+    (▷ |=⟨HasNoLc⟩{E}=> ■ P) ⊢ |=⟨HasNoLc⟩{E}=> ▷ ◇ P;
   (** Forall quantifiers commute with fancy updates over plain propositions. *)
   fupd_plainly_forall_2 E {A} (Φ : A → PROP) :
-    (∀ x, |=<HasNoLc>{E}=> ■ Φ x) ⊢ |=<HasNoLc>{E}=> ∀ x, Φ x
+    (∀ x, |=⟨HasNoLc⟩{E}=> ■ Φ x) ⊢ |=⟨HasNoLc⟩{E}=> ∀ x, Φ x
 }.
 Global Hint Mode BiBUpdFUpd ! - - : typeclass_instances.
 
@@ -212,21 +212,21 @@ Section fupd_laws.
   and obtain a fupd for changing it back. For the case where you want to get rid
   of a mask-changing fupd in the goal, [iApply fupd_mask_intro] avoids having to
   specify the mask. *)
-  Lemma fupd_mask_subseteq {E1} E2 : E2 ⊆ E1 → ⊢@{PROP} |=<HasNoLc>{E1,E2}=> |=<HasNoLc>{E2,E1}=> emp.
+  Lemma fupd_mask_subseteq {E1} E2 : E2 ⊆ E1 → ⊢@{PROP} |=⟨HasNoLc⟩{E1,E2}=> |=⟨HasNoLc⟩{E2,E1}=> emp.
   Proof. eapply bi_fupd_mixin_fupd_mask_subseteq, bi_fupd_mixin. Qed.
-  Lemma except_0_fupd hlc E1 E2 (P : PROP) : ◇ (|=<hlc>{E1,E2}=> P) ⊢ |=<hlc>{E1,E2}=> P.
+  Lemma except_0_fupd hlc E1 E2 (P : PROP) : ◇ (|=⟨hlc⟩{E1,E2}=> P) ⊢ |=⟨hlc⟩{E1,E2}=> P.
   Proof. eapply bi_fupd_mixin_except_0_fupd, bi_fupd_mixin. Qed.
-  Lemma fupd_mono hlc E1 E2 (P Q : PROP) : (P ⊢ Q) → (|=<hlc>{E1,E2}=> P) ⊢ |=<hlc>{E1,E2}=> Q.
+  Lemma fupd_mono hlc E1 E2 (P Q : PROP) : (P ⊢ Q) → (|=⟨hlc⟩{E1,E2}=> P) ⊢ |=⟨hlc⟩{E1,E2}=> Q.
   Proof. eapply bi_fupd_mixin_fupd_mono, bi_fupd_mixin. Qed.
-  Lemma fupd_trans hlc E1 E2 E3 (P : PROP) : (|=<hlc>{E1,E2}=> |=<hlc>{E2,E3}=> P) ⊢ |=<hlc>{E1,E3}=> P.
+  Lemma fupd_trans hlc E1 E2 E3 (P : PROP) : (|=⟨hlc⟩{E1,E2}=> |=⟨hlc⟩{E2,E3}=> P) ⊢ |=⟨hlc⟩{E1,E3}=> P.
   Proof. eapply bi_fupd_mixin_fupd_trans, bi_fupd_mixin. Qed.
   Lemma fupd_mask_frame_r' hlc E1 E2 Ef (P : PROP) :
-    E1 ## Ef → (|=<hlc>{E1,E2}=> ⌜E2 ## Ef⌝ → P) ⊢ |=<hlc>{E1 ∪ Ef,E2 ∪ Ef}=> P.
+    E1 ## Ef → (|=⟨hlc⟩{E1,E2}=> ⌜E2 ## Ef⌝ → P) ⊢ |=⟨hlc⟩{E1 ∪ Ef,E2 ∪ Ef}=> P.
   Proof. eapply bi_fupd_mixin_fupd_mask_frame_r', bi_fupd_mixin. Qed.
-  Lemma fupd_frame_r hlc E1 E2 (P R : PROP) : (|=<hlc>{E1,E2}=> P) ∗ R ⊢ |=<hlc>{E1,E2}=> P ∗ R.
+  Lemma fupd_frame_r hlc E1 E2 (P R : PROP) : (|=⟨hlc⟩{E1,E2}=> P) ∗ R ⊢ |=⟨hlc⟩{E1,E2}=> P ∗ R.
   Proof. eapply bi_fupd_mixin_fupd_frame_r, bi_fupd_mixin. Qed.
   Lemma fupd_has_no_lc_weaken E1 E2 (P : PROP) :
-    (|=<HasNoLc>{E1,E2}=> P) ⊢ |={E1,E2}=> P.
+    (|=⟨HasNoLc⟩{E1,E2}=> P) ⊢ |={E1,E2}=> P.
   Proof. eapply bi_fupd_mixin_fupd_has_no_lc_weaken, bi_fupd_mixin. Qed.
 End fupd_laws.
 
@@ -341,13 +341,13 @@ Section fupd_derived.
 
   Lemma fupd_lc_mono hlc1 hlc2 E1 E2 P :
     has_lc_le hlc1 hlc2 →
-    (|=<hlc1>{E1,E2}=> P) ⊢ |=<hlc2>{E1,E2}=> P.
+    (|=⟨hlc1⟩{E1,E2}=> P) ⊢ |=⟨hlc2⟩{E1,E2}=> P.
   Proof.
     intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_no_lc_weaken.
   Qed.
 
   Lemma fupd_mask_intro_subseteq hlc E1 E2 P :
-    E2 ⊆ E1 → P ⊢ |=<hlc>{E1,E2}=> |=<hlc>{E2,E1}=> P.
+    E2 ⊆ E1 → P ⊢ |=⟨hlc⟩{E1,E2}=> |=⟨hlc⟩{E2,E1}=> P.
   Proof.
     intros HE.
     apply wand_entails', wand_intro_r.
@@ -355,11 +355,11 @@ Section fupd_derived.
     rewrite !fupd_frame_r. rewrite left_id.
     do 2 rewrite (fupd_lc_mono _ hlc) //.
   Qed.
-  Lemma fupd_intro hlc E P : P ⊢ |=<hlc>{E}=> P.
+  Lemma fupd_intro hlc E P : P ⊢ |=⟨hlc⟩{E}=> P.
   Proof. by rewrite {1}(fupd_mask_intro_subseteq hlc E E P) // fupd_trans. Qed.
-  Lemma fupd_except_0 hlc E1 E2 P : (|=<hlc>{E1,E2}=> ◇ P) ⊢ |=<hlc>{E1,E2}=> P.
+  Lemma fupd_except_0 hlc E1 E2 P : (|=⟨hlc⟩{E1,E2}=> ◇ P) ⊢ |=⟨hlc⟩{E1,E2}=> P.
   Proof. by rewrite {1}(fupd_intro hlc E2 P) except_0_fupd fupd_trans. Qed.
-  Lemma fupd_idemp hlc E P : (|=<hlc>{E}=> |=<hlc>{E}=> P) ⊣⊢ |=<hlc>{E}=> P.
+  Lemma fupd_idemp hlc E P : (|=⟨hlc⟩{E}=> |=⟨hlc⟩{E}=> P) ⊣⊢ |=⟨hlc⟩{E}=> P.
   Proof.
     apply: anti_symm.
     - apply fupd_trans.
