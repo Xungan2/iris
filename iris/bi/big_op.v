@@ -596,8 +596,8 @@ Section sep_list2.
     intros Hl1 Hl2 Hf. rewrite !big_sepL2_alt. f_equiv.
     { do 2 f_equiv; by apply length_proper. }
     apply big_opL_proper_2; [by f_equiv|].
-    intros k [x1 y1] [x2 y2] (?&?&[= <- <-]&?&?)%lookup_zip_with_Some
-      (?&?&[= <- <-]&?&?)%lookup_zip_with_Some [??]; naive_solver.
+    intros k [x1 y1] [x2 y2] (?&?&[=<- <-]&?&?)%lookup_zip_with_Some
+      (?&?&[=<- <-]&?&?)%lookup_zip_with_Some [??]; naive_solver.
   Qed.
 
   Global Instance big_sepL2_ne' n :
@@ -1011,8 +1011,8 @@ Proof.
   intros Hl1 Hl2 Hf. rewrite !big_sepL2_alt. f_equiv.
   { do 2 f_equiv; by apply: length_ne. }
   apply big_opL_ne_2; [by f_equiv|].
-  intros k [x1 y1] [x2 y2] (?&?&[= <- <-]&?&?)%lookup_zip_with_Some
-    (?&?&[= <- <-]&?&?)%lookup_zip_with_Some [??]; naive_solver.
+  intros k [x1 y1] [x2 y2] (?&?&[=<- <-]&?&?)%lookup_zip_with_Some
+    (?&?&[=<- <-]&?&?)%lookup_zip_with_Some [??]; naive_solver.
 Qed.
 
 Section and_list.
@@ -2082,8 +2082,8 @@ Section map2.
     intros Hm1 Hm2 Hf. rewrite !big_sepM2_alt. f_equiv.
     { by rewrite Hm1 Hm2. }
     apply big_opM_proper_2; [by f_equiv|].
-    intros k [x1 y1] [x2 y2] (?&?&[= <- <-]&?&?)%map_lookup_zip_with_Some
-      (?&?&[= <- <-]&?&?)%map_lookup_zip_with_Some [??]; naive_solver.
+    intros k [x1 y1] [x2 y2] (?&?&[=<- <-]&?&?)%map_lookup_zip_with_Some
+      (?&?&[=<- <-]&?&?)%map_lookup_zip_with_Some [??]; naive_solver.
   Qed.
 
   Global Instance big_sepM2_ne' n :
@@ -2581,8 +2581,8 @@ Proof.
   intros Hm1 Hm2 Hf. rewrite !big_sepM2_alt. f_equiv.
   { by rewrite Hm1 Hm2. }
   apply big_opM_ne_2; [by f_equiv|].
-  intros k [x1 y1] [x2 y2] (?&?&[= <- <-]&?&?)%map_lookup_zip_with_Some
-    (?&?&[= <- <-]&?&?)%map_lookup_zip_with_Some [??]; naive_solver.
+  intros k [x1 y1] [x2 y2] (?&?&[=<- <-]&?&?)%map_lookup_zip_with_Some
+    (?&?&[=<- <-]&?&?)%map_lookup_zip_with_Some [??]; naive_solver.
 Qed.
 
 (** ** Big ops over finite sets *)
