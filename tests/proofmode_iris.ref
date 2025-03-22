@@ -11,7 +11,7 @@
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
   --------------------------------------□
-  |=<hlc>{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=<hlc>{⊤}=> ▷ P)
+  |=⟨hlc⟩{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=⟨hlc⟩{⊤}=> ▷ P)
 1 goal
   
   Σ : gFunctors
@@ -25,9 +25,9 @@
   "H" : inv N (<pers> P)
   "H2" : ▷ <pers> P
   --------------------------------------□
-  "Hclose" : ▷ <pers> P =<HasNoLc>{⊤ ∖ ↑N,⊤}=∗ emp
+  "Hclose" : ▷ <pers> P =⟨HasNoLc⟩{⊤ ∖ ↑N,⊤}=∗ emp
   --------------------------------------∗
-  |=<hlc>{⊤ ∖ ↑N,⊤}=> ▷ P
+  |=⟨hlc⟩{⊤ ∖ ↑N,⊤}=> ▷ P
 1 goal
   
   Σ : gFunctors
@@ -40,7 +40,7 @@
   N : namespace
   P : iProp Σ
   ============================
-  cinv N γ (<pers> P) ∗ cinv_own γ p =<hlc>{⊤}=∗ cinv_own γ p ∗ ▷ P
+  cinv N γ (<pers> P) ∗ cinv_own γ p =⟨hlc⟩{⊤}=∗ cinv_own γ p ∗ ▷ P
 1 goal
   
   Σ : gFunctors
@@ -58,7 +58,7 @@
   --------------------------------------□
   "Hown" : cinv_own γ p
   --------------------------------------∗
-  |=<hlc>{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=<hlc>{⊤}=> cinv_own γ p ∗ ▷ P)
+  |=⟨hlc⟩{⊤ ∖ ↑N}=> ▷ <pers> P ∗ (|=⟨hlc⟩{⊤}=> cinv_own γ p ∗ ▷ P)
 "test_iInv_2_with_close"
      : string
 1 goal
@@ -77,9 +77,9 @@
   "HP" : ▷ <pers> P
   --------------------------------------□
   "Hown" : cinv_own γ p
-  "Hclose" : ▷ <pers> P =<HasNoLc>{⊤ ∖ ↑N,⊤}=∗ emp
+  "Hclose" : ▷ <pers> P =⟨HasNoLc⟩{⊤ ∖ ↑N,⊤}=∗ emp
   --------------------------------------∗
-  |=<hlc>{⊤ ∖ ↑N,⊤}=> cinv_own γ p ∗ ▷ P
+  |=⟨hlc⟩{⊤ ∖ ↑N,⊤}=> cinv_own γ p ∗ ▷ P
 "test_iInv_4"
      : string
 1 goal
@@ -101,8 +101,8 @@
   "Hown1" : na_own t E1
   "Hown2" : na_own t (E2 ∖ ↑N)
   --------------------------------------∗
-  |=<hlc>{⊤}=> (▷ <pers> P ∗ na_own t (E2 ∖ ↑N)) ∗
-    (na_own t E2 =<hlc>{⊤}=∗ na_own t E1 ∗ na_own t E2 ∗ ▷ P)
+  |=⟨hlc⟩{⊤}=> (▷ <pers> P ∗ na_own t (E2 ∖ ↑N)) ∗
+    (na_own t E2 =⟨hlc⟩{⊤}=∗ na_own t E1 ∗ na_own t E2 ∗ ▷ P)
 "test_iInv_4_with_close"
      : string
 1 goal
@@ -123,9 +123,9 @@
   --------------------------------------□
   "Hown1" : na_own t E1
   "Hown2" : na_own t (E2 ∖ ↑N)
-  "Hclose" : ▷ <pers> P ∗ na_own t (E2 ∖ ↑N) =<HasNoLc>{⊤}=∗ na_own t E2
+  "Hclose" : ▷ <pers> P ∗ na_own t (E2 ∖ ↑N) =⟨HasNoLc⟩{⊤}=∗ na_own t E2
   --------------------------------------∗
-  |=<hlc>{⊤}=> na_own t E1 ∗ na_own t E2 ∗ ▷ P
+  |=⟨hlc⟩{⊤}=> na_own t E1 ∗ na_own t E2 ∗ ▷ P
 "test_iInv_12"
      : string
 The command has indeed failed with message:
@@ -282,7 +282,7 @@ Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]".
 goal 2 is:
  "HP" : ▷ P
  --------------------------------------∗
- WP e @ E ∖ ↑N {{ _, |=<hlc>{E ∖ ↑N}=> ▷ P ∗ True }}
+ WP e @ E ∖ ↑N {{ _, |=⟨hlc⟩{E ∖ ↑N}=> ▷ P ∗ True }}
 "iMod_TWP_mask_mismatch"
      : string
 The command has indeed failed with message:
@@ -336,7 +336,7 @@ Tactic failure:
 goal 2 is:
  "HP" : ▷ P
  --------------------------------------∗
- WP e @ E ∖ ↑N [{ _, |=<hlc>{E ∖ ↑N}=> ▷ P ∗ True }]
+ WP e @ E ∖ ↑N [{ _, |=⟨hlc⟩{E ∖ ↑N}=> ▷ P ∗ True }]
 "test_iInv"
      : string
 1 goal
@@ -352,7 +352,7 @@ goal 2 is:
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
   --------------------------------------∗
-  |=<hlc>{E ∖ ↑N}=> ⎡ ▷ 𝓟 ⎤ ∗ (|=<hlc>{E}=> emp)
+  |=⟨hlc⟩{E ∖ ↑N}=> ⎡ ▷ 𝓟 ⎤ ∗ (|=⟨hlc⟩{E}=> emp)
 "test_iInv_with_close"
      : string
 1 goal
@@ -367,6 +367,6 @@ goal 2 is:
   H : ↑N ⊆ E
   ============================
   "HP" : ⎡ ▷ 𝓟 ⎤
-  "Hclose" : ⎡ ▷ 𝓟 =<HasNoLc>{E ∖ ↑N,E}=∗ emp ⎤
+  "Hclose" : ⎡ ▷ 𝓟 =⟨HasNoLc⟩{E ∖ ↑N,E}=∗ emp ⎤
   --------------------------------------∗
-  |=<hlc>{E ∖ ↑N,E}=> emp
+  |=⟨hlc⟩{E ∖ ↑N,E}=> emp
