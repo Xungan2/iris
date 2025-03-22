@@ -14,9 +14,9 @@ Local Hint Resolve base_prim_reducible_no_obs base_reducible_prim_step
 
 Lemma twp_lift_base_step {s E Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt =<hlc>{E,∅}=∗
+  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt =⟨hlc⟩{E,∅}=∗
     ⌜base_reducible_no_obs e1 σ1⌝ ∗
-    ∀ κ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ =<hlc>{∅,E}=∗
+    ∀ κ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ =⟨hlc⟩{∅,E}=∗
       ⌜κ = []⌝ ∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       WP e2 @ s; E [{ Φ }] ∗
@@ -33,7 +33,7 @@ Qed.
 Lemma twp_lift_pure_base_step_no_fork {s E Φ} e1 :
   (∀ σ1, base_reducible_no_obs e1 σ1) →
   (∀ σ1 κ e2 σ2 efs, base_step e1 σ1 κ e2 σ2 efs → κ = [] ∧ σ2 = σ1 ∧ efs = []) →
-  (|=<hlc>{E}=> ∀ κ e2 efs σ, ⌜base_step e1 σ κ e2 σ efs⌝ → WP e2 @ s; E [{ Φ }] )
+  (|=⟨hlc⟩{E}=> ∀ κ e2 efs σ, ⌜base_step e1 σ κ e2 σ efs⌝ → WP e2 @ s; E [{ Φ }] )
   ⊢ WP e1 @ s; E [{ Φ }].
 Proof using Hinh.
   iIntros (??) ">H". iApply twp_lift_pure_step_no_fork; eauto.
@@ -42,9 +42,9 @@ Qed.
 
 Lemma twp_lift_atomic_base_step {s E Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt =<hlc>{E}=∗
+  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt =⟨hlc⟩{E}=∗
     ⌜base_reducible_no_obs e1 σ1⌝ ∗
-    ∀ κ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ =<hlc>{E}=∗
+    ∀ κ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ =⟨hlc⟩{E}=∗
       ⌜κ = []⌝ ∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       from_option Φ False (to_val e2) ∗
@@ -58,9 +58,9 @@ Qed.
 
 Lemma twp_lift_atomic_base_step_no_fork {s E Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt =<hlc>{E}=∗
+  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt =⟨hlc⟩{E}=∗
     ⌜base_reducible_no_obs e1 σ1⌝ ∗
-    ∀ κ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ =<hlc>{E}=∗
+    ∀ κ e2 σ2 efs, ⌜base_step e1 σ1 κ e2 σ2 efs⌝ =⟨hlc⟩{E}=∗
       ⌜κ = []⌝ ∗ ⌜efs = []⌝ ∗ state_interp σ2 (S ns) κs nt
                             ∗ from_option Φ False (to_val e2))
   ⊢ WP e1 @ s; E [{ Φ }].

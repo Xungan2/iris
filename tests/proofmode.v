@@ -847,7 +847,7 @@ Proof.
 Qed.
 
 Check "test_iFrame_fupd_param_lc".
-Lemma test_iFrame_fupd_param_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=<hlc>{E}=> P.
+Lemma test_iFrame_fupd_param_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=⟨hlc⟩{E}=> P.
 Proof.
   iIntros "HP".
   iFrame.
@@ -857,7 +857,7 @@ Proof.
 Qed.
 
 Check "test_iFrame_fupd_sep_param_lc".
-Lemma test_iFrame_fupd_sep_param_lc `{!BiFUpd PROP} hlc E P Q : P ∗ Q ⊢ |=<hlc>{E}=> P ∗ Q.
+Lemma test_iFrame_fupd_sep_param_lc `{!BiFUpd PROP} hlc E P Q : P ∗ Q ⊢ |=⟨hlc⟩{E}=> P ∗ Q.
 Proof.
   iIntros "[HP HQ]".
   iFrame.
@@ -867,7 +867,7 @@ Proof.
 Qed.
 
 Check "test_iFrame_fupd_later_param_lc".
-Lemma test_iFrame_fupd_later_param_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=<hlc>{E}=> ▷ P.
+Lemma test_iFrame_fupd_later_param_lc `{!BiFUpd PROP} hlc E P : P ⊢ |=⟨hlc⟩{E}=> ▷ P.
 Proof.
   iIntros "HP".
   iFrame.
@@ -879,7 +879,7 @@ Qed.
 (* Framing when the [hlc] do not match does currently *not* work. *)
 Check "test_iFrame_fupd_no_lc_fupd_lc".
 Lemma test_iFrame_fupd_no_lc_fupd_lc `{!BiFUpd PROP} E1 E2 P :
-  (|=<HasNoLc>{E1,E2}=> P) ⊢ |={E1, E2}=> P.
+  (|=⟨HasNoLc⟩{E1,E2}=> P) ⊢ |={E1, E2}=> P.
 Proof.
   (* iFrame does not support cancelling for fupds with different [has_lc]. *)
   Fail iIntros "$".
@@ -2354,7 +2354,7 @@ Lemma test_iIntros_subgoals (m : gmap nat nat) i x :
 Proof. iStartProof. iIntros (?%lookup_kmap_Some). Abort.
 
 Check "test_iMod_fupd_hlc_HasNoLc".
-Lemma test_iMod_fupd_hlc_HasNoLc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=<hlc>{E1, E2}=> P) ⊢ |={E1, E3}=> Q.
+Lemma test_iMod_fupd_hlc_HasNoLc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=⟨hlc⟩{E1, E2}=> P) ⊢ |={E1, E3}=> Q.
 Proof.
   iIntros "HP".
   (* We can eliminate any [hlc : has_lc] fupd over a [HasLc] fupd. *)
@@ -2363,7 +2363,7 @@ Proof.
 Abort.
 
 Check "test_iMod_fupd_HasNoLc_hlc".
-Lemma test_iMod_fupd_HasNoLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=<HasNoLc>{E1, E2}=> P) ⊢ |=<hlc>{E1, E3}=> Q.
+Lemma test_iMod_fupd_HasNoLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|=⟨HasNoLc⟩{E1, E2}=> P) ⊢ |=⟨hlc⟩{E1, E3}=> Q.
 Proof.
   iIntros "HP".
   (* We can eliminate a [HasNoLc] fupd over any [hlc : has_lc] fupd. *)
@@ -2372,7 +2372,7 @@ Proof.
 Abort.
 
 Check "test_iMod_fupd_HasLc_hlc".
-Lemma test_iMod_fupd_HasLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|={E1,E2}=> P) ⊢ |=<hlc>{E1, E3}=> Q.
+Lemma test_iMod_fupd_HasLc_hlc `{!BiFUpd PROP} hlc E1 E2 E3 P Q : (|={E1,E2}=> P) ⊢ |=⟨hlc⟩{E1, E3}=> Q.
 Proof.
   iIntros "HP".
   (* We *cannot* eliminate a [HasLc] fupd over any [hlc : has_lc] fupd. *)

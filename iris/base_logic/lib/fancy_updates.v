@@ -133,7 +133,7 @@ We also provide a bunch of later credits for consistency,
 but there is no way to use them since this is a [HasNoLc] lemma. *)
 Lemma fupd_soundness_no_lc_unfold `{!invGpreS Σ} m E :
   ⊢ |==> ∃ `(Hws: invGS Σ) (ω : coPset → iProp Σ),
-    £ m ∗ ω E ∗ □ (∀ E1 E2 P, (|=<HasNoLc>{E1, E2}=> P) -∗ ω E1 ==∗ ◇ (ω E2 ∗ P)).
+    £ m ∗ ω E ∗ □ (∀ E1 E2 P, (|=⟨HasNoLc⟩{E1, E2}=> P) -∗ ω E1 ==∗ ◇ (ω E2 ∗ P)).
 Proof.
   iMod wsat_alloc as (Hw) "[Hw HE]".
   (* We don't actually want any credits, but we need the [lcGS]. *)
@@ -153,7 +153,7 @@ Qed.
   these cannot be used for anything. They are merely provided to enable making
   the adequacy proof generic in whether later credits are used. *)
 Lemma fupd_soundness_no_lc `{!invGpreS Σ} E1 E2 (P : iProp Σ) `{!Plain P} m :
-  (∀ `{Hinv: !invGS Σ}, £ m =<HasNoLc>{E1,E2}=∗ P) → ⊢ P.
+  (∀ `{Hinv: !invGS Σ}, £ m =⟨HasNoLc⟩{E1,E2}=∗ P) → ⊢ P.
 Proof.
   intros Hfupd. apply later_soundness, bupd_soundness; [by apply later_plain|].
   iMod fupd_soundness_no_lc_unfold as (hws ω) "(Hlc & Hω & #H)".
@@ -184,7 +184,7 @@ Qed.
 Lemma fupd_soundness_gen `{!invGpreS Σ} (P : iProp Σ) `{!Plain P}
   (hlc : has_lc) n E1 E2 :
   (∀ `{Hinv : invGS Σ},
-    £ n =<hlc>{E1,E2}=∗ P) →
+    £ n =⟨hlc⟩{E1,E2}=∗ P) →
   ⊢ P.
 Proof.
   destruct hlc.
@@ -195,7 +195,7 @@ Qed.
 (** [step_fupdN] soundness lemmas *)
 
 Lemma step_fupdN_soundness_no_lc `{!invGpreS Σ} (P : iProp Σ) `{!Plain P} n m :
-  (∀ `{Hinv: !invGS Σ}, £ m =<HasNoLc>{⊤,∅}=∗ |=<HasNoLc>{∅}▷=>^n P) →
+  (∀ `{Hinv: !invGS Σ}, £ m =⟨HasNoLc⟩{⊤,∅}=∗ |=⟨HasNoLc⟩{∅}▷=>^n P) →
   ⊢ P.
 Proof.
   intros Hiter.
@@ -209,7 +209,7 @@ Proof.
 Qed.
 
 Lemma step_fupdN_soundness_no_lc' `{!invGpreS Σ} (P : iProp Σ) `{!Plain P} n m :
-  (∀ `{Hinv: !invGS Σ}, £ m =<HasNoLc>{⊤}[∅]▷=∗^n P) →
+  (∀ `{Hinv: !invGS Σ}, £ m =⟨HasNoLc⟩{⊤}[∅]▷=∗^n P) →
   ⊢ P.
 Proof.
   intros Hiter. eapply (step_fupdN_soundness_no_lc _ n m)=>Hinv.
@@ -237,7 +237,7 @@ Proof.
 Qed.
 
 Lemma step_fupdN_soundness_lc' `{!invGpreS Σ} (hlc : has_lc) (P : iProp Σ) `{!Plain P} n m :
-  (∀ `{Hinv: !invGS Σ}, £ m =<hlc>{⊤}[∅]▷=∗^n P) →
+  (∀ `{Hinv: !invGS Σ}, £ m =⟨hlc⟩{⊤}[∅]▷=∗^n P) →
   ⊢ P.
 Proof.
   intros Hiter.
@@ -258,7 +258,7 @@ Qed.
 Lemma step_fupdN_soundness_gen `{!invGpreS Σ} (P : iProp Σ) `{!Plain P}
   (hlc : has_lc) (n m : nat) :
   (∀ `{Hinv : invGS Σ},
-    £ m =<hlc>{⊤,∅}=∗ |=<hlc>{∅}▷=>^n P) →
+    £ m =⟨hlc⟩{⊤,∅}=∗ |=⟨hlc⟩{∅}▷=>^n P) →
   ⊢ P.
 Proof.
   destruct hlc.

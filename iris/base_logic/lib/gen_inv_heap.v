@@ -113,7 +113,7 @@ Section to_inv_heap.
 End to_inv_heap.
 
 Lemma inv_heap_init (L V : Type) `{Countable L, !invGS Σ, !gen_heapGS L V Σ, !inv_heapGpreS L V Σ} E :
-  ⊢ |==> ∃ _ : inv_heapGS L V Σ, |=<HasNoLc>{E}=> inv_heap_inv L V.
+  ⊢ |==> ∃ _ : inv_heapGS L V Σ, |=⟨HasNoLc⟩{E}=> inv_heap_inv L V.
 Proof.
   iMod (own_alloc (● (to_inv_heap ∅))) as (γ) "H●".
   { rewrite auth_auth_valid. exact: to_inv_heap_valid. }
@@ -193,7 +193,7 @@ Section inv_heap.
   Lemma make_inv_pointsto l v I E :
     ↑inv_heapN ⊆ E →
     I v →
-    inv_heap_inv L V -∗ l ↦ v =<HasNoLc>{E}=∗ l ↦_I v.
+    inv_heap_inv L V -∗ l ↦ v =⟨HasNoLc⟩{E}=∗ l ↦_I v.
   Proof.
     iIntros (HN HI) "#Hinv Hl".
     iMod (inv_acc_timeless _ inv_heapN with "Hinv") as "[HP Hclose]"; first done.
@@ -227,9 +227,9 @@ Section inv_heap.
     this before opening an atomic update that provides [inv_pointsto_own]!. *)
   Lemma inv_pointsto_own_acc_strong E :
     ↑inv_heapN ⊆ E →
-    inv_heap_inv L V =<HasNoLc>{E, E ∖ ↑inv_heapN}=∗ ∀ l v I, l ↦_I v -∗
+    inv_heap_inv L V =⟨HasNoLc⟩{E, E ∖ ↑inv_heapN}=∗ ∀ l v I, l ↦_I v -∗
       (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w ==∗
-        inv_pointsto_own l w I ∗ |=<HasNoLc>{E ∖ ↑inv_heapN, E}=> True)).
+        inv_pointsto_own l w I ∗ |=⟨HasNoLc⟩{E ∖ ↑inv_heapN, E}=> True)).
   Proof.
     iIntros (HN) "#Hinv".
     iMod (inv_acc_timeless _ inv_heapN _ with "Hinv") as "[HP Hclose]"; first done.
@@ -255,8 +255,8 @@ Section inv_heap.
   (** Derive a more standard accessor. *)
   Lemma inv_pointsto_own_acc E l v I:
     ↑inv_heapN ⊆ E →
-    inv_heap_inv L V -∗ l ↦_I v =<HasNoLc>{E, E ∖ ↑inv_heapN}=∗
-      (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w =<HasNoLc>{E ∖ ↑inv_heapN, E}=∗ l ↦_I w)).
+    inv_heap_inv L V -∗ l ↦_I v =⟨HasNoLc⟩{E, E ∖ ↑inv_heapN}=∗
+      (⌜I v⌝ ∗ l ↦ v ∗ (∀ w, ⌜I w ⌝ -∗ l ↦ w =⟨HasNoLc⟩{E ∖ ↑inv_heapN, E}=∗ l ↦_I w)).
   Proof.
     iIntros (?) "#Hinv Hl".
     iMod (inv_pointsto_own_acc_strong with "Hinv") as "Hacc"; first done.
@@ -267,8 +267,8 @@ Section inv_heap.
 
   Lemma inv_pointsto_acc l I E :
     ↑inv_heapN ⊆ E →
-    inv_heap_inv L V -∗ l ↦_I □ =<HasNoLc>{E, E ∖ ↑inv_heapN}=∗
-    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v =<HasNoLc>{E ∖ ↑inv_heapN, E}=∗ ⌜True⌝).
+    inv_heap_inv L V -∗ l ↦_I □ =⟨HasNoLc⟩{E, E ∖ ↑inv_heapN}=∗
+    ∃ v, ⌜I v⌝ ∗ l ↦ v ∗ (l ↦ v =⟨HasNoLc⟩{E ∖ ↑inv_heapN, E}=∗ ⌜True⌝).
   Proof.
     iIntros (HN) "#Hinv Hl_inv".
     iMod (inv_acc_timeless _ inv_heapN _ with "Hinv") as "[HP Hclose]"; first done.

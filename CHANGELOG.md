@@ -89,11 +89,11 @@ lemma.
 * Make `fupd` parameter over whether later credits are supported or not:
   `|=<hlc>{E1}{E2} P`. The old notation (without `hlc`) defaults to `HasLc`,
 * Make `fupd` parameterized over whether later credits are supported or not:
-  `|=<hlc>{E1,E2} P`. The old notation (without `hlc`) defaults to `HasLc`,
+  `|=⟨hlc⟩{E1,E2}=> P`. The old notation (without `hlc`) defaults to `HasLc`,
   i.e., later credits are available. (by Rudy Peterson)
+  We need `⟨ _ ⟩` in `|=⟨_⟩{_,_}=> _` since `|=<_>{_,_}=> _`
+  conflicts with intro patterns such as `[=<-]`.
 * `atomic_acc` and `atomic_update` now require later credits fancy updates.
-* `[=<-]` no longer works as a pattern for injection and rewrite. Now, we need
-  a space `[= <-]`.
 
 **Changes in `proofmode`:**
 
@@ -105,8 +105,8 @@ lemma.
 * The `iMod` and `iInv` tactics for fancy updates support weakening `hlc`:
   the instances for `ElimModal` and `ElimAcc`
   `HasLcLe hlc1 hlc2` to enable eliminating a fancy update
-  `|=<hlc1>{E1,E2}=> P` when the goal is `|=<hlc2>{E1,E3}=> Q`.
-  `iModIntro` works for general `|=<hlc>{E}=> Q`. (by Rudy Peterson)
+  `|=⟨hlc1⟩{E1,E2}=> P` when the goal is `|=⟨hlc2⟩{E1,E3}=> Q`.
+  `iModIntro` works for general `|=⟨hlc⟩{E}=> Q`. (by Rudy Peterson)
 
 **Changes in `heap_lang`:**
 

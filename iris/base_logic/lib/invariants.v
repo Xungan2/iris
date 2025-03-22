@@ -8,7 +8,7 @@ Import le_upd_if.
 
 (** Semantic Invariants *)
 Local Definition inv_def `{!invGS Σ} (N : namespace) (P : iProp Σ) : iProp Σ :=
-  □ ∀ E, ⌜↑N ⊆ E⌝ → |=<HasNoLc>{E,E ∖ ↑N}=> ▷ P ∗ (▷ P =<HasNoLc>{E ∖ ↑N,E}=∗ True).
+  □ ∀ E, ⌜↑N ⊆ E⌝ → |=⟨HasNoLc⟩{E,E ∖ ↑N}=> ▷ P ∗ (▷ P =⟨HasNoLc⟩{E ∖ ↑N,E}=∗ True).
 Local Definition inv_aux : seal (@inv_def). Proof. by eexists. Qed.
 Definition inv := inv_aux.(unseal).
 Global Arguments inv {Σ _} N P.
@@ -28,7 +28,7 @@ Section inv.
     ∃ i, ⌜i ∈ (↑N:coPset)⌝ ∧ ownI i P.
 
   Lemma own_inv_acc E N P :
-    ↑N ⊆ E → own_inv N P =<HasNoLc>{E,E∖↑N}=∗ ▷ P ∗ (▷ P =<HasNoLc>{E∖↑N,E}=∗ True).
+    ↑N ⊆ E → own_inv N P =⟨HasNoLc⟩{E,E∖↑N}=∗ ▷ P ∗ (▷ P =⟨HasNoLc⟩{E∖↑N,E}=∗ True).
   Proof.
     rewrite fancy_updates.uPred_fupd_unseal /fancy_updates.uPred_fupd_def.
     iDestruct 1 as (i) "[Hi #HiP]".
@@ -49,7 +49,7 @@ Section inv.
     apply gset_to_coPset_finite.
   Qed.
 
-  Lemma own_inv_alloc N E P : ▷ P =<HasNoLc>{E}=∗ own_inv N P.
+  Lemma own_inv_alloc N E P : ▷ P =⟨HasNoLc⟩{E}=∗ own_inv N P.
   Proof.
     rewrite fancy_updates.uPred_fupd_unseal /fancy_updates.uPred_fupd_def.
     iIntros "HP [Hw $]".
@@ -60,7 +60,7 @@ Section inv.
 
   (* This does not imply [own_inv_alloc] due to the extra assumption [↑N ⊆ E]. *)
   Lemma own_inv_alloc_open N E P :
-    ↑N ⊆ E → ⊢ |=<HasNoLc>{E, E∖↑N}=> own_inv N P ∗ (▷P =<HasNoLc>{E∖↑N, E}=∗ True).
+    ↑N ⊆ E → ⊢ |=⟨HasNoLc⟩{E, E∖↑N}=> own_inv N P ∗ (▷P =⟨HasNoLc⟩{E∖↑N, E}=∗ True).
   Proof.
     rewrite fancy_updates.uPred_fupd_unseal /fancy_updates.uPred_fupd_def.
     iIntros (Sub) "[Hw HE]".
@@ -116,14 +116,14 @@ Section inv.
     - iIntros "HQ". by iApply "HPQ".
   Qed.
 
-  Lemma inv_alloc N E P : ▷ P =<HasNoLc>{E}=∗ inv N P.
+  Lemma inv_alloc N E P : ▷ P =⟨HasNoLc⟩{E}=∗ inv N P.
   Proof.
     iIntros "HP". iApply own_inv_to_inv.
     iApply (own_inv_alloc N E with "HP").
   Qed.
 
   Lemma inv_alloc_open N E P :
-    ↑N ⊆ E → ⊢ |=<HasNoLc>{E, E∖↑N}=> inv N P ∗ (▷P =<HasNoLc>{E∖↑N, E}=∗ True).
+    ↑N ⊆ E → ⊢ |=⟨HasNoLc⟩{E, E∖↑N}=> inv N P ∗ (▷P =⟨HasNoLc⟩{E∖↑N, E}=∗ True).
   Proof.
     iIntros (?).
     iMod own_inv_alloc_open as "[HI $]"; first done.
@@ -131,7 +131,7 @@ Section inv.
   Qed.
 
   Lemma inv_acc E N P :
-    ↑N ⊆ E → inv N P =<HasNoLc>{E,E∖↑N}=∗ ▷ P ∗ (▷ P =<HasNoLc>{E∖↑N,E}=∗ True).
+    ↑N ⊆ E → inv N P =⟨HasNoLc⟩{E,E∖↑N}=∗ ▷ P ∗ (▷ P =⟨HasNoLc⟩{E∖↑N,E}=∗ True).
   Proof.
     rewrite inv_unseal /inv_def; iIntros (H) "#HI".
     iMod ("HI" $! _ H) as "[$ Hclose]".
@@ -187,7 +187,7 @@ Section inv.
 
   (** ** Derived properties *)
   Lemma inv_acc_strong E N P :
-    ↑N ⊆ E → inv N P =<HasNoLc>{E,E∖↑N}=∗ ▷ P ∗ ∀ E', ▷ P =<HasNoLc>{E',↑N ∪ E'}=∗ True.
+    ↑N ⊆ E → inv N P =⟨HasNoLc⟩{E,E∖↑N}=∗ ▷ P ∗ ∀ E', ▷ P =⟨HasNoLc⟩{E',↑N ∪ E'}=∗ True.
   Proof.
     iIntros (?) "Hinv".
     iPoseProof (inv_acc (↑ N) N with "Hinv") as "H"; first done.
@@ -200,7 +200,7 @@ Section inv.
   Qed.
 
   Lemma inv_acc_timeless E N P `{!Timeless P} :
-    ↑N ⊆ E → inv N P =<HasNoLc>{E,E∖↑N}=∗ P ∗ (P =<HasNoLc>{E∖↑N,E}=∗ True).
+    ↑N ⊆ E → inv N P =⟨HasNoLc⟩{E,E∖↑N}=∗ P ∗ (P =⟨HasNoLc⟩{E∖↑N,E}=∗ True).
   Proof.
     iIntros (?) "Hinv". iMod (inv_acc with "Hinv") as "[>HP Hclose]"; auto.
     iIntros "!> {$HP} HP". iApply "Hclose"; auto.

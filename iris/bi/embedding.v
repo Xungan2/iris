@@ -80,7 +80,7 @@ Global Hint Mode BiEmbedBUpd ! - - - - : typeclass_instances.
 
 Class BiEmbedFUpd (PROP1 PROP2 : bi)
     `{!BiEmbed PROP1 PROP2, !BiFUpd PROP1, !BiFUpd PROP2} :=
-  embed_fupd hlc E1 E2 P : ⎡|=<hlc>{E1,E2}=> P⎤ ⊣⊢@{PROP2} |=<hlc>{E1,E2}=> ⎡P⎤.
+  embed_fupd hlc E1 E2 P : ⎡|=⟨hlc⟩{E1,E2}=> P⎤ ⊣⊢@{PROP2} |=⟨hlc⟩{E1,E2}=> ⎡P⎤.
 Global Hint Mode BiEmbedFUpd - ! - - - : typeclass_instances.
 Global Hint Mode BiEmbedFUpd ! - - - - : typeclass_instances.
 

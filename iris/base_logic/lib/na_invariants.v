@@ -77,7 +77,7 @@ Section proofs.
     rewrite na_own_union; last by set_solver+. iIntros "[$ $]". auto.
   Qed.
 
-  Lemma na_inv_alloc p E N P : ▷ P =<HasNoLc>{E}=∗ na_inv p N P.
+  Lemma na_inv_alloc p E N P : ▷ P =⟨HasNoLc⟩{E}=∗ na_inv p N P.
   Proof.
     iIntros "HP".
     iMod (own_unit (prodUR coPset_disjUR (gset_disjUR positive)) p) as "Hempty".
@@ -94,8 +94,8 @@ Section proofs.
 
   Lemma na_inv_acc p E F N P :
     ↑N ⊆ E → ↑N ⊆ F →
-    na_inv p N P -∗ na_own p F =<HasNoLc>{E}=∗ ▷ P ∗ na_own p (F∖↑N) ∗
-                       (▷ P ∗ na_own p (F∖↑N) =<HasNoLc>{E}=∗ na_own p F).
+    na_inv p N P -∗ na_own p F =⟨HasNoLc⟩{E}=∗ ▷ P ∗ na_own p (F∖↑N) ∗
+                       (▷ P ∗ na_own p (F∖↑N) =⟨HasNoLc⟩{E}=∗ na_own p F).
   Proof.
     rewrite /na_inv. iIntros (??) "#(%i & % & Hinv) Htoks".
     rewrite [F as X in na_own p X](union_difference_L (↑N) F) //.
