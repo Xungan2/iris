@@ -1167,7 +1167,7 @@ Section bi_facts.
   Proof. intros ??. rewrite monPred_internal_eq_unfold. by unseal. Qed.
 
   (** FUpd  *)
-  Lemma monPred_at_fupd `{!BiFUpd PROP} i hlc E1 E2 P :
+  Lemma monPred_at_fupd `{!BiFUpd PROP} {hlc} i E1 E2 P :
     (|=⟨hlc⟩{E1,E2}=> P) i ⊣⊢ |=⟨hlc⟩{E1,E2}=> P i.
   Proof. by rewrite monPred_fupd_unseal. Qed.
 
