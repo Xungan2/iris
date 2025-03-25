@@ -153,7 +153,7 @@ Proof.
   iIntros (? HE) "H HΦ". iLöb as "IH" forall (e E1 E2 HE Φ Ψ).
   rewrite !wp_unfold /wp_pre /=.
   destruct (to_val e) as [v|] eqn:?.
-  { iApply ("HΦ" with "[> -]"). by iApply (fupd_mask_mono _ E1 _). }
+  { iApply ("HΦ" with "[> -]"). by iApply (fupd_mask_mono E1 _). }
   iIntros (σ1 ns κ κs nt) "Hσ".
   iMod (fupd_mask_subseteq E1) as "Hclose"; first done.
   iMod ("H" with "[$]") as "[% H]".
@@ -357,7 +357,7 @@ Lemma wp_step_fupdN n s E1 E2 e P Φ :
 Proof.
   iIntros (??) "H". iApply (wp_step_fupdN_strong with "[H]"); [done|].
   iApply (and_mono_r with "H"). apply sep_mono_l. iIntros "HP".
-  iMod (fupd_mask_subseteq_emptyset_difference hlc) as "H"; [|iMod "HP"]; [set_solver|].
+  iMod fupd_mask_subseteq_emptyset_difference as "H"; [|iMod "HP"]; [set_solver|].
   iMod "H" as "_". replace (E1 ∖ (E1 ∖ E2)) with E2; last first.
   { set_unfold=>x. destruct (decide (x ∈ E2)); naive_solver. }
   iModIntro. iApply (step_fupdN_wand with "HP"). iIntros "H".

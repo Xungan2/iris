@@ -109,7 +109,7 @@ Qed.
 Lemma lc_fupd_add_later `{!invGS Σ} E1 E2 P :
   £ 1 -∗ (▷ |={E1, E2}=> P) -∗ |={E1, E2}=> P.
 Proof.
-  iIntros "Hf Hupd". iApply (fupd_trans _ E1 E1).
+  iIntros "Hf Hupd". iApply (fupd_trans E1 E1).
   iApply (lc_fupd_elim_later with "Hf Hupd").
 Qed.
 

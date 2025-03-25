@@ -467,9 +467,9 @@ Section fupd_derived.
     rewrite {4}(union_difference_L _ _ HE). done.
   Qed.
 
-  Lemma fupd_mask_subseteq_emptyset_difference {hlc} E1 E2 :
+  Lemma fupd_mask_subseteq_emptyset_difference E1 E2 :
     E2 ⊆ E1 →
-    ⊢@{PROP} |=⟨hlc⟩{E1, E2}=> |=⟨hlc⟩{∅, E1∖E2}=> emp.
+    ⊢@{PROP} |=⟨HasNoLc⟩{E1, E2}=> |=⟨HasNoLc⟩{∅, E1∖E2}=> emp.
   Proof.
     intros ?. rewrite [in fupd _ E1](union_difference_L E2 E1); [|done].
     rewrite (comm_L (∪))
