@@ -82,6 +82,11 @@ Reserved Notation "P ==∗ Q"
 
 
 (** * Fancy updates parameterized by later credit option. *)
+(** We are using unicode angle brackets here ([⟨ hlc ⟩] instead of [< hlc >] to
+avoid notation conflicts: the infix version of this notation would involve the
+token [=<], which can occur in intro patterns such as [[=<-]]. To break the
+token apart would mean we cannot use [=] inside [P] as that token would mark the
+end of [P]. So using non-standard angle brackets seems to be the only option. *)
 Reserved Notation "|=⟨ hlc ⟩{ E1 , E2 }=> Q"
   (at level 99, hlc, E1, E2 at level 50, Q at level 200,
    format "'[  ' |=⟨ hlc ⟩{ E1 , E2 }=>  '/' Q ']'").
