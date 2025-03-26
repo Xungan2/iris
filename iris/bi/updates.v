@@ -27,8 +27,10 @@ Definition has_lc_le (hlc1 hlc2 : has_lc) : Prop :=
   | _, _ => False
   end.
 
+Global Instance has_le_subseteq : SqSubsetEq has_lc := has_lc_le.
+
 Lemma inv_has_lc_le hlc1 hlc2 :
-  has_lc_le hlc1 hlc2 ->
+  hlc1 ⊑ hlc2 ->
   hlc1 = HasNoLc ∧ hlc2 = HasNoLc ∨ hlc1 = HasNoLc ∧ hlc2 = HasLc ∨ hlc1 = HasLc ∧ hlc2 = HasLc.
 Proof.
   destruct hlc1; destruct hlc2; simpl; intros ?; contradiction || auto.
@@ -340,7 +342,7 @@ Section fupd_derived.
   Proof. intros P Q; apply fupd_mono. Qed.
 
   Lemma fupd_lc_mono hlc1 hlc2 E1 E2 P :
-    has_lc_le hlc1 hlc2 →
+    hlc1 ⊑ hlc2 →
     (|=⟨hlc1⟩{E1,E2}=> P) ⊢ |=⟨hlc2⟩{E1,E2}=> P.
   Proof.
     intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_no_lc_weaken.
@@ -581,7 +583,7 @@ Section fupd_derived.
   Qed.
 
   Lemma step_fupd_lc_mono hlc1 hlc2 E1 E2 P :
-    has_lc_le hlc1 hlc2 →
+    hlc1 ⊑ hlc2 →
     (|=⟨hlc1⟩{E1}[E2]▷=> P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=> P.
   Proof.
     intros ?. rewrite fupd_lc_mono //.
@@ -643,7 +645,7 @@ Section fupd_derived.
   Qed.
 
   Lemma step_fupdN_lc_mono hlc1 hlc2 n E1 E2 P :
-    has_lc_le hlc1 hlc2 →
+    hlc1 ⊑ hlc2 →
     (|=⟨hlc1⟩{E1}[E2]▷=>^n P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=>^n P.
   Proof.
     intros ?. induction n as [ | n IH ]; simpl; first done.
