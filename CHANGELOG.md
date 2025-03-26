@@ -93,8 +93,7 @@ lemma.
 * Generalize `AsEmpValid` to allow specifying which directions of the bi-implication
   hold. This allows embedded logics to enable support for `iPoseProof` and `iStartProof`
   independently. (by Michael Sammler)
-* Add typeclass `HasLcLessOrEqual` to `classes.v` for total ordering on
- `has_lc`.
+* Add typeclass `HasLcLe` to `classes.v` for total ordering on `has_lc`.
 * The `iMod` and `iInv` tactics for fancy updates support weakening `hlc`:
   the instances for `ElimModal` and `ElimAcc`
   `HasLcLe hlc1 hlc2` to enable eliminating a fancy update
