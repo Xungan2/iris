@@ -81,13 +81,6 @@ lemma.
 * Remove the `bool`-valued `stuckness_leb`; use `stuckness_le` (in `Prop`)
   instead.
 * `has_lc` moved to `bi.updates`, and introduced a total order `has_lc_le`.
-  `has_lc` parameter is now explicit in fancy updates, and in general fancy
-  updates can be written as `|=<hlc>{E1,E2}=> Q`. The notation
-  `|={E1,E2}=> Q` means `|=<HasLc>{E1,E2}=> Q`.
-* `atomic_acc` and `atomic_update` only have `HasLc`
-  fancy updates. (by Rudy Peterson)
-* Make `fupd` parameter over whether later credits are supported or not:
-  `|=<hlc>{E1}{E2} P`. The old notation (without `hlc`) defaults to `HasLc`,
 * Make `fupd` parameterized over whether later credits are supported or not:
   `|=⟨hlc⟩{E1,E2}=> P`. The old notation (without `hlc`) defaults to `HasLc`,
   i.e., later credits are available. (by Rudy Peterson)
