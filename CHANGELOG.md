@@ -82,10 +82,9 @@ lemma.
   instead.
 * `has_lc` moved to `bi.updates`, and introduced a total order `has_lc_le`.
 * Make `fupd` parameterized over whether later credits are supported or not:
-  `|=⟨hlc⟩{E1,E2}=> P`. The old notation (without `hlc`) defaults to `HasLc`,
-  i.e., later credits are available. (by Rudy Peterson)
-  We need `⟨ _ ⟩` in `|=⟨_⟩{_,_}=> _` since `|=<_>{_,_}=> _`
-  conflicts with intro patterns such as `[=<-]`.
+  `|=⟨hlc⟩{E1,E2}=> P` (note that these are Unicode angle brackets, not `<...>`).
+  The old notation (without `hlc`) defaults to `HasLc`, i.e., later credits
+  are available by default. (by Rudy Peterson)
 * `atomic_acc` and `atomic_update` now require later credits fancy updates.
 
 **Changes in `proofmode`:**
