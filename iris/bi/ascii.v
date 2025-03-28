@@ -76,6 +76,9 @@ Notation "P ==* Q" := (P ==∗ Q)%stdpp
 Notation "P ==* Q" := (P ==∗ Q)%I
   (at level 99, Q at level 200, only parsing) : bi_scope.
 
+(* Note that this notation conflicts with legal intro patterns such as [[=<-]].
+There's not a lot we can do about that; the default notation specifically uses
+Unicode brackets to avoid that conflict. *)
 Notation "P =< hlc >{ E1 , E2 }=* Q" := (P =⟨hlc⟩{E1,E2}=∗ Q)%I
     (at level 99, hlc,E1,E2 at level 50, Q at level 200, only parsing) : bi_scope.
 Notation "P =< hlc >{ E1 , E2 }=* Q" := (P =⟨hlc⟩{E1,E2}=∗ Q)%I
