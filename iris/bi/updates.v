@@ -391,7 +391,7 @@ Section fupd_derived.
     intros. etrans; [|by apply fupd_mask_weaken]. by rewrite -fupd_intro.
   Qed.
 
-  Lemma fupd_mask_intro_discard hlc E1 E2 P `{!Absorbing P} :
+  Lemma fupd_mask_intro_discard [hlc] E1 E2 P `{!Absorbing P} :
     E2 ⊆ E1 → P ⊢ |=⟨hlc⟩{E1,E2}=> P.
   Proof.
     intros. etrans; [|by apply fupd_mask_intro].
@@ -707,7 +707,7 @@ Section fupd_derived.
       trans (∀ x, |=⟨HasNoLc⟩{E1}=> Φ x)%I.
       { apply forall_mono=> x. by rewrite fupd_plain_mask. }
       rewrite fupd_plain_forall_2. apply fupd_elim.
-      rewrite {1}(plain (∀ x, Φ x)) (fupd_mask_intro_discard HasNoLc E1 E2 (■ _)) //.
+      rewrite {1}(plain (∀ x, Φ x)) (fupd_mask_intro_discard E1 E2 (■ _)) //.
       apply fupd_elim. by rewrite fupd_plainly_elim.
     Qed.
     Lemma fupd_plain_forall' E {A} (Φ : A → PROP) `{!∀ x, Plain (Φ x)} :
