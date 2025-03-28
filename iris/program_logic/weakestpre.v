@@ -441,7 +441,7 @@ Section proofmode_classes.
       (bupd_fupd hlc E) fupd_frame_r wand_elim_r fupd_wp.
   Qed.
 
-  Global Instance elim_modal_fupd_wp p s hlc' E e P Φ :
+  Global Instance elim_modal_fupd_wp {hlc'} p s E e P Φ :
     HasLcLe hlc' hlc →
     ElimModal True p false (|=⟨hlc'⟩{E}=> P) P (WP e @ s; E {{ Φ }}) (WP e @ s; E {{ Φ }}).
   Proof.
@@ -455,7 +455,7 @@ Section proofmode_classes.
   Also uses a slightly different error: we cannot apply [fupd_mask_subseteq]
   if [e] is not atomic, so we tell the user to first add a leading [fupd]
   and then change the mask of that. *)
-  Global Instance elim_modal_fupd_wp_wrong_mask p s hlc' E1 E2 e P Φ :
+  Global Instance elim_modal_fupd_wp_wrong_mask {hlc'} p s E1 E2 e P Φ :
     HasLcLe hlc' hlc →
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
@@ -464,7 +464,7 @@ Use [iApply fupd_wp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your go
       (|=⟨hlc'⟩{E2}=> P) False (WP e @ s; E1 {{ Φ }}) False | 100.
   Proof. intros ? []. Qed.
 
-  Global Instance elim_modal_fupd_wp_atomic p s hlc' E1 E2 e P Φ :
+  Global Instance elim_modal_fupd_wp_atomic {hlc'} p s E1 E2 e P Φ :
     HasLcLe hlc' hlc →
     ElimModal (Atomic (stuckness_to_atomicity s) e) p false
             (|=⟨hlc'⟩{E1,E2}=> P) P
@@ -476,7 +476,7 @@ Use [iApply fupd_wp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your go
       fupd_lc_mono // wp_atomic.
   Qed.
   (** Error message instance for mask-changing view shifts. *)
-  Global Instance elim_modal_fupd_wp_atomic_wrong_mask p s hlc' E1 E2 E2' e P Φ :
+  Global Instance elim_modal_fupd_wp_atomic_wrong_mask {hlc'} p s E1 E2 E2' e P Φ :
     HasLcLe hlc' hlc →
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
@@ -490,7 +490,7 @@ Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
     AddModal (|=⟨hlc⟩{E}=> P) P (WP e @ s; E {{ Φ }}).
   Proof. by rewrite /AddModal fupd_frame_r wand_elim_r fupd_wp. Qed.
 
-  Global Instance elim_acc_wp_atomic {X} hlc' E1 E2 α β γ e s Φ :
+  Global Instance elim_acc_wp_atomic {X hlc'} E1 E2 α β γ e s Φ :
     HasLcLe hlc' hlc →
     ElimAcc (X:=X) (Atomic (stuckness_to_atomicity s) e)
             (fupd hlc' E1 E2) (fupd hlc' E2 E1)
@@ -503,7 +503,7 @@ Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
     by iMod ("Hclose" with "Hβ").
   Qed.
 
-  Global Instance elim_acc_wp_nonatomic {X} hlc' E α β γ e s Φ :
+  Global Instance elim_acc_wp_nonatomic {X hlc'} E α β γ e s Φ :
     HasLcLe hlc' hlc →
     ElimAcc (X:=X) True (fupd hlc' E E) (fupd hlc' E E)
             α β γ (WP e @ s; E {{ Φ }})
