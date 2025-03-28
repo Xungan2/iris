@@ -157,7 +157,7 @@ Proof.
 Qed.
 End adequacy.
 
-Local Lemma wp_progress_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} es σ1 n κs t2 σ2 e2
+Local Lemma wp_progress_gen {hlc : has_lc} Σ Λ `{!invGpreS Σ} es σ1 n κs t2 σ2 e2
         (num_laters_per_step : nat → nat)  :
     (∀ `{Hinv : !invGS Σ},
     ⊢ |=⟨hlc⟩{⊤}=> ∃
@@ -193,7 +193,7 @@ Qed.
 (** Iris's generic adequacy result *)
 (** The lemma is parameterized by [use_credits] over whether to make later credits available or not.
   Below, a concrete instances is provided with later credits (see [wp_strong_adequacy]). *)
-Lemma wp_strong_adequacy_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s es σ1 n κs t2 σ2 φ
+Lemma wp_strong_adequacy_gen {hlc : has_lc} Σ Λ `{!invGpreS Σ} s es σ1 n κs t2 σ2 φ
         (num_laters_per_step : nat → nat) :
   (* WP *)
   (∀ `{Hinv : !invGS Σ},
@@ -263,7 +263,7 @@ Proof.
     the progress part of the adequacy theorem.
   *)
   iPureIntro. intros e2 -> Hel.
-  eapply (wp_progress_gen hlc);
+  eapply (wp_progress_gen (hlc:=hlc));
     [ done | clear stateI Φ fork_post state_interp_mono Hlen1 Hlen3 | done|done].
   iIntros (?).
   iMod Hwp as (stateI Φ fork_post state_interp_mono) "(Hσ & Hwp & Hφ)".
@@ -271,7 +271,7 @@ Proof.
 Qed.
 
 (** Adequacy when using later credits (the default) *)
-Definition wp_strong_adequacy := wp_strong_adequacy_gen HasLc.
+Definition wp_strong_adequacy := wp_strong_adequacy_gen (hlc:=HasLc).
 Global Arguments wp_strong_adequacy _ _ {_}.
 
 (** Since the full adequacy statement is quite a mouthful, we prove some more
@@ -327,7 +327,7 @@ of laters per step must be 0, and the proof of [state_interp_mono] must have
 this specific proof term.
 *)
 (** Again, we first prove a lemma generic over the usage of credits. *)
-Lemma wp_adequacy_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s e σ φ :
+Lemma wp_adequacy_gen {hlc : has_lc} Σ Λ `{!invGpreS Σ} s e σ φ :
   (∀ `{Hinv : !invGS Σ} κs,
      ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → list (observation Λ) → iProp Σ)
@@ -340,7 +340,7 @@ Lemma wp_adequacy_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s e σ φ :
   adequate s e σ (λ v _, φ v).
 Proof.
   intros Hwp. apply adequate_alt; intros t2 σ2 [n [κs ?]]%erased_steps_nsteps.
-  eapply (wp_strong_adequacy_gen hlc Σ _); [ | done]=> ?.
+  eapply (wp_strong_adequacy_gen (hlc:=hlc) Σ _); [ | done]=> ?.
   iMod Hwp as (stateI fork_post) "[Hσ Hwp]".
   iExists (λ σ _ κs _, stateI σ κs), [(λ v, ⌜φ v⌝%I)], fork_post, _ => /=.
   iIntros "{$Hσ $Hwp} !>" (e2 t2' -> ? ?) "_ H _".
@@ -351,10 +351,10 @@ Proof.
 Qed.
 
 (** Instance for using credits *)
-Definition wp_adequacy := wp_adequacy_gen HasLc.
+Definition wp_adequacy := wp_adequacy_gen (hlc:=HasLc).
 Global Arguments wp_adequacy _ _ {_}.
 
-Lemma wp_invariance_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s e1 σ1 t2 σ2 φ :
+Lemma wp_invariance_gen {hlc : has_lc} Σ Λ `{!invGpreS Σ} s e1 σ1 t2 σ2 φ :
   (∀ `{Hinv : !invGS Σ} κs,
      ⊢ |=⟨hlc⟩{⊤}=> ∃
          (stateI : state Λ → list (observation Λ) → nat → iProp Σ)
@@ -367,7 +367,7 @@ Lemma wp_invariance_gen (hlc : has_lc) Σ Λ `{!invGpreS Σ} s e1 σ1 t2 σ2 φ 
   φ.
 Proof.
   intros Hwp [n [κs ?]]%erased_steps_nsteps.
-  eapply (wp_strong_adequacy_gen hlc Σ); [done| |done]=> ?.
+  eapply (wp_strong_adequacy_gen (hlc:=hlc) Σ); [done| |done]=> ?.
   iMod (Hwp _ κs) as (stateI fork_post) "(Hσ & Hwp & Hφ)".
   iExists (λ σ _, stateI σ), [(λ _, True)%I], fork_post, _ => /=.
   iIntros "{$Hσ $Hwp} !>" (e2 t2' -> _ _) "Hσ H _ /=".
@@ -377,5 +377,5 @@ Proof.
   by iApply fupd_mask_intro_discard; first set_solver.
 Qed.
 
-Definition wp_invariance := wp_invariance_gen HasLc.
+Definition wp_invariance := wp_invariance_gen (hlc:=HasLc).
 Global Arguments wp_invariance _ _ {_}.
