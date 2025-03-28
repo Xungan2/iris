@@ -415,7 +415,7 @@ Qed.
 Global Instance frame_bupd `{!BiBUpd PROP} p R P Q :
   Frame p R P Q → Frame p R (|==> P) (|==> Q) | 2.
 Proof. rewrite /Frame=><-. by rewrite bupd_frame_l. Qed.
-Global Instance frame_fupd `{!BiFUpd PROP} p hlc E1 E2 R P Q :
+Global Instance frame_fupd `{!BiFUpd PROP} {hlc} p E1 E2 R P Q :
   Frame p R P Q → Frame p R (|=⟨hlc⟩{E1,E2}=> P) (|=⟨hlc⟩{E1,E2}=> Q) | 2.
 Proof.
   rewrite /Frame=><-.

@@ -498,7 +498,7 @@ Proof. by rewrite /MakeMonPredAt monPred_at_later=><-. Qed.
 Global Instance make_monPred_at_laterN i n P 𝓠 :
   MakeMonPredAt i P 𝓠 → MakeMonPredAt i (▷^n P) (▷^n 𝓠).
 Proof. rewrite /MakeMonPredAt=> <-. elim n=>//= ? <-. by rewrite monPred_at_later. Qed.
-Global Instance make_monPred_at_fupd `{!BiFUpd PROP} i hlc E1 E2 P 𝓟 :
+Global Instance make_monPred_at_fupd `{!BiFUpd PROP} {hlc} i E1 E2 P 𝓟 :
   MakeMonPredAt i P 𝓟 → MakeMonPredAt i (|=⟨hlc⟩{E1,E2}=> P) (|=⟨hlc⟩{E1,E2}=> 𝓟).
 Proof. by rewrite /MakeMonPredAt monPred_at_fupd=> <-. Qed.
 
@@ -537,7 +537,7 @@ Proof. rewrite /Frame /FrameMonPredAt=> ->. by rewrite monPred_at_later. Qed.
 Global Instance frame_monPred_at_laterN p n P 𝓡 𝓠 i :
   Frame p 𝓡 (▷^n P i) 𝓠 → FrameMonPredAt p i 𝓡 (▷^n P) 𝓠.
 Proof. rewrite /Frame /FrameMonPredAt=> ->. by rewrite monPred_at_laterN. Qed.
-Global Instance frame_monPred_at_fupd `{!BiFUpd PROP} hlc E1 E2 p P 𝓡 𝓠 i :
+Global Instance frame_monPred_at_fupd `{!BiFUpd PROP} {hlc} E1 E2 p P 𝓡 𝓠 i :
   Frame p 𝓡 (|=⟨hlc⟩{E1,E2}=> P i) 𝓠 → FrameMonPredAt p i 𝓡 (|=⟨hlc⟩{E1,E2}=> P) 𝓠.
 Proof. rewrite /Frame /FrameMonPredAt=> ->. by rewrite monPred_at_fupd. Qed.
 End bi.
@@ -571,17 +571,17 @@ Implicit Types 𝓟 𝓠 𝓡 : PROP.
 Implicit Types φ : Prop.
 Implicit Types i j : I.
 
-Global Instance elim_modal_at_fupd_goal `{!BiFUpd PROP} φ p p' hlc E1 E2 E3 𝓟 𝓟' Q Q' i :
+Global Instance elim_modal_at_fupd_goal `{!BiFUpd PROP} {hlc} φ p p' E1 E2 E3 𝓟 𝓟' Q Q' i :
   ElimModal φ p p' 𝓟 𝓟' (|=⟨hlc⟩{E1,E3}=> Q i) (|=⟨hlc⟩{E2,E3}=> Q' i) →
   ElimModal φ p p' 𝓟 𝓟' ((|=⟨hlc⟩{E1,E3}=> Q) i) ((|=⟨hlc⟩{E2,E3}=> Q') i).
 Proof. by rewrite /ElimModal !monPred_at_fupd. Qed.
-Global Instance elim_modal_at_fupd_hyp `{!BiFUpd PROP} φ p p' hlc E1 E2 P 𝓟 𝓟' 𝓠 𝓠' i :
+Global Instance elim_modal_at_fupd_hyp `{!BiFUpd PROP} {hlc} φ p p' E1 E2 P 𝓟 𝓟' 𝓠 𝓠' i :
   MakeMonPredAt i P 𝓟 →
   ElimModal φ p p' (|=⟨hlc⟩{E1,E2}=> 𝓟) 𝓟' 𝓠 𝓠' →
   ElimModal φ p p' ((|=⟨hlc⟩{E1,E2}=> P) i) 𝓟' 𝓠 𝓠'.
 Proof. by rewrite /MakeMonPredAt /ElimModal monPred_at_fupd=><-. Qed.
 
-Global Instance elim_acc_at_None `{!BiFUpd PROP} {X} φ hlc E1 E2 E3 E4 α α' β β' P P'x i :
+Global Instance elim_acc_at_None `{!BiFUpd PROP} {X hlc} φ E1 E2 E3 E4 α α' β β' P P'x i :
   (∀ x, MakeEmbed (α x) (α' x)) → (∀ x, MakeEmbed (β x) (β' x)) →
   ElimAcc (X:=X) φ (fupd hlc E1 E2) (fupd hlc E3 E4) α' β' (λ _, None) P P'x →
   ElimAcc (X:=X) φ (fupd hlc E1 E2) (fupd hlc E3 E4) α β (λ _, None) (P i) (λ x, P'x x i).
@@ -592,7 +592,7 @@ Proof.
   - iMod "Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]". iModIntro. iExists x.
     rewrite -Hα -Hβ. iFrame. iIntros (? _) "Hβ". by iApply "Hclose".
 Qed.
-Global Instance elim_acc_at_Some `{!BiFUpd PROP} {X} φ hlc E1 E2 E3 E4 α α' β β' γ γ' P P'x i :
+Global Instance elim_acc_at_Some `{!BiFUpd PROP} {X hlc} φ E1 E2 E3 E4 α α' β β' γ γ' P P'x i :
   (∀ x, MakeEmbed (α x) (α' x)) →
   (∀ x, MakeEmbed (β x) (β' x)) →
   (∀ x, MakeEmbed (γ x) (γ' x)) →
@@ -606,7 +606,7 @@ Proof.
     rewrite -Hα -Hβ -Hγ. iFrame. iIntros (? _) "Hβ /=". by iApply "Hclose".
 Qed.
 
-Global Instance add_modal_at_fupd_goal `{!BiFUpd PROP} hlc E1 E2 𝓟 𝓟' Q i :
+Global Instance add_modal_at_fupd_goal `{!BiFUpd PROP} {hlc} E1 E2 𝓟 𝓟' Q i :
   AddModal 𝓟 𝓟' (|=⟨hlc⟩{E1,E2}=> Q i) → AddModal 𝓟 𝓟' ((|=⟨hlc⟩{E1,E2}=> Q) i).
 Proof. by rewrite /AddModal !monPred_at_fupd. Qed.
 
