@@ -355,10 +355,10 @@ Section fupd_derived.
     rewrite !fupd_frame_r. rewrite left_id.
     do 2 rewrite (fupd_lc_mono _ hlc) //.
   Qed.
-  Lemma fupd_intro hlc E P : P ⊢ |=⟨hlc⟩{E}=> P.
+  Lemma fupd_intro {hlc} E P : P ⊢ |=⟨hlc⟩{E}=> P.
   Proof. by rewrite {1}(fupd_mask_intro_subseteq E E P) // fupd_trans. Qed.
   Lemma fupd_except_0 {hlc} E1 E2 P : (|=⟨hlc⟩{E1,E2}=> ◇ P) ⊢ |=⟨hlc⟩{E1,E2}=> P.
-  Proof. by rewrite {1}(fupd_intro hlc E2 P) except_0_fupd fupd_trans. Qed.
+  Proof. by rewrite {1}(fupd_intro (hlc:=hlc) E2 P) except_0_fupd fupd_trans. Qed.
   Lemma fupd_idemp {hlc} E P : (|=⟨hlc⟩{E}=> |=⟨hlc⟩{E}=> P) ⊣⊢ |=⟨hlc⟩{E}=> P.
   Proof.
     apply: anti_symm.
@@ -561,7 +561,7 @@ Section fupd_derived.
     by rewrite fupd_frame_r left_id.
   Qed.
 
-  Lemma step_fupd_intro hlc Ei Eo P : Ei ⊆ Eo → ▷ P ⊢ |=⟨hlc⟩{Eo}[Ei]▷=> P.
+  Lemma step_fupd_intro {hlc} Ei Eo P : Ei ⊆ Eo → ▷ P ⊢ |=⟨hlc⟩{Eo}[Ei]▷=> P.
   Proof. intros. by rewrite -(step_fupd_mask_mono Ei _ Ei _) // -!fupd_intro. Qed.
 
   Lemma step_fupd_frame_l {hlc} Eo Ei R Q :
@@ -604,7 +604,7 @@ Section fupd_derived.
     by apply sep_mono; first apply later_intro.
   Qed.
 
-  Lemma step_fupdN_intro hlc Ei Eo n P : Ei ⊆ Eo → ▷^n P ⊢ |=⟨hlc⟩{Eo}[Ei]▷=>^n P.
+  Lemma step_fupdN_intro {hlc} Ei Eo n P : Ei ⊆ Eo → ▷^n P ⊢ |=⟨hlc⟩{Eo}[Ei]▷=>^n P.
   Proof.
     induction n as [|n IH]=> ?; [done|].
     rewrite /= -step_fupd_intro; [|done]. by rewrite IH.
@@ -638,7 +638,7 @@ Section fupd_derived.
   Proof.
     intros ??. replace m with ((m - n) + n) by lia.
     rewrite step_fupdN_add.
-    rewrite -(step_fupdN_intro _ _ _ (m - n)); last done.
+    rewrite -(step_fupdN_intro _ _ (m - n)); last done.
     by rewrite -laterN_intro.
   Qed.
 
@@ -662,7 +662,7 @@ Section fupd_derived.
     Qed.
 
     Lemma fupd_plainly_elim E P : ■ P ⊢ |=⟨HasNoLc⟩{E}=> P.
-    Proof. by rewrite (fupd_intro HasNoLc E (■ P)) fupd_plainly_mask. Qed.
+    Proof. by rewrite (fupd_intro (hlc:=HasNoLc) E (■ P)) fupd_plainly_mask. Qed.
 
     Lemma fupd_plainly_keep_r E E' P R : R ∗ (R =⟨HasNoLc⟩{E,E'}=∗ ■ P) ⊢ |=⟨HasNoLc⟩{E}=> R ∗ P.
     Proof. by rewrite !(comm _ R) fupd_plainly_keep_l. Qed.

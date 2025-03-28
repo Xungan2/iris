@@ -25,7 +25,7 @@ Global Instance ownPG_irisGS `{!ownPGS Λ Σ} : irisGS Λ Σ := {
   state_interp σ _ κs _ := own ownP_name (●E σ)%I;
   fork_post _ := True%I;
   num_laters_per_step _ := 0;
-  state_interp_mono _ _ _ _ := fupd_intro HasLc _ _
+  state_interp_mono _ _ _ _ := fupd_intro (hlc:=HasLc) _ _
 }.
 Global Opaque iris_invGS.
 
