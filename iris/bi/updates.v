@@ -206,7 +206,7 @@ Section fupd_laws.
   Context {PROP : bi} `{!BiFUpd PROP}.
   Implicit Types P : PROP.
 
-  Global Instance fupd_ne hlc E1 E2 : NonExpansive (@fupd PROP _ hlc E1 E2).
+  Global Instance fupd_ne {hlc} E1 E2 : NonExpansive (@fupd PROP _ hlc E1 E2).
   Proof. eapply bi_fupd_mixin_fupd_ne, bi_fupd_mixin. Qed.
   (** [iMod] with this lemma is useful to change the current mask to a subset,
   and obtain a fupd for changing it back. For the case where you want to get rid
@@ -329,13 +329,13 @@ Section fupd_derived.
   Context {PROP : bi} `{!BiFUpd PROP}.
   Implicit Types P Q R : PROP.
 
-  Global Instance fupd_proper hlc E1 E2 :
+  Global Instance fupd_proper {hlc} E1 E2 :
     Proper ((≡) ==> (≡)) (fupd (PROP:=PROP) hlc E1 E2) := ne_proper _.
 
   (** FUpd derived rules *)
-  Global Instance fupd_mono' hlc E1 E2 : Proper ((⊢) ==> (⊢)) (fupd (PROP:=PROP) hlc E1 E2).
+  Global Instance fupd_mono' {hlc} E1 E2 : Proper ((⊢) ==> (⊢)) (fupd (PROP:=PROP) hlc E1 E2).
   Proof. intros P Q; apply fupd_mono. Qed.
-  Global Instance fupd_flip_mono' hlc E1 E2 :
+  Global Instance fupd_flip_mono' {hlc} E1 E2 :
     Proper (flip (⊢) ==> flip (⊢)) (fupd (PROP:=PROP) hlc E1 E2).
   Proof. intros P Q; apply fupd_mono. Qed.
 
@@ -346,7 +346,7 @@ Section fupd_derived.
     intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_no_lc_weaken.
   Qed.
 
-  Lemma fupd_mask_intro_subseteq hlc E1 E2 P :
+  Lemma fupd_mask_intro_subseteq [hlc] E1 E2 P :
     E2 ⊆ E1 → P ⊢ |=⟨hlc⟩{E1,E2}=> |=⟨hlc⟩{E2,E1}=> P.
   Proof.
     intros HE.
@@ -356,7 +356,7 @@ Section fupd_derived.
     do 2 rewrite (fupd_lc_mono _ hlc) //.
   Qed.
   Lemma fupd_intro hlc E P : P ⊢ |=⟨hlc⟩{E}=> P.
-  Proof. by rewrite {1}(fupd_mask_intro_subseteq _ E E P) // fupd_trans. Qed.
+  Proof. by rewrite {1}(fupd_mask_intro_subseteq E E P) // fupd_trans. Qed.
   Lemma fupd_except_0 {hlc} E1 E2 P : (|=⟨hlc⟩{E1,E2}=> ◇ P) ⊢ |=⟨hlc⟩{E1,E2}=> P.
   Proof. by rewrite {1}(fupd_intro hlc E2 P) except_0_fupd fupd_trans. Qed.
   Lemma fupd_idemp {hlc} E P : (|=⟨hlc⟩{E}=> |=⟨hlc⟩{E}=> P) ⊣⊢ |=⟨hlc⟩{E}=> P.
@@ -405,7 +405,7 @@ Section fupd_derived.
   Lemma fupd_wand_r {hlc} E1 E2 P Q : (|=⟨hlc⟩{E1,E2}=> P) ∗ (P -∗ Q) ⊢ |=⟨hlc⟩{E1,E2}=> Q.
   Proof. by rewrite fupd_frame_r wand_elim_r. Qed.
 
-  Global Instance fupd_absorbing hlc E1 E2 P :
+  Global Instance fupd_absorbing {hlc} E1 E2 P :
     Absorbing P → Absorbing (|=⟨hlc⟩{E1,E2}=> P).
   Proof. rewrite /Absorbing /bi_absorbingly fupd_frame_l =>-> //. Qed.
 
@@ -455,7 +455,7 @@ Section fupd_derived.
     rewrite -(fupd_mask_frame E E'); first apply fupd_mono; last done.
     (* The most horrible way to apply fupd_intro_mask *)
     rewrite -[X in (X ⊢ _)](right_id emp%I).
-    rewrite (fupd_mask_intro_subseteq _ (E1 ∖ E2 ∪ E ∖ E1) (E ∖ E2) emp); last first.
+    rewrite (fupd_mask_intro_subseteq (E1 ∖ E2 ∪ E ∖ E1) (E ∖ E2) emp); last first.
     { rewrite {1}(union_difference_L _ _ HE). set_solver. }
     rewrite fupd_frame_l fupd_frame_r. apply fupd_elim.
     apply fupd_mono.
@@ -482,7 +482,7 @@ Section fupd_derived.
     (|=⟨hlc⟩{E1,E2}=> (P ∨ Q)).
   Proof. apply or_elim; apply fupd_mono; [ apply or_intro_l | apply or_intro_r ]. Qed.
 
-  Global Instance fupd_or_homomorphism hlc E :
+  Global Instance fupd_or_homomorphism {hlc} E :
     MonoidHomomorphism bi_or bi_or (flip (⊢)) (fupd (PROP:=PROP) hlc E E).
   Proof. split; [split|]; try apply _; [apply fupd_or | apply fupd_intro]. Qed.
 
@@ -499,7 +499,7 @@ Section fupd_derived.
   Lemma fupd_sep {hlc} E P Q : (|=⟨hlc⟩{E}=> P) ∗ (|=⟨hlc⟩{E}=> Q) ⊢ |=⟨hlc⟩{E}=> P ∗ Q.
   Proof. by rewrite fupd_frame_r fupd_frame_l fupd_trans. Qed.
 
-  Global Instance fupd_sep_homomorphism hlc E :
+  Global Instance fupd_sep_homomorphism {hlc} E :
     MonoidHomomorphism bi_sep bi_sep (flip (⊢)) (fupd (PROP:=PROP) hlc E E).
   Proof. split; [split|]; try apply _; [apply fupd_sep | apply fupd_intro]. Qed.
 
@@ -550,10 +550,10 @@ Section fupd_derived.
     Ei2 ⊆ Ei1 → Eo1 ⊆ Eo2 → (|=⟨hlc⟩{Eo1}[Ei1]▷=> P) ⊢ |=⟨hlc⟩{Eo2}[Ei2]▷=> P.
   Proof.
     intros ??. rewrite -(emp_sep (|=⟨hlc⟩{Eo1}[Ei1]▷=> P)%I).
-    rewrite (fupd_mask_intro_subseteq hlc Eo2 Eo1 emp) //.
+    rewrite (fupd_mask_intro_subseteq Eo2 Eo1 emp) //.
     rewrite fupd_frame_r -(fupd_trans Eo2 Eo1 Ei2). f_equiv.
     rewrite fupd_frame_l -(fupd_trans Eo1 Ei1 Ei2). f_equiv.
-    rewrite (fupd_mask_intro_subseteq hlc Ei1 Ei2 (|=⟨_⟩{_,_}=> emp)) //.
+    rewrite (fupd_mask_intro_subseteq Ei1 Ei2 (|=⟨_⟩{_,_}=> emp)) //.
     rewrite fupd_frame_r. f_equiv.
     rewrite [X in (X ∗ _)%I]later_intro -later_sep. f_equiv.
     rewrite fupd_frame_r -(fupd_trans Ei2 Ei1 Eo2). f_equiv.
