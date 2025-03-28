@@ -21,13 +21,11 @@ Set Default Proof Using "Type*".
 Inductive has_lc := HasLc | HasNoLc.
 
 (** Total Order for [has_lc].  *)
-Definition has_lc_le (hlc1 hlc2 : has_lc) : Prop :=
-  match hlc1, hlc2 with
-  | HasNoLc, _ | _, HasLc => True
-  | _, _ => False
-  end.
-
-Global Instance has_le_subseteq : SqSubsetEq has_lc := has_lc_le.
+Global Instance has_lc_le : SqSubsetEq has_lc := λ hlc1 hlc2,
+    match hlc1, hlc2 with
+    | HasNoLc, _ | _, HasLc => True
+    | _, _ => False
+    end.
 
 Lemma inv_has_lc_le hlc1 hlc2 :
   hlc1 ⊑ hlc2 ->

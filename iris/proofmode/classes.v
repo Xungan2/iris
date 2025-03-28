@@ -16,7 +16,7 @@ Inductive pm_error (s : string) := .
     Knowing [HasLcLe hlc1 hlc2], one may elimate [|=⟨hlc1⟩{E1,E2}=> P] when the
     goal is [|=⟨hlc2⟩{E1,E3}=> Q]. *)
 Class HasLcLe (hlc1 hlc2 : has_lc) :=
-  has_lc_less_or_equal : has_lc_le hlc1 hlc2.
+  has_lc_less_or_equal : hlc1 ⊑ hlc2.
 Global Hint Mode HasLcLe ! ! : typeclass_instances.
 
 Class FromAssumption {PROP : bi} (p : bool) (P Q : PROP) :=
