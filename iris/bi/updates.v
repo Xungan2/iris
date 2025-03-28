@@ -27,7 +27,7 @@ Global Instance has_lc_le : SqSubsetEq has_lc := λ hlc1 hlc2,
     | _, _ => False
     end.
 
-Lemma inv_has_lc_le hlc1 hlc2 :
+Lemma inv_has_lc_le {hlc1 hlc2} :
   hlc1 ⊑ hlc2 ->
   hlc1 = HasNoLc ∧ hlc2 = HasNoLc ∨ hlc1 = HasNoLc ∧ hlc2 = HasLc ∨ hlc1 = HasLc ∧ hlc2 = HasLc.
 Proof.
@@ -339,7 +339,7 @@ Section fupd_derived.
     Proper (flip (⊢) ==> flip (⊢)) (fupd (PROP:=PROP) hlc E1 E2).
   Proof. intros P Q; apply fupd_mono. Qed.
 
-  Lemma fupd_lc_mono hlc1 hlc2 E1 E2 P :
+  Lemma fupd_lc_mono {hlc1 hlc2} E1 E2 P :
     hlc1 ⊑ hlc2 →
     (|=⟨hlc1⟩{E1,E2}=> P) ⊢ |=⟨hlc2⟩{E1,E2}=> P.
   Proof.
@@ -353,7 +353,7 @@ Section fupd_derived.
     apply wand_entails', wand_intro_r.
     rewrite fupd_mask_subseteq; last exact: HE.
     rewrite !fupd_frame_r. rewrite left_id.
-    do 2 rewrite (fupd_lc_mono _ hlc) //.
+    do 2 rewrite (fupd_lc_mono (hlc2:=hlc)) //.
   Qed.
   Lemma fupd_intro {hlc} E P : P ⊢ |=⟨hlc⟩{E}=> P.
   Proof. by rewrite {1}(fupd_mask_intro_subseteq E E P) // fupd_trans. Qed.
@@ -378,7 +378,7 @@ Section fupd_derived.
     apply wand_entails', wand_intro_r.
     rewrite {1}(fupd_mask_subseteq E2) //.
     rewrite fupd_frame_r.
-    do 2 rewrite (fupd_lc_mono HasNoLc hlc) //.
+    do 2 rewrite (fupd_lc_mono (hlc1:=HasNoLc) (hlc2:=hlc)) //.
     by rewrite wand_elim_r fupd_trans.
   Qed.
 
@@ -580,7 +580,7 @@ Section fupd_derived.
     - by rewrite fupd_trans.
   Qed.
 
-  Lemma step_fupd_lc_mono hlc1 hlc2 E1 E2 P :
+  Lemma step_fupd_lc_mono {hlc1 hlc2} E1 E2 P :
     hlc1 ⊑ hlc2 →
     (|=⟨hlc1⟩{E1}[E2]▷=> P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=> P.
   Proof.
@@ -642,7 +642,7 @@ Section fupd_derived.
     by rewrite -laterN_intro.
   Qed.
 
-  Lemma step_fupdN_lc_mono hlc1 hlc2 n E1 E2 P :
+  Lemma step_fupdN_lc_mono {hlc1 hlc2} n E1 E2 P :
     hlc1 ⊑ hlc2 →
     (|=⟨hlc1⟩{E1}[E2]▷=>^n P) ⊢ |=⟨hlc2⟩{E1}[E2]▷=>^n P.
   Proof.

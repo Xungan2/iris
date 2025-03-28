@@ -172,7 +172,7 @@ Proof.
   by rewrite /ElimModal intuitionistically_if_elim
     (bupd_fupd hlc E1) fupd_frame_r wand_elim_r fupd_trans.
 Qed.
-Global Instance elim_modal_fupd_fupd `{!BiFUpd PROP} p hlc1 hlc2 E1 E2 E3 P Q :
+Global Instance elim_modal_fupd_fupd `{!BiFUpd PROP} {hlc1 hlc2} p E1 E2 E3 P Q :
   HasLcLe hlc1 hlc2 →
   ElimModal True p false (|=⟨hlc1⟩{E1,E2}=> P) P (|=⟨hlc2⟩{E1,E3}=> Q) (|=⟨hlc2⟩{E2,E3}=> Q).
 Proof.
@@ -180,9 +180,9 @@ Proof.
   rewrite /HasLcLe in Hhlcto.
   by rewrite /ElimModal intuitionistically_if_elim
     fupd_frame_r wand_elim_r
-   (fupd_lc_mono hlc1 hlc2) // fupd_trans.
+   (fupd_lc_mono _ _ _ Hhlcto) // fupd_trans.
 Qed.
-Global Instance elim_modal_fupd_fupd_wrong_mask `{!BiFUpd PROP} p hlc1 hlc2 E0 E1 E2 E3 P Q :
+Global Instance elim_modal_fupd_fupd_wrong_mask `{!BiFUpd PROP} {hlc1 hlc2} p E0 E1 E2 E3 P Q :
   HasLcLe hlc1 hlc2 →
   ElimModal
     (pm_error "Goal and eliminated modality must have the same mask.
@@ -207,7 +207,7 @@ Proof.
   iMod ("Hinner" with "Hα") as "[Hβ Hfin]".
   iMod ("Hclose" with "Hβ") as "Hγ". by iApply "Hfin".
 Qed.
-Global Instance elim_acc_fupd `{!BiFUpd PROP} {X} hlc1 hlc2 E1 E2 E α β mγ Q :
+Global Instance elim_acc_fupd `{!BiFUpd PROP} {X hlc1 hlc2} E1 E2 E α β mγ Q :
   HasLcLe hlc1 hlc2 →
   ElimAcc (X:=X) True (fupd hlc1 E1 E2) (fupd hlc1 E2 E1) α β mγ
           (|=⟨hlc2⟩{E1,E}=> Q)
