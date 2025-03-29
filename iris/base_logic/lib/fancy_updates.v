@@ -181,8 +181,8 @@ Qed.
 
 (** Generic soundness lemma for the fancy update, parameterized by [use_credits]
   on whether to use credits or not. *)
-Lemma fupd_soundness_gen `{!invGpreS Σ} (P : iProp Σ) `{!Plain P}
-  (hlc : has_lc) n E1 E2 :
+Lemma fupd_soundness_gen `{!invGpreS Σ} {hlc : has_lc} (P : iProp Σ) `{!Plain P}
+   n E1 E2 :
   (∀ `{Hinv : invGS Σ},
     £ n =⟨hlc⟩{E1,E2}=∗ P) →
   ⊢ P.
@@ -236,7 +236,7 @@ Proof.
     by iApply ("IH" with "Hn Hupd").
 Qed.
 
-Lemma step_fupdN_soundness_lc' `{!invGpreS Σ} (hlc : has_lc) (P : iProp Σ) `{!Plain P} n m :
+Lemma step_fupdN_soundness_lc' `{!invGpreS Σ} {hlc : has_lc} (P : iProp Σ) `{!Plain P} n m :
   (∀ `{Hinv: !invGS Σ}, £ m =⟨hlc⟩{⊤}[∅]▷=∗^n P) →
   ⊢ P.
 Proof.
@@ -255,8 +255,8 @@ Qed.
 
 (** Generic soundness lemma for the fancy update, parameterized by [use_credits]
   on whether to use credits or not. *)
-Lemma step_fupdN_soundness_gen `{!invGpreS Σ} (P : iProp Σ) `{!Plain P}
-  (hlc : has_lc) (n m : nat) :
+Lemma step_fupdN_soundness_gen `{!invGpreS Σ} {hlc : has_lc} (P : iProp Σ) `{!Plain P}
+  (n m : nat) :
   (∀ `{Hinv : invGS Σ},
     £ m =⟨hlc⟩{⊤,∅}=∗ |=⟨hlc⟩{∅}▷=>^n P) →
   ⊢ P.
