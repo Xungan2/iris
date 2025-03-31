@@ -7,7 +7,12 @@ Import uPred.
 (** The definition of total weakest preconditions is very similar to the
 definition of normal (i.e. partial) weakest precondition, with the exception
 that there is no later modality. Hence, instead of taking a Banach's fixpoint,
-we take a least fixpoint. *)
+we take a least fixpoint.
+
+Note that [twp] with [irisGS_gen HasLc] does not make a lot of sense as
+"total adequacy" only holds without later credits. However, [twp] with
+later credits is still useful to share lemmas with [wp], so we have
+some support for that configuration. *)
 Definition twp_pre `{!irisGS_gen hlc Λ Σ} (s : stuckness)
       (wp : coPset → expr Λ → (val Λ → iProp Σ) → iProp Σ) :
     coPset → expr Λ → (val Λ → iProp Σ) → iProp Σ := λ E e1 Φ,
