@@ -346,7 +346,7 @@ Section fupd_derived.
     intros [[-> ->] | [[-> ->] | [-> ->]]]%inv_has_lc_le; by try rewrite fupd_has_no_lc_weaken.
   Qed.
 
-  Lemma fupd_mask_intro_subseteq [hlc] E1 E2 P :
+  Lemma fupd_mask_intro_subseteq {hlc} E1 E2 P :
     E2 ⊆ E1 → P ⊢ |=⟨hlc⟩{E1,E2}=> |=⟨hlc⟩{E2,E1}=> P.
   Proof.
     intros HE.
@@ -391,7 +391,7 @@ Section fupd_derived.
     intros. etrans; [|by apply fupd_mask_weaken]. by rewrite -fupd_intro.
   Qed.
 
-  Lemma fupd_mask_intro_discard [hlc] E1 E2 P `{!Absorbing P} :
+  Lemma fupd_mask_intro_discard {hlc} E1 E2 P `{!Absorbing P} :
     E2 ⊆ E1 → P ⊢ |=⟨hlc⟩{E1,E2}=> P.
   Proof.
     intros. etrans; [|by apply fupd_mask_intro].
