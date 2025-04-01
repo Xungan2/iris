@@ -383,7 +383,7 @@ Section fupd_derived.
     apply wand_entails', wand_intro_r.
     rewrite {1}(fupd_mask_subseteq E2) //.
     rewrite fupd_frame_r.
-    do 2 rewrite (fupd_lc_mono (hlc1:=HasNoLc) (hlc2:=hlc)) //.
+    do 2 rewrite (fupd_lc_mono (hlc2:=hlc)) //.
     by rewrite wand_elim_r fupd_trans.
   Qed.
 

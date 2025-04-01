@@ -126,7 +126,7 @@ Section tests.
     E2 ⊆ E1 → P -∗ |=⟨hlc⟩{E1,E2}=> |=⟨hlc⟩{E2,E1}=> P.
   Proof.
     iIntros. iFrame.
-    do 2 rewrite -(fupd_lc_mono (hlc1:=HasNoLc) (hlc2:=hlc)) //.
+    do 2 rewrite -(fupd_lc_mono (hlc1:=HasNoLc)) //.
     by iApply @fupd_mask_subseteq.
   Qed.
 
