@@ -3,6 +3,9 @@ From iris.bi Require Import bi plainly big_op.
 
 Unset Mangle Names.
 
+(** Test that the universe of [bi] does not depend on what we quantify over. *)
+Definition test_univ {PROP : bi} : PROP := ∀ PROP2 : bi, True.
+
 Section test.
   Context {PROP : bi}.
   Context (bi_forall : (PROP → Prop) → PROP).
