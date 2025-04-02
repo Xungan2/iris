@@ -7,6 +7,12 @@ From iris.prelude Require Import options.
 *)
 Local Set Primitive Projections.
 
+(** The natural lifting of (dist n) to sets of OFE elements:
+every element in one set must have an n-equal element in the other set. *)
+(* FIXME where should we put this? *)
+Definition dist_set {A : Type} `{!Dist A} n : relation (A → Prop) := λ X Y,
+  (∀ x, X x → ∃ y, Y y ∧ x ≡{n}≡ y) ∧ (∀ y, Y y → ∃ x, X x ∧ x ≡{n}≡ y).
+
 Section bi_mixin.
   Context {PROP : Type} `{!Dist PROP, !Equiv PROP}.
   Context (bi_entails : PROP → PROP → Prop).
@@ -15,8 +21,8 @@ Section bi_mixin.
   Context (bi_and : PROP → PROP → PROP).
   Context (bi_or : PROP → PROP → PROP).
   Context (bi_impl : PROP → PROP → PROP).
-  Context (bi_forall : ∀ A, (A → PROP) → PROP).
-  Context (bi_exist : ∀ A, (A → PROP) → PROP).
+  Context (bi_forall' : (PROP → Prop) → PROP).
+  Context (bi_exist' : (PROP → Prop) → PROP).
   Context (bi_sep : PROP → PROP → PROP).
   Context (bi_wand : PROP → PROP → PROP).
 
@@ -29,10 +35,6 @@ Section bi_mixin.
   Local Infix "∧" := bi_and : bi_scope.
   Local Infix "∨" := bi_or : bi_scope.
   Local Infix "→" := bi_impl : bi_scope.
-  Local Notation "∀ x .. y , P" :=
-    (bi_forall _ (λ x, .. (bi_forall _ (λ y, P%I)) ..)) : bi_scope.
-  Local Notation "∃ x .. y , P" :=
-    (bi_exist _ (λ x, .. (bi_exist _ (λ y, P%I)) ..)) : bi_scope.
   Local Infix "∗" := bi_sep : bi_scope.
   Local Infix "-∗" := bi_wand : bi_scope.
 
@@ -56,10 +58,10 @@ Section bi_mixin.
     bi_mixin_and_ne : NonExpansive2 bi_and;
     bi_mixin_or_ne : NonExpansive2 bi_or;
     bi_mixin_impl_ne : NonExpansive2 bi_impl;
-    bi_mixin_forall_ne A n :
-      Proper (pointwise_relation _ (dist n) ==> dist n) (bi_forall A);
-    bi_mixin_exist_ne A n :
-      Proper (pointwise_relation _ (dist n) ==> dist n) (bi_exist A);
+    bi_mixin_forall'_ne n :
+      Proper (dist_set n ==> dist n) bi_forall';
+    bi_mixin_exist'_ne n :
+      Proper (dist_set n ==> dist n) bi_exist';
     bi_mixin_sep_ne : NonExpansive2 bi_sep;
     bi_mixin_wand_ne : NonExpansive2 bi_wand;
 
@@ -78,11 +80,11 @@ Section bi_mixin.
     bi_mixin_impl_intro_r P Q R : (P ∧ Q ⊢ R) → P ⊢ Q → R;
     bi_mixin_impl_elim_l' P Q R : (P ⊢ Q → R) → P ∧ Q ⊢ R;
 
-    bi_mixin_forall_intro {A} P (Ψ : A → PROP) : (∀ a, P ⊢ Ψ a) → P ⊢ ∀ a, Ψ a;
-    bi_mixin_forall_elim {A} {Ψ : A → PROP} a : (∀ a, Ψ a) ⊢ Ψ a;
+    bi_mixin_forall'_intro Q (Ps : PROP → Prop) : (∀ P, Ps P → Q ⊢ P) → Q ⊢ bi_forall' Ps;
+    bi_mixin_forall'_elim {Ps : PROP → Prop} P : Ps P → bi_forall' Ps ⊢ P;
 
-    bi_mixin_exist_intro {A} {Ψ : A → PROP} a : Ψ a ⊢ ∃ a, Ψ a;
-    bi_mixin_exist_elim {A} (Φ : A → PROP) Q : (∀ a, Φ a ⊢ Q) → (∃ a, Φ a) ⊢ Q;
+    bi_mixin_exist'_intro {Ps : PROP → Prop} P : Ps P → P ⊢ bi_exist' Ps;
+    bi_mixin_exist'_elim Q (Ps : PROP → Prop) : (∀ P, Ps P → P ⊢ Q) → bi_exist' Ps ⊢ Q;
 
     (** BI connectives *)
     bi_mixin_sep_mono P P' Q Q' : (P ⊢ Q) → (P' ⊢ Q') → P ∗ P' ⊢ Q ∗ Q';
@@ -93,6 +95,17 @@ Section bi_mixin.
     bi_mixin_wand_intro_r P Q R : (P ∗ Q ⊢ R) → P ⊢ Q -∗ R;
     bi_mixin_wand_elim_l' P Q R : (P ⊢ Q -∗ R) → P ∗ Q ⊢ R;
   }.
+
+  (* Define quantification over arbitrary types as a derived notion -- this one is
+  needed to even state some of the laws in a convenient way. *)
+  Definition bi_mixin_forall {A} (Ψ : A → PROP) : PROP :=
+    bi_forall' (λ P, ∃ a, Ψ a = P).
+  Definition bi_mixin_exist {A} (Ψ : A → PROP) : PROP :=
+    bi_exist' (λ P, ∃ a, Ψ a = P).
+  Local Notation "∀ x .. y , P" :=
+    (bi_mixin_forall (λ x, .. (bi_mixin_forall (λ y, P%I)) ..)) : bi_scope.
+  Local Notation "∃ x .. y , P" :=
+    (bi_mixin_exist (λ x, .. (bi_mixin_exist (λ y, P%I)) ..)) : bi_scope.
 
   (** We require any BI to have a persistence modality that carves out the
   intuitionistic fragment of the separation logic. For logics such as Iris,
@@ -141,8 +154,8 @@ Section bi_mixin.
     other laws. *)
     bi_mixin_persistently_and_2 (P Q : PROP) :
       (<pers> P) ∧ (<pers> Q) ⊢ <pers> (P ∧ Q);
-    bi_mixin_persistently_exist_1 {A} (Ψ : A → PROP) :
-      <pers> (∃ a, Ψ a) ⊢ ∃ a, <pers> (Ψ a);
+    bi_mixin_persistently_exist'_1 (Ps : PROP → Prop) :
+      <pers> (bi_exist' Ps) ⊢ ∃ P, ⌜Ps P⌝ ∧ <pers> P;
 
     (* In the ordered RA model: [core x ≼ core (x ⋅ y)]. *)
     bi_mixin_persistently_absorbing P Q : <pers> P ∗ Q ⊢ <pers> P;
@@ -150,6 +163,7 @@ Section bi_mixin.
     bi_mixin_persistently_and_sep_elim P Q : <pers> P ∧ Q ⊢ P ∗ Q;
   }.
 
+(*
   Lemma bi_persistently_mixin_discrete :
     (∀ n (P Q : PROP), P ≡{n}≡ Q → P ≡ Q) →
     (∀ {A} (Φ : A → PROP), (emp ⊢ ∃ x, Φ x) → ∃ x, emp ⊢ Φ x) →
@@ -193,6 +207,7 @@ Section bi_mixin.
       etrans; [apply (bi_mixin_emp_sep_1 Hbi)|].
       by apply (bi_mixin_sep_mono Hbi).
   Qed.
+*)
 
   (** We equip any BI with a later modality. This avoids an additional layer in
   the BI hierarchy and improves performance significantly (see Iris issue #303).
@@ -214,9 +229,10 @@ Section bi_mixin.
     bi_mixin_later_mono P Q : (P ⊢ Q) → ▷ P ⊢ ▷ Q;
     bi_mixin_later_intro P : P ⊢ ▷ P;
 
-    bi_mixin_later_forall_2 {A} (Φ : A → PROP) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a;
-    bi_mixin_later_exist_false {A} (Φ : A → PROP) :
-      (▷ ∃ a, Φ a) ⊢ ▷ False ∨ (∃ a, ▷ Φ a);
+    bi_mixin_later_forall'_2 (Ps : PROP → Prop) :
+      (∀ P, ⌜Ps P⌝ → ▷ P) ⊢ ▷ bi_forall' Ps;
+    bi_mixin_later_exist'_false (Ps : PROP → Prop) :
+      (▷ bi_exist' Ps) ⊢ ▷ False ∨ (∃ P, ⌜Ps P⌝ ∧ ▷ P);
     bi_mixin_later_sep_1 P Q : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q;
     bi_mixin_later_sep_2 P Q : ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q);
     bi_mixin_later_persistently_1 P : ▷ <pers> P ⊢ <pers> ▷ P;
@@ -231,6 +247,7 @@ Section bi_mixin.
     bi_mixin_later_false_em P : ▷ P ⊢ ▷ False ∨ (▷ False → P);
   }.
 
+(*
   Lemma bi_later_mixin_id :
     (∀ (P : PROP), (▷ P)%I = P) →
     BiMixin → BiLaterMixin.
@@ -245,13 +262,12 @@ Section bi_mixin.
     - etrans; [|apply (bi_mixin_or_intro_r Hbi)].
       apply (bi_mixin_impl_intro_r Hbi), (bi_mixin_and_elim_l Hbi).
   Qed.
+*)
 End bi_mixin.
 
 Module Import universes.
   (** The universe of the logic (PROP). *)
   Universe Logic.
-  (** The universe of quantifiers in the logic. *)
-  Universe Quant.
 End universes.
 
 Structure bi := Bi {
@@ -264,20 +280,20 @@ Structure bi := Bi {
   bi_and : bi_car → bi_car → bi_car;
   bi_or : bi_car → bi_car → bi_car;
   bi_impl : bi_car → bi_car → bi_car;
-  bi_forall : ∀ A : Type@{Quant}, (A → bi_car) → bi_car;
-  bi_exist : ∀ A : Type@{Quant}, (A → bi_car) → bi_car;
+  bi_forall' : (bi_car → Prop) → bi_car;
+  bi_exist' : (bi_car → Prop) → bi_car;
   bi_sep : bi_car → bi_car → bi_car;
   bi_wand : bi_car → bi_car → bi_car;
   bi_persistently : bi_car → bi_car;
   bi_later : bi_car → bi_car;
   bi_ofe_mixin : OfeMixin bi_car;
   bi_cofe_aux : Cofe (Ofe bi_car bi_ofe_mixin);
-  bi_bi_mixin : BiMixin bi_entails bi_emp bi_pure bi_and bi_or bi_impl bi_forall
-                        bi_exist bi_sep bi_wand;
+  bi_bi_mixin : BiMixin bi_entails bi_emp bi_pure bi_and bi_or bi_impl bi_forall'
+                        bi_exist' bi_sep bi_wand;
   bi_bi_persistently_mixin :
-    BiPersistentlyMixin bi_entails bi_emp bi_and bi_exist bi_sep bi_persistently;
-  bi_bi_later_mixin : BiLaterMixin bi_entails bi_pure bi_or bi_impl
-                                   bi_forall bi_exist bi_sep bi_persistently bi_later;
+    BiPersistentlyMixin bi_entails bi_emp bi_pure bi_and bi_exist' bi_sep bi_persistently;
+  bi_bi_later_mixin : BiLaterMixin bi_entails bi_pure bi_and bi_or bi_impl
+                                   bi_forall' bi_exist' bi_sep bi_persistently bi_later;
 }.
 Bind Scope bi_scope with bi_car.
 
@@ -296,8 +312,8 @@ Global Instance: Params (@bi_pure) 1 := {}.
 Global Instance: Params (@bi_and) 1 := {}.
 Global Instance: Params (@bi_or) 1 := {}.
 Global Instance: Params (@bi_impl) 1 := {}.
-Global Instance: Params (@bi_forall) 2 := {}.
-Global Instance: Params (@bi_exist) 2 := {}.
+Global Instance: Params (@bi_forall') 1 := {}.
+Global Instance: Params (@bi_exist') 1 := {}.
 Global Instance: Params (@bi_sep) 1 := {}.
 Global Instance: Params (@bi_wand) 1 := {}.
 Global Instance: Params (@bi_persistently) 1 := {}.
@@ -312,8 +328,8 @@ Global Arguments bi_pure {PROP} _%_stdpp : simpl never, rename.
 Global Arguments bi_and {PROP} _ _ : simpl never, rename.
 Global Arguments bi_or {PROP} _ _ : simpl never, rename.
 Global Arguments bi_impl {PROP} _ _ : simpl never, rename.
-Global Arguments bi_forall {PROP _} _%_I : simpl never, rename.
-Global Arguments bi_exist {PROP _} _%_I : simpl never, rename.
+Global Arguments bi_forall' {PROP} _ : simpl never, rename.
+Global Arguments bi_exist' {PROP} _ : simpl never, rename.
 Global Arguments bi_sep {PROP} _ _ : simpl never, rename.
 Global Arguments bi_wand {PROP} _ _ : simpl never, rename.
 Global Arguments bi_persistently {PROP} _ : simpl never, rename.
@@ -340,10 +356,6 @@ Notation "¬ P" := (P → False)%I : bi_scope.
 Infix "∗" := bi_sep : bi_scope.
 Notation "(∗)" := bi_sep (only parsing) : bi_scope.
 Notation "P -∗ Q" := (bi_wand P Q) : bi_scope.
-Notation "∀ x .. y , P" :=
-  (bi_forall (λ x, .. (bi_forall (λ y, P%I)) ..)) : bi_scope.
-Notation "∃ x .. y , P" :=
-  (bi_exist (λ x, .. (bi_exist (λ y, P%I)) ..)) : bi_scope.
 Notation "'<pers>' P" := (bi_persistently P) : bi_scope.
 
 Notation "▷ P" := (bi_later P) : bi_scope.
@@ -374,6 +386,21 @@ Notation "( P ⊢.)" := (bi_entails P) (only parsing) : stdpp_scope.
 
 Notation "P -∗ Q" := (⊢ P -∗ Q) : stdpp_scope.
 
+(* Define quantification over arbitrary types as a derived notion. *)
+Definition bi_forall {PROP : bi} : ∀ A : Type, (A → PROP) → PROP :=
+  @bi_mixin_forall PROP bi_forall'.
+Global Instance: Params (@bi_forall) 2 := {}.
+Global Arguments bi_forall {PROP _} _%_I : simpl never, rename.
+Notation "∀ x .. y , P" :=
+  (bi_forall (λ x, .. (bi_forall (λ y, P%I)) ..)) : bi_scope.
+
+Definition bi_exist {PROP : bi} : ∀ A : Type, (A → PROP) → PROP :=
+  @bi_mixin_exist PROP bi_exist'.
+Global Instance: Params (@bi_exist) 2 := {}.
+Global Arguments bi_exist {PROP _} _%_I : simpl never, rename.
+Notation "∃ x .. y , P" :=
+  (bi_exist (λ x, .. (bi_exist (λ y, P%I)) ..)) : bi_scope.
+
 Module bi.
 Section bi_laws.
 Context {PROP : bi}.
@@ -396,12 +423,12 @@ Global Instance or_ne : NonExpansive2 (@bi_or PROP).
 Proof. eapply bi_mixin_or_ne, bi_bi_mixin. Qed.
 Global Instance impl_ne : NonExpansive2 (@bi_impl PROP).
 Proof. eapply bi_mixin_impl_ne, bi_bi_mixin. Qed.
-Global Instance forall_ne A n :
-  Proper (pointwise_relation _ (dist n) ==> dist n) (@bi_forall PROP A).
-Proof. eapply bi_mixin_forall_ne, bi_bi_mixin. Qed.
-Global Instance exist_ne A n :
-  Proper (pointwise_relation _ (dist n) ==> dist n) (@bi_exist PROP A).
-Proof. eapply bi_mixin_exist_ne, bi_bi_mixin. Qed.
+Global Instance forall'_ne n :
+  Proper (dist_set  n ==> dist n) (@bi_forall' PROP).
+Proof. eapply bi_mixin_forall'_ne, bi_bi_mixin. Qed.
+Global Instance exist'_ne n :
+  Proper (dist_set n ==> dist n) (@bi_exist' PROP).
+Proof. eapply bi_mixin_exist'_ne, bi_bi_mixin. Qed.
 Global Instance sep_ne : NonExpansive2 (@bi_sep PROP).
 Proof. eapply bi_mixin_sep_ne, bi_bi_mixin. Qed.
 Global Instance wand_ne : NonExpansive2 (@bi_wand PROP).
@@ -434,15 +461,15 @@ Proof. eapply bi_mixin_impl_intro_r, bi_bi_mixin. Qed.
 Lemma impl_elim_l' P Q R : (P ⊢ Q → R) → P ∧ Q ⊢ R.
 Proof. eapply bi_mixin_impl_elim_l', bi_bi_mixin. Qed.
 
-Lemma forall_intro {A} P (Ψ : A → PROP) : (∀ a, P ⊢ Ψ a) → P ⊢ ∀ a, Ψ a.
-Proof. eapply bi_mixin_forall_intro, bi_bi_mixin. Qed.
-Lemma forall_elim {A} {Ψ : A → PROP} a : (∀ a, Ψ a) ⊢ Ψ a.
-Proof. eapply (bi_mixin_forall_elim bi_entails), bi_bi_mixin. Qed.
+Lemma forall'_intro Q (Ps : PROP → Prop) : (∀ P, Ps P → Q ⊢ P) → Q ⊢ bi_forall' Ps.
+Proof. eapply bi_mixin_forall'_intro, bi_bi_mixin. Qed.
+Lemma forall'_elim {Ps : PROP → Prop} P : Ps P → bi_forall' Ps ⊢ P.
+Proof. eapply bi_mixin_forall'_elim, bi_bi_mixin. Qed.
 
-Lemma exist_intro {A} {Ψ : A → PROP} a : Ψ a ⊢ ∃ a, Ψ a.
-Proof. eapply bi_mixin_exist_intro, bi_bi_mixin. Qed.
-Lemma exist_elim {A} (Φ : A → PROP) Q : (∀ a, Φ a ⊢ Q) → (∃ a, Φ a) ⊢ Q.
-Proof. eapply bi_mixin_exist_elim, bi_bi_mixin. Qed.
+Lemma exist'_intro {Ps : PROP → Prop} P : Ps P → P ⊢ bi_exist' Ps.
+Proof. eapply bi_mixin_exist'_intro, bi_bi_mixin. Qed.
+Lemma exist'_elim Q (Ps : PROP → Prop) : (∀ P, Ps P → P ⊢ Q) → bi_exist' Ps ⊢ Q.
+Proof. eapply bi_mixin_exist'_elim, bi_bi_mixin. Qed.
 
 (* BI connectives *)
 Lemma sep_mono P P' Q Q' : (P ⊢ Q) → (P' ⊢ Q') → P ∗ P' ⊢ Q ∗ Q'.
@@ -472,9 +499,9 @@ Proof. eapply bi_mixin_persistently_emp_2, bi_bi_persistently_mixin. Qed.
 Lemma persistently_and_2 (P Q : PROP) :
   ((<pers> P) ∧ (<pers> Q)) ⊢ <pers> (P ∧ Q).
 Proof. eapply bi_mixin_persistently_and_2, bi_bi_persistently_mixin. Qed.
-Lemma persistently_exist_1 {A} (Ψ : A → PROP) :
-  <pers> (∃ a, Ψ a) ⊢ ∃ a, <pers> (Ψ a).
-Proof. eapply bi_mixin_persistently_exist_1, bi_bi_persistently_mixin. Qed.
+Lemma persistently_exist'_1 (Ps : PROP → Prop) :
+      <pers> (bi_exist' Ps) ⊢ ∃ P, ⌜Ps P⌝ ∧ <pers> P.
+Proof. rewrite /bi_exist. eapply bi_mixin_persistently_exist'_1, bi_bi_persistently_mixin. Qed.
 
 Lemma persistently_absorbing P Q : <pers> P ∗ Q ⊢ <pers> P.
 Proof.
@@ -494,11 +521,10 @@ Proof. eapply bi_mixin_later_mono, bi_bi_later_mixin. Qed.
 Lemma later_intro P : P ⊢ ▷ P.
 Proof. eapply bi_mixin_later_intro, bi_bi_later_mixin. Qed.
 
-Lemma later_forall_2 {A} (Φ : A → PROP) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a.
-Proof. eapply bi_mixin_later_forall_2, bi_bi_later_mixin. Qed.
-Lemma later_exist_false {A} (Φ : A → PROP) :
-  (▷ ∃ a, Φ a) ⊢ ▷ False ∨ (∃ a, ▷ Φ a).
-Proof. eapply bi_mixin_later_exist_false, bi_bi_later_mixin. Qed.
+Lemma later_forall'_2 (Ps : PROP → Prop) : (∀ P, ⌜Ps P⌝ → ▷ P) ⊢ ▷ bi_forall' Ps.
+Proof. rewrite /bi_forall. eapply bi_mixin_later_forall'_2, bi_bi_later_mixin. Qed.
+Lemma later_exist'_false (Ps : PROP → Prop) : (▷ bi_exist' Ps) ⊢ ▷ False ∨ (∃ P, ⌜Ps P⌝ ∧ ▷ P).
+Proof. rewrite /bi_exist. eapply bi_mixin_later_exist'_false, bi_bi_later_mixin. Qed.
 Lemma later_sep_1 P Q : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q.
 Proof. eapply bi_mixin_later_sep_1, bi_bi_later_mixin. Qed.
 Lemma later_sep_2 P Q : ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q).

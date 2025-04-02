@@ -35,10 +35,26 @@ Lemma later_True : ▷ True ⊣⊢ True.
 Proof. apply (anti_symm (⊢)); auto using later_intro. Qed.
 Lemma later_emp `{!BiAffine PROP} : ▷ emp ⊣⊢ emp.
 Proof. by rewrite -True_emp later_True. Qed.
+Lemma later_forall_2 {A} (Φ : A → PROP) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a.
+Proof.
+  rewrite -later_forall'_2. apply forall_intro=>P. apply impl_intro_l.
+  eapply pure_elim.
+  { rewrite and_elim_l. done. }
+  intros [a <-]. rewrite and_elim_r. rewrite (forall_elim a). done.
+Qed.
 Lemma later_forall {A} (Φ : A → PROP) : (▷ ∀ a, Φ a) ⊣⊢ (∀ a, ▷ Φ a).
 Proof.
   apply (anti_symm _); auto using later_forall_2.
   apply forall_intro=> x. by rewrite (forall_elim x).
+Qed.
+Lemma later_exist_false {A} (Φ : A → PROP) :
+  (▷ ∃ a, Φ a) ⊢ ▷ False ∨ (∃ a, ▷ Φ a).
+Proof.
+  rewrite later_exist'_false. apply or_elim.
+  { apply or_intro_l. }
+  rewrite -or_intro_r. apply exist_elim=>P. eapply pure_elim.
+  { rewrite and_elim_l. done. }
+  intros [a <-]. rewrite and_elim_r. rewrite -(exist_intro a). done.
 Qed.
 Lemma later_exist_2 {A} (Φ : A → PROP) : (∃ a, ▷ Φ a) ⊢ ▷ (∃ a, Φ a).
 Proof. apply exist_elim; eauto using exist_intro. Qed.

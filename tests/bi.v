@@ -3,6 +3,14 @@ From iris.bi Require Import bi plainly big_op.
 
 Unset Mangle Names.
 
+Section test.
+  Context {PROP : bi}.
+  Context (bi_forall : (PROP → Prop) → PROP).
+
+  Definition bi_forall2 {T} (x : T → PROP) : PROP :=
+    bi_forall (λ P, ∃ a, x a = P).
+End test.
+
 (** See https://gitlab.mpi-sws.org/iris/iris/-/merge_requests/610 *)
 Lemma test_impl_persistent_1 `{!BiPlainly PROP, !BiPersistentlyImplPlainly PROP} :
   Persistent (PROP:=PROP) (True → True).
