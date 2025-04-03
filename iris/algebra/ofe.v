@@ -123,6 +123,15 @@ Class OfeDiscrete {SI : sidx} (A : ofe) :=
   #[global] ofe_discrete_discrete (x : A) :: Discrete x.
 Global Hint Mode OfeDiscrete - ! : typeclass_instances.
 
+
+(** The natural lifting of (dist n) to sets of OFE elements:
+every element in one set must have an n-equal element in the other set.
+Does *not* use [ofe] since we want to use it in places where a type has
+not yet been shown to satisfy all the OFE laws. *)
+(* FIXME where should we put this? *)
+Definition dist_set {SI : sidx} {A : Type} `{!Dist A} n : relation (A → Prop) := λ X Y,
+  (∀ x, X x → ∃ y, Y y ∧ x ≡{n}≡ y) ∧ (∀ y, Y y → ∃ x, X x ∧ x ≡{n}≡ y).
+
 (** OFEs with a completion *)
 (** A (converging) "chain" is a sequence of type [A] such that from the n-th
 position onwards, everything is n-equal. *)

@@ -7,12 +7,6 @@ From iris.prelude Require Import options.
 *)
 Local Set Primitive Projections.
 
-(** The natural lifting of (dist n) to sets of OFE elements:
-every element in one set must have an n-equal element in the other set. *)
-(* FIXME where should we put this? *)
-Definition dist_set {A : Type} `{!Dist A} n : relation (A → Prop) := λ X Y,
-  (∀ x, X x → ∃ y, Y y ∧ x ≡{n}≡ y) ∧ (∀ y, Y y → ∃ x, X x ∧ x ≡{n}≡ y).
-
 Section bi_mixin.
   Context {PROP : Type} `{!Dist PROP, !Equiv PROP}.
   Context (bi_entails : PROP → PROP → Prop).

@@ -295,23 +295,23 @@ Global Arguments uPred_impl {M}.
 Local Definition uPred_impl_unseal :
   @uPred_impl = @uPred_impl_def := uPred_impl_aux.(seal_eq).
 
-Local Program Definition uPred_forall_def {M A} (Ψ : A → uPred M) : uPred M :=
-  {| uPred_holds n x := ∀ a, Ψ a n x |}.
+Local Program Definition uPred_forall'_def {M} (Ps : uPred M → Prop) : uPred M :=
+  {| uPred_holds n x := ∀ P, Ps P → P n x |}.
 Solve Obligations with naive_solver eauto 2 with uPred_def.
-Local Definition uPred_forall_aux : seal (@uPred_forall_def). Proof. by eexists. Qed.
-Definition uPred_forall := uPred_forall_aux.(unseal).
-Global Arguments uPred_forall {M A}.
-Local Definition uPred_forall_unseal :
-  @uPred_forall = @uPred_forall_def := uPred_forall_aux.(seal_eq).
+Local Definition uPred_forall'_aux : seal (@uPred_forall'_def). Proof. by eexists. Qed.
+Definition uPred_forall' := uPred_forall'_aux.(unseal).
+Global Arguments uPred_forall' {M}.
+Local Definition uPred_forall'_unseal :
+  @uPred_forall' = @uPred_forall'_def := uPred_forall'_aux.(seal_eq).
 
-Local Program Definition uPred_exist_def {M A} (Ψ : A → uPred M) : uPred M :=
-  {| uPred_holds n x := ∃ a, Ψ a n x |}.
+Local Program Definition uPred_exist'_def {M} (Ps : uPred M → Prop) : uPred M :=
+  {| uPred_holds n x := ∃ P, Ps P ∧ P n x |}.
 Solve Obligations with naive_solver eauto 2 with uPred_def.
-Local Definition uPred_exist_aux : seal (@uPred_exist_def). Proof. by eexists. Qed.
-Definition uPred_exist := uPred_exist_aux.(unseal).
-Global Arguments uPred_exist {M A}.
-Local Definition uPred_exist_unseal :
-  @uPred_exist = @uPred_exist_def := uPred_exist_aux.(seal_eq).
+Local Definition uPred_exist'_aux : seal (@uPred_exist'_def). Proof. by eexists. Qed.
+Definition uPred_exist' := uPred_exist'_aux.(unseal).
+Global Arguments uPred_exist' {M}.
+Local Definition uPred_exist'_unseal :
+  @uPred_exist' = @uPred_exist'_def := uPred_exist'_aux.(seal_eq).
 
 Local Program Definition uPred_internal_eq_def {M} {A : ofe} (a1 a2 : A) : uPred M :=
   {| uPred_holds n x := a1 ≡{n}≡ a2 |}.
@@ -430,7 +430,7 @@ Notation "✓ x" := (uPred_cmra_valid x) (at level 20) : bi_scope.
 Module uPred_primitive.
 Local Definition uPred_unseal :=
   (uPred_pure_unseal, uPred_and_unseal, uPred_or_unseal, uPred_impl_unseal,
-  uPred_forall_unseal, uPred_exist_unseal, uPred_internal_eq_unseal,
+  uPred_forall'_unseal, uPred_exist'_unseal, uPred_internal_eq_unseal,
   uPred_sep_unseal, uPred_wand_unseal, uPred_plainly_unseal,
   uPred_persistently_unseal, uPred_later_unseal, uPred_ownM_unseal,
   uPred_cmra_valid_unseal, @uPred_bupd_unseal).
@@ -458,10 +458,6 @@ Section primitive.
   Infix "∧" := uPred_and : bi_scope.
   Infix "∨" := uPred_or : bi_scope.
   Infix "→" := uPred_impl : bi_scope.
-  Notation "∀ x .. y , P" :=
-    (uPred_forall (λ x, .. (uPred_forall (λ y, P)) ..)) : bi_scope.
-  Notation "∃ x .. y , P" :=
-    (uPred_exist (λ x, .. (uPred_exist (λ y, P)) ..)) : bi_scope.
   Infix "∗" := uPred_sep : bi_scope.
   Infix "-∗" := uPred_wand : bi_scope.
   Notation "□ P" := (uPred_persistently P) : bi_scope.
@@ -469,6 +465,16 @@ Section primitive.
   Notation "x ≡ y" := (uPred_internal_eq x y) : bi_scope.
   Notation "▷ P" := (uPred_later P) : bi_scope.
   Notation "|==> P" := (uPred_bupd P) : bi_scope.
+
+  (* Derived quantifiers *)
+  Definition uPred_forall {A} (Ψ : A → uPred M) : uPred M :=
+    uPred_forall' (λ P, ∃ a, Ψ a = P).
+  Definition uPred_exist {A} (Ψ : A → uPred M) : uPred M :=
+    uPred_exist' (λ P, ∃ a, Ψ a = P).
+  Notation "∀ x .. y , P" :=
+    (uPred_forall (λ x, .. (uPred_forall (λ y, P)) ..)) : bi_scope.
+  Notation "∃ x .. y , P" :=
+    (uPred_exist (λ x, .. (uPred_exist (λ y, P)) ..)) : bi_scope.
 
   (** Entailment *)
   Lemma entails_po : PreOrder (⊢).
@@ -538,17 +544,22 @@ Section primitive.
     - by rewrite (dist_le _ _ _ _ Hx) ?(dist_le _ _ _ _ Hy); auto.
   Qed.
 
-  Lemma forall_ne A n :
-    Proper (pointwise_relation _ (dist n) ==> dist n) (@uPred_forall M A).
+  Lemma forall'_ne n :
+    Proper (dist_set n ==> dist n) (@uPred_forall' M).
   Proof.
-    by intros Ψ1 Ψ2 HΨ; unseal; split=> n' x; split; intros HP a; apply HΨ.
+    intros Ps1 Ps2 HPs; unseal; split=> n' x; split; intros HP P ?.
+    - destruct (proj2 HPs P) as [Q [HQ HPQ]]; first done. eapply HPQ, HP; done.
+    - destruct (proj1 HPs P) as [Q [HQ HPQ]]; first done. eapply HPQ, HP; done.
   Qed.
 
-  Lemma exist_ne A n :
-    Proper (pointwise_relation _ (dist n) ==> dist n) (@uPred_exist M A).
+  Lemma exist'_ne A n :
+    Proper (dist_set n ==> dist n) (@uPred_exist' M).
   Proof.
-    intros Ψ1 Ψ2 HΨ.
-    unseal; split=> n' x ??; split; intros [a ?]; exists a; by apply HΨ.
+    intros Ps1 Ps2 HPs; unseal; split=> n' x; split; intros [P [HPs1 HP]].
+    - destruct (proj1 HPs P) as [Q [HQ HPQ]]; first done. exists Q. split; first done.
+      eapply HPQ, HP; done.
+    - destruct (proj2 HPs P) as [Q [HQ HPQ]]; first done. exists Q. split; first done.
+      eapply HPQ, HP; done.
   Qed.
 
   Lemma later_contractive : Contractive (@uPred_later M).
@@ -596,7 +607,10 @@ Section primitive.
   Lemma pure_elim' φ P : (φ → True ⊢ P) → ⌜φ⌝ ⊢ P.
   Proof. unseal; intros HP; split=> n x ??. by apply HP. Qed.
   Lemma pure_forall_2 {A} (φ : A → Prop) : (∀ x : A, ⌜φ x⌝) ⊢ ⌜∀ x : A, φ x⌝.
-  Proof. by unseal. Qed.
+  Proof.
+    rewrite /uPred_forall. unseal. split=> n x ? Hφ a.
+    eapply (Hφ (uPred_pure_def (φ a))). by eexists.
+  Qed.
 
   Lemma and_elim_l P Q : P ∧ Q ⊢ P.
   Proof. by unseal; split=> n x ? [??]. Qed.
@@ -624,15 +638,15 @@ Section primitive.
   Lemma impl_elim_l' P Q R : (P ⊢ Q → R) → P ∧ Q ⊢ R.
   Proof. unseal; intros HP ; split=> n x ? [??]; apply HP with n x; auto. Qed.
 
-  Lemma forall_intro {A} P (Ψ : A → uPred M): (∀ a, P ⊢ Ψ a) → P ⊢ ∀ a, Ψ a.
-  Proof. unseal; intros HPΨ; split=> n x ?? a; by apply HPΨ. Qed.
-  Lemma forall_elim {A} {Ψ : A → uPred M} a : (∀ a, Ψ a) ⊢ Ψ a.
-  Proof. unseal; split=> n x ? HP; apply HP. Qed.
+  Lemma forall'_intro Q (Ps : uPred M → Prop) : (∀ P, Ps P → Q ⊢ P) → Q ⊢ uPred_forall' Ps.
+  Proof. unseal; intros HPs; split=> n x ?? P HP; by apply HPs. Qed.
+  Lemma forall'_elim {Ps : uPred M → Prop} P : Ps P → uPred_forall' Ps ⊢ P.
+  Proof. unseal; split=> n x ? HP; by apply HP. Qed.
 
-  Lemma exist_intro {A} {Ψ : A → uPred M} a : Ψ a ⊢ ∃ a, Ψ a.
-  Proof. unseal; split=> n x ??; by exists a. Qed.
-  Lemma exist_elim {A} (Φ : A → uPred M) Q : (∀ a, Φ a ⊢ Q) → (∃ a, Φ a) ⊢ Q.
-  Proof. unseal; intros HΦΨ; split=> n x ? [a ?]; by apply HΦΨ with a. Qed.
+  Lemma exist_intro {Ps : uPred M → Prop} P : Ps P → P ⊢ uPred_exist' Ps.
+  Proof. unseal; split=> n x ??; by eexists. Qed.
+  Lemma exist_elim Q (Ps : uPred M → Prop) : (∀ P, Ps P → P ⊢ Q) → uPred_exist' Ps ⊢ Q.
+  Proof. unseal. intros HPs; split=> n x ? [a [??]]; by apply HPs with a. Qed.
 
   (** BI connectives *)
   Lemma sep_mono P P' Q Q' : (P ⊢ Q) → (P' ⊢ Q') → P ∗ P' ⊢ Q ∗ Q'.
