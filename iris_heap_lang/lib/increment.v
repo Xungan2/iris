@@ -1,9 +1,10 @@
 From iris.bi.lib Require Import fractional.
 From iris.proofmode Require Import proofmode.
-From iris.base_logic.lib Require Export invariants.
+From iris.base_logic.lib Require Export invariants cancelable_invariants.
 From iris.program_logic Require Export atomic.
 From iris.heap_lang Require Import proofmode notation atomic_heap par.
 From iris.prelude Require Import options.
+From iris.algebra Require Import excl_auth frac_auth numbers.
 
 (** Show that implementing fetch-and-add on top of CAS preserves logical
 atomicity. *)
@@ -186,9 +187,78 @@ Section increment_client.
 
 End increment_client.
 
-(** Physical Increment without Coinductive Logical Atomicity.
-    Clients do not need to show "abort"/"backwards" step. *)
+(** ** Logically-atomic increment used in parellel. *)
+Section increment_client_par_spec.
+  Context `{!heapGS Σ, !spawnG Σ, !cinvG Σ, !inG Σ (frac_authR ZR)}.
 
+  (** Authoratative fraction resource lemmas. *)
+  Lemma alloc_frac_auth_Z (z : Z) :
+    ⊢ |==> ∃ γ, own γ (●F z) ∗ own γ (◯F z).
+  Proof.
+    setoid_rewrite <- own_op.
+    by apply own_alloc, frac_auth_valid.
+  Qed.
+  Lemma included_frac_auth_Z {γ : gname} {q : Qp} {x y : Z} :
+    own γ (●F x) -∗ own γ (◯F{q} y) -∗ ⌜ ∃ z, x = (y + z)%Z ⌝.
+  Proof.
+    iIntros "Hγ● Hγ◯".
+    iCombine "Hγ● Hγ◯" gives %[z ->%leibniz_equiv]%frac_auth_included_total.
+    iPureIntro. eauto.
+  Qed.
+  Lemma update_frac_auth_Z {γ : gname} {q : Qp} {x y : Z} (z : Z) :
+    own γ (●F x) -∗ own γ (◯F{q} y) ==∗ own γ (●F (x + z)%Z) ∗ own γ (◯F{q} (y + z)%Z).
+  Proof.
+    rewrite -own_op.
+    apply own_update_2, frac_auth_update, Z_local_update. lia.
+  Qed.
+
+  Definition loc_inv_name := nroot .@ "loc_inv".
+  Definition loc_inv (γ : gname) (l : loc) : iProp Σ :=
+    ∃ z : Z, l ↦ #z ∗ own γ (●F z).
+
+  Lemma incr_phy_par_thread_spec κ γ q1 q2 l z :
+    cinv loc_inv_name κ (loc_inv γ l) -∗
+    own γ (◯F{q1} z) -∗
+    cinv_own κ q2 -∗
+    WP incr_phy #l {{ _, own γ (◯F{q1} (z + 1)%Z) ∗ cinv_own κ q2 }}.
+  Proof.
+    iIntros "#HInv Hγ◯ Hκ".
+    awp_apply incr_phy_spec.
+    iInv "HInv" with "Hκ" as "[>(%x & Hl & Hγ●) Hκ]".
+    iAaccIntro with "Hl".
+    + (* Abort. *)
+      iIntros "Hl !>". iFrame.
+    + (* Commit. *)
+      iIntros "Hl".
+      iMod (update_frac_auth_Z 1 with "Hγ● Hγ◯") as "[Hγ● Hγ◯]".
+      iModIntro. iFrame.
+  Qed.
+
+  Lemma incr_phy_par_spec (l : loc) (z : Z) :
+    {{{ l ↦ #z }}} incr_phy #l ||| incr_phy #l {{{ v, RET v; l ↦ #(z + 2)%Z }}}.
+  Proof using Type*.
+    iIntros (Φ) "Hlz HΦ". wp_pures.
+    iMod (alloc_frac_auth_Z (z + 0)%Z) as (γ) "[Hγ● [Hγ1◯ Hγ2◯]]".
+    replace (z + 0)%Z with z by lia.
+    iMod (cinv_alloc _ loc_inv_name (loc_inv γ l) with "[$Hγ● $Hlz]") as (κ) "[#HInv [Hκ1 Hκ2]]".
+    set (Post1 (_ : val) := (own γ (◯F{1/2} (z + 1)%Z ) ∗ cinv_own κ (1 / 2))%I).
+    set (Post2 (_ : val) := (own γ (◯F{1/2} 1%Z ) ∗ cinv_own κ (1 / 2))%I).
+    wp_apply wp_fupd.
+    wp_apply (wp_par Post1 Post2 with "[Hγ1◯ Hκ1] [Hγ2◯ Hκ2] [HΦ]") as (v1 v2) "[[Hγ1◯ Hκ1] [Hγ2◯ Hκ2]]".
+    - wp_apply (incr_phy_par_thread_spec with "HInv Hγ1◯ Hκ1").
+    - wp_apply (incr_phy_par_thread_spec with "HInv Hγ2◯ Hκ2").
+    - iModIntro.
+      iCombine "Hκ1 Hκ2" as "Hκ".
+      iCombine "Hγ1◯ Hγ2◯" as "Hγ◯".
+      iMod (cinv_cancel with "HInv Hκ") as ">(%x & Hl & Hγ●)"; first set_solver.
+      replace (z + 1 + 1)%Z with (z + 2)%Z by lia.
+      iCombine "Hγ● Hγ◯" gives %->%frac_auth_agree_L.
+      iModIntro. by iApply "HΦ".
+  Qed.
+End increment_client_par_spec.
+
+(** ** Physical Increment without Coinductive Logical Atomicity.
+       Clients do not need to show "abort"/"backwards" step. *)
 Section increment_spec_no_abort.
   Context `{!heapGS Σ}.
 
