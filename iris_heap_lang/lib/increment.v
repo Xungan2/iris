@@ -192,21 +192,22 @@ End increment_client.
 Section increment_spec_no_abort.
   Context `{!heapGS Σ}.
 
-  Definition val_is_int (v : val) : Prop :=
-    ∃ (z : Z), v = #z.
+  Definition val_is_int (v : val) : iProp Σ :=
+    ∃ (z : Z), ⌜v = #z⌝.
 
   Lemma int_val_is_int (z : Z) :
-    val_is_int #z.
+    ⊢ val_is_int #z.
   Proof.
     rewrite /val_is_int. eauto.
   Qed.
   Local Hint Resolve int_val_is_int : core.
 
   Lemma val_is_int_vals_compare_safe (v1 v2 : val) :
-    val_is_int v1 → val_is_int v2 →
-    vals_compare_safe v1 v2.
+    ■ val_is_int v1 -∗
+    ■ val_is_int v2 -∗
+    ⌜vals_compare_safe v1 v2⌝.
   Proof.
-    intros [z1 ->] [z2 ->]; solve_vals_compare_safe.
+    iIntros "[%z1 ->] [%z2 ->] !%"; solve_vals_compare_safe.
   Qed.
   Local Hint Resolve val_is_int_vals_compare_safe : core.
 
@@ -221,20 +222,18 @@ Section increment_spec_no_abort.
     WP incr_phy #l {{ v, Φ v }}.
   Proof.
     iIntros "H".
-    iAssert (|=⟨HasNoLc⟩{⊤,∅}=> ∃ (v : val), ⌜val_is_int v⌝ ∗ l ↦ v ∗ (l ↦ incr_val v ={∅,⊤}=∗ Φ v))%I with "[H]" as "H".
+    iAssert (|=⟨HasNoLc⟩{⊤,∅}=> ∃ (v : val), ■ val_is_int v ∗ l ↦ v ∗ (l ↦ incr_val v ={∅,⊤}=∗ Φ v))%I with "[H]" as "H".
     { iMod "H" as (z) "[Hlz HΦ]". iModIntro.
       iExists #z. iFrame. iPureIntro. eauto. }
     iLöb as "IH".
     wp_lam. wp_bind (! _)%E.
     wp_apply (wp_load_fupd val_is_int). iSplit.
-    { iMod "H" as (v) "(Hφ & Hlv & _)".
+    { iMod "H" as (v) "(%Hφ & Hlv & _)".
       iModIntro. by iFrame. }
     iIntros (v [z ->]). wp_pures.
     wp_bind (CmpXchg _ _ _)%E.
-    wp_apply (wp_cmpxchg_fupd val_is_int incr_val _ ⊤ ∅ with "H"); eauto.
-    iIntros (b v') "[%Hv' H]".
-    destruct Hv' as [w ->].
-    destruct b.
+    wp_apply (wp_cmpxchg_fupd val_is_int incr_val _ ⊤ ∅ with "[] [H]"); eauto.
+    iIntros ([] v') "[[%w ->] H]".
     - iDestruct "H" as "[%Hwz HΦ]".
       injection Hwz as ->.
       wp_pures. by iFrame.
