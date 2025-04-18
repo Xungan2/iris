@@ -19,9 +19,8 @@ Set Default Proof Using "Type*".
     seldomly used, support for them is required for backwards compatibility.
 
     Note: we generally make the `hlc : has_lc` argument implicit as it can almost always be
-    inferred by usage. However, we make it *minimally* inserted (`[hlc]`, not `{hlc}`),
-    to ensure better compatibility with `rewrite`. `hlc` is typically the last implicit
-    argument, i.e., after things like types and typeclasses.
+    inferred by usage. `hlc` is typically the last implicit argument, i.e., after things
+    like types and typeclasses.
  *)
 Inductive has_lc := HasLc | HasNoLc.
 
