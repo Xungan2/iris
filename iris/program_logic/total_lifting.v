@@ -15,9 +15,9 @@ Local Hint Resolve reducible_no_obs_reducible : core.
 
 Lemma twp_lift_step s E Φ e1 :
   to_val e1 = None →
-  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt ={E,∅}=∗
+  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt =⟨hlc⟩{E,∅}=∗
     ⌜if s is NotStuck then reducible_no_obs e1 σ1 else True⌝ ∗
-    ∀ κ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ ={∅,E}=∗
+    ∀ κ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ =⟨hlc⟩{∅,E}=∗
       ⌜κ = []⌝ ∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       WP e2 @ s; E [{ Φ }] ∗
@@ -29,7 +29,7 @@ Proof. by rewrite twp_unfold /twp_pre=> ->. Qed.
 Lemma twp_lift_pure_step_no_fork `{!Inhabited (state Λ)} s E Φ e1 :
   (∀ σ1, reducible_no_obs e1 σ1) →
   (∀ σ1 κ e2 σ2 efs, prim_step e1 σ1 κ e2 σ2 efs → κ = [] ∧ σ2 = σ1 ∧ efs = []) →
-  (|={E}=> ∀ κ e2 efs σ, ⌜prim_step e1 σ κ e2 σ efs⌝ → WP e2 @ s; E [{ Φ }])
+  (|=⟨hlc⟩{E}=> ∀ κ e2 efs σ, ⌜prim_step e1 σ κ e2 σ efs⌝ → WP e2 @ s; E [{ Φ }])
   ⊢ WP e1 @ s; E [{ Φ }].
 Proof.
   iIntros (Hsafe Hstep) ">H". iApply twp_lift_step.
@@ -46,9 +46,9 @@ Qed.
    use the generic lemmas here. *)
 Lemma twp_lift_atomic_step {s E Φ} e1 :
   to_val e1 = None →
-  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt ={E}=∗
+  (∀ σ1 ns κs nt, state_interp σ1 ns κs nt =⟨hlc⟩{E}=∗
     ⌜if s is NotStuck then reducible_no_obs e1 σ1 else True⌝ ∗
-    ∀ κ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ ={E}=∗
+    ∀ κ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ =⟨hlc⟩{E}=∗
       ⌜κ = []⌝ ∗
       state_interp σ2 (S ns) κs (length efs + nt) ∗
       from_option Φ False (to_val e2) ∗
@@ -69,7 +69,7 @@ Lemma twp_lift_pure_det_step_no_fork `{!Inhabited (state Λ)} {s E Φ} e1 e2 :
   (∀ σ1, reducible_no_obs e1 σ1) →
   (∀ σ1 κ e2' σ2 efs', prim_step e1 σ1 κ e2' σ2 efs' →
     κ = [] ∧ σ2 = σ1 ∧ e2' = e2 ∧ efs' = []) →
-  (|={E}=> WP e2 @ s; E [{ Φ }]) ⊢ WP e1 @ s; E [{ Φ }].
+  (|=⟨hlc⟩{E}=> WP e2 @ s; E [{ Φ }]) ⊢ WP e1 @ s; E [{ Φ }].
 Proof.
   iIntros (? Hpuredet) ">H". iApply (twp_lift_pure_step_no_fork s E); try done.
   { naive_solver. }

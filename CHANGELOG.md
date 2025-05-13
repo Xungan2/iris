@@ -61,6 +61,11 @@ lemma.
   + Various corollaries for total cmras (which include `ucmra`s) are provided.
 * Add lemma `Some_included_totalI`.
 * Simplify lemma `excl_includedI` to use `=` instead of `match`.
+* `invGS` no longer has a `has_lc` parameter, since each
+  fancy update occurrence has an explicit `has_lc` argument.
+* `invGS_gen` is gone entirely, and only `invGS` remains.
+  `inv_def`'s fancy updates use `HasNoLc`. Lemmas for using invariants also
+  use `HasNoLc`. (by Rudy Peterson)
 
 **Changes in `bi`:**
 
@@ -75,16 +80,34 @@ lemma.
   Mansky)
 * Remove the `bool`-valued `stuckness_leb`; use `stuckness_le` (in `Prop`)
   instead.
+* `has_lc` moved to `bi.updates`, and introduced a total order `has_lc_le`.
+* Make `fupd` parameterized over whether later credits are supported or not:
+  `|=⟨hlc⟩{E1,E2}=> P` (note that these are Unicode angle brackets, not `<...>`).
+  The old notation (without `hlc`) defaults to `HasLc`, i.e., later credits
+  are available by default. (by Rudy Peterson)
+* `atomic_acc` and `atomic_update` now require later credits fancy updates.
 
 **Changes in `proofmode`:**
 
 * Generalize `AsEmpValid` to allow specifying which directions of the bi-implication
   hold. This allows embedded logics to enable support for `iPoseProof` and `iStartProof`
   independently. (by Michael Sammler)
+* Add typeclass `HasLcLe` to `classes.v` for total ordering on `has_lc`.
+* The `iMod` and `iInv` tactics for fancy updates support weakening `hlc`:
+  the instances for `ElimModal` and `ElimAcc`
+  `HasLcLe hlc1 hlc2` to enable eliminating a fancy update
+  `|=⟨hlc1⟩{E1,E2}=> P` when the goal is `|=⟨hlc2⟩{E1,E3}=> Q`.
+  `iModIntro` works for general `|=⟨hlc⟩{E}=> Q`. (by Rudy Peterson)
 
 **Changes in `heap_lang`:**
 
 * Add `Inhabited lock_name` to `lock` class. (by Daniel Nezamabadi)
+
+**Changes in `program_logic`:**
+
+* `irisGS_gen` fixes `has_lc` for `weakestpre`'s fancy updates,
+  but not for fancy updates in general. (by Rudy Peterson)
+
 
 **Infrastructure:**
 

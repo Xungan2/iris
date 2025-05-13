@@ -80,6 +80,21 @@ Reserved Notation "|==> Q" (at level 99, Q at level 200, format "'[  ' |==>  '/'
 Reserved Notation "P ==∗ Q"
   (at level 99, Q at level 200, format "'[' P  ==∗  '/' Q ']'").
 
+
+(** * Fancy updates parameterized by later credit option. *)
+(** We are using unicode angle brackets here ([⟨ hlc ⟩] instead of [< hlc >] to
+avoid notation conflicts: the infix version of this notation would involve the
+token [=<], which can occur in intro patterns such as [[=<-]]. To break the
+token apart would mean we cannot use [=] inside [P] as that token would mark the
+end of [P]. So using non-standard angle brackets seems to be the only option. *)
+Reserved Notation "|=⟨ hlc ⟩{ E1 , E2 }=> Q"
+  (at level 99, hlc, E1, E2 at level 50, Q at level 200,
+   format "'[  ' |=⟨ hlc ⟩{ E1 , E2 }=>  '/' Q ']'").
+Reserved Notation "P =⟨ hlc ⟩{ E1 , E2 }=∗ Q"
+  (at level 99, hlc,E1,E2 at level 50, Q at level 200,
+   format "'[' P  =⟨ hlc ⟩{ E1 , E2 }=∗  '/' '[' Q ']' ']'").
+
+(** * Fancy updates with later credits. *)
 Reserved Notation "|={ E1 , E2 }=> Q"
   (at level 99, E1, E2 at level 50, Q at level 200,
    format "'[  ' |={ E1 , E2 }=>  '/' Q ']'").
@@ -87,6 +102,15 @@ Reserved Notation "P ={ E1 , E2 }=∗ Q"
   (at level 99, E1,E2 at level 50, Q at level 200,
    format "'[' P  ={ E1 , E2 }=∗  '/' '[' Q ']' ']'").
 
+(** * Mask-preserving fancy updates parameterized by later credit option. *)
+Reserved Notation "|=⟨ hlc ⟩{ E }=> Q"
+  (at level 99, hlc, E at level 50, Q at level 200,
+   format "'[  ' |=⟨ hlc ⟩{ E }=>  '/' Q ']'").
+Reserved Notation "P =⟨ hlc ⟩{ E }=∗ Q"
+  (at level 99, hlc, E at level 50, Q at level 200,
+   format "'[' P  =⟨ hlc ⟩{ E }=∗  '/' '[' Q ']' ']'").
+
+(** * Mask-preserving fancy updates with later credits. *)
 Reserved Notation "|={ E }=> Q"
   (at level 99, E at level 50, Q at level 200,
    format "'[  ' |={ E }=>  '/' Q ']'").
@@ -94,7 +118,21 @@ Reserved Notation "P ={ E }=∗ Q"
   (at level 99, E at level 50, Q at level 200,
    format "'[' P  ={ E }=∗  '/' '[' Q ']' ']'").
 
-(** Step-taking fancy updates *)
+(** * Step-taking fancy updates parameterized by later credit option. *)
+Reserved Notation "|=⟨ hlc ⟩{ E1 } [ E2 ]▷=> Q"
+  (at level 99, hlc, E1, E2 at level 50, Q at level 200,
+   format "'[  ' |=⟨ hlc ⟩{ E1 } [ E2 ]▷=>  '/' Q ']'").
+Reserved Notation "P =⟨ hlc ⟩{ E1 } [ E2 ]▷=∗ Q"
+  (at level 99, hlc, E1, E2 at level 50, Q at level 200,
+   format "'[' P  =⟨ hlc ⟩{ E1 } [ E2 ]▷=∗  '/' '[' Q ']' ']'").
+Reserved Notation "|=⟨ hlc ⟩{ E }▷=> Q"
+  (at level 99, hlc, E at level 50, Q at level 200,
+   format "'[  ' |=⟨ hlc ⟩{ E }▷=>  '/' Q ']'").
+Reserved Notation "P =⟨ hlc ⟩{ E }▷=∗ Q"
+  (at level 99, hlc, E at level 50, Q at level 200,
+   format "'[' P  =⟨ hlc ⟩{ E }▷=∗  '/' '[' Q ']' ']'").
+
+(** * Step-taking fancy updates with later credits. *)
 Reserved Notation "|={ E1 } [ E2 ]▷=> Q"
   (at level 99, E1, E2 at level 50, Q at level 200,
    format "'[  ' |={ E1 } [ E2 ]▷=>  '/' Q ']'").
@@ -108,7 +146,21 @@ Reserved Notation "P ={ E }▷=∗ Q"
   (at level 99, E at level 50, Q at level 200,
    format "'[' P  ={ E }▷=∗  '/' '[' Q ']' ']'").
 
-(** Multi-step-taking fancy updates *)
+(** * Multi-step-taking fancy updates parameterized by later credit option. *)
+Reserved Notation "|=⟨ hlc ⟩{ E1 } [ E2 ]▷=>^ n Q"
+  (at level 99, hlc, E1, E2 at level 50, n at level 9, Q at level 200,
+   format "'[  ' |=⟨ hlc ⟩{ E1 } [ E2 ]▷=>^ n  '/' Q ']'").
+Reserved Notation "P =⟨ hlc ⟩{ E1 } [ E2 ]▷=∗^ n Q"
+  (at level 99, hlc, E1, E2 at level 50, n at level 9, Q at level 200,
+   format "'[' P  =⟨ hlc ⟩{ E1 } [ E2 ]▷=∗^ n  '/' '[' Q ']' ']'").
+Reserved Notation "|=⟨ hlc ⟩{ E }▷=>^ n Q"
+  (at level 99, hlc, E at level 50, n at level 9, Q at level 200,
+   format "'[  ' |=⟨ hlc ⟩{ E }▷=>^ n  '/' Q ']'").
+Reserved Notation "P =⟨ hlc ⟩{ E }▷=∗^ n Q"
+  (at level 99, hlc, E at level 50, n at level 9, Q at level 200,
+   format "'[' P  =⟨ hlc ⟩{ E }▷=∗^ n  '/' '[' Q ']' ']'").
+
+(** * Multi-step-taking fancy updates with later credits. *)
 Reserved Notation "|={ E1 } [ E2 ]▷=>^ n Q"
   (at level 99, E1, E2 at level 50, n at level 9, Q at level 200,
    format "'[  ' |={ E1 } [ E2 ]▷=>^ n  '/' Q ']'").

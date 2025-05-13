@@ -423,6 +423,46 @@ Tactic failure: iFrame: cannot frame (Φ 0 1).
   ============================
   --------------------------------------∗
   ▷ ∃ _ : nat, True
+"test_iFrame_fupd_param_lc"
+     : string
+1 goal
+  
+  PROP : bi
+  BiFUpd0 : BiFUpd PROP
+  hlc : has_lc
+  E : coPset.coPset
+  P : PROP
+  ============================
+  --------------------------------------∗
+  |=⟨hlc⟩{E}=> emp
+"test_iFrame_fupd_sep_param_lc"
+     : string
+1 goal
+  
+  PROP : bi
+  BiFUpd0 : BiFUpd PROP
+  hlc : has_lc
+  E : coPset.coPset
+  P, Q : PROP
+  ============================
+  --------------------------------------∗
+  |=⟨hlc⟩{E}=> emp
+"test_iFrame_fupd_later_param_lc"
+     : string
+1 goal
+  
+  PROP : bi
+  BiFUpd0 : BiFUpd PROP
+  hlc : has_lc
+  E : coPset.coPset
+  P : PROP
+  ============================
+  --------------------------------------∗
+  |=⟨hlc⟩{E}=> ▷ emp
+"test_iFrame_fupd_no_lc_fupd_lc"
+     : string
+The command has indeed failed with message:
+Tactic failure: iFrame: cannot frame (|=⟨HasNoLc⟩{E1,E2}=> P)%I.
 "test_iCombine_nested_no_gives"
      : string
 The command has indeed failed with message:
@@ -1235,6 +1275,37 @@ Tactic failure: iIntuitionistic: "H" not fresh.
      : string
 The command has indeed failed with message:
 Tactic failure: iSpatial: "H" not fresh.
+"test_iMod_fupd_hlc_HasNoLc"
+     : string
+1 goal
+  
+  PROP : bi
+  BiFUpd0 : BiFUpd PROP
+  hlc : has_lc
+  E1, E2, E3 : coPset.coPset
+  P, Q : PROP
+  ============================
+  "HP" : P
+  --------------------------------------∗
+  |={E2,E3}=> Q
+"test_iMod_fupd_HasNoLc_hlc"
+     : string
+1 goal
+  
+  PROP : bi
+  BiFUpd0 : BiFUpd PROP
+  hlc : has_lc
+  E1, E2, E3 : coPset.coPset
+  P, Q : PROP
+  ============================
+  "HP" : P
+  --------------------------------------∗
+  |=⟨hlc⟩{E2,E3}=> Q
+"test_iMod_fupd_HasLc_hlc"
+     : string
+The command has indeed failed with message:
+Tactic failure: iMod: cannot eliminate modality (|={E1,E2}=> P)%I in
+(|=⟨hlc⟩{E1,E3}=> Q)%I.
 "test_iInduction_Forall"
      : string
 1 goal
