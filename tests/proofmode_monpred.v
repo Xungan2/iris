@@ -119,12 +119,16 @@ Section tests.
 
   Context (FU : BiFUpd PROP).
 
-  Lemma test_apply_fupd_intro_mask_subseteq E1 E2 P :
-    E2 ⊆ E1 → P -∗ |={E1,E2}=> |={E2,E1}=> P.
+  Lemma test_apply_fupd_intro_mask_subseteq hlc E1 E2 P :
+    E2 ⊆ E1 → P -∗ |=⟨hlc⟩{E1,E2}=> |=⟨hlc⟩{E2,E1}=> P.
   Proof. iIntros. by iApply @fupd_mask_intro_subseteq. Qed.
-  Lemma test_apply_fupd_mask_subseteq E1 E2 P :
-    E2 ⊆ E1 → P -∗ |={E1,E2}=> |={E2,E1}=> P.
-  Proof. iIntros. iFrame. by iApply @fupd_mask_subseteq. Qed.
+  Lemma test_apply_fupd_mask_subseteq hlc E1 E2 P :
+    E2 ⊆ E1 → P -∗ |=⟨hlc⟩{E1,E2}=> |=⟨hlc⟩{E2,E1}=> P.
+  Proof.
+    iIntros. iFrame.
+    do 2 rewrite -(fupd_lc_mono (hlc1:=HasNoLc)) //.
+    by iApply @fupd_mask_subseteq.
+  Qed.
 
   Lemma test_iFrame_embed_persistent (P : PROP) (Q: monPred) :
     Q ∗ □ ⎡P⎤ ⊢ Q ∗ ⎡P ∗ P⎤.
@@ -181,7 +185,7 @@ Section tests.
 End tests.
 
 Section tests_iprop.
-  Context {I : biIndex} `{!invGS_gen hlc Σ}.
+  Context {I : biIndex} {hlc : has_lc} `{!invGS Σ}.
 
   Local Notation monPred := (monPred I (iPropI Σ)).
   Local Notation monPredI := (monPredI I (iPropI Σ)).
@@ -189,7 +193,7 @@ Section tests_iprop.
   Implicit Types 𝓟 𝓠 𝓡 : iProp Σ.
 
   Lemma test_iInv_0 N 𝓟 :
-    embed (B:=monPred) (inv N (<pers> 𝓟)) ={⊤}=∗ ⎡▷ 𝓟⎤.
+    embed (B:=monPred) (inv N (<pers> 𝓟)) =⟨hlc⟩{⊤}=∗ ⎡▷ 𝓟⎤.
   Proof.
     iIntros "#H".
     iInv N as "#H2". Show.
@@ -197,7 +201,7 @@ Section tests_iprop.
   Qed.
 
   Lemma test_iInv_0_with_close N 𝓟 :
-    embed (B:=monPred) (inv N (<pers> 𝓟)) ={⊤}=∗ ⎡▷ 𝓟⎤.
+    embed (B:=monPred) (inv N (<pers> 𝓟)) =⟨hlc⟩{⊤}=∗ ⎡▷ 𝓟⎤.
   Proof.
     iIntros "#H".
     iInv N as "#H2" "Hclose". Show.

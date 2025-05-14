@@ -241,8 +241,7 @@ Section tests.
     iInv "Hl" as (v') "Hl" "Hclose".
     wp_xchg.
     iApply "HΦ".
-    iApply "Hclose".
-    iExists _ => //.
+    by iMod ("Hclose" with "[$Hl]") as "_".
   Qed.
 
   Lemma wp_alloc_split :

@@ -185,15 +185,15 @@ Proof. by rewrite /ElimModal !embed_bupd. Qed.
 
 Global Instance elim_modal_embed_fupd_goal
     `{!BiFUpd PROP, !BiFUpd PROP', !BiEmbedFUpd PROP PROP'}
-    p p' φ E1 E2 E3 (P P' : PROP') (Q Q' : PROP) :
-  ElimModal φ p p' P P' (|={E1,E3}=> ⎡Q⎤)%I (|={E2,E3}=> ⎡Q'⎤)%I →
-  ElimModal φ p p' P P' ⎡|={E1,E3}=> Q⎤ ⎡|={E2,E3}=> Q'⎤.
+    {hlc} p p' φ E1 E2 E3 (P P' : PROP') (Q Q' : PROP) :
+  ElimModal φ p p' P P' (|=⟨hlc⟩{E1,E3}=> ⎡Q⎤)%I (|=⟨hlc⟩{E2,E3}=> ⎡Q'⎤)%I →
+  ElimModal φ p p' P P' ⎡|=⟨hlc⟩{E1,E3}=> Q⎤ ⎡|=⟨hlc⟩{E2,E3}=> Q'⎤.
 Proof. by rewrite /ElimModal !embed_fupd. Qed.
 Global Instance elim_modal_embed_fupd_hyp
     `{!BiFUpd PROP, !BiFUpd PROP', !BiEmbedFUpd PROP PROP'}
-    p p' φ E1 E2 (P : PROP) (P' Q Q' : PROP') :
-  ElimModal φ p p' (|={E1,E2}=> ⎡P⎤)%I P' Q Q' →
-  ElimModal φ p p' ⎡|={E1,E2}=> P⎤ P' Q Q'.
+    {hlc} p p' φ E1 E2 (P : PROP) (P' Q Q' : PROP') :
+  ElimModal φ p p' (|=⟨hlc⟩{E1,E2}=> ⎡P⎤)%I P' Q Q' →
+  ElimModal φ p p' ⎡|=⟨hlc⟩{E1,E2}=> P⎤ P' Q Q'.
 Proof. by rewrite /ElimModal embed_fupd. Qed.
 
 Global Instance add_modal_embed_bupd_goal
@@ -204,8 +204,8 @@ Proof. by rewrite /AddModal !embed_bupd. Qed.
 
 Global Instance add_modal_embed_fupd_goal
     `{!BiFUpd PROP, !BiFUpd PROP', !BiEmbedFUpd PROP PROP'}
-    E1 E2 (P P' : PROP') (Q : PROP) :
-  AddModal P P' (|={E1,E2}=> ⎡Q⎤)%I → AddModal P P' ⎡|={E1,E2}=> Q⎤.
+    {hlc} E1 E2 (P P' : PROP') (Q : PROP) :
+  AddModal P P' (|=⟨hlc⟩{E1,E2}=> ⎡Q⎤)%I → AddModal P P' ⎡|=⟨hlc⟩{E1,E2}=> Q⎤.
 Proof. by rewrite /AddModal !embed_fupd. Qed.
 
 Global Instance into_embed_embed P : IntoEmbed ⎡P⎤ P.

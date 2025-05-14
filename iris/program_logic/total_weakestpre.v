@@ -7,16 +7,21 @@ Import uPred.
 (** The definition of total weakest preconditions is very similar to the
 definition of normal (i.e. partial) weakest precondition, with the exception
 that there is no later modality. Hence, instead of taking a Banach's fixpoint,
-we take a least fixpoint. *)
+we take a least fixpoint.
+
+Note that [twp] with [irisGS_gen HasLc] does not make a lot of sense as
+"total adequacy" only holds without later credits. However, [twp] with
+later credits is still useful to share lemmas with [wp], so we have
+some support for that configuration. *)
 Definition twp_pre `{!irisGS_gen hlc Λ Σ} (s : stuckness)
       (wp : coPset → expr Λ → (val Λ → iProp Σ) → iProp Σ) :
     coPset → expr Λ → (val Λ → iProp Σ) → iProp Σ := λ E e1 Φ,
   match to_val e1 with
-  | Some v => |={E}=> Φ v
+  | Some v => |=⟨hlc⟩{E}=> Φ v
   | None => ∀ σ1 ns κs nt,
-     state_interp σ1 ns κs nt ={E,∅}=∗
+     state_interp σ1 ns κs nt =⟨hlc⟩{E,∅}=∗
        ⌜if s is NotStuck then reducible_no_obs e1 σ1 else True⌝ ∗
-       ∀ κ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ ={∅,E}=∗
+       ∀ κ e2 σ2 efs, ⌜prim_step e1 σ1 κ e2 σ2 efs⌝ =⟨hlc⟩{∅,E}=∗
          ⌜κ = []⌝ ∗
          state_interp σ2 (S ns) κs (length efs + nt) ∗
          wp E e2 Φ ∗
@@ -103,12 +108,12 @@ Proof.
   by intros Φ Φ' ?; apply equiv_dist=>n; apply twp_ne=>v; apply equiv_dist.
 Qed.
 
-Lemma twp_value_fupd' s E Φ v : WP of_val v @ s; E [{ Φ }] ⊣⊢ |={E}=> Φ v.
+Lemma twp_value_fupd' s E Φ v : WP of_val v @ s; E [{ Φ }] ⊣⊢ |=⟨hlc⟩{E}=> Φ v.
 Proof. rewrite twp_unfold /twp_pre to_of_val. auto. Qed.
 
 Lemma twp_strong_mono s1 s2 E1 E2 e Φ Ψ :
   s1 ⊑ s2 → E1 ⊆ E2 →
-  WP e @ s1; E1 [{ Φ }] -∗ (∀ v, Φ v ={E2}=∗ Ψ v) -∗ WP e @ s2; E2 [{ Ψ }].
+  WP e @ s1; E1 [{ Φ }] -∗ (∀ v, Φ v =⟨hlc⟩{E2}=∗ Ψ v) -∗ WP e @ s2; E2 [{ Ψ }].
 Proof.
   iIntros (? HE) "H HΦ". iRevert (E2 Ψ HE) "HΦ"; iRevert (e E1 Φ) "H".
   iApply twp_ind; first solve_proper.
@@ -127,17 +132,17 @@ Proof.
     iApply "IH"; auto.
 Qed.
 
-Lemma fupd_twp s E e Φ : (|={E}=> WP e @ s; E [{ Φ }]) ⊢ WP e @ s; E [{ Φ }].
+Lemma fupd_twp s E e Φ : (|=⟨hlc⟩{E}=> WP e @ s; E [{ Φ }]) ⊢ WP e @ s; E [{ Φ }].
 Proof.
   rewrite twp_unfold /twp_pre. iIntros "H". destruct (to_val e) as [v|] eqn:?.
   { by iMod "H". }
   iIntros (σ1 ns κs nt) "Hσ1". iMod "H". by iApply "H".
 Qed.
-Lemma twp_fupd s E e Φ : WP e @ s; E [{ v, |={E}=> Φ v }] ⊢ WP e @ s; E [{ Φ }].
+Lemma twp_fupd s E e Φ : WP e @ s; E [{ v, |=⟨hlc⟩{E}=> Φ v }] ⊢ WP e @ s; E [{ Φ }].
 Proof. iIntros "H". iApply (twp_strong_mono with "H"); auto. Qed.
 
 Lemma twp_atomic s E1 E2 e Φ `{!Atomic (stuckness_to_atomicity s) e} :
-  (|={E1,E2}=> WP e @ s; E2 [{ v, |={E2,E1}=> Φ v }]) ⊢ WP e @ s; E1 [{ Φ }].
+  (|=⟨hlc⟩{E1,E2}=> WP e @ s; E2 [{ v, |=⟨hlc⟩{E2,E1}=> Φ v }]) ⊢ WP e @ s; E1 [{ Φ }].
 Proof.
   iIntros "H". rewrite !twp_unfold /twp_pre /=.
   destruct (to_val e) as [v|] eqn:He.
@@ -219,10 +224,10 @@ Qed.
 [£ n] in the viewshift in the premise. *)
 Lemma twp_wp_fupdN_strong n s E1 E2 e P Φ :
   TCEq (to_val e) None → E2 ⊆ E1 →
-  (∀ σ ns κs nt, state_interp σ ns κs nt ={E1,∅}=∗
+  (∀ σ ns κs nt, state_interp σ ns κs nt =⟨hlc⟩{E1,∅}=∗
                  ⌜n ≤ S (num_laters_per_step ns)⌝) ∧
-  ((|={E1,E2}=> £ n ={∅}▷=∗^n |={E2,E1}=> P) ∗
-    WP e @ s; E2 [{ v, P ={E1}=∗ Φ v }]) -∗
+  ((|=⟨hlc⟩{E1,E2}=> £ n =⟨hlc⟩{∅}▷=∗^n |=⟨hlc⟩{E2,E1}=> P) ∗
+    WP e @ s; E2 [{ v, P =⟨hlc⟩{E1}=∗ Φ v }]) -∗
   WP e @ s; E1 {{ Φ }}.
 Proof.
   destruct n as [|n].
@@ -271,7 +276,7 @@ Global Instance twp_mono' s E e :
   Proper (pointwise_relation _ (⊢) ==> (⊢)) (twp (PROP:=iProp Σ) s E e).
 Proof. by intros Φ Φ' ?; apply twp_mono. Qed.
 
-Lemma twp_value_fupd s E Φ e v : IntoVal e v → WP e @ s; E [{ Φ }] ⊣⊢ |={E}=> Φ v.
+Lemma twp_value_fupd s E Φ e v : IntoVal e v → WP e @ s; E [{ Φ }] ⊣⊢ |=⟨hlc⟩{E}=> Φ v.
 Proof. intros <-. by apply twp_value_fupd'. Qed.
 Lemma twp_value' s E Φ v : Φ v ⊢ WP (of_val v) @ s; E [{ Φ }].
 Proof. rewrite twp_value_fupd'. auto. Qed.
@@ -305,7 +310,7 @@ Qed.
 Lemma twp_wp_step s E e P Φ :
   TCEq (to_val e) None →
   ▷ P -∗
-  WP e @ s; E [{ v, P ={E}=∗ Φ v }] -∗ WP e @ s; E {{ Φ }}.
+  WP e @ s; E [{ v, P =⟨hlc⟩{E}=∗ Φ v }] -∗ WP e @ s; E {{ Φ }}.
 Proof.
   iIntros (?) "HP Hwp".
   iApply (wp_step_fupd _ _ E _ P with "[HP]"); [auto..|]. by iApply twp_wp.
@@ -334,57 +339,67 @@ Section proofmode_classes.
     ElimModal True p false (|==> P) P (WP e @ s; E [{ Φ }]) (WP e @ s; E [{ Φ }]).
   Proof.
     by rewrite /ElimModal intuitionistically_if_elim
-      (bupd_fupd E) fupd_frame_r wand_elim_r fupd_twp.
+      (bupd_fupd hlc E) fupd_frame_r wand_elim_r fupd_twp.
   Qed.
 
-  Global Instance elim_modal_fupd_twp p s E e P Φ :
-    ElimModal True p false (|={E}=> P) P (WP e @ s; E [{ Φ }]) (WP e @ s; E [{ Φ }]).
+  Global Instance elim_modal_fupd_twp {hlc'} p s E e P Φ :
+    HasLcLe hlc' hlc →
+    ElimModal True p false (|=⟨hlc'⟩{E}=> P) P (WP e @ s; E [{ Φ }]) (WP e @ s; E [{ Φ }]).
   Proof.
+    rewrite /HasLcLe. intros ?.
     by rewrite /ElimModal intuitionistically_if_elim
-      fupd_frame_r wand_elim_r fupd_twp.
+      fupd_frame_r wand_elim_r
+      fupd_lc_mono // fupd_twp.
   Qed.
   (** Error message instance for non-mask-changing view shifts.
   Also uses a slightly different error: we cannot apply [fupd_mask_subseteq]
   if [e] is not atomic, so we tell the user to first add a leading [fupd]
   and then change the mask of that. *)
-  Global Instance elim_modal_fupd_twp_wrong_mask p s E1 E2 e P Φ :
+  Global Instance elim_modal_fupd_twp_wrong_mask {hlc'} p s E1 E2 e P Φ :
+    HasLcLe hlc' hlc →
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
 Use [iApply fupd_twp; iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
       p false
-      (|={E2}=> P) False (WP e @ s; E1 [{ Φ }]) False | 100.
-  Proof. intros []. Qed.
+      (|=⟨hlc'⟩{E2}=> P) False (WP e @ s; E1 [{ Φ }]) False | 100.
+  Proof. intros ? []. Qed.
 
-  Global Instance elim_modal_fupd_twp_atomic p s E1 E2 e P Φ :
+  Global Instance elim_modal_fupd_twp_atomic {hlc'} p s E1 E2 e P Φ :
+    HasLcLe hlc' hlc →
     ElimModal (Atomic (stuckness_to_atomicity s) e) p false
-            (|={E1,E2}=> P) P
-            (WP e @ s; E1 [{ Φ }]) (WP e @ s; E2 [{ v, |={E2,E1}=> Φ v }])%I | 100.
+            (|=⟨hlc'⟩{E1,E2}=> P) P
+            (WP e @ s; E1 [{ Φ }]) (WP e @ s; E2 [{ v, |=⟨hlc⟩{E2,E1}=> Φ v }])%I | 100.
   Proof.
-    intros ?. by rewrite intuitionistically_if_elim
-      fupd_frame_r wand_elim_r twp_atomic.
+    rewrite /HasLcLe.
+    intros ??. by rewrite intuitionistically_if_elim
+      fupd_frame_r wand_elim_r
+      fupd_lc_mono // twp_atomic.
   Qed.
   (** Error message instance for mask-changing view shifts. *)
-  Global Instance elim_modal_fupd_twp_atomic_wrong_mask p s E1 E2 E2' e P Φ :
+  Global Instance elim_modal_fupd_twp_atomic_wrong_mask {hlc'} p s E1 E2 E2' e P Φ :
+    HasLcLe hlc' hlc →
     ElimModal
       (pm_error "Goal and eliminated modality must have the same mask.
   Use [iMod (fupd_mask_subseteq E2)] to adjust the mask of your goal to [E2]")
       p false
-      (|={E2,E2'}=> P) False
+      (|=⟨hlc'⟩{E2,E2'}=> P) False
       (WP e @ s; E1 [{ Φ }]) False | 200.
-  Proof. intros []. Qed.
+  Proof. intros ? []. Qed.
 
   Global Instance add_modal_fupd_twp s E e P Φ :
-    AddModal (|={E}=> P) P (WP e @ s; E [{ Φ }]).
+    AddModal (|=⟨hlc⟩{E}=> P) P (WP e @ s; E [{ Φ }]).
   Proof. by rewrite /AddModal fupd_frame_r wand_elim_r fupd_twp. Qed.
 
-  Global Instance elim_acc_twp_atomic {X} E1 E2 α β γ e s Φ :
+  Global Instance elim_acc_twp_atomic {X hlc'} E1 E2 α β γ e s Φ :
+    HasLcLe hlc' hlc →
     ElimAcc (X:=X) (Atomic (stuckness_to_atomicity s) e)
-            (fupd E1 E2) (fupd E2 E1)
+            (fupd hlc' E1 E2) (fupd hlc' E2 E1)
             α β γ (WP e @ s; E1 [{ Φ }])
-            (λ x, WP e @ s; E2 [{ v, |={E2}=> β x ∗ (γ x -∗? Φ v) }])%I | 100.
+            (λ x, WP e @ s; E2 [{ v, |=⟨hlc⟩{E2}=> β x ∗ (γ x -∗? Φ v) }])%I | 100.
   Proof.
-    iIntros (?) "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
+    iIntros (??) "Hinner >Hacc". iDestruct "Hacc" as (x) "[Hα Hclose]".
     iApply (twp_wand with "(Hinner Hα)").
-    iIntros (v) ">[Hβ HΦ]". iApply "HΦ". by iApply "Hclose".
+    iIntros (v) ">[Hβ HΦ]". iApply "HΦ".
+    by iMod ("Hclose" with "Hβ").
   Qed.
 End proofmode_classes.

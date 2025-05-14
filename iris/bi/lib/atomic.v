@@ -58,8 +58,8 @@ Section definition.
     iMod (fupd_mask_subseteq Eo1) as "Hclose1"; first done.
     iMod "Hstep" as (x) "[Hα Hclose2]". iIntros "!>". iExists x.
     iFrame. iSplitWith "Hclose2".
-    - iIntros "Hα". iMod ("Hclose2" with "Hα") as "$". done.
-    - iIntros (y) "Hβ". iMod ("Hclose2" with "Hβ") as "$". done.
+    - iIntros "Hα". iMod ("Hclose2" with "Hα") as "$". by iMod "Hclose1".
+    - iIntros (y) "Hβ". iMod ("Hclose2" with "Hβ") as "$". by iMod "Hclose1".
   Qed.
 
   (** atomic_update as a fixed-point of the equation
@@ -295,8 +295,9 @@ Section lemmas.
   Qed.
 
   (* This lets you open invariants etc. when the goal is an atomic accessor. *)
-  Global Instance elim_acc_aacc {X} E1 E2 Ei (α' β' : X → PROP) γ' α β Pas Φ :
-    ElimAcc (X:=X) True (fupd E1 E2) (fupd E2 E1) α' β' γ'
+  Global Instance elim_acc_aacc {X hlc} E1 E2 Ei (α' β' : X → PROP) γ' α β Pas Φ :
+    HasLcLe hlc HasLc →
+    ElimAcc (X:=X) True (fupd hlc E1 E2) (fupd hlc E2 E1) α' β' γ'
             (atomic_acc E1 Ei α Pas β Φ)
             (λ x', atomic_acc E2 Ei α (β' x' ∗ (γ' x' -∗? Pas))%I β
                 (λ.. x y, β' x' ∗ (γ' x' -∗? Φ x y))
@@ -305,7 +306,7 @@ Section lemmas.
     (* FIXME: Is there any way to prevent maybe_wand from unfolding?
        It gets unfolded by env_cbv in the proofmode, ideally we'd like that
        to happen only if one argument is a constructor. *)
-    iIntros (_) "Hinner >Hacc". iDestruct "Hacc" as (x') "[Hα' Hclose]".
+    iIntros (HLcLe _) "Hinner >Hacc". iDestruct "Hacc" as (x') "[Hα' Hclose]".
     iMod ("Hinner" with "Hα'") as (x) "[Hα Hclose']".
     iApply fupd_mask_intro; first set_solver. iIntros "Hclose''".
     iExists x. iFrame. iSplitWith "Hclose'".

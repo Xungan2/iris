@@ -59,26 +59,26 @@ Tactic failure: iFrame: cannot frame (P i).
   I : biIndex
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   N : namespace
   𝓟 : iProp Σ
   ============================
   "H" : ⎡ inv N (<pers> 𝓟) ⎤
   "H2" : ⎡ ▷ <pers> 𝓟 ⎤
   --------------------------------------□
-  |={⊤ ∖ ↑N}=> ⎡ ▷ <pers> 𝓟 ⎤ ∗ (|={⊤}=> ⎡ ▷ 𝓟 ⎤)
+  |=⟨hlc⟩{⊤ ∖ ↑N}=> ⎡ ▷ <pers> 𝓟 ⎤ ∗ (|=⟨hlc⟩{⊤}=> ⎡ ▷ 𝓟 ⎤)
 1 goal
   
   I : biIndex
   hlc : has_lc
   Σ : gFunctors
-  invGS_gen0 : invGS_gen hlc Σ
+  invGS0 : invGS Σ
   N : namespace
   𝓟 : iProp Σ
   ============================
   "H" : ⎡ inv N (<pers> 𝓟) ⎤
   "H2" : ⎡ ▷ <pers> 𝓟 ⎤
   --------------------------------------□
-  "Hclose" : ⎡ ▷ <pers> 𝓟 ={⊤ ∖ ↑N,⊤}=∗ emp ⎤
+  "Hclose" : ⎡ ▷ <pers> 𝓟 =⟨HasNoLc⟩{⊤ ∖ ↑N,⊤}=∗ emp ⎤
   --------------------------------------∗
-  |={⊤ ∖ ↑N,⊤}=> ⎡ ▷ 𝓟 ⎤
+  |=⟨hlc⟩{⊤ ∖ ↑N,⊤}=> ⎡ ▷ 𝓟 ⎤

@@ -2183,6 +2183,6 @@ Global Hint Extern 1 (envs_entails _ (_ ∨ _)) => iLeft : core.
 Global Hint Extern 1 (envs_entails _ (_ ∨ _)) => iRight : core.
 Global Hint Extern 1 (envs_entails _ (|==> _)) => iModIntro : core.
 Global Hint Extern 1 (envs_entails _ (<absorb> _)) => iModIntro : core.
-Global Hint Extern 2 (envs_entails _ (|={_}=> _)) => iModIntro : core.
+Global Hint Extern 2 (envs_entails _ (|=⟨_⟩{_}=> _)) => iModIntro : core.
 
 Global Hint Extern 2 (envs_entails _ (_ ∗ _)) => progress iFrame : iFrame.
