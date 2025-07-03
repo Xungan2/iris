@@ -11,6 +11,49 @@ Local Definition set_binder_insert (x : binder) (X : stringset) : stringset :=
   | BAnon => X
   | BNamed f => {[f]} ∪ X
   end.
+Local Arguments set_binder_insert _ _ /.
+
+(* Removing a binder from a set of identifiers. *)
+Local Definition set_binder_delete (x : binder) (X : stringset) : stringset :=
+  match x with
+  | BAnon => X
+  | BNamed f => X ∖ {[ f ]}
+  end.
+Local Arguments set_binder_delete _ _ /.
+
+(* All the variables of [e] which aren't under a binder, except those in
+   values.
+
+  This ignores values largely for the same reason [is_closed_expr] only
+  admits completely-closed values - it makes the theory easier. Since
+  [subst] and [subst_map] don't recurse into values, you rarely need to
+  talk about variables there. *)
+Fixpoint free_vars (e : expr) : gset string :=
+  match e with
+  | Val v => ∅
+  | Var x => {[ x ]}
+  | Rec f x body => set_binder_delete f (set_binder_delete x (free_vars body))
+  | App e1 e2 => free_vars e1 ∪ free_vars e2
+  | UnOp _ e => free_vars e
+  | BinOp _ e1 e2 => free_vars e1 ∪ free_vars e2
+  | If e1 e2 e3 => free_vars e1 ∪ free_vars e2 ∪ free_vars e3
+  | Pair e1 e2 => free_vars e1 ∪ free_vars e2
+  | Fst e => free_vars e
+  | Snd e => free_vars e
+  | InjL e => free_vars e
+  | InjR e => free_vars e
+  | Case e1 e2 e3 => free_vars e1 ∪ free_vars e2 ∪ free_vars e3
+  | AllocN e1 e2 => free_vars e1 ∪ free_vars e2
+  | Free e => free_vars e
+  | Load e => free_vars e
+  | Store e1 e2 => free_vars e1 ∪ free_vars e2
+  | CmpXchg e1 e2 e3 => free_vars e1 ∪ free_vars e2 ∪ free_vars e3
+  | Xchg e1 e2 => free_vars e1 ∪ free_vars e2
+  | FAA e1 e2 => free_vars e1 ∪ free_vars e2
+  | Fork e => free_vars e
+  | NewProph => ∅
+  | Resolve e1 e2 e3 => free_vars e1 ∪ free_vars e2 ∪ free_vars e3
+  end.
 
 (* Check if expression [e] is closed w.r.t. the set [X] of variable names,
    and that all the values in [e] are closed *)
@@ -92,12 +135,27 @@ Lemma is_closed_subst' X e x v :
   is_closed_expr X (subst' x v e).
 Proof. destruct x; eauto using is_closed_subst. Qed.
 
-Lemma subst_is_closed X e x es : is_closed_expr X e → x ∉ X → subst x es e = e.
+(* You might expect the other direction to hold, but because [is_closed_expr]
+   requires closed values, it doesn't. A function like [free_vars] alone is not
+   enough to prove [is_closed_expr]. *)
+Lemma is_closed_free_vars X e : is_closed_expr X e → free_vars e ⊆ X.
 Proof.
-  revert X. induction e=> X /=;
-   rewrite ?bool_decide_spec ?andb_True=> ??;
-   repeat case_decide; simplify_eq/=; f_equal; intuition eauto with set_solver.
+  revert X. induction e as [| |f x ? IHe| | | | | | | | | | | | | | | | | | | |];
+    [set_solver|set_solver| |set_solver..].
+  - intros ? ?%IHe=> /=; repeat case_match; set_solver.
 Qed.
+
+Lemma subst_not_in_free_vars v x e :
+  v ∉ free_vars e →
+  subst v x e = e.
+Proof. induction e=> /= ?; repeat case_match; f_equal; set_solver. Qed.
+
+Lemma subst_free_vars_difference v x e :
+  free_vars (subst v x e) = free_vars e ∖ {[ v ]}.
+Proof. induction e=> /=; repeat case_decide; repeat case_match; set_solver. Qed.
+
+Lemma subst_is_closed X e x es : is_closed_expr X e → x ∉ X → subst x es e = e.
+Proof. intros ?%is_closed_free_vars ?. apply subst_not_in_free_vars. set_solver. Qed.
 
 Lemma subst_is_closed_empty e x v : is_closed_expr ∅ e → subst x v e = e.
 Proof. intros. apply subst_is_closed with (∅:stringset); set_solver. Qed.
@@ -187,13 +245,46 @@ Proof.
   - case_match; try apply map_Forall_insert_2; by naive_solver.
 Qed.
 
+Lemma subst_map_disj_free_vars vs e :
+  dom vs ## free_vars e →
+  subst_map vs e = e.
+Proof.
+  revert vs.
+  induction e as
+    [|x|f x ? IH|? IHe1 ? IHe2|?? IH|?? IHe1 ? IHe2|? IHe1 ? IHe2 ? IHe3|? IHe1 ? IHe2
+    |? IH|? IH|? IH|? IH|? IHe1 ? IHe2 ? IHe3|? IHe1 ? IHe2|? IH|? IH|? IHe1 ? IHe2
+    |? IHe1 ? IHe2 ? IHe3|? IHe1 ? IHe2|? IHe1 ? IHe2|? IH| |? IHe1 ? IHe2 ? IHe3];
+    intros vs Hdisj.
+  1, 22: reflexivity.
+  4, 8-11, 14-15, 20: rewrite /= IH ; set_solver.
+  3-4, 6, 8-9, 11-12: rewrite /= IHe1 ; first rewrite IHe2 ; set_solver.
+  3-6: rewrite /= IHe1 ; first rewrite IHe2 ; first rewrite IHe3 ; set_solver.
+  - simpl free_vars in Hdisj. apply disjoint_singleton_r, not_elem_of_dom in Hdisj.
+    rewrite /= Hdisj //.
+  - destruct f as [|]; destruct x as [|]; rewrite /= IH; set_solver.
+Qed.
+
+Lemma subst_map_free_vars_difference vs e :
+  free_vars (subst_map vs e) = free_vars e ∖ dom vs.
+Proof.
+  revert vs.
+  induction e as
+    [|x|f x ? IH|? IHe1 ? IHe2|?? IH|?? IHe1 ? IHe2|? IHe1 ? IHe2 ? IHe3|? IHe1 ? IHe2
+    |? IH|? IH|? IH|? IH|? IHe1 ? IHe2 ? IHe3|? IHe1 ? IHe2|? IH|? IH|? IHe1 ? IHe2
+    |? IHe1 ? IHe2 ? IHe3|? IHe1 ? IHe2|? IHe1 ? IHe2|? IH| |? IHe1 ? IHe2 ? IHe3];
+    intros vs.
+  1, 22: set_solver.
+  4, 8-11, 14-15, 20: rewrite /= IH ; set_solver.
+  3-4, 6, 8-9, 11-12: rewrite /= IHe1 ; first rewrite IHe2 ; set_solver.
+  3-6: rewrite /= IHe1 ; first rewrite IHe2 ; first rewrite IHe3 ; set_solver.
+  - simpl. destruct (vs !! x) as [|] eqn:Heq.
+    + apply elem_of_dom_2 in Heq. set_solver.
+    + apply not_elem_of_dom in Heq. set_solver.
+  - destruct f as [|]; destruct x as [|]; rewrite /= IH; set_solver.
+Qed.
 
 Lemma subst_map_empty e : subst_map ∅ e = e.
-Proof.
-  assert (∀ x, binder_delete x (∅:gmap string val) = ∅) as Hdel.
-  { intros [|x]; by rewrite /= ?delete_empty. }
-  induction e; simplify_map_eq; rewrite ?Hdel; auto with f_equal.
-Qed.
+Proof. apply subst_map_disj_free_vars. set_solver. Qed.
 Lemma subst_map_insert x v vs e :
   subst_map (<[x:=v]>vs) e = subst x v (subst_map (delete x vs) e).
 Proof.
@@ -241,12 +332,8 @@ Lemma subst_map_is_closed X e vs :
   (∀ x, x ∈ X → vs !! x = None) →
   subst_map vs e = e.
 Proof.
-  revert X vs. assert (∀ x x1 x2 X (vs : gmap string val),
-    (∀ x, x ∈ X → vs !! x = None) →
-    x ∈ set_binder_insert x2 (set_binder_insert x1 X) →
-    binder_delete x1 (binder_delete x2 vs) !! x = None).
-  { intros x x1 x2 X vs ??. rewrite !lookup_binder_delete_None. set_solver. }
-  induction e=> X vs /= ? HX; repeat case_match; naive_solver eauto with f_equal.
+  intros Hvars%is_closed_free_vars HX. apply subst_map_disj_free_vars.
+  intros ? ? ?%(elem_of_weaken _ _ X)%HX%not_elem_of_dom; set_solver.
 Qed.
 
 Lemma subst_map_is_closed_empty e vs : is_closed_expr ∅ e → subst_map vs e = e.
