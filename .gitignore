@@ -25,3 +25,4 @@ Makefile.package.*
 _opam
 _build
 *.install
+*.gen.v
