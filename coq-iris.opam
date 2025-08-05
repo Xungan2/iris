@@ -28,7 +28,7 @@ tags: [
 
 depends: [
   "coq" { (>= "8.19" & < "9.2~") | (= "dev") }
-  "coq-stdpp" { (= "dev.2025-07-31.0.8c814126") | (= "dev") }
+  "rocq-stdpp" { (= "dev.2025-08-02.5.2d5412f4") | (= "dev") }
 ]
 
 build: ["./make-package" "iris" "-j%{jobs}%"]
