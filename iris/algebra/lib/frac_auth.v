@@ -22,8 +22,8 @@ Definition frac_authUR {SI : sidx} (A : cmra) : ucmra :=
   authUR (optionUR (prodR fracR A)).
 
 Definition frac_auth_auth {SI : sidx} {A : cmra}
-    (q : frac) (x : A) : frac_authR A :=
-  ●{# q} (Some (1%Qp,x)).
+    (dq : dfrac) (x : A) : frac_authR A :=
+  ●{dq} (Some (1%Qp,x)).
 Definition frac_auth_frag {SI : sidx}
     {A : cmra} (q : frac) (x : A) : frac_authR A :=
   ◯ (Some (q,x)).
@@ -33,8 +33,8 @@ Global Typeclasses Opaque frac_auth_auth frac_auth_frag.
 Global Instance: Params (@frac_auth_auth) 3 := {}.
 Global Instance: Params (@frac_auth_frag) 3 := {}.
 
-Notation "●F{ q } a" := (frac_auth_auth q a) (at level 10, format "●F{ q }  a").
-Notation "●F a" := (frac_auth_auth 1 a) (at level 10).
+Notation "●F dq a" := (frac_auth_auth dq a)
+  (at level 10, dq custom dfrac at level 1, format "●F dq a").
 Notation "◯F{ q } a" := (frac_auth_frag q a) (at level 10, format "◯F{ q }  a").
 Notation "◯F a" := (frac_auth_frag 1 a) (at level 10).
 
@@ -42,7 +42,7 @@ Section frac_auth.
   Context {SI : sidx} {A : cmra}.
   Implicit Types a b : A.
 
-  Global Instance frac_auth_auth_ne q : NonExpansive (@frac_auth_auth SI A q).
+  Global Instance frac_auth_auth_ne dq : NonExpansive (@frac_auth_auth SI A dq).
   Proof. solve_proper. Qed.
   Global Instance frac_auth_auth_proper q :
     Proper ((≡) ==> (≡)) (@frac_auth_auth SI A q).
@@ -53,7 +53,7 @@ Section frac_auth.
     Proper ((≡) ==> (≡)) (@frac_auth_frag SI A q).
   Proof. solve_proper. Qed.
 
-  Global Instance frac_auth_auth_discrete q a : Discrete a → Discrete (●F{q} a).
+  Global Instance frac_auth_auth_discrete dq a : Discrete a → Discrete (●F{dq} a).
   Proof. intros; apply auth_auth_discrete; [apply Some_discrete|]; apply _. Qed.
   Global Instance frac_auth_frag_discrete q a : Discrete a → Discrete (◯F{q} a).
   Proof. intros; apply auth_frag_discrete, Some_discrete; apply _. Qed.
@@ -63,31 +63,31 @@ Section frac_auth.
   Lemma frac_auth_valid a : ✓ a → ✓ (●F a ⋅ ◯F a).
   Proof. intros. by apply auth_both_valid_2. Qed.
 
-  Lemma frac_auth_agreeN n q a b : ✓{n} (●F{q} a ⋅ ◯F b) → a ≡{n}≡ b.
+  Lemma frac_auth_agreeN n dq a b : ✓{n} (●F{dq} a ⋅ ◯F b) → a ≡{n}≡ b.
   Proof.
     rewrite auth_both_dfrac_validN /= => -[? [Hincl Hvalid]].
     by move: Hincl=> /Some_includedN_exclusive /(_ Hvalid ) [??].
   Qed.
-  Lemma frac_auth_agree q a b : ✓ (●F{q} a ⋅ ◯F b) → a ≡ b.
+  Lemma frac_auth_agree dq a b : ✓ (●F{dq} a ⋅ ◯F b) → a ≡ b.
   Proof.
     intros. apply equiv_dist=> n. by eapply frac_auth_agreeN, cmra_valid_validN.
   Qed.
-  Lemma frac_auth_agree_L `{!LeibnizEquiv A} q a b : ✓ (●F{q} a ⋅ ◯F b) → a = b.
+  Lemma frac_auth_agree_L `{!LeibnizEquiv A} dq a b : ✓ (●F{dq} a ⋅ ◯F b) → a = b.
   Proof. intros. by eapply leibniz_equiv, frac_auth_agree. Qed.
 
-  Lemma frac_auth_includedN n q q' a b : ✓{n} (●F{q} a ⋅ ◯F{q'} b) → Some b ≼{n} Some a.
+  Lemma frac_auth_includedN n dq q a b : ✓{n} (●F{dq} a ⋅ ◯F{q} b) → Some b ≼{n} Some a.
   Proof. by rewrite auth_both_dfrac_validN /= => -[? [/Some_pair_includedN [_ ?] _]]. Qed.
-  Lemma frac_auth_included `{!CmraDiscrete A} q q' a b :
-    ✓ (●F{q} a ⋅ ◯F{q'} b) → Some b ≼ Some a.
+  Lemma frac_auth_included `{!CmraDiscrete A} dq q a b :
+    ✓ (●F{dq} a ⋅ ◯F{q} b) → Some b ≼ Some a.
   Proof. by rewrite auth_both_dfrac_valid_discrete /= => -[? [/Some_pair_included [_ ?] _]]. Qed.
-  Lemma frac_auth_includedN_total `{!CmraTotal A} n q q' a b :
-    ✓{n} (●F{q} a ⋅ ◯F{q'} b) → b ≼{n} a.
+  Lemma frac_auth_includedN_total `{!CmraTotal A} n dq q a b :
+    ✓{n} (●F{dq} a ⋅ ◯F{q} b) → b ≼{n} a.
   Proof. intros. by eapply Some_includedN_total, frac_auth_includedN. Qed.
-  Lemma frac_auth_included_total `{!CmraDiscrete A, !CmraTotal A} q q' a b :
-    ✓ (●F{q} a ⋅ ◯F{q'} b) → b ≼ a.
+  Lemma frac_auth_included_total `{!CmraDiscrete A, !CmraTotal A} dq q a b :
+    ✓ (●F{dq} a ⋅ ◯F{q} b) → b ≼ a.
   Proof. intros. by eapply Some_included_total, frac_auth_included. Qed.
 
-  Lemma frac_auth_auth_frac_validN n q a : ✓{n} (●F{q} a) ↔ (q ≤ 1)%Qp ∧ ✓{n} a.
+  Lemma frac_auth_auth_dfrac_validN n dq a : ✓{n} (●F{dq} a) ↔ ✓ dq ∧ ✓{n} a.
   Proof.
     rewrite auth_auth_dfrac_validN Some_validN. split.
     - by intros [?[]].
@@ -95,12 +95,12 @@ Section frac_auth.
   Qed.
   Lemma frac_auth_auth_validN n a : ✓{n} (●F a) ↔ ✓{n} a.
   Proof.
-    rewrite frac_auth_auth_frac_validN. split.
+    rewrite frac_auth_auth_dfrac_validN. split.
     - by intros [_ ?].
     - done.
   Qed.
 
-  Lemma frac_auth_auth_frac_valid q a : ✓ (●F{q} a) ↔ (q ≤ 1)%Qp ∧ ✓ a.
+  Lemma frac_auth_auth_dfrac_valid dq a : ✓ (●F{dq} a) ↔ ✓ dq ∧ ✓ a.
   Proof.
     rewrite auth_auth_dfrac_valid Some_valid. split.
     - by intros [?[]].
@@ -108,7 +108,7 @@ Section frac_auth.
   Qed.
   Lemma frac_auth_auth_valid a : ✓ (●F a) ↔ ✓ a.
   Proof.
-    rewrite frac_auth_auth_frac_valid. split.
+    rewrite frac_auth_auth_dfrac_valid. split.
     - by intros [_ ?].
     - done.
   Qed.
@@ -118,30 +118,30 @@ Section frac_auth.
   Lemma frac_auth_frag_valid q a : ✓ (◯F{q} a) ↔ (q ≤ 1)%Qp ∧ ✓ a.
   Proof. by rewrite /frac_auth_frag auth_frag_valid. Qed.
 
-  Lemma frac_auth_auth_frac_op q1 q2 a : ●F{q1+q2} (a) ≡ ●F{q1} a ⋅ ●F{q2} a.
+  Lemma frac_auth_auth_dfrac_op dq1 dq2 a : ●F{dq1⋅dq2} a ≡ ●F{dq1} a ⋅ ●F{dq2} a.
   Proof. by rewrite /frac_auth_auth -auth_auth_dfrac_op. Qed.
   Lemma frac_auth_frag_op q1 q2 a1 a2 : ◯F{q1+q2} (a1 ⋅ a2) ≡ ◯F{q1} a1 ⋅ ◯F{q2} a2.
   Proof. done. Qed.
 
-  Lemma frac_auth_auth_frac_op_validN n q1 q2 a b :
-    ✓{n} (●F{q1} a ⋅ ●F{q2} b) → (q1 + q2 ≤ 1)%Qp ∧ a ≡{n}≡ b.
+  Lemma frac_auth_auth_dfrac_op_validN n dq1 dq2 a b :
+    ✓{n} (●F{dq1} a ⋅ ●F{dq2} b) → ✓ (dq1 ⋅ dq2)  ∧ a ≡{n}≡ b.
   Proof.
     rewrite auth_auth_dfrac_op_validN.
     intros [?[[_?]%Some_dist_inj%pair_dist_inj ?]]; by split.
   Qed.
   Lemma frac_auth_auth_op_validN n a b :
     ✓{n} (●F a ⋅ ●F b) → False.
-  Proof. by intros [? _]%frac_auth_auth_frac_op_validN. Qed.
+  Proof. by intros [? _]%frac_auth_auth_dfrac_op_validN. Qed.
 
-  Lemma frac_auth_auth_frac_op_valid q1 q2 a b :
-    ✓ (●F{q1} a ⋅ ●F{q2} b) → (q1 + q2 ≤ 1)%Qp ∧ a ≡ b.
+  Lemma frac_auth_auth_dfrac_op_valid dq1 dq2 a b :
+    ✓ (●F{dq1} a ⋅ ●F{dq2} b) → ✓ (dq1 ⋅ dq2) ∧ a ≡ b.
   Proof.
     rewrite auth_auth_dfrac_op_valid.
     intros [?[[_?]%Some_equiv_inj%pair_equiv_inj ?]]; by split.
   Qed.
   Lemma frac_auth_auth_op_valid a b :
     ✓ (●F a ⋅ ●F b) → False.
-  Proof. by intros [? _]%frac_auth_auth_frac_op_valid. Qed.
+  Proof. by intros [? _]%frac_auth_auth_dfrac_op_valid. Qed.
 
   Lemma frac_auth_frag_op_validN n q1 q2 a b :
     ✓{n} (◯F{q1} a ⋅ ◯F{q2} b) ↔ (q1 + q2 ≤ 1)%Qp ∧ ✓{n} (a ⋅ b).
