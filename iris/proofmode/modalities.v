@@ -1,5 +1,6 @@
 From stdpp Require Import namespaces.
 From iris.bi Require Export bi.
+From iris.algebra Require Import stepindex_finite.
 From iris.prelude Require Import options.
 Import bi.
 

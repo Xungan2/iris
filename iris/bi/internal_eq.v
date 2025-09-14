@@ -12,11 +12,11 @@ Local Set Primitive Projections.
 Internal equality is not part of the [bi] canonical structure as [internal_eq]
 can only be given a definition that satisfies [NonExpansive2 internal_eq] _and_
 [▷ (x ≡ y) ⊢ Next x ≡ Next y] if the BI is step-indexed. *)
-Class InternalEq (PROP : Type) :=
+Class InternalEq `{SI : sidx} (PROP: ofe) :=
   internal_eq : ∀ {A : ofe}, A → A → PROP.
-Global Arguments internal_eq {_ _ _} _ _ : simpl never.
-Global Hint Mode InternalEq ! : typeclass_instances.
-Global Instance: Params (@internal_eq) 3 := {}.
+Global Arguments internal_eq {_ _ _ _} _ _ : simpl never.
+Global Hint Mode InternalEq - ! : typeclass_instances.
+Global Instance: Params (@internal_eq) 4 := {}.
 Global Typeclasses Opaque internal_eq.
 
 Infix "≡" := internal_eq : bi_scope.
@@ -27,8 +27,8 @@ Notation "(.≡ X )" := (λ Y, Y ≡ X)%I (only parsing) : bi_scope.
 Notation "(≡@{ A } )" := (internal_eq (A:=A)) (only parsing) : bi_scope.
 
 (* Mixins allow us to create instances easily without having to use Program *)
-Record BiInternalEqMixin (PROP : bi) `(!InternalEq PROP) := {
-  bi_internal_eq_mixin_internal_eq_ne (A : ofe) : NonExpansive2 (@internal_eq PROP _ A);
+Record BiInternalEqMixin `{SI : sidx} (PROP : bi) `(!InternalEq PROP) := {
+  bi_internal_eq_mixin_internal_eq_ne (A : ofe) : NonExpansive2 (@internal_eq SI PROP _ A);
   bi_internal_eq_mixin_internal_eq_refl {A : ofe} (P : PROP) (a : A) : P ⊢ a ≡ a;
   bi_internal_eq_mixin_internal_eq_rewrite {A : ofe} a b (Ψ : A → PROP) :
     NonExpansive Ψ → a ≡ b ⊢ Ψ a → Ψ b;
@@ -45,18 +45,18 @@ Record BiInternalEqMixin (PROP : bi) `(!InternalEq PROP) := {
     ▷ (x ≡ y) ⊢@{PROP} Next x ≡ Next y;
 }.
 
-Class BiInternalEq (PROP : bi) := {
+Class BiInternalEq `{SI : sidx} (PROP : bi) := {
   #[global] bi_internal_eq_internal_eq :: InternalEq PROP;
   bi_internal_eq_mixin : BiInternalEqMixin PROP bi_internal_eq_internal_eq;
 }.
-Global Hint Mode BiInternalEq ! : typeclass_instances.
+Global Hint Mode BiInternalEq - ! : typeclass_instances.
 Global Arguments bi_internal_eq_internal_eq : simpl never.
 
 Section internal_eq_laws.
-  Context {PROP : bi} `{!BiInternalEq PROP}.
+  Context `{SI : sidx} {PROP : bi} `{!BiInternalEq PROP}.
   Implicit Types P Q : PROP.
 
-  Global Instance internal_eq_ne (A : ofe) : NonExpansive2 (@internal_eq PROP _ A).
+  Global Instance internal_eq_ne (A : ofe) : NonExpansive2 (@internal_eq SI PROP _ A).
   Proof. eapply bi_internal_eq_mixin_internal_eq_ne, (bi_internal_eq_mixin). Qed.
 
   Lemma internal_eq_refl {A : ofe} P (a : A) : P ⊢ a ≡ a.
@@ -84,7 +84,7 @@ End internal_eq_laws.
 
 (* Derived laws *)
 Section internal_eq_derived.
-  Context {PROP : bi} `{!BiInternalEq PROP}.
+  Context `{SI : sidx} {PROP : bi} `{!BiInternalEq PROP}.
   Implicit Types P : PROP.
 
   (* Force implicit argument PROP *)
@@ -92,7 +92,7 @@ Section internal_eq_derived.
   Notation "P ⊣⊢ Q" := (P ⊣⊢@{PROP} Q).
 
   Global Instance internal_eq_proper (A : ofe) :
-    Proper ((≡) ==> (≡) ==> (⊣⊢)) (@internal_eq PROP _ A) := ne_proper_2 _.
+    Proper ((≡) ==> (≡) ==> (⊣⊢)) (@internal_eq SI PROP _ A) := ne_proper_2 _.
 
   (* Equality *)
   Local Hint Resolve or_elim or_intro_l' or_intro_r' True_intro False_elim : core.
