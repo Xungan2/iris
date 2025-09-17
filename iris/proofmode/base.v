@@ -1,7 +1,6 @@
 From Coq Require Export Ascii.
 From stdpp Require Export strings.
 From iris.prelude Require Export prelude.
-From iris.algebra Require Import stepindex_finite.
 From iris.prelude Require Import options.
 From Ltac2 Require Ltac2.
 

@@ -4,7 +4,7 @@ From iris.prelude Require Import options.
 Import bi.
 
 Section class_instances_later.
-Context {PROP : bi}.
+Context `{SI : sidx} {PROP : bi}.
 Implicit Types P Q R : PROP.
 
 (** FromAssumption *)
