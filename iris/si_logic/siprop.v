@@ -286,6 +286,11 @@ Section primitive.
     intros [|n'] ?; eauto using siProp_closed with lia.
   Qed.
 
+  Lemma later_or P Q: ▷ (P ∨ Q) ⊢ ▷ P ∨ ▷ Q.
+  Proof.
+    unseal; split=> -[|n] /= HP; [by left|done].
+  Qed.
+
   (** Equality *)
   Lemma internal_eq_refl {A : ofe} P (a : A) : P ⊢ (a ≡ a).
   Proof. unseal; by split=> n ? /=. Qed.

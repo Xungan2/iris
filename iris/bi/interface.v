@@ -215,10 +215,9 @@ Section bi_mixin.
     bi_mixin_later_intro P : P ⊢ ▷ P;
 
     bi_mixin_later_forall_2 {A} (Φ : A → PROP) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a;
-    bi_mixin_later_exist_false {A} (Φ : A → PROP) :
-      (▷ ∃ a, Φ a) ⊢ ▷ False ∨ (∃ a, ▷ Φ a);
-    bi_mixin_later_sep_1 P Q : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q;
     bi_mixin_later_sep_2 P Q : ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q);
+    bi_mixin_later_sep_pure (φ: Prop) (P: PROP): ▷ (⌜φ⌝ ∗ P) ⊢ ▷ ⌜φ⌝ ∗ ▷ P;
+    bi_mixin_later_or_1 (P Q : PROP) : ▷ (P ∨ Q) ⊢ ▷ P ∨ ▷ Q;
     bi_mixin_later_persistently_1 P : ▷ <pers> P ⊢ <pers> ▷ P;
     bi_mixin_later_persistently_2 P : <pers> ▷ P ⊢ ▷ <pers> P;
 
@@ -239,9 +238,6 @@ Section bi_mixin.
     split; repeat intro; rewrite ?Hlater //.
     - apply (bi_mixin_forall_intro Hbi)=> a.
       etrans; [apply (bi_mixin_forall_elim Hbi a)|]. by rewrite Hlater.
-    - etrans; [|apply (bi_mixin_or_intro_r Hbi)].
-      apply (bi_mixin_exist_elim Hbi)=> a.
-      etrans; [|apply (bi_mixin_exist_intro Hbi a)]. by rewrite /= Hlater.
     - etrans; [|apply (bi_mixin_or_intro_r Hbi)].
       apply (bi_mixin_impl_intro_r Hbi), (bi_mixin_and_elim_l Hbi).
   Qed.
@@ -277,7 +273,7 @@ Structure bi `{SI : sidx} := Bi {
   bi_bi_persistently_mixin :
     BiPersistentlyMixin bi_entails bi_emp bi_and bi_exist bi_sep bi_persistently;
   bi_bi_later_mixin : BiLaterMixin bi_entails bi_pure bi_or bi_impl
-                                   bi_forall bi_exist bi_sep bi_persistently bi_later;
+                                   bi_forall bi_sep bi_persistently bi_later;
 }.
 Bind Scope bi_scope with bi_car.
 
@@ -496,13 +492,12 @@ Proof. eapply bi_mixin_later_intro, bi_bi_later_mixin. Qed.
 
 Lemma later_forall_2 {A} (Φ : A → PROP) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a.
 Proof. eapply bi_mixin_later_forall_2, bi_bi_later_mixin. Qed.
-Lemma later_exist_false {A} (Φ : A → PROP) :
-  (▷ ∃ a, Φ a) ⊢ ▷ False ∨ (∃ a, ▷ Φ a).
-Proof. eapply bi_mixin_later_exist_false, bi_bi_later_mixin. Qed.
-Lemma later_sep_1 P Q : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q.
-Proof. eapply bi_mixin_later_sep_1, bi_bi_later_mixin. Qed.
 Lemma later_sep_2 P Q : ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q).
 Proof. eapply bi_mixin_later_sep_2, bi_bi_later_mixin. Qed.
+Lemma later_sep_pure (φ: Prop) (P: PROP): ▷ (⌜φ⌝ ∗ P) ⊢ ▷ ⌜φ⌝ ∗ ▷ P.
+Proof. eapply bi_mixin_later_sep_pure, bi_bi_later_mixin. Qed.
+Lemma later_or_1 P Q : ▷ (P ∨ Q) ⊢ ▷ P ∨ ▷ Q.
+Proof. eapply bi_mixin_later_or_1, bi_bi_later_mixin. Qed.
 Lemma later_persistently_1 P : ▷ <pers> P ⊢ <pers> ▷ P.
 Proof. eapply (bi_mixin_later_persistently_1 bi_entails), bi_bi_later_mixin. Qed.
 Lemma later_persistently_2 P : <pers> ▷ P ⊢ ▷ <pers> P.

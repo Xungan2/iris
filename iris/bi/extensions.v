@@ -1,7 +1,7 @@
 (** This file defines various extensions to the base BI interface, via
 typeclasses that BIs can optionally implement. *)
 
-From iris.bi Require Export derived_connectives.
+From iris.bi Require Export derived_connectives interface.
 From iris.prelude Require Import options.
 
 Class BiAffine `{SI : sidx} (PROP : bi) := absorbing_bi (Q : PROP) : Affine Q.
@@ -44,3 +44,29 @@ in Coq, see the lemma [bi_pure_forall_em] in [derived_laws]. *)
 Class BiPureForall `{SI : sidx} (PROP : bi) :=
   pure_forall_2 : ∀ {A} (φ : A → Prop), (∀ a, ⌜ φ a ⌝) ⊢@{PROP} ⌜ ∀ a, φ a ⌝.
 Global Hint Mode BiPureForall - ! : typeclass_instances.
+
+(** The class [BiTimeless] provides operations on timeless predicates that work
+for both finite and transfinite step-indexing. *)
+Class BiTimeless `{SI : sidx} (PROP : bi) := {
+  bi_timeless_later_sep_timeless (P Q : PROP) : Timeless P → Timeless Q → ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q;
+  bi_timeless_later_exist_timeless {A} (Ψ : A → PROP) :
+    (∀ x, Timeless (Ψ x)) → ▷ (∃ x, Ψ x) ⊢ ▷ False ∨ (∃ x, ▷ Ψ x);
+}.
+Global Hint Mode BiTimeless - ! : typeclass_instances.
+
+(** The class [BiFinite] provides operations that ONLY work for finite step-indexing.
+Transfinite step-indexing BIs do not satisfy these properties. *)
+Class BiFinite `{SI : sidx} (PROP : bi) := {
+  bi_finite_later_exist_false {A} (Φ : A → PROP) :
+    (▷ ∃ a, Φ a) ⊢ ▷ False ∨ (∃ a, ▷ Φ a);
+  bi_finite_later_sep_1 (P Q : PROP) : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q;
+}.
+Global Hint Mode BiFinite - ! : typeclass_instances.
+
+(** Hierarchy: BiFinite → BiTimeless *)
+Global Instance bi_finite_bi_timeless `{SI : sidx} `{!BiFinite PROP}: BiTimeless PROP.
+Proof.
+  split.
+  - intros P Q TP TQ. apply bi_finite_later_sep_1.
+  - intros A Ψ HΨ. apply bi_finite_later_exist_false.
+Qed.

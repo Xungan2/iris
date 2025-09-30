@@ -760,6 +760,15 @@ Section primitive.
     exists x1, x2; eauto using dist_S.
   Qed.
 
+  Lemma later_sep_pure (φ: Prop) (P: uPred M): ▷ (⌜φ⌝ ∗ P) ⊢ ▷ ⌜φ⌝ ∗ ▷ P.
+  Proof. eapply later_sep_1. Qed. 
+
+  Lemma later_or_1 P Q : ▷ (P ∨ Q) ⊢ ▷ P ∨ ▷ Q.
+  Proof. 
+    unseal; split; intros [|n]; [by left|].
+    intros ?? [HP|HQ];[by left | by right].
+  Qed.
+
   Lemma later_false_em P : ▷ P ⊢ ▷ False ∨ (▷ False → P).
   Proof.
     unseal; split=> -[|n] x ? /= HP; [by left|right].

@@ -299,8 +299,11 @@ Section internal_eq_derived.
     ▷ (P ≡ Q) ⊢ (▷ P) ≡ (▷ Q).
   Proof. apply (f_equivI_contractive _). Qed.
 
-  Global Instance eq_timeless {A : ofe} (a b : A) :
+  Global Instance eq_timeless `{!BiTimeless PROP} {A : ofe} (a b : A) :
     TCOr (Discrete a) (Discrete b) →
     Timeless (PROP:=PROP) (a ≡ b).
-  Proof. intros. rewrite /Discrete !discrete_eq. apply (timeless _). Qed.
+  Proof. 
+    intros [Hdiscr|Hdiscr]; rewrite /Timeless /bi_except_0 discrete_eq /Discrete;
+      eapply pure_timeless.
+  Qed.
 End internal_eq_derived.

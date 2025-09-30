@@ -87,16 +87,16 @@ Qed.
 Lemma uPred_bi_later_mixin (M : ucmra) :
   BiLaterMixin
     uPred_entails uPred_pure uPred_or uPred_impl
-    (@uPred_forall M) (@uPred_exist M) uPred_sep uPred_persistently uPred_later.
+    (@uPred_forall M) uPred_sep uPred_persistently uPred_later.
 Proof.
   split.
   - apply contractive_ne, later_contractive.
   - exact: later_mono.
   - exact: later_intro.
   - exact: @later_forall_2.
-  - exact: @later_exist_false.
-  - exact: later_sep_1.
   - exact: later_sep_2.
+  - exact: later_sep_pure.
+  - exact: later_or_1.
   - exact: later_persistently_1.
   - exact: later_persistently_2.
   - exact: later_false_em.
@@ -107,6 +107,13 @@ Canonical Structure uPredI (M : ucmra) : bi :=
      bi_bi_mixin := uPred_bi_mixin M;
      bi_bi_later_mixin := uPred_bi_later_mixin M;
      bi_bi_persistently_mixin := uPred_bi_persistently_mixin M |}.
+
+Global Instance uPred_finite M: BiFinite (uPredI M).
+Proof.
+  split.
+  - exact: @later_exist_false.
+  - exact: later_sep_1.
+Qed.
 
 Lemma uPred_internal_eq_mixin M : BiInternalEqMixin (uPredI M) (@uPred_internal_eq M).
 Proof.
@@ -188,6 +195,13 @@ Proof. exact: prop_ext_2. Qed.
 
 Global Instance uPred_bi_bupd_plainly M : BiBUpdPlainly (uPredI M).
 Proof. exact: bupd_plainly. Qed.
+
+Global Instance uPred_bi_finite M : BiFinite (uPredI M).
+Proof.
+  split.
+  - exact: @later_exist_false.
+  - exact: later_sep_1.
+Qed.
 
 (** Re-state/export lemmas about Iris-specific primitive connectives (own, valid) *)
 

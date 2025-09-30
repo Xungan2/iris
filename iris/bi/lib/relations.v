@@ -396,7 +396,7 @@ Section general.
 End general.
 
 Section timeless.
-  Context `{SI : sidx} {PROP : bi} `{!BiInternalEq PROP, !Timeless (@bi_emp _ PROP)}.
+  Context `{SI : sidx} {PROP : bi} `{!BiInternalEq PROP, !BiTimeless PROP, !Timeless (@bi_emp _ PROP)}.
   Context `{!OfeDiscrete A}.
   Context (R : A → A → PROP) `{!NonExpansive2 R}.
 

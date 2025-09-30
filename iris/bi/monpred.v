@@ -376,7 +376,7 @@ Section instances.
   Lemma monPred_bi_later_mixin :
     BiLaterMixin (PROP:=monPred I PROP)
       monPred_entails monPred_pure
-      monPred_or monPred_impl monPred_forall monPred_exist
+      monPred_or monPred_impl monPred_forall
       monPred_sep monPred_persistently monPred_later.
   Proof.
     split; rewrite ?monPred_defs.monPred_unseal.
@@ -384,9 +384,9 @@ Section instances.
     - intros P Q [?]. split=> i. by apply bi.later_mono.
     - intros P. split=> i /=. by apply bi.later_intro.
     - intros A Ψ. split=> i. by apply bi.later_forall_2.
-    - intros A Ψ. split=> i. by apply bi.later_exist_false.
-    - intros P Q. split=> i. by apply bi.later_sep_1.
     - intros P Q. split=> i. by apply bi.later_sep_2.
+    - intros φ P. split=> i. by apply bi.later_sep_pure.
+    - intros P Q. split=> i. by apply bi.later_or_1.
     - intros P. split=> i. by apply bi.later_persistently_1.
     - intros P. split=> i. by apply bi.later_persistently_2.
     - intros P. split=> i /=. rewrite -bi.forall_intro.
@@ -674,7 +674,7 @@ Global Instance: Params (@Objective) 2 := {}.
 
 (** Primitive facts that cannot be deduced from the BI structure. *)
 Section bi_facts.
-  Context {I : biIndex} {PROP : bi}.
+  Context {I : biIndex} {PROP : bi} `{BiFin: !BiFinite PROP}.
   Local Notation monPred := (monPred I PROP).
   Local Notation monPredI := (monPredI I PROP).
   Local Notation monPred_at := (@monPred_at I PROP).
@@ -747,6 +747,13 @@ Section bi_facts.
   Proof. unseal. split. solve_proper. Qed.
   Global Instance monPred_in_flip_mono : Proper ((⊑) ==> flip (⊢)) (@monPred_in I PROP).
   Proof. solve_proper. Qed.
+
+  Global Instance monPred_bi_finite: BiFinite monPredI.
+  Proof using BiFin.
+    split.
+    - unseal. intros A Φ. split. intros i; simpl; by apply bi_finite_later_exist_false.
+    - unseal. intros P Q. split. intros i; simpl; by apply bi_finite_later_sep_1.
+  Qed.
 
   Lemma monPred_persistent P : (∀ i, Persistent (P i)) → Persistent P.
   Proof. intros HP. constructor=> i. unseal. apply HP. Qed.
@@ -1118,14 +1125,14 @@ Section bi_facts.
   Global Instance monPred_at_timeless P i : Timeless P → Timeless (P i).
   Proof. move => [] /(_ i). rewrite /Timeless /bi_except_0. by unseal. Qed.
   Global Instance monPred_in_timeless i0 : Timeless (@monPred_in I PROP i0).
-  Proof. split => ? /=. rewrite /bi_except_0. unseal. apply timeless, _. Qed.
+  Proof using BiFin. split => ? /=. rewrite /bi_except_0. unseal. apply timeless, _. Qed.
   Global Instance monPred_objectively_timeless P : Timeless P → Timeless (<obj> P).
   Proof.
     move=>[]. rewrite /Timeless /bi_except_0. unseal=>Hti. split=> ? /=.
     by apply timeless, bi.forall_timeless.
   Qed.
   Global Instance monPred_subjectively_timeless P : Timeless P → Timeless (<subj> P).
-  Proof.
+  Proof using BiFin.
     move=>[]. rewrite /Timeless /bi_except_0. unseal=>Hti. split=> ? /=.
     by apply timeless, bi.exist_timeless.
   Qed.
