@@ -16,6 +16,9 @@ The opam packages have been renamed from `coq-*` to `rocq-*`.
   (by Rudy Peterson)
 * Add lemmas `big_opL_zip_seqZ`, `big_opM_kmap`, `big_opM_map_seq` and
   `big_opM_map_seqZ`. (by Rudy Peterson)
+* Add splitting of `frac_auth_auth` elements into fractions, where fractional
+  authoritative elements agree, and add or generalize corresponding lemmas.
+  (by Isaac van Bakel)
 
 **Changes in `bi`:**
 
