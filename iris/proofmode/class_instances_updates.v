@@ -170,7 +170,7 @@ Global Instance elim_modal_bupd_fupd
   ElimModal True p false (|==> P) P (|=⟨hlc⟩{E1,E2}=> Q) (|=⟨hlc⟩{E1,E2}=> Q) | 10.
 Proof.
   by rewrite /ElimModal intuitionistically_if_elim
-    (bupd_fupd hlc E1) fupd_frame_r wand_elim_r fupd_trans.
+    (bupd_fupd (hlc:=hlc) E1) fupd_frame_r wand_elim_r fupd_trans.
 Qed.
 Global Instance elim_modal_fupd_fupd `{!BiFUpd PROP} {hlc1 hlc2} p E1 E2 E3 P Q :
   HasLcLe hlc1 hlc2 →

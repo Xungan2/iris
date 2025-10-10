@@ -339,7 +339,7 @@ Section proofmode_classes.
     ElimModal True p false (|==> P) P (WP e @ s; E [{ Φ }]) (WP e @ s; E [{ Φ }]).
   Proof.
     by rewrite /ElimModal intuitionistically_if_elim
-      (bupd_fupd hlc E) fupd_frame_r wand_elim_r fupd_twp.
+      (bupd_fupd (hlc:=hlc) E) fupd_frame_r wand_elim_r fupd_twp.
   Qed.
 
   Global Instance elim_modal_fupd_twp {hlc'} p s E e P Φ :
