@@ -37,13 +37,14 @@ Notation "'[^' o 'list]' x ∈ l , P" := (big_opL o (λ _ x, P) l)
    format "[^ o  list]  x  ∈  l ,  P") : stdpp_scope.
 
 Local Definition big_opM_def {SI : sidx} {M : ofe}
-  {o : M → M → M}  `{!Monoid o} `{Countable K} {A} (f : K → A → M)
-  (m : gmap K A) : M := big_opL o (λ _, uncurry f) (map_to_list m).
+  {o : M → M → M} (u : M) `{Countable K} {A} (f : K → A → M)
+  (m : gmap K A) : M := map_fold (λ i x, o (f i x)) u m.
 Local Definition big_opM_aux : seal (@big_opM_def). Proof. by eexists. Qed.
-Definition big_opM := big_opM_aux.(unseal).
+Definition big_opM {SI M} o `{!Monoid o} := big_opM_aux.(unseal) SI M o monoid_unit.
 Global Arguments big_opM {SI} {M} o {_ K _ _ A} _ _.
 Local Definition big_opM_unseal :
-  @big_opM = @big_opM_def := big_opM_aux.(seal_eq).
+  @big_opM = λ SI M o _, @big_opM_def SI M o monoid_unit.
+Proof. by rewrite /big_opM big_opM_aux.(seal_eq). Qed.
 Global Instance: Params (@big_opM) 8 := {}.
 Notation "'[^' o 'map]' k ↦ x ∈ m , P" := (big_opM o (λ k x, P) m)
   (at level 200, o at level 1, m at level 10, k, x at level 1, right associativity,
@@ -291,14 +292,22 @@ Proof. by apply big_opL_sep_zip_with. Qed.
 
 (** ** Big ops over finite maps *)
 
+Lemma big_opM_alt `{Countable K} {B} (f : K → B → M) m :
+  ([^o map] k↦x ∈ m, f k x) = ([^o list] x ∈ map_to_list m, uncurry f x).
+Proof.
+  rewrite big_opM_unseal /big_opM_def.
+  induction m as [|i x m ?? IH] using map_first_key_ind; [done|].
+  rewrite map_fold_insert_first_key // map_to_list_insert_first_key // IH //.
+Qed.
+
 Lemma big_opM_empty `{Countable K} {B} (f : K → B → M) :
   ([^o map] k↦x ∈ ∅, f k x) = monoid_unit.
-Proof. by rewrite big_opM_unseal /big_opM_def map_to_list_empty. Qed.
+Proof. by rewrite big_opM_alt /big_opM_def map_to_list_empty. Qed.
 
 Lemma big_opM_insert `{Countable K} {B} (f : K → B → M) (m : gmap K B) i x :
   m !! i = None →
   ([^o map] k↦y ∈ <[i:=x]> m, f k y) ≡ f i x `o` [^o map] k↦y ∈ m, f k y.
-Proof. intros ?. by rewrite big_opM_unseal /big_opM_def map_to_list_insert. Qed.
+Proof. intros ?. by rewrite !big_opM_alt map_to_list_insert. Qed.
 
 Lemma big_opM_delete `{Countable K} {B} (f : K → B → M) (m : gmap K B) i x :
   m !! i = Some x →
@@ -345,7 +354,7 @@ Section gmap.
     (∀ k x, m !! k = Some x → R (f k x) (g k x)) →
     R ([^o map] k ↦ x ∈ m, f k x) ([^o map] k ↦ x ∈ m, g k x).
   Proof.
-    intros ?? Hf. rewrite big_opM_unseal. apply (big_opL_gen_proper R); auto.
+    intros ?? Hf. rewrite !big_opM_alt. apply (big_opL_gen_proper R); auto.
     intros k [i x] ?%list_elem_of_lookup_2. by apply Hf, elem_of_map_to_list.
   Qed.
 
@@ -394,7 +403,7 @@ Section gmap.
   [setoid_rewrite] in the proof of [big_sepS_sepS]. See Coq issue #14349. *)
   Lemma big_opM_map_to_list f m :
     ([^o map] k↦x ∈ m, f k x) ≡ [^o list] xk ∈ map_to_list m, f (xk.1) (xk.2).
-  Proof. rewrite big_opM_unseal. apply big_opL_proper'; [|done]. by intros ? [??]. Qed.
+  Proof. rewrite big_opM_alt. apply big_opL_proper'; [|done]. by intros ? [??]. Qed.
   Lemma big_opM_list_to_map f l :
     NoDup l.*1 →
     ([^o map] k↦x ∈ list_to_map l, f k x) ≡ [^o list] xk ∈ l, f (xk.1) (xk.2).
@@ -411,13 +420,13 @@ Section gmap.
 
   Lemma big_opM_unit m : ([^o map] k↦y ∈ m, monoid_unit) ≡ (monoid_unit : M).
   Proof.
-    by induction m using map_ind; rewrite /= ?big_opM_insert ?left_id // big_opM_unseal.
+    by induction m using map_ind; rewrite /= ?big_opM_insert ?left_id // big_opM_alt.
   Qed.
 
   Lemma big_opM_fmap {B} (h : A → B) (f : K → B → M) m :
     ([^o map] k↦y ∈ h <$> m, f k y) ≡ ([^o map] k↦y ∈ m, f k (h y)).
   Proof.
-    rewrite big_opM_unseal /big_opM_def map_to_list_fmap big_opL_fmap.
+    rewrite !big_opM_alt map_to_list_fmap big_opL_fmap.
     by apply big_opL_proper=> ? [??].
   Qed.
 
@@ -492,9 +501,7 @@ Section gmap.
   Lemma big_opM_op f g m :
     ([^o map] k↦x ∈ m, f k x `o` g k x)
     ≡ ([^o map] k↦x ∈ m, f k x) `o` ([^o map] k↦x ∈ m, g k x).
-  Proof.
-    rewrite big_opM_unseal /big_opM_def -big_opL_op. by apply big_opL_proper=> ? [??].
-  Qed.
+  Proof. rewrite !big_opM_alt -big_opL_op. by apply big_opL_proper=> ? [??]. Qed.
 
   (** Shows that some property [P] is closed under [big_opM]. Examples of [P]
   are [Persistent], [Affine], [Timeless]. *)
@@ -539,25 +546,19 @@ Lemma big_opM_kmap `{Countable K1, Countable K2} {A}
     (h : K1 → K2) `{!Inj (=) (=) h} (f : K2 → A → M) (m : gmap K1 A) :
   ([^o map] k2 ↦ y ∈ kmap h m, f k2 y) ≡ ([^o map] k1 ↦ y ∈ m, f (h k1) y).
 Proof.
-  rewrite big_op.big_opM_unseal /big_op.big_opM_def map_to_list_kmap big_opL_fmap.
+  rewrite !big_op.big_opM_alt map_to_list_kmap big_opL_fmap.
   by apply big_opL_proper=> ? [??].
 Qed.
 
 Lemma big_opM_map_seq {A} (f : nat → A → M) (start : nat) (l : list A) :
   ([^o map] k ↦ x ∈ map_seq start l, f k x) ≡
   ([^o list] i ↦ x ∈ l, f (start + i) x).
-Proof.
-  rewrite big_op.big_opM_unseal /big_op.big_opM_def.
-  rewrite map_to_list_seq big_opL_zip_seq //.
-Qed.
+Proof. rewrite !big_opM_alt. rewrite map_to_list_seq big_opL_zip_seq //. Qed.
 
 Lemma big_opM_map_seqZ {A} (f : Z → A → M) (start : Z) (l : list A) :
   ([^o map] k ↦ x ∈ map_seqZ start l, f k x) ≡
   ([^o list] i ↦ x ∈ l, f (start + i)%Z x).
-Proof.
-  rewrite big_op.big_opM_unseal /big_op.big_opM_def.
-  rewrite map_to_list_seqZ big_opL_zip_seqZ //.
-Qed.
+Proof. rewrite !big_opM_alt. rewrite map_to_list_seqZ big_opL_zip_seqZ //. Qed.
 
 (** ** Big ops over finite sets *)
 Section gset.
@@ -708,7 +709,7 @@ Lemma big_opM_dom `{Countable K} {A} (f : K → M) (m : gmap K A) :
   ([^o map] k↦_ ∈ m, f k) ≡ ([^o set] k ∈ dom m, f k).
 Proof.
   induction m as [|i x ?? IH] using map_ind.
-  { by rewrite big_opM_unseal big_opS_unseal dom_empty_L. }
+  { by rewrite big_opM_alt big_opS_unseal dom_empty_L. }
   by rewrite dom_insert_L big_opM_insert // IH big_opS_insert ?not_elem_of_dom.
 Qed.
 Lemma big_opM_gset_to_gmap `{Countable K} {A} (f : K → A → M) (X : gset K) c :

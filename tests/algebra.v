@@ -1,4 +1,4 @@
-From iris.algebra Require Import auth excl lib.gmap_view.
+From iris.algebra Require Import auth excl lib.gmap_view frac ufrac.
 From iris.base_logic.lib Require Import invariants.
 From iris.prelude Require Import options.
 
@@ -93,3 +93,12 @@ Proof. apply _. Qed.
 (** Needs "new" unification for [Monoid] *)
 Definition big_op_test (l : list Qp) : option Qp :=
   [^op list] x ∈ l, Some x.
+
+(** [frac] and [ufrac] have the same [op] (namely, addition on [Qp]), but a
+different [Monoid] instance (which is projected out of their [cmra] proofs. We
+test that the difference in proofs does not affect definitional equality of big
+ops. *)
+Lemma big_op_should_be_eq `{Countable K} X :
+  ([^op map] x ∈ (X : gmap K (option frac)), x) =
+  ([^op map] x ∈ (X : gmap K (option ufrac)), x).
+Proof. reflexivity. Qed.
