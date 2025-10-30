@@ -256,7 +256,7 @@ Section embed.
   Proof. apply (big_opMS_commute (R:=flip (⊢)) _). Qed.
 
   Section big_ops_emp.
-    Context {SI' : sidx} `{!BiEmbedEmp PROP1 PROP2}.
+    Context `{!BiEmbedEmp PROP1 PROP2}.
 
     Global Instance embed_sep_homomorphism :
       MonoidHomomorphism bi_sep bi_sep (≡) embed.
@@ -280,7 +280,7 @@ Section embed.
   End big_ops_emp.
 
   Section later.
-    Context {SI' : sidx} `{!BiEmbedLater PROP1 PROP2}.
+    Context `{!BiEmbedLater PROP1 PROP2}.
 
     Lemma embed_laterN n P : ⎡▷^n P⎤ ⊣⊢ ▷^n ⎡P⎤.
     Proof. induction n=>//=. rewrite embed_later. by f_equiv. Qed.
@@ -306,7 +306,7 @@ Section embed.
   End internal_eq.
 
   Section plainly.
-    Context {SI' : sidx} `{!BiPlainly PROP1, !BiPlainly PROP2, !BiEmbedPlainly PROP1 PROP2}.
+    Context `{!BiPlainly PROP1, !BiPlainly PROP2, !BiEmbedPlainly PROP1 PROP2}.
 
     Lemma embed_plainly_if p P : ⎡■?p P⎤ ⊣⊢ ■?p ⎡P⎤.
     Proof. destruct p; simpl; auto using embed_plainly. Qed.
