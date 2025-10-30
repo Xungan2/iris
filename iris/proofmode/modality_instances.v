@@ -4,7 +4,7 @@ From iris.prelude Require Import options.
 Import bi.
 
 Section modalities.
-  Context `{SI : sidx} {PROP : bi}.
+  Context {SI : sidx} {PROP : bi}.
 
   Lemma modality_persistently_mixin :
     modality_mixin (@bi_persistently _ PROP) MIEnvId MIEnvClear.

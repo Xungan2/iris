@@ -9,7 +9,7 @@ From iris.prelude Require Import options.
 Import bi.
 
 Section fixpoint_laws.
-  Context `{SI : sidx} `{sidx_finite : !SIdxFinite SI} {PROP: bi}.
+  Context {SI : sidx} `{sidx_finite : !SIdxFinite SI} {PROP: bi}.
   Implicit Types P Q : PROP.
 
   Lemma fixpoint_plain `{!BiPlainly PROP} {A}

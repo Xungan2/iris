@@ -6,7 +6,7 @@ Import bi.
 (** The "core" of an assertion is its maximal persistent part,
     i.e. the conjunction of all persistent assertions that are weaker
     than P (as in, implied by P). *)
-Definition coreP `{SI : sidx} {PROP : bi} `{!BiPlainly PROP} (P : PROP) : PROP :=
+Definition coreP {SI : sidx} {PROP : bi} `{!BiPlainly PROP} (P : PROP) : PROP :=
   (* TODO: Looks like we want notation for affinely-plainly; that lets us avoid
   using conjunction/implication here. *)
   ∀ Q : PROP, <affine> ■ (Q -∗ <pers> Q) -∗ <affine> ■ (P -∗ Q) -∗ Q.
@@ -15,7 +15,7 @@ Global Instance: Params (@coreP) 2 := {}.
 Global Typeclasses Opaque coreP.
 
 Section core.
-  Context `{SI : sidx} {PROP : bi} `{!BiPlainly PROP}.
+  Context {SI : sidx} {PROP : bi} `{!BiPlainly PROP}.
   Implicit Types P Q : PROP.
 
   Lemma coreP_intro P : P -∗ coreP P.

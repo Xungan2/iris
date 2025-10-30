@@ -6,7 +6,7 @@ From iris.prelude Require Import options.
 (** Derived [≼] connective on [cmra] elements. This can be defined on
     any [bi] that has internal equality [≡]. It corresponds to the
     step-indexed [≼{n}] connective in the [uPred] model. *)
-Definition internal_included `{SI : sidx} `{!BiInternalEq PROP} {A : cmra} (a b : A) : PROP :=
+Definition internal_included {SI : sidx} `{!BiInternalEq PROP} {A : cmra} (a b : A) : PROP :=
   ∃ c, b ≡ a ⋅ c.
 Global Arguments internal_included {_ _ _ _} _ _ : simpl never.
 Global Instance: Params (@internal_included) 4 := {}.
@@ -15,7 +15,7 @@ Global Typeclasses Opaque internal_included.
 Infix "≼" := internal_included : bi_scope.
 
 Section internal_included_laws.
-  Context `{SI : sidx} `{!BiInternalEq PROP}.
+  Context {SI : sidx} `{!BiInternalEq PROP}.
   Implicit Type A B : cmra.
 
   (* Force implicit argument PROP *)

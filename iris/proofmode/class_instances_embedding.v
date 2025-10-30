@@ -7,13 +7,13 @@ Import bi.
 instance is not used when there is no embedding between [PROP] and [PROP']. The
 first [`{BiEmbed PROP PROP'}] is not considered as a premise by Coq TC search
 mechanism because the rest of the hypothesis is dependent on it. *)
-Global Instance as_emp_valid_embed `{SI : sidx} `{!BiEmbed PROP PROP'} d (φ : Prop) (P : PROP) :
+Global Instance as_emp_valid_embed {SI : sidx} `{!BiEmbed PROP PROP'} d (φ : Prop) (P : PROP) :
   BiEmbed PROP PROP' →
   AsEmpValid0 d φ P → AsEmpValid d φ ⎡P⎤.
 Proof. rewrite /AsEmpValid0 /AsEmpValid=> _ [? ?]. rewrite embed_emp_valid //. Qed.
 
 Section class_instances_embedding.
-Context `{SI : sidx} {PROP PROP' : bi} `{!BiEmbed PROP PROP'}.
+Context {SI : sidx} {PROP PROP' : bi} `{!BiEmbed PROP PROP'}.
 Implicit Types P Q R : PROP.
 
 Global Instance into_pure_embed P φ :

@@ -3,7 +3,7 @@ From iris.proofmode Require Import proofmode.
 From iris.prelude Require Import options.
 
 (** The class of laterable assertions *)
-Class Laterable `{SI : sidx} {PROP : bi} (P : PROP) := laterable :
+Class Laterable {SI : sidx} {PROP : bi} (P : PROP) := laterable :
   P ⊢ ∃ Q, ▷ Q ∗ □ (▷ Q -∗ ◇ P).
 Global Arguments Laterable {_ _} _%_I : simpl never.
 Global Arguments laterable {_ _} _%_I {_}.
@@ -12,7 +12,7 @@ Global Hint Mode Laterable - + ! : typeclass_instances.
 (** Proofmode class for turning [P] into a laterable [Q].
     Will be the identity if [P] already is laterable, and add
     [▷] otherwise. *)
-Class IntoLaterable `{SI : sidx} {PROP : bi} (P Q : PROP) : Prop := {
+Class IntoLaterable {SI : sidx} {PROP : bi} (P Q : PROP) : Prop := {
   (** This is non-standard; usually we would just demand
       [P ⊢ make_laterable Q]. However, we need these stronger properties for
       the [make_laterable_id] hack in [atomic.v]. *)
@@ -25,7 +25,7 @@ Global Arguments into_laterable_result_laterable {_ _} P%_I Q%_I {_}.
 Global Hint Mode IntoLaterable - + ! - : typeclass_instances.
 
 Section instances.
-  Context `{SI : sidx} {PROP : bi}.
+  Context {SI : sidx} {PROP : bi}.
   Implicit Types P : PROP.
   Implicit Types Ps : list PROP.
 

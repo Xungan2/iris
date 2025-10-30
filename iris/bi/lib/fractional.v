@@ -2,7 +2,7 @@ From iris.bi Require Export bi.
 From iris.proofmode Require Import classes classes_make proofmode.
 From iris.prelude Require Import options.
 
-Class Fractional `{SI : sidx} {PROP : bi} (Φ : Qp → PROP) :=
+Class Fractional {SI : sidx} {PROP : bi} (Φ : Qp → PROP) :=
   fractional p q : Φ (p + q)%Qp ⊣⊢ Φ p ∗ Φ q.
 Global Arguments Fractional {_ _} _%_I : simpl never.
 Global Arguments fractional {_ _ _ _} _ _.
@@ -19,7 +19,7 @@ fractional predicate.
 The equivalence in [as_fractional] should hold definitionally; various typeclass
 instances assume that [Φ q] will un-do the eta-expansion performed by
 [AsFractional]. *)
-Class AsFractional `{SI : sidx} {PROP : bi} (P : PROP) (Φ : Qp → PROP) (q : Qp) := {
+Class AsFractional {SI : sidx} {PROP : bi} (P : PROP) (Φ : Qp → PROP) (q : Qp) := {
   as_fractional : P ⊣⊢ Φ q;
   as_fractional_fractional : Fractional Φ
 }.
@@ -34,7 +34,7 @@ Class FrameFractionalQp (qR qP r : Qp) :=
 Global Hint Mode FrameFractionalQp ! ! - : typeclass_instances.
 
 Section fractional.
-  Context `{SI : sidx} {PROP : bi}.
+  Context {SI : sidx} {PROP : bi}.
   Implicit Types P Q : PROP.
   Implicit Types Φ : Qp → PROP.
   Implicit Types q : Qp.
@@ -200,12 +200,12 @@ End fractional.
 (** Marked [tc_opaque] instead [Typeclasses Opaque] so that you can use
 [iDestruct] to eliminate and [iModIntro] to introduce [internal_fractional],
 while still preventing [iFrame] and [iNext] from unfolding. *)
-Definition internal_fractional `{SI : sidx} {PROP : bi} (Φ : Qp → PROP) : PROP :=
+Definition internal_fractional {SI : sidx} {PROP : bi} (Φ : Qp → PROP) : PROP :=
   tc_opaque (□ ∀ p q, Φ (p + q)%Qp ∗-∗ Φ p ∗ Φ q)%I.
 Global Instance: Params (@internal_fractional) 2 := {}.
 
 Section internal_fractional.
-  Context `{SI : sidx} {PROP : bi}.
+  Context {SI : sidx} {PROP : bi}.
   Implicit Types Φ Ψ : Qp → PROP.
   Implicit Types q : Qp.
 

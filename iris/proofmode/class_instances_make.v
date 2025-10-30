@@ -5,7 +5,7 @@ From iris.prelude Require Import options.
 Import bi.
 
 Section class_instances_make.
-Context `{SI : sidx} {PROP : bi}.
+Context {SI : sidx} {PROP : bi}.
 Implicit Types P Q R : PROP.
 
 (** Affine *)

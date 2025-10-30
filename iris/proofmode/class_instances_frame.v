@@ -6,7 +6,7 @@ Import bi.
 (** This file defines the instances that make up the framing machinery. *)
 
 Section class_instances_frame.
-Context `{SI : sidx} {PROP : bi}.
+Context {SI : sidx} {PROP : bi}.
 Implicit Types P Q R : PROP.
 
 (** When framing [R] against itself, we leave [True] if possible (via
