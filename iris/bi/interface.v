@@ -8,7 +8,7 @@ From iris.prelude Require Import options.
 Local Set Primitive Projections.
 
 Section bi_mixin.
-  Context `{SI : sidx} {PROP : Type} `{!Dist PROP, !Equiv PROP}.
+  Context {SI : sidx} {PROP : Type} `{!Dist PROP, !Equiv PROP}.
   Context (bi_entails : PROP → PROP → Prop).
   Context (bi_emp : PROP).
   Context (bi_pure : Prop → PROP).
@@ -254,7 +254,7 @@ Module Import universes.
   Universe Quant.
 End universes.
 
-Structure bi `{SI : sidx} := Bi {
+Structure bi {SI : sidx} := Bi {
   bi_car :> Type@{Logic};
   bi_dist : Dist bi_car;
   bi_equiv : Equiv bi_car;
@@ -281,14 +281,14 @@ Structure bi `{SI : sidx} := Bi {
 }.
 Bind Scope bi_scope with bi_car.
 
-Coercion bi_ofeO `{SI : sidx} (PROP : bi) : ofe := Ofe PROP (bi_ofe_mixin PROP).
+Coercion bi_ofeO {SI : sidx} (PROP : bi) : ofe := Ofe PROP (bi_ofe_mixin PROP).
 Canonical Structure bi_ofeO.
 
 (** The projection [bi_cofe_aux] is not registered as an instance because it has
 the wrong type. Its result type is unfolded, i.e., [Cofe (Ofe PROP ...)], and
 thus should never be used. The instance [bi_cofe] has the proper result type
 [Cofe (bi_ofeO PROP)]. *)
-Global Instance bi_cofe `{SI : sidx} (PROP : bi) : Cofe PROP := bi_cofe_aux PROP.
+Global Instance bi_cofe {SI : sidx} (PROP : bi) : Cofe PROP := bi_cofe_aux PROP.
 
 Global Instance: Params (@bi_entails) 2 := {}.
 Global Instance: Params (@bi_emp) 2 := {}.
@@ -324,8 +324,8 @@ Global Hint Extern 0 (bi_entails _ _) => reflexivity : core.
   ([impl], [iff], [eq], ...) and [≡] but below [⊑].
   [eq] (at 100) < [≡] (at 150) < [bi_entails _] (at 170) < [⊑] (at 200)
 *)
-Global Instance bi_rewrite_relation `{SI : sidx} (PROP : bi) : RewriteRelation (@bi_entails SI PROP) | 170 := {}.
-Global Instance bi_inhabited `{SI : sidx} {PROP : bi} : Inhabited PROP := populate (bi_pure True).
+Global Instance bi_rewrite_relation {SI : sidx} (PROP : bi) : RewriteRelation (@bi_entails SI PROP) | 170 := {}.
+Global Instance bi_inhabited {SI : sidx} {PROP : bi} : Inhabited PROP := populate (bi_pure True).
 
 Notation "'emp'" := (bi_emp) : bi_scope.
 Notation "'⌜' φ '⌝'" := (bi_pure φ%type%stdpp) : bi_scope.
@@ -360,7 +360,7 @@ Notation "'(⊣⊢@{' PROP } )" := (equiv (A:=bi_car PROP)) (only parsing) : std
 Notation "( P ⊣⊢.)" := (equiv (A:=bi_car _) P) (only parsing) : stdpp_scope.
 Notation "(.⊣⊢ Q )" := (λ P, P ≡@{bi_car _} Q) (only parsing) : stdpp_scope.
 
-Definition bi_emp_valid `{SI : sidx} {PROP : bi} (P : PROP) : Prop := emp ⊢ P.
+Definition bi_emp_valid {SI : sidx} {PROP : bi} (P : PROP) : Prop := emp ⊢ P.
 
 Global Arguments bi_emp_valid {_ _} _%_I : simpl never.
 Global Typeclasses Opaque bi_emp_valid.
@@ -376,7 +376,7 @@ Notation "P -∗ Q" := (⊢ P -∗ Q) : stdpp_scope.
 
 Module bi.
 Section bi_laws.
-Context `{SI : sidx} {PROP : bi}.
+Context {SI : sidx} {PROP : bi}.
 Implicit Types φ : Prop.
 Implicit Types P Q R : PROP.
 Implicit Types A : Type.

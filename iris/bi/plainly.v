@@ -20,7 +20,7 @@ Global Typeclasses Opaque plainly.
 Notation "■ P" := (plainly P) : bi_scope.
 
 (* Mixins allow us to create instances easily without having to use Program *)
-Record BiPlainlyMixin `{SI : sidx} (PROP : bi) `(Plainly PROP) := {
+Record BiPlainlyMixin {SI : sidx} (PROP : bi) `(Plainly PROP) := {
   bi_plainly_mixin_plainly_ne : NonExpansive (plainly (PROP:=PROP));
 
   bi_plainly_mixin_plainly_mono (P Q : PROP) : (P ⊢ Q) → ■ P ⊢ ■ Q;
@@ -43,14 +43,14 @@ Record BiPlainlyMixin `{SI : sidx} (PROP : bi) `(Plainly PROP) := {
   bi_plainly_mixin_later_plainly_2 (P : PROP) : ■ ▷ P ⊢ ▷ ■ P;
 }.
 
-Class BiPlainly `{SI : sidx} (PROP : bi) := {
+Class BiPlainly {SI : sidx} (PROP : bi) := {
   #[global] bi_plainly_plainly :: Plainly PROP;
   bi_plainly_mixin : BiPlainlyMixin PROP bi_plainly_plainly;
 }.
 Global Hint Mode BiPlainly - ! : typeclass_instances.
 Global Arguments bi_plainly_plainly {_} _ : simpl never.
 
-Class BiPersistentlyImplPlainly `{SI : sidx} `{!BiPlainly PROP} :=
+Class BiPersistentlyImplPlainly {SI : sidx} `{!BiPlainly PROP} :=
   persistently_impl_plainly (P Q : PROP) :
     (■ P → <pers> Q) ⊢ <pers> (■ P → Q).
 Global Arguments BiPersistentlyImplPlainly : clear implicits.
@@ -58,7 +58,7 @@ Global Arguments BiPersistentlyImplPlainly {_} _ {_}.
 Global Arguments persistently_impl_plainly {_} _ {_ _} _.
 Global Hint Mode BiPersistentlyImplPlainly - ! - : typeclass_instances.
 
-Class BiPlainlyExist `{SI : sidx} {PROP: bi} `{!BiPlainly PROP} :=
+Class BiPlainlyExist {SI : sidx} {PROP: bi} `{!BiPlainly PROP} :=
   plainly_exist_1 A (Ψ : A → PROP) :
     ■ (∃ a, Ψ a) ⊢ ∃ a, ■ (Ψ a).
 Global Arguments BiPlainlyExist : clear implicits.
@@ -66,7 +66,7 @@ Global Arguments BiPlainlyExist {_} _ {_}.
 Global Arguments plainly_exist_1 {_} _ {_ _} _.
 Global Hint Mode BiPlainlyExist - ! - : typeclass_instances.
 
-Class BiPropExt `{SI : sidx} {PROP: bi} `{!BiPlainly PROP, !BiInternalEq PROP} :=
+Class BiPropExt {SI : sidx} {PROP: bi} `{!BiPlainly PROP, !BiInternalEq PROP} :=
   prop_ext_2 (P Q : PROP) : ■ (P ∗-∗ Q) ⊢ P ≡ Q.
 Global Arguments BiPropExt : clear implicits.
 Global Arguments BiPropExt {_} _ {_ _}.
@@ -74,7 +74,7 @@ Global Arguments prop_ext_2 {_} _ {_ _ _} _.
 Global Hint Mode BiPropExt - ! - - : typeclass_instances.
 
 Section plainly_laws.
-  Context `{SI : sidx} {PROP: bi} `{!BiPlainly PROP}.
+  Context {SI : sidx} {PROP: bi} `{!BiPlainly PROP}.
   Implicit Types P Q : PROP.
 
   Global Instance plainly_ne : NonExpansive (@plainly PROP _).
@@ -102,7 +102,7 @@ Section plainly_laws.
 End plainly_laws.
 
 (* Derived properties and connectives *)
-Class Plain `{SI : sidx} {PROP: bi} `{!BiPlainly PROP} (P : PROP) := plain : P ⊢ ■ P.
+Class Plain {SI : sidx} {PROP: bi} `{!BiPlainly PROP} (P : PROP) := plain : P ⊢ ■ P.
 Global Arguments Plain {_ _ _} _%_I : simpl never.
 Global Arguments plain {_ _ _} _%_I {_}.
 Global Hint Mode Plain - + - ! : typeclass_instances.
@@ -110,7 +110,7 @@ Global Instance: Params (@Plain) 2 := {}.
 Global Hint Extern 100 (Plain (match ?x with _ => _ end)) =>
   destruct x : typeclass_instances.
 
-Definition plainly_if `{SI : sidx} {PROP: bi} `{!BiPlainly PROP} (p : bool) (P : PROP) : PROP :=
+Definition plainly_if {SI : sidx} {PROP: bi} `{!BiPlainly PROP} (p : bool) (P : PROP) : PROP :=
   (if p then ■ P else P)%I.
 Global Arguments plainly_if {_ _ _} !_ _%_I /.
 Global Instance: Params (@plainly_if) 3 := {}.
@@ -120,7 +120,7 @@ Notation "■? p P" := (plainly_if p P) : bi_scope.
 
 (* Derived laws *)
 Section plainly_derived.
-  Context `{SI : sidx} {PROP: bi} `{!BiPlainly PROP}.
+  Context {SI : sidx} {PROP: bi} `{!BiPlainly PROP}.
   Implicit Types P : PROP.
 
   Local Hint Resolve pure_intro forall_intro : core.

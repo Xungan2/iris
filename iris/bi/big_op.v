@@ -40,7 +40,7 @@ Notation "'[∗' 'mset]' x ∈ X , P" := (big_sepMS (λ x, P%I) X) : bi_scope.
 version also ensures that both lists have the same length. Although this version
 can be defined in terms of the unary using a [zip] (see [big_sepL2_alt]), we do
 not define it that way to get better computational behavior (for [simpl]). *)
-Fixpoint big_sepL2 `{SI : sidx} {PROP : bi} {A B}
+Fixpoint big_sepL2 {SI : sidx} {PROP : bi} {A B}
     (Φ : nat → A → B → PROP) (l1 : list A) (l2 : list B) : PROP :=
   match l1, l2 with
   | [], [] => emp
@@ -55,7 +55,7 @@ Notation "'[∗' 'list]' k ↦ x1 ; x2 ∈ l1 ; l2 , P" :=
 Notation "'[∗' 'list]' x1 ; x2 ∈ l1 ; l2 , P" :=
   (big_sepL2 (λ _ x1 x2, P%I) l1 l2) : bi_scope.
 
-Local Definition big_sepM2_def `{SI : sidx} {PROP : bi} `{Countable K} {A B}
+Local Definition big_sepM2_def {SI : sidx} {PROP : bi} `{Countable K} {A B}
     (Φ : K → A → B → PROP) (m1 : gmap K A) (m2 : gmap K B) : PROP :=
   ⌜ dom m1 = dom m2 ⌝ ∧ [∗ map] k ↦ xy ∈ map_zip m1 m2, Φ k xy.1 xy.2.
 Local Definition big_sepM2_aux : seal (@big_sepM2_def). Proof. by eexists. Qed.
@@ -70,7 +70,7 @@ Notation "'[∗' 'map]' x1 ; x2 ∈ m1 ; m2 , P" :=
 
 (** * Properties *)
 Section big_op.
-Context `{SI : sidx} {PROP : bi}.
+Context {SI : sidx} {PROP : bi}.
 Implicit Types P Q : PROP.
 Implicit Types Ps Qs : list PROP.
 Implicit Types A : Type.

@@ -15,7 +15,7 @@ Set Default Proof Using "Type*".
 Module bi.
 Import interface.bi.
 Section derived.
-Context `{SI : sidx} {PROP : bi}.
+Context {SI : sidx} {PROP : bi}.
 Implicit Types φ : Prop.
 Implicit Types P Q R : PROP.
 Implicit Types Ps : list PROP.

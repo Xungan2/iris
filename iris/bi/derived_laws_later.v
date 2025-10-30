@@ -7,7 +7,7 @@ Import interface.bi.
 Import derived_laws.bi.
 
 Section later_derived.
-Context `{SI : sidx} {PROP : bi}.
+Context {SI : sidx} {PROP : bi}.
 Implicit Types φ : Prop.
 Implicit Types P Q R : PROP.
 Implicit Types Ps : list PROP.

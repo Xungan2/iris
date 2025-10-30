@@ -2,19 +2,19 @@ From iris.algebra Require Import monoid.
 From iris.bi Require Export interface.
 From iris.prelude Require Import options.
 
-Definition bi_iff `{SI : sidx} {PROP : bi} (P Q : PROP) : PROP := (P → Q) ∧ (Q → P).
+Definition bi_iff {SI : sidx} {PROP : bi} (P Q : PROP) : PROP := (P → Q) ∧ (Q → P).
 Global Arguments bi_iff {SI _} _%_I _%_I : simpl never.
 Global Instance: Params (@bi_iff) 2 := {}.
 Infix "↔" := bi_iff : bi_scope.
 
-Definition bi_wand_iff `{SI : sidx} {PROP : bi} (P Q : PROP) : PROP :=
+Definition bi_wand_iff {SI : sidx} {PROP : bi} (P Q : PROP) : PROP :=
   (P -∗ Q) ∧ (Q -∗ P).
 Global Arguments bi_wand_iff {SI _} _%_I _%_I : simpl never.
 Global Instance: Params (@bi_wand_iff) 2 := {}.
 Infix "∗-∗" := bi_wand_iff : bi_scope.
 Notation "P ∗-∗ Q" := (⊢ P ∗-∗ Q) : stdpp_scope.
 
-Class Persistent `{SI : sidx} {PROP : bi} (P : PROP) := persistent : P ⊢ <pers> P.
+Class Persistent {SI : sidx} {PROP : bi} (P : PROP) := persistent : P ⊢ <pers> P.
 Global Arguments Persistent {SI _} _%_I : simpl never.
 Global Arguments persistent {SI _} _%_I {_}.
 Global Hint Mode Persistent - + ! : typeclass_instances.
@@ -22,68 +22,68 @@ Global Instance: Params (@Persistent) 2 := {}.
 Global Hint Extern 100 (Persistent (match ?x with _ => _ end)) =>
   destruct x : typeclass_instances.
 
-Definition bi_affinely `{SI : sidx} {PROP : bi} (P : PROP) : PROP := emp ∧ P.
+Definition bi_affinely {SI : sidx} {PROP : bi} (P : PROP) : PROP := emp ∧ P.
 Global Arguments bi_affinely {SI _} _%_I : simpl never.
 Global Instance: Params (@bi_affinely) 2 := {}.
 Global Typeclasses Opaque bi_affinely.
 Notation "'<affine>' P" := (bi_affinely P) : bi_scope.
 
-Class Affine `{SI : sidx} {PROP : bi} (Q : PROP) := affine : Q ⊢ emp.
+Class Affine {SI : sidx} {PROP : bi} (Q : PROP) := affine : Q ⊢ emp.
 Global Arguments Affine {SI _} _%_I : simpl never.
 Global Arguments affine {SI _} _%_I {_}.
 Global Hint Mode Affine - + ! : typeclass_instances.
 Global Hint Extern 100 (Affine (match ?x with _ => _ end)) =>
   destruct x : typeclass_instances.
 
-Definition bi_absorbingly `{SI : sidx} {PROP : bi} (P : PROP) : PROP := True ∗ P.
+Definition bi_absorbingly {SI : sidx} {PROP : bi} (P : PROP) : PROP := True ∗ P.
 Global Arguments bi_absorbingly {SI _} _%_I : simpl never.
 Global Instance: Params (@bi_absorbingly) 2 := {}.
 Global Typeclasses Opaque bi_absorbingly.
 Notation "'<absorb>' P" := (bi_absorbingly P) : bi_scope.
 
-Class Absorbing `{SI : sidx} {PROP : bi} (P : PROP) := absorbing : <absorb> P ⊢ P.
+Class Absorbing {SI : sidx} {PROP : bi} (P : PROP) := absorbing : <absorb> P ⊢ P.
 Global Arguments Absorbing {SI _} _%_I : simpl never.
 Global Arguments absorbing {SI _} _%_I.
 Global Hint Mode Absorbing - + ! : typeclass_instances.
 Global Hint Extern 100 (Absorbing (match ?x with _ => _ end)) =>
   destruct x : typeclass_instances.
 
-Definition bi_persistently_if `{SI : sidx} {PROP : bi} (p : bool) (P : PROP) : PROP :=
+Definition bi_persistently_if {SI : sidx} {PROP : bi} (p : bool) (P : PROP) : PROP :=
   (if p then <pers> P else P)%I.
 Global Arguments bi_persistently_if {SI _} !_ _%_I /.
 Global Instance: Params (@bi_persistently_if) 3 := {}.
 Global Typeclasses Opaque bi_persistently_if.
 Notation "'<pers>?' p P" := (bi_persistently_if p P) : bi_scope.
 
-Definition bi_affinely_if `{SI : sidx} {PROP : bi} (p : bool) (P : PROP) : PROP :=
+Definition bi_affinely_if {SI : sidx} {PROP : bi} (p : bool) (P : PROP) : PROP :=
   (if p then <affine> P else P)%I.
 Global Arguments bi_affinely_if {SI _} !_ _%_I /.
 Global Instance: Params (@bi_affinely_if) 3 := {}.
 Global Typeclasses Opaque bi_affinely_if.
 Notation "'<affine>?' p P" := (bi_affinely_if p P) : bi_scope.
 
-Definition bi_absorbingly_if `{SI : sidx} {PROP : bi} (p : bool) (P : PROP) : PROP :=
+Definition bi_absorbingly_if {SI : sidx} {PROP : bi} (p : bool) (P : PROP) : PROP :=
   (if p then <absorb> P else P)%I.
 Global Arguments bi_absorbingly_if {SI _} !_ _%_I /.
 Global Instance: Params (@bi_absorbingly_if) 3 := {}.
 Global Typeclasses Opaque bi_absorbingly_if.
 Notation "'<absorb>?' p P" := (bi_absorbingly_if p P) : bi_scope.
 
-Definition bi_intuitionistically `{SI : sidx} {PROP : bi} (P : PROP) : PROP :=
+Definition bi_intuitionistically {SI : sidx} {PROP : bi} (P : PROP) : PROP :=
   (<affine> <pers> P)%I.
 Global Arguments bi_intuitionistically {SI _} _%_I : simpl never.
 Global Instance: Params (@bi_intuitionistically) 2 := {}.
 Global Typeclasses Opaque bi_intuitionistically.
 Notation "□ P" := (bi_intuitionistically P) : bi_scope.
 
-Definition bi_intuitionistically_if `{SI : sidx} {PROP : bi} (p : bool) (P : PROP) : PROP :=
+Definition bi_intuitionistically_if {SI : sidx} {PROP : bi} (p : bool) (P : PROP) : PROP :=
   (if p then □ P else P)%I.
 Global Arguments bi_intuitionistically_if {SI _} !_ _%_I /.
 Global Instance: Params (@bi_intuitionistically_if) 3 := {}.
 Global Typeclasses Opaque bi_intuitionistically_if.
 Notation "'□?' p P" := (bi_intuitionistically_if p P) : bi_scope.
 
-Fixpoint bi_laterN `{SI : sidx} {PROP : bi} (n : nat) (P : PROP) : PROP :=
+Fixpoint bi_laterN {SI : sidx} {PROP : bi} (n : nat) (P : PROP) : PROP :=
   match n with
   | O => P
   | S n' => ▷ ▷^n' P
@@ -93,7 +93,7 @@ Global Arguments bi_laterN {SI _} !_%_nat_scope _%_I.
 Global Instance: Params (@bi_laterN) 3 := {}.
 Notation "▷? p P" := (bi_laterN (Nat.b2n p) P) : bi_scope.
 
-Definition bi_except_0 `{SI : sidx} {PROP : bi} (P : PROP) : PROP := ▷ False ∨ P.
+Definition bi_except_0 {SI : sidx} {PROP : bi} (P : PROP) : PROP := ▷ False ∨ P.
 Global Arguments bi_except_0 {SI _} _%_I : simpl never.
 Notation "◇ P" := (bi_except_0 P) : bi_scope.
 Global Instance: Params (@bi_except_0) 2 := {}.
@@ -114,7 +114,7 @@ Global Typeclasses Opaque bi_except_0.
    natural induction.
    The law [timeless_alt] in [derived_laws_later.v] provides option two, by
    proving that both versions are equivalent in the logic.  *)
-Class Timeless `{SI : sidx} {PROP : bi} (P : PROP) := timeless : ▷ P ⊢ ◇ P.
+Class Timeless {SI : sidx} {PROP : bi} (P : PROP) := timeless : ▷ P ⊢ ◇ P.
 Global Arguments Timeless {SI _} _%_I : simpl never.
 Global Arguments timeless {SI _} _%_I {_}.
 Global Hint Mode Timeless - + ! : typeclass_instances.
@@ -125,7 +125,7 @@ Global Hint Extern 100 (Timeless (match ?x with _ => _ end)) =>
 (** An optional precondition [mP] to [Q].
     TODO: We may actually consider generalizing this to a list of preconditions,
     and e.g. also using it for texan triples. *)
-Definition bi_wandM `{SI : sidx} {PROP : bi} (mP : option PROP) (Q : PROP) : PROP :=
+Definition bi_wandM {SI : sidx} {PROP : bi} (mP : option PROP) (Q : PROP) : PROP :=
   match mP with
   | None => Q
   | Some P => P -∗ Q
