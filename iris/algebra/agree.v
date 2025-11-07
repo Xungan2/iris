@@ -161,6 +161,8 @@ Global Instance agree_cmra_total : CmraTotal agreeR.
 Proof. rewrite /CmraTotal; eauto. Qed.
 Global Instance agree_core_id x : CoreId x.
 Proof. by constructor. Qed.
+Lemma agree_pcore x : pcore x = Some x.
+Proof. done. Qed.
 
 Global Instance agree_cmra_discrete : OfeDiscrete A → CmraDiscrete agreeR.
 Proof.
@@ -234,6 +236,11 @@ Proof.
 Qed.
 Lemma to_agree_included_L `{!LeibnizEquiv A}  a b : to_agree a ≼ to_agree b ↔ a = b.
 Proof. unfold_leibniz. apply to_agree_included. Qed.
+
+Lemma to_agree_op_injN n a b x : to_agree a ⋅ x ≡{n}≡ to_agree b → a ≡{n}≡ b.
+Proof.
+  intros Heq. eapply to_agree_includedN. eexists. done.
+Qed.
 
 Global Instance agree_cancelable x : Cancelable x.
 Proof.
