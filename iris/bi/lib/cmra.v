@@ -6,16 +6,16 @@ From iris.prelude Require Import options.
 (** Derived [≼] connective on [cmra] elements. This can be defined on
     any [bi] that has internal equality [≡]. It corresponds to the
     step-indexed [≼{n}] connective in the [uPred] model. *)
-Definition internal_included `{!BiInternalEq PROP} {A : cmra} (a b : A) : PROP :=
+Definition internal_included `{SI : sidx} `{!BiInternalEq PROP} {A : cmra} (a b : A) : PROP :=
   ∃ c, b ≡ a ⋅ c.
-Global Arguments internal_included {_ _ _} _ _ : simpl never.
-Global Instance: Params (@internal_included) 3 := {}.
+Global Arguments internal_included {_ _ _ _} _ _ : simpl never.
+Global Instance: Params (@internal_included) 4 := {}.
 Global Typeclasses Opaque internal_included.
 
 Infix "≼" := internal_included : bi_scope.
 
 Section internal_included_laws.
-  Context `{!BiInternalEq PROP}.
+  Context `{SI : sidx} `{!BiInternalEq PROP}.
   Implicit Type A B : cmra.
 
   (* Force implicit argument PROP *)
@@ -32,27 +32,27 @@ Section internal_included_laws.
 
   (** Proofmode support *)
   Global Instance into_pure_internal_included {A} (a b : A) `{!Discrete b} :
-    @IntoPure PROP (a ≼ b) (a ≼ b).
+    @IntoPure SI PROP (a ≼ b) (a ≼ b).
   Proof. rewrite /IntoPure /internal_included. eauto. Qed.
 
   Global Instance from_pure_internal_included {A} (a b : A) :
-    @FromPure PROP false (a ≼ b) (a ≼ b).
+    @FromPure SI PROP false (a ≼ b) (a ≼ b).
   Proof. rewrite /FromPure /= /internal_included. eauto. Qed.
 
   Global Instance into_exist_internal_included {A} (a b : A) :
-    IntoExist (PROP := PROP) (a ≼ b) (λ c, b ≡ a ⋅ c)%I (λ x, x).
+    IntoExist (SI := SI) (PROP := PROP) (a ≼ b) (λ c, b ≡ a ⋅ c)%I (λ x, x).
   Proof. by rewrite /IntoExist. Qed.
 
   Global Instance from_exist_internal_included {A} (a b : A) :
-    FromExist (PROP := PROP) (a ≼ b) (λ c, b ≡ a ⋅ c)%I.
+    FromExist (SI := SI) (PROP := PROP) (a ≼ b) (λ c, b ≡ a ⋅ c)%I.
   Proof. by rewrite /FromExist. Qed.
 
   Global Instance internal_included_persistent {A} (a b : A) :
-    Persistent (PROP := PROP) (a ≼ b).
+    Persistent (SI := SI) (PROP := PROP) (a ≼ b).
   Proof. rewrite /internal_included. apply _. Qed.
 
   Global Instance internal_included_absorbing {A} (a b : A) :
-    Absorbing (PROP := PROP) (a ≼ b).
+    Absorbing (SI := SI) (PROP := PROP) (a ≼ b).
   Proof. rewrite /internal_included. apply _. Qed.
 
   Lemma internal_included_refl `{!CmraTotal A} (x : A) : ⊢@{PROP} x ≼ x.

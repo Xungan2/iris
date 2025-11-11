@@ -1,3 +1,4 @@
+From iris.algebra Require Import stepindex_finite.
 From iris.bi Require Export bi.
 From iris.si_logic Require Export siprop.
 From iris.prelude Require Import options.
@@ -94,19 +95,13 @@ Qed.
 Lemma siProp_bi_later_mixin :
   BiLaterMixin
     siProp_entails siProp_pure siProp_or siProp_impl
-    (@siProp_forall) (@siProp_exist) siProp_sep siProp_persistently siProp_later.
+    (@siProp_forall) siProp_sep siProp_persistently siProp_later.
 Proof.
   split.
   - apply contractive_ne, later_contractive.
   - exact: later_mono.
   - exact: later_intro.
   - exact: @later_forall_2.
-  - exact: @later_exist_false.
-  - (* ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q *)
-    intros P Q.
-    apply and_intro; apply later_mono.
-    + apply and_elim_l.
-    + apply and_elim_r.
   - (* ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q) *)
     intros P Q.
     trans (siProp_forall (λ b : bool, siProp_later (if b then P else Q))).
@@ -117,6 +112,13 @@ Proof.
     apply and_intro.
     + refine (forall_elim true).
     + refine (forall_elim false).
+  - (* ▷ (⌜φ⌝ ∗ P) ⊢ ▷ ⌜φ⌝ ∗ ▷ P *)
+    intros φ P.
+    apply and_intro; apply later_mono.
+    + apply and_elim_l.
+    + apply and_elim_r.
+  - (* ▷ (P ∨ Q) ⊢ ▷ P ∨ ▷ Q *)
+    exact: later_or.
   - (* ▷ <pers> P ⊢ <pers> ▷ P *)
     done.
   - (* <pers> ▷ P ⊢ ▷ <pers> P *)
@@ -129,6 +131,17 @@ Canonical Structure siPropI : bi :=
      bi_bi_mixin := siProp_bi_mixin;
      bi_bi_persistently_mixin := siProp_bi_persistently_mixin;
      bi_bi_later_mixin := siProp_bi_later_mixin |}.
+
+Global Instance siProp_finite: BiFinite siPropI.
+Proof.
+  split.
+  - exact: @later_exist_false.
+  - (* ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q *)
+    intros P Q.
+    apply and_intro; apply later_mono.
+    + apply and_elim_l.
+    + apply and_elim_r.
+Qed.
 
 Global Instance siProp_pure_forall : BiPureForall siPropI.
 Proof. exact: @pure_forall_2. Qed.
@@ -207,9 +220,9 @@ Section restate.
   Proof. by rewrite -siprop.siProp_or_unseal. Qed.
   Local Lemma siProp_impl_unseal : bi_impl = @siprop.siProp_impl_def.
   Proof. by rewrite -siprop.siProp_impl_unseal. Qed.
-  Local Lemma siProp_forall_unseal : @bi_forall _ = @siprop.siProp_forall_def.
+  Local Lemma siProp_forall_unseal : @bi_forall _ _ = @siprop.siProp_forall_def.
   Proof. by rewrite -siprop.siProp_forall_unseal. Qed.
-  Local Lemma siProp_exist_unseal : @bi_exist _ = @siprop.siProp_exist_def.
+  Local Lemma siProp_exist_unseal : @bi_exist _ _ = @siprop.siProp_exist_def.
   Proof. by rewrite -siprop.siProp_exist_unseal. Qed.
   Local Lemma siProp_sep_unseal : bi_sep = @siprop.siProp_and_def.
   Proof. by rewrite -siprop.siProp_and_unseal. Qed.
@@ -222,7 +235,7 @@ Section restate.
   Local Lemma siProp_later_unseal : bi_later = @siprop.siProp_later_def.
   Proof. by rewrite -siprop.siProp_later_unseal. Qed.
   Local Lemma siProp_internal_eq_unseal :
-    @internal_eq _ _ = @siprop.siProp_internal_eq_def.
+    @internal_eq _ _ _ = @siprop.siProp_internal_eq_def.
   Proof. by rewrite -siprop.siProp_internal_eq_unseal. Qed.
 
   Local Definition siProp_unseal :=

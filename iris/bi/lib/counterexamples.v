@@ -12,7 +12,7 @@ trivial, i.e., it gives [P -∗ P ∗ P] and [P ∧ Q -∗ P ∗ Q].
 Our proof essentially follows the structure of the proof of Theorem 3 in
 https://scholar.princeton.edu/sites/default/files/qinxiang/files/putting_order_to_the_separation_logic_jungle_revised_version.pdf *)
 Module affine_em. Section affine_em.
-  Context {PROP : bi} `{!BiAffine PROP}.
+  Context `{SI : sidx} {PROP : bi} `{!BiAffine PROP}.
   Context (em : ∀ P : PROP, ⊢ P ∨ ¬P).
   Implicit Types P Q : PROP.
 
@@ -36,7 +36,7 @@ End affine_em. End affine_em.
 classical excluded-middle [P ∨ ¬P] axiom makes the later operator trivial, i.e.,
 it gives [▷ P] for any [P], or equivalently [▷ P ≡ True]. *)
 Module löb_em. Section löb_em.
-  Context {PROP : bi} `{!BiLöb PROP}.
+  Context `{SI : sidx} {PROP : bi} `{!BiLöb PROP}.
   Context (em : ∀ P : PROP, ⊢ P ∨ ¬P).
   Implicit Types P : PROP.
 
@@ -51,7 +51,7 @@ End löb_em. End löb_em.
 (** This proves that we need the ▷ in a "Saved Proposition" construction with
 name-dependent allocation. *)
 Module savedprop. Section savedprop.
-  Context {PROP : bi} `{!BiAffine PROP}.
+  Context `{SI : sidx} {PROP : bi} `{!BiAffine PROP}.
   Implicit Types P : PROP.
 
   Context (bupd : PROP → PROP).
@@ -114,7 +114,7 @@ End savedprop. End savedprop.
 paradoxes in this section, but they share the general axiomatization of
 invariants. *)
 Module inv. Section inv.
-  Context {PROP : bi} `{!BiAffine PROP}.
+  Context `{SI : sidx} {PROP : bi} `{!BiAffine PROP}.
   Implicit Types P : PROP.
 
   (** Assumptions *)
@@ -370,7 +370,7 @@ There, the stronger variant of the "unlock" rule (see Aquinas Hobor's PhD thesis
 entirely into that lock.
 *)
 Module linear. Section linear.
-  Context {PROP: bi}.
+  Context `{SI : sidx} {PROP: bi}.
   Implicit Types P : PROP.
 
   (** Assumptions. *)

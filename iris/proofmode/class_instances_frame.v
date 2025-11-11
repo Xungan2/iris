@@ -6,7 +6,7 @@ Import bi.
 (** This file defines the instances that make up the framing machinery. *)
 
 Section class_instances_frame.
-Context {PROP : bi}.
+Context `{SI : sidx} {PROP : bi}.
 Implicit Types P Q R : PROP.
 
 (** When framing [R] against itself, we leave [True] if possible (via
@@ -401,7 +401,7 @@ Global Instance frame_later p R R' P Q Q' :
   Frame p R' (▷ P) Q'. (* Default cost > 1 *)
 Proof.
   rewrite /Frame /MakeLaterN /MaybeIntoLaterN=>-[->] <- <-.
-  by rewrite later_intuitionistically_if_2 later_sep.
+  by rewrite later_intuitionistically_if_2 later_sep_2.
 Qed.
 Global Instance frame_laterN p n R R' P Q Q' :
   TCNoBackTrack (MaybeIntoLaterN true n R' R) →
@@ -409,7 +409,7 @@ Global Instance frame_laterN p n R R' P Q Q' :
   Frame p R' (▷^n P) Q'. (* Default cost > 1 *)
 Proof.
   rewrite /Frame /MakeLaterN /MaybeIntoLaterN=>-[->] <- <-.
-  by rewrite laterN_intuitionistically_if_2 laterN_sep.
+  by rewrite laterN_intuitionistically_if_2 laterN_sep_2.
 Qed.
 
 Global Instance frame_bupd `{!BiBUpd PROP} p R P Q :

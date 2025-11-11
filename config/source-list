@@ -177,3 +177,8 @@ iris_deprecated/base_logic/auth.v
 iris_deprecated/base_logic/sts.v
 iris_deprecated/base_logic/viewshifts.v
 iris_deprecated/program_logic/hoare.v
+
+transfinite/algebra/ofe.v
+transfinite/algebra/functors.v
+transfinite/base_logic/upred.v
+transfinite/base_logic/bi.v

@@ -6,3 +6,4 @@ iris iris
 iris_heap_lang iris.heap_lang
 iris_unstable iris.unstable
 iris_deprecated iris.deprecated
+transfinite transfinite

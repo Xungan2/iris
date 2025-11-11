@@ -4,7 +4,7 @@ From iris.prelude Require Import options.
 Import bi.
 
 Section class_instances_later.
-Context {PROP : bi}.
+Context `{SI : sidx} {PROP : bi}.
 Implicit Types P Q R : PROP.
 
 (** FromAssumption *)
@@ -68,10 +68,10 @@ Proof. rewrite /FromAnd=><-. by rewrite except_0_and. Qed.
 (** FromSep *)
 Global Instance from_sep_later P Q1 Q2 :
   FromSep P Q1 Q2 → FromSep (▷ P) (▷ Q1) (▷ Q2).
-Proof. rewrite /FromSep=> <-. by rewrite later_sep. Qed.
+Proof. rewrite /FromSep=> <-. by rewrite -later_sep_2. Qed.
 Global Instance from_sep_laterN n P Q1 Q2 :
   FromSep P Q1 Q2 → FromSep (▷^n P) (▷^n Q1) (▷^n Q2).
-Proof. rewrite /FromSep=> <-. by rewrite laterN_sep. Qed.
+Proof. rewrite /FromSep=> <-. by rewrite -laterN_sep_2. Qed.
 Global Instance from_sep_except_0 P Q1 Q2 :
   FromSep P Q1 Q2 → FromSep (◇ P) (◇ Q1) (◇ Q2).
 Proof. rewrite /FromSep=><-. by rewrite except_0_sep. Qed.
@@ -80,11 +80,11 @@ Proof. rewrite /FromSep=><-. by rewrite except_0_sep. Qed.
 Global Instance maybe_combine_sep_as_later Q1 Q2 P progress :
   MaybeCombineSepAs Q1 Q2 P progress →
   MaybeCombineSepAs (▷ Q1) (▷ Q2) (▷ P) progress.
-Proof. by rewrite /MaybeCombineSepAs -later_sep => <-. Qed.
+Proof. by rewrite /MaybeCombineSepAs later_sep_2 => <-. Qed.
 Global Instance maybe_combine_sep_as_laterN n Q1 Q2 P progress :
   MaybeCombineSepAs Q1 Q2 P progress →
   MaybeCombineSepAs (▷^n Q1) (▷^n Q2) (▷^n P) progress.
-Proof. by rewrite /MaybeCombineSepAs -laterN_sep => <-. Qed.
+Proof. by rewrite /MaybeCombineSepAs laterN_sep_2 => <-. Qed.
 Global Instance maybe_combine_sep_as_except_0 Q1 Q2 P progress :
   MaybeCombineSepAs Q1 Q2 P progress →
   MaybeCombineSepAs (◇ Q1) (◇ Q2) (◇ P) progress.
@@ -94,11 +94,11 @@ Proof. by rewrite /MaybeCombineSepAs -except_0_sep => <-. Qed.
 Global Instance maybe_combine_sep_gives_later Q1 Q2 P :
   CombineSepGives Q1 Q2 P →
   CombineSepGives (▷ Q1) (▷ Q2) (▷ P).
-Proof. by rewrite /CombineSepGives -later_sep -later_persistently => ->. Qed.
+Proof. by rewrite /CombineSepGives later_sep_2 -later_persistently => ->. Qed.
 Global Instance maybe_combine_sep_gives_laterN n Q1 Q2 P :
   CombineSepGives Q1 Q2 P →
   CombineSepGives (▷^n Q1) (▷^n Q2) (▷^n P).
-Proof. by rewrite /CombineSepGives -laterN_sep -laterN_persistently => ->. Qed.
+Proof. by rewrite /CombineSepGives laterN_sep_2 -laterN_persistently => ->. Qed.
 Global Instance maybe_combine_sep_gives_except_0 Q1 Q2 P :
   CombineSepGives Q1 Q2 P →
   CombineSepGives (◇ Q1) (◇ Q2) (◇ P).
@@ -130,10 +130,10 @@ Proof.
 Qed.
 
 (** IntoSep *)
-Global Instance into_sep_later P Q1 Q2 :
+Global Instance into_sep_later `{!BiFinite PROP} P Q1 Q2 :
   IntoSep P Q1 Q2 → IntoSep (▷ P) (▷ Q1) (▷ Q2).
 Proof. rewrite /IntoSep=> ->. by rewrite later_sep. Qed.
-Global Instance into_sep_laterN n P Q1 Q2 :
+Global Instance into_sep_laterN `{!BiFinite PROP} n P Q1 Q2 :
   IntoSep P Q1 Q2 → IntoSep (▷^n P) (▷^n Q1) (▷^n Q2).
 Proof. rewrite /IntoSep=> ->. by rewrite laterN_sep. Qed.
 Global Instance into_sep_except_0 P Q1 Q2 :
@@ -141,7 +141,7 @@ Global Instance into_sep_except_0 P Q1 Q2 :
 Proof. rewrite /IntoSep=> ->. by rewrite except_0_sep. Qed.
 
 (* FIXME: This instance is overly specific, generalize it. *)
-Global Instance into_sep_affinely_later `{!Timeless (PROP:=PROP) emp} P Q1 Q2 :
+Global Instance into_sep_affinely_later `{!BiFinite PROP} `{!Timeless (PROP:=PROP) emp} P Q1 Q2 :
   IntoSep P Q1 Q2 → Affine Q1 → Affine Q2 →
   IntoSep (<affine> ▷ P) (<affine> ▷ Q1) (<affine> ▷ Q2).
 Proof.
@@ -190,10 +190,10 @@ Global Instance from_exist_except_0 {A} P (Φ : A → PROP) :
 Proof. rewrite /FromExist=> <-. by rewrite except_0_exist_2. Qed.
 
 (** IntoExist *)
-Global Instance into_exist_later {A} P (Φ : A → PROP) name :
+Global Instance into_exist_later `{!BiFinite PROP} {A} P (Φ : A → PROP) name :
   IntoExist P Φ name → Inhabited A → IntoExist (▷ P) (λ a, ▷ (Φ a))%I name.
 Proof. rewrite /IntoExist=> HP ?. by rewrite HP later_exist. Qed.
-Global Instance into_exist_laterN {A} n P (Φ : A → PROP) name :
+Global Instance into_exist_laterN `{!BiFinite PROP} {A} n P (Φ : A → PROP) name :
   IntoExist P Φ name → Inhabited A → IntoExist (▷^n P) (λ a, ▷^n (Φ a))%I name.
 Proof. rewrite /IntoExist=> HP ?. by rewrite HP laterN_exist. Qed.
 Global Instance into_exist_except_0 {A} P (Φ : A → PROP) name :
@@ -379,12 +379,12 @@ Proof. rewrite /IntoLaterN /MaybeIntoLaterN=> ->. by rewrite laterN_persistently
 Global Instance into_laterN_sep_l n P1 P2 Q1 Q2 :
   IntoLaterN false n P1 Q1 → MaybeIntoLaterN false n P2 Q2 →
   IntoLaterN false n (P1 ∗ P2) (Q1 ∗ Q2) | 10.
-Proof. rewrite /IntoLaterN /MaybeIntoLaterN=> -> ->. by rewrite laterN_sep. Qed.
+Proof. rewrite /IntoLaterN /MaybeIntoLaterN=> -> ->. by rewrite laterN_sep_2. Qed.
 Global Instance into_laterN_sep_r n P P2 Q2 :
   IntoLaterN false n P2 Q2 →
   IntoLaterN false n (P ∗ P2) (P ∗ Q2) | 11.
 Proof.
-  rewrite /IntoLaterN /MaybeIntoLaterN=> ->. by rewrite laterN_sep -(laterN_intro _ P).
+  rewrite /IntoLaterN /MaybeIntoLaterN=> ->. by rewrite -laterN_sep_2 -(laterN_intro _ P).
 Qed.
 
 Global Instance into_laterN_big_sepL n {A} (Φ Ψ : nat → A → PROP) (l: list A) :
