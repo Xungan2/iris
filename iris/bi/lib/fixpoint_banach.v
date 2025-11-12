@@ -4,18 +4,19 @@ n-ary function, it is probably easier to copy these proofs than to try and apply
 these lemmas via (un)currying. *)
 From iris.bi Require Export bi.
 From iris.proofmode Require Import proofmode.
+From iris.algebra Require Import stepindex_finite.
 From iris.prelude Require Import options.
 Import bi.
 
 Section fixpoint_laws.
-  Context {PROP: bi}.
+  Context {SI : sidx} `{sidx_finite : !SIdxFinite SI} {PROP: bi}.
   Implicit Types P Q : PROP.
 
   Lemma fixpoint_plain `{!BiPlainly PROP} {A}
       (F : (A -d> PROP) → A -d> PROP) `{!Contractive F} :
     (∀ Φ, (∀ x, Plain (Φ x)) → (∀ x, Plain (F Φ x))) →
     ∀ x, Plain (fixpoint F x).
-  Proof.
+  Proof using PROP SI sidx_finite.
     intros ?. apply fixpoint_ind.
     - intros Φ1 Φ2 HΦ ??. by rewrite -(HΦ _).
     - exists (λ _, emp%I); apply _.
@@ -27,7 +28,7 @@ Section fixpoint_laws.
   Lemma fixpoint_persistent {A} (F : (A -d> PROP) → A -d> PROP) `{!Contractive F} :
     (∀ Φ, (∀ x, Persistent (Φ x)) → (∀ x, Persistent (F Φ x))) →
     ∀ x, Persistent (fixpoint F x).
-  Proof.
+  Proof using PROP SI sidx_finite.
     intros ?. apply fixpoint_ind.
     - intros Φ1 Φ2 HΦ ??. by rewrite -(HΦ _).
     - exists (λ _, emp%I); apply _.
@@ -39,7 +40,7 @@ Section fixpoint_laws.
   Lemma fixpoint_absorbing {A} (F : (A -d> PROP) → A -d> PROP) `{!Contractive F} :
     (∀ Φ, (∀ x, Absorbing (Φ x)) → (∀ x, Absorbing (F Φ x))) →
     ∀ x, Absorbing (fixpoint F x).
-  Proof.
+  Proof using PROP SI sidx_finite.
     intros ?. apply fixpoint_ind.
     - intros Φ1 Φ2 HΦ ??. by rewrite -(HΦ _).
     - exists (λ _, True%I); apply _.
@@ -51,7 +52,7 @@ Section fixpoint_laws.
   Lemma fixpoint_affine {A} (F : (A -d> PROP) → A -d> PROP) `{!Contractive F} :
     (∀ Φ, (∀ x, Affine (Φ x)) → (∀ x, Affine (F Φ x))) →
     ∀ x, Affine (fixpoint F x).
-  Proof.
+  Proof using PROP SI sidx_finite.
     intros ?. apply fixpoint_ind.
     - intros Φ1 Φ2 HΦ ??. by rewrite -(HΦ _).
     - exists (λ _, emp%I); apply _.
@@ -65,7 +66,7 @@ Section fixpoint_laws.
     (∀ Φ, (∀ x, Persistent (Φ x)) → (∀ x, Absorbing (Φ x)) →
           (∀ x, Persistent (F Φ x) ∧ Absorbing (F Φ x))) →
     ∀ x, Persistent (fixpoint F x) ∧ Absorbing (fixpoint F x).
-  Proof.
+  Proof using PROP SI sidx_finite.
     intros ?. apply fixpoint_ind.
     - intros Φ1 Φ2 HΦ ??. by rewrite -(HΦ _).
     - exists (λ _, True%I); split; apply _.
@@ -79,7 +80,7 @@ Section fixpoint_laws.
     (∀ Φ, (∀ x, Persistent (Φ x)) → (∀ x, Affine (Φ x)) →
           (∀ x, Persistent (F Φ x) ∧ Affine (F Φ x))) →
     ∀ x, Persistent (fixpoint F x) ∧ Affine (fixpoint F x).
-  Proof.
+  Proof using PROP SI sidx_finite.
     intros ?. apply fixpoint_ind.
     - intros Φ1 Φ2 HΦ ??. by rewrite -(HΦ _).
     - exists (λ _, emp%I); split; apply _.
@@ -93,7 +94,7 @@ Section fixpoint_laws.
     (∀ Φ, (∀ x, Plain (Φ x)) → (∀ x, Absorbing (Φ x)) →
           (∀ x, Plain (F Φ x) ∧ Absorbing (F Φ x))) →
     ∀ x, Plain (fixpoint F x) ∧ Absorbing (fixpoint F x).
-  Proof.
+  Proof using PROP SI sidx_finite.
     intros ?. apply fixpoint_ind.
     - intros Φ1 Φ2 HΦ ??. by rewrite -(HΦ _).
     - exists (λ _, True%I); split; apply _.
@@ -107,7 +108,7 @@ Section fixpoint_laws.
     (∀ Φ, (∀ x, Plain (Φ x)) → (∀ x, Affine (Φ x)) →
           (∀ x, Plain (F Φ x) ∧ Affine (F Φ x))) →
     ∀ x, Plain (fixpoint F x) ∧ Affine (fixpoint F x).
-  Proof.
+  Proof using PROP SI sidx_finite.
     intros ?. apply fixpoint_ind.
     - intros Φ1 Φ2 HΦ ??. by rewrite -(HΦ _).
     - exists (λ _, emp%I); split; apply _.

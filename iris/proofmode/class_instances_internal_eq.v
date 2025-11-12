@@ -4,7 +4,7 @@ From iris.prelude Require Import options.
 Import bi.
 
 Section class_instances_internal_eq.
-Context `{!BiInternalEq PROP}.
+Context {SI : sidx} {PROP : bi} `{!BiInternalEq PROP}.
 Implicit Types P Q R : PROP.
 
 (* When a user calls [iPureIntro] on [⊢ a ≡ b], the following instance turns
@@ -13,7 +13,7 @@ Implicit Types P Q R : PROP.
   this does not lead to information loss, [=] is harder to prove than [≡]. We thus
   leave such simplifications to the user (e.g. they can call [fold_leibniz]). *)
 Global Instance from_pure_internal_eq {A : ofe} (a b : A) :
-  @FromPure PROP false (a ≡ b) (a ≡ b).
+  @FromPure SI PROP false (a ≡ b) (a ≡ b).
 Proof. by rewrite /FromPure pure_internal_eq. Qed.
 
 (* On the other hand, when a user calls [iIntros "%H"] on [⊢ (a ≡ b) -∗ P],
@@ -28,7 +28,7 @@ Global Instance into_pure_eq {A : ofe} (a b : A) (P : Prop) :
   TCOr (Discrete a) (Discrete b) →
   TCOr (TCAnd (LeibnizEquiv A) (TCEq P (a = b)))
        (TCEq P (a ≡ b)) →
-  @IntoPure PROP (a ≡ b) P.
+  @IntoPure SI PROP (a ≡ b) P.
 Proof.
   move=> ? [[? ->]|->]; rewrite /IntoPure discrete_eq; last done.
   by rewrite leibniz_equiv_iff.
@@ -48,7 +48,7 @@ Proof.
 Qed.
 
 Global Instance into_internal_eq_internal_eq {A : ofe} (x y : A) :
-  @IntoInternalEq PROP _ A (x ≡ y) x y.
+  @IntoInternalEq SI PROP _ A (x ≡ y) x y.
 Proof. by rewrite /IntoInternalEq. Qed.
 Global Instance into_internal_eq_affinely {A : ofe} (x y : A) P :
   IntoInternalEq P x y → IntoInternalEq (<affine> P) x y.

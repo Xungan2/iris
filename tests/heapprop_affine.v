@@ -1,6 +1,7 @@
 From stdpp Require Import gmap.
 From iris.bi Require Import interface.
 From iris.proofmode Require Import proofmode.
+From iris.algebra Require Import stepindex_finite.
 From iris.prelude Require Import options.
 
 (** This file constructs a simple non step-indexed affine separation logic as
