@@ -69,11 +69,46 @@ Global Instance sep_proper :
   Proper ((⊣⊢) ==> (⊣⊢) ==> (⊣⊢)) (@bi_sep PROP) := ne_proper_2 _.
 Global Instance wand_proper :
   Proper ((⊣⊢) ==> (⊣⊢) ==> (⊣⊢)) (@bi_wand PROP) := ne_proper_2 _.
+Global Instance persistently_proper :
+  Proper ((⊣⊢) ==> (⊣⊢)) (@bi_persistently PROP) := ne_proper _.
+
+(* Quantifiers *)
+Lemma forall_intro {A} P (Ψ : A → PROP) : (∀ a, P ⊢ Ψ a) → P ⊢ ∀ a, Ψ a.
+Proof.
+  rewrite /bi_forall /bi_mixin_forall. intros HΨ. apply forall'_intro.
+  intros P' [a <-]. apply HΨ.
+Qed.
+Lemma forall_elim {A} {Ψ : A → PROP} a : (∀ a, Ψ a) ⊢ Ψ a.
+Proof.
+  rewrite /bi_forall /bi_mixin_forall. apply forall'_elim. eexists. done.
+Qed.
+Lemma exist_intro {A} {Ψ : A → PROP} a : Ψ a ⊢ ∃ a, Ψ a.
+Proof.
+  rewrite /bi_exist /bi_mixin_exist. apply exist'_intro. eexists. done.
+Qed.
+Lemma exist_elim {A} (Φ : A → PROP) Q : (∀ a, Φ a ⊢ Q) → (∃ a, Φ a) ⊢ Q.
+Proof.
+  rewrite /bi_exist /bi_mixin_exist. intros HΦ. apply exist'_elim.
+  intros P [a <-]. apply HΦ.
+Qed.
+
+Global Instance forall_ne A n :
+  Proper (pointwise_relation _ (dist n) ==> (dist n)) (@bi_forall PROP A).
+Proof.
+  rewrite /bi_forall /bi_mixin_forall. intros Φ1 Φ2 HΦ.
+  apply forall'_ne. split; intros P [Q <-]; by eauto.
+Qed.
 Global Instance forall_proper A :
   Proper (pointwise_relation _ (⊣⊢) ==> (⊣⊢)) (@bi_forall PROP A).
 Proof.
   intros Φ1 Φ2 HΦ. apply equiv_dist=> n.
   apply forall_ne=> x. apply equiv_dist, HΦ.
+Qed.
+Global Instance exist_ne A n :
+  Proper (pointwise_relation _ (dist n) ==> (dist n)) (@bi_exist PROP A).
+Proof.
+  rewrite /bi_exist /bi_mixin_exist. intros Φ1 Φ2 HΦ.
+  apply exist'_ne. split; intros P [Q <-]; by eauto.
 Qed.
 Global Instance exist_proper A :
   Proper (pointwise_relation _ (⊣⊢) ==> (⊣⊢)) (@bi_exist PROP A).
@@ -81,8 +116,6 @@ Proof.
   intros Φ1 Φ2 HΦ. apply equiv_dist=> n.
   apply exist_ne=> x. apply equiv_dist, HΦ.
 Qed.
-Global Instance persistently_proper :
-  Proper ((⊣⊢) ==> (⊣⊢)) (@bi_persistently PROP) := ne_proper _.
 
 (* Derived logical stuff *)
 Lemma and_elim_l' P Q R : (P ⊢ R) → P ∧ Q ⊢ R.
@@ -942,6 +975,13 @@ Lemma persistently_forall `{!BiPersistentlyForall PROP} {A} (Ψ : A → PROP) :
   <pers> (∀ a, Ψ a) ⊣⊢ ∀ a, <pers> (Ψ a).
 Proof.
   apply (anti_symm _); auto using persistently_forall_1, persistently_forall_2.
+Qed.
+Lemma persistently_exist_1 {A} (Ψ : A → PROP) :
+  <pers> (∃ a, Ψ a) ⊢ ∃ a, <pers> (Ψ a).
+Proof.
+  rewrite persistently_exist'_1. apply exist_elim=>P. eapply pure_elim.
+  { rewrite and_elim_l. done. }
+  intros [a <-]. rewrite and_elim_r. rewrite -(exist_intro a). done.
 Qed.
 Lemma persistently_exist {A} (Ψ : A → PROP) :
   <pers> (∃ a, Ψ a) ⊣⊢ ∃ a, <pers> (Ψ a).

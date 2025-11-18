@@ -3,6 +3,17 @@ From iris.bi Require Import bi plainly big_op.
 
 Unset Mangle Names.
 
+(** Test that the universe of [bi] does not depend on what we quantify over. *)
+Definition test_univ {PROP : bi} : PROP := ∀ PROP2 : bi, True.
+
+Section test.
+  Context {PROP : bi}.
+  Context (bi_forall : (PROP → Prop) → PROP).
+
+  Definition bi_forall2 {T} (x : T → PROP) : PROP :=
+    bi_forall (λ P, ∃ a, x a = P).
+End test.
+
 (** See https://gitlab.mpi-sws.org/iris/iris/-/merge_requests/610 *)
 Lemma test_impl_persistent_1 `{!BiPlainly PROP, !BiPersistentlyImplPlainly PROP} :
   Persistent (PROP:=PROP) (True → True).
