@@ -13,8 +13,8 @@ Local Definition wait_loop: val :=
       then #() (* my turn *)
       else "wait_loop" "x" "lk".
 
-Local Definition newlock : val :=
-  λ: <>, ((* owner *) ref #0, (* next *) ref #0).
+Local Definition newlock_locked : val :=
+  λ: <>, ((* owner *) ref #0, (* next *) ref #1).
 
 Local Definition acquire : val :=
   rec: "acquire" "lk" :=
@@ -72,17 +72,20 @@ Section proof.
       (iDestruct "H" as "[[H◯ H]|H◯]"; [iLeft; iFrame "H◯"; by iApply "HR"|by iRight]).
   Qed.
 
-  Local Lemma newlock_spec (R : iProp Σ) :
-    {{{ R }}} newlock #() {{{ lk γ, RET lk; is_lock γ lk R }}}.
+  Local Lemma newlock_locked_spec (R : iProp Σ) :
+    {{{ True }}} newlock_locked #() {{{ lk γ, RET lk; is_lock γ lk R ∗ locked γ }}}.
   Proof.
-    iIntros (Φ) "HR HΦ". wp_lam.
+    iIntros (Φ) "_ HΦ". wp_lam.
     wp_alloc ln as "Hln". wp_alloc lo as "Hlo".
-    iMod (own_alloc (● (Excl' 0, GSet ∅) ⋅ ◯ (Excl' 0, GSet ∅))) as (γ) "[Hγ Hγ']".
+    iMod (own_alloc (
+              ● (Excl' 0, GSet {[0]}) ⋅
+              (◯ (Excl' 0, GSet ∅) ⋅
+              ◯ (ε, GSet {[0]}))))
+      as (γ) "(Hγ● & Hγ◯1 & Hγ◯2)".
     { by apply auth_both_valid_discrete. }
-    iMod (inv_alloc _ _ (lock_inv γ lo ln R) with "[-HΦ]").
-    { iNext. rewrite /lock_inv.
-      iExists 0, 0. auto with iFrame. }
-    wp_pures. iModIntro. iApply ("HΦ" $! (#lo, #ln)%V γ). iExists lo, ln. eauto.
+    iMod (inv_alloc _ _ (lock_inv γ lo ln R) with "[-HΦ Hγ◯1]").
+    { iNext. iExists 0, 1. iFrame. }
+    wp_pures. iModIntro. iApply ("HΦ" $! (#lo, #ln)%V γ). by iFrame.
   Qed.
 
   Local Lemma wait_loop_spec γ lk x R :
@@ -160,6 +163,6 @@ Definition ticket_lock : lock :=
   {| lock.lockG := tlockG;
      lock.locked_exclusive _ _ _ _ := locked_exclusive;
      lock.is_lock_iff _ _ _ _ := is_lock_iff;
-     lock.newlock_spec _ _ _ _ := newlock_spec;
+     lock.newlock_locked_spec _ _ _ _ := newlock_locked_spec;
      lock.acquire_spec _ _ _ _ := acquire_spec;
      lock.release_spec _ _ _ _ := release_spec |}.
