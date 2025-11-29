@@ -817,6 +817,7 @@ Global Instance cmra_morphism_proper {SI : sidx}
   Proper ((≡) ==> (≡)) f := ne_proper _.
 Global Instance cmra_morphism_compose {SI : sidx}
     {A B C : cmra} (f : A → B) (g : B → C) :
+  NotId f -> NotId g ->
   CmraMorphism f → CmraMorphism g → CmraMorphism (g ∘ f).
 Proof.
   split.
