@@ -39,7 +39,7 @@ Ltac try_resolve_ground_tc t :=
   | ?t1 ?t2 => try_resolve_ground_tc t1; try_resolve_ground_tc t2
   | _ =>
      let T := type of t in
-     try (is_ground T; let t' := constr:(_ : T) in unify t t')
+     try (has_evar t; is_ground T; let t' := constr:(_ : T) in unify t t')
   end.
 
 (** ** N-ary tactics *)
