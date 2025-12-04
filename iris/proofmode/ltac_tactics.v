@@ -11,7 +11,7 @@ Export ident.
 
 - The implementation of the proof mode only use evarconv ([refine]) and not
   legacy unification ([apply]) because the former is more reliable.
-- We carefully control type class inference. We only use [no typeclasses refine]
+- We carefully control type class inference. We only use [notypeclasses refine]
   and invoke type class inference manually when needed.
 
 To control type class search, we call [tc_solve] on side-conditions such as
