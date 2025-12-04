@@ -119,6 +119,13 @@ The opam packages have been renamed from `coq-*` to `rocq-*`.
     `iris.bi.algebra`.
 * Rename `agree_validI` → `agree_op_invI` (to be consistent with `agree_op_invN`)
   and generalize to SBI.
+* Introduce notation and `dfrac` support for `mono_nat`.
+  `mono_nat_auth_own γ q n` should be replaced by `γ ↪●MN{#q} n`, and
+  `mono_nat_lb_own γ n` should be replaced by `γ ↪◯MN n`.
+  The old `mono_nat_auth_own` will be removed after a transition period.
+* Introduce notation and `dfrac` support for `ghost_var`.
+  `ghost_var γ q n` should be replaced by `γ ↪{#q} n`.
+  The old `ghost_var` will be removed after a transition period.
 
 **Changes in `heap_lang`:**
 
