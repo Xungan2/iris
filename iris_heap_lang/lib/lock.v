@@ -80,9 +80,10 @@ Section derived.
   Context `{!lock, !heapGS_gen hlc Σ, !lockG Σ}.
 
   Lemma newlock_initialized (R : iProp Σ) :
-    {{{ R }}} newlock #() {{{ lk γ, RET lk; |={⊤}=> is_lock γ lk R }}}.
+    {{{ R }}} newlock #() {{{ lk γ, RET lk; is_lock γ lk R }}}.
   Proof.
     iIntros (Φ) "HR HΦ".
+    iApply wp_fupd.
     wp_apply newlock_spec; first done.
     iIntros (lk γ) "Hlk". iApply "HΦ".
     by iMod ("Hlk" $! R ⊤ with "HR").

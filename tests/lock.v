@@ -21,7 +21,7 @@ Section lock_gen.
   Proof.
     unfold lock_client_gen. wp_alloc l as "Hl".
     wp_smart_apply (newlock_initialized (∃ n : Z, l ↦ #n)%I with "[$Hl]")
-      as (lk γ) ">#Hlock".
+      as (lk γ) "#Hlock".
     wp_smart_apply (acquire_spec with "Hlock") as "(Hlocked & %v & Hloc)".
     wp_store.
     wp_smart_apply (release_spec with "[$Hlock $Hlocked Hloc]"); by eauto.
@@ -51,7 +51,7 @@ Section lock_spin.
     simpl. Show.
     wp_alloc l as "Hl".
     wp_smart_apply (newlock_initialized (∃ n : Z, l ↦ #n) with "[$Hl]")
-      as (lk γ) ">#Hlock".
+      as (lk γ) "#Hlock".
     wp_smart_apply (acquire_spec with "Hlock") as "(Hlocked & %v & Hloc)".
     wp_store.
     wp_smart_apply (release_spec with "[$Hlock $Hlocked Hloc]"); by eauto.
