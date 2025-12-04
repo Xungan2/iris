@@ -2,7 +2,7 @@
 This is basically a [Z]-typed wrapper over [mono_nat], which can be useful when
 one wants to use [Z] consistently for everything.
 Provides an authoritative proposition [mono_Z_auth_own γ q n] for the
-underlying number [n] and a persistent proposition [mono_nat_lb_own γ m]
+underlying number [n] and a persistent proposition [mono_Z_lb_own γ m]
 witnessing that the authoritative nat is at least [m].
 
 The key rules are [mono_Z_lb_own_valid], which asserts that an auth at [n] and
@@ -30,7 +30,7 @@ Definition mono_ZΣ := mono_natΣ.
 
 Local Definition mono_Z_auth_own_def `{!mono_ZG Σ}
     (γ : gname) (q : Qp) (n : Z) : iProp Σ :=
-  ⌜0 ≤ n⌝ ∗ mono_nat_auth_own γ q (Z.to_nat n).
+  ⌜0 ≤ n⌝ ∗ γ ↪●MN{#q} (Z.to_nat n).
 Local Definition mono_Z_auth_own_aux : seal (@mono_Z_auth_own_def).
 Proof. by eexists. Qed.
 Definition mono_Z_auth_own := mono_Z_auth_own_aux.(unseal).
@@ -39,7 +39,7 @@ Local Definition mono_Z_auth_own_unseal :
 Global Arguments mono_Z_auth_own {Σ _} γ q n.
 
 Local Definition mono_Z_lb_own_def `{!mono_ZG Σ} (γ : gname) (n : Z) : iProp Σ :=
-  ⌜0 ≤ n⌝ ∗ mono_nat_lb_own γ (Z.to_nat n).
+  ⌜0 ≤ n⌝ ∗ γ ↪◯MN (Z.to_nat n).
 Local Definition mono_Z_lb_own_aux : seal (@mono_Z_lb_own_def). Proof. by eexists. Qed.
 Definition mono_Z_lb_own := mono_Z_lb_own_aux.(unseal).
 Local Definition mono_Z_lb_own_unseal :
