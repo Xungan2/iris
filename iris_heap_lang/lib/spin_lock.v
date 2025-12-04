@@ -6,7 +6,7 @@ From iris.heap_lang Require Import proofmode notation.
 From iris.heap_lang.lib Require Export lock.
 From iris.prelude Require Import options.
 
-Local Definition newlock_locked : val := λ: <>, ref #true.
+Local Definition newlock : val := λ: <>, ref #false.
 Local Definition try_acquire : val := λ: "l", CAS "l" #false #true.
 Local Definition acquire : val :=
   rec: "acquire" "l" := if: try_acquire "l" then #() else "acquire" "l".
@@ -46,15 +46,17 @@ Section proof.
       first [done|iDestruct "H" as "[$ ?]"; by iApply "HR"].
   Qed.
 
-  Local Lemma newlock_locked_spec (R : iProp Σ):
-    {{{ True }}} newlock_locked #() {{{ lk γ, RET lk; is_lock γ lk R ∗ locked γ }}}.
+  Local Lemma newlock_spec :
+    {{{ True }}} newlock #() {{{ lk γ, RET lk; ∀ R E, R ={E}=∗ is_lock γ lk R }}}.
   Proof.
     iIntros (Φ) "_ HΦ".
     wp_lam. wp_alloc l as "Hl".
     iMod token_alloc as (γ) "Hγ".
-    iMod (inv_alloc N _ (lock_inv γ l R) with "[Hl]") as "#?".
-    { iIntros "!>". iExists true. by iFrame. }
-    iModIntro. iApply "HΦ". iFrame. iExists l. eauto.
+    iApply "HΦ".
+    iIntros "!> %R %E HR".
+    iMod (inv_alloc N _ (lock_inv γ l R) with "[-]") as "#?".
+    { iIntros "!>". iExists false. by iFrame. }
+    iExists l. eauto.
   Qed.
 
   Local Lemma try_acquire_spec γ lk R :
@@ -96,6 +98,6 @@ Definition spin_lock : lock :=
   {| lock.lockG := spin_lockG;
      lock.locked_exclusive _ _ _ _ := locked_exclusive;
      lock.is_lock_iff _ _ _ _ := is_lock_iff;
-     lock.newlock_locked_spec _ _ _ _ := newlock_locked_spec;
+     lock.newlock_spec _ _ _ _ := newlock_spec;
      lock.acquire_spec _ _ _ _ := acquire_spec;
      lock.release_spec _ _ _ _ := release_spec |}.

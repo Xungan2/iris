@@ -18,7 +18,7 @@ projections (e.g., either use [Local Definition newlock] or avoid the name
 [Definition] that others can register later. *)
 Class lock := Lock {
   (** * Operations *)
-  newlock_locked : val;
+  newlock : val;
   acquire : val;
   release : val;
   (** * Ghost state *)
@@ -42,17 +42,17 @@ Class lock := Lock {
   locked_exclusive `{!heapGS_gen hlc Σ} {L : lockG Σ} γ :
     locked (L:=L) γ -∗ locked (L:=L) γ -∗ False;
   (** * Program specs *)
-  newlock_locked_spec `{!heapGS_gen hlc Σ} {L : lockG Σ} (R : iProp Σ) :
+  newlock_spec `{!heapGS_gen hlc Σ} {L : lockG Σ} :
     {{{ True }}}
-      newlock_locked #()
-    {{{ lk γ, RET lk; is_lock (L:=L) γ lk R ∗ locked (L:=L) γ }}};
+      newlock #()
+    {{{ lk γ, RET lk; ∀ R E, R ={E}=∗ is_lock (L:=L) γ lk R  }}};
   acquire_spec `{!heapGS_gen hlc Σ} {L : lockG Σ} γ lk R :
     {{{ is_lock (L:=L) γ lk R }}} acquire lk {{{ RET #(); locked (L:=L) γ ∗ R }}};
   release_spec `{!heapGS_gen hlc Σ} {L : lockG Σ} γ lk R :
     {{{ is_lock (L:=L) γ lk R ∗ locked (L:=L) γ ∗ R }}} release lk {{{ RET #(); True }}}
 }.
 
-Global Arguments newlock_locked : simpl never.
+Global Arguments newlock : simpl never.
 Global Arguments acquire : simpl never.
 Global Arguments release : simpl never.
 Global Arguments is_lock : simpl never.
@@ -79,19 +79,12 @@ Canonical Structure lock_nameO `{!lock} := leibnizO lock_name.
 Section derived.
   Context `{!lock, !heapGS_gen hlc Σ, !lockG Σ}.
 
-  Definition newlock : val :=
-    λ: "_",
-      let: "lk" := newlock_locked #() in
-      release "lk" ;;
-      "lk".
-
-  Lemma newlock_spec (R : iProp Σ) :
-    {{{ R }}} newlock #() {{{ lk γ, RET lk; is_lock γ lk R }}}.
+  Lemma newlock_initialized (R : iProp Σ) :
+    {{{ R }}} newlock #() {{{ lk γ, RET lk; |={⊤}=> is_lock γ lk R }}}.
   Proof.
     iIntros (Φ) "HR HΦ".
-    wp_lam. wp_apply newlock_locked_spec; first done.
-    iIntros (lk γ) "[#Hlk Hlocked]".
-    wp_pures. wp_apply (release_spec _ _ R with "[$]").
-    iIntros "_". wp_pures. by iApply "HΦ".
+    wp_apply newlock_spec; first done.
+    iIntros (lk γ) "Hlk". iApply "HΦ".
+    by iMod ("Hlk" $! R ⊤ with "HR").
   Qed.
 End derived.
