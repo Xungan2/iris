@@ -675,8 +675,8 @@ Lemma test_iSpecialize_tc_dependency_specpat P :
     (if decide (inhabitant =@{A} inhabitant) then True else False) -∗ P) -∗
   P.
 Proof.
-  (* A variation, where the type class instances depend on a prior argument
-  (here [A]). We test that it also works with and without underscores. *)
+  (* A variation of the previous test, where the instances depend on a prior
+  argument (here [A]). We test that it also works with and without underscores. *)
   iIntros "H". unshelve iSpecialize ("H" $! nat _ _). iApply "H".
 Restart. Proof.
   iIntros "H". iApply ("H" $! nat _ _ with "[//]").

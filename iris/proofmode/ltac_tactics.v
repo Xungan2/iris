@@ -19,11 +19,15 @@ To control type class search, we call [tc_solve] on side-conditions such as
 
 More tricky is when to call type class search on input terms, for example, in
 [iDestruct foo], [iApply foo], [iSpecialize ("H" with foo)], the term [foo]
-might contain unresolved type class instances. The principle we use is as follows:
-We first solve all ground instances in [foo] (evars [?x : C] where [C] does not
+might contain unresolved type classes. The principle we use is as follows: We
+first solve all ground classes in [foo] (evars [?x : C] where [C] does not
 contain evars, e.g., [?x : Empty nat] is ground but [?x : BiAffine ?PROP] is
-not), then perform the work of the tactic (which might solve some instances by
-unification), and finally solve all remaining instances in [foo].
+not), then perform the work of the tactic (which might solve some classes through
+unification), and finally solve all remaining classes in [foo]. We solve
+ground classes first to avoid solving classes without [Hint Mode] too eagerly,
+and therefore accidentally selecting the wrong instance or diverging. In an ideal
+world this heuristic would not be needed, but in practice there are still too
+many classes without [Hint Mode] (especially downstream).
 
 We control this kind of type class search through the tactics [resolve_tc] and
 [try_resolve_ground_tc], see [base.v] for the documentation. *)
