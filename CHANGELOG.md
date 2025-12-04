@@ -140,6 +140,16 @@ s/\b(uPred.)?intuitionistically_cmra_valid\b/intuitionistically_internal_cmra_va
 EOF
 ```
 
+**Changes in `heap_lang`:**
+
+* Add definitions of `free_vars` for HeapLang expressions which ignores
+  variables in values. (by Isaac van Bakel)
+* Add lemma `is_closed_free_vars`.
+* Add lemmas `subst_not_in_free_vars`, `subst_map_disj_free_vars` relating
+  `free_vars` and `subst`, `subst_map`, which strengthen `subst_is_closed`
+  and `subst_map_is_closed`.
+* Add lemmas `subst_free_vars_difference`, `subst_map_free_vars_difference`.
+
 ## Iris 4.4.0 (2025-06-04)
 
 The main features of this release are support for transfinite step-indexing for
