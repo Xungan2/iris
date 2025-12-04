@@ -31,8 +31,7 @@ Proof.
   rewrite /FromAssumption /IntoWand=> HP. by rewrite HP intuitionistically_if_elim.
 Qed.
 Global Hint Extern 0 (IntoWand _ _ _ _ _) =>
-  notypeclasses refine (into_wand_wand _ _ _ _ _ _);
-    [(* the FromAssumption goal *)|shelve.. (* evars *)] : typeclass_instances.
+  notypeclasses refine (into_wand_wand _ _ _ _ _ _) : typeclass_instances.
 
 Section class_instances.
 Context {PROP : bi}.
